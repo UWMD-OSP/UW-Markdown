@@ -6,7 +6,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseUWFile, getSection, getSectionVariant, deepGet, blockPayload, UWMDParseError } from './parser.js';
+import { parseUWLite } from './lite.js';
+import { numericSource, parseUWFile, getSection, getSectionVariant, deepGet, blockPayload, UWMDParseError } from './parser.js';
 import { validateUWFile } from './validator.js';
 import { buildMeta } from './metadata.js';
 import { toUWEnvelope, computeEnvelopeDigest } from './envelope.js';
@@ -870,6 +871,34 @@ describe('quoted frontmatter mapping keys', () => {
   });
 });
 
+const yamlNumbers: { reject: string[]; numbers: string[]; strings: Record<string, string> } =
+  JSON.parse(readFileSync(resolve(__dirname, '../../../conformance/vectors/yaml-numbers.json'), 'utf8'));
+
+describe('shared YAML numeric admission', () => {
+  const doc = (raw: string) => `---\nuw_version: "3.0"\nuw_lite_version: 1.0\nprobe: ${raw} # comment\n---\n`;
+  it.each(yamlNumbers.reject)('rejects plain %s', raw => {
+    expect(() => parseUWFile(doc(raw))).toThrow(expect.objectContaining({ code: 'UNSUPPORTED_YAML_FEATURE' }));
+    expect(parseUWLite(doc(raw)).issues).toContainEqual(expect.objectContaining({ code: 'LITE_FRONTMATTER_SYNTAX' }));
+  });
+  it.each(Object.entries(yamlNumbers.strings))('preserves string %s', (raw, expected) => {
+    for (const parse of [parseUWFile, parseUWLite]) expect(parse(doc(raw)).frontmatter['probe']).toBe(expected);
+  });
+  it.each(yamlNumbers.numbers)('retains %s without imposing arithmetic limits', raw => {
+    for (const parse of [parseUWFile, parseUWLite]) {
+      const { frontmatter } = parse(doc(raw));
+      expect(frontmatter['probe']).toBe(Number(raw));
+      expect(numericSource(frontmatter, 'probe', Number(raw))).toBe(raw);
+    }
+  });
+  it('retains sequence tokens by index, excluding quoted items', () => {
+    const items = yamlNumbers.numbers.map(raw => `  - ${raw} # comment`).join('\n');
+    const values = parseUWFile(`---\nuw_version: "3.0"\nprobe:\n  - '2'\n${items}\n---\n`).frontmatter['probe'] as [string, ...number[]];
+    expect(values).toEqual(['2', ...yamlNumbers.numbers.map(Number)]);
+    expect(numericSource(values, '0', 2)).toBeUndefined();
+    yamlNumbers.numbers.forEach((raw, i) => expect(numericSource(values, String(i + 1), Number(raw))).toBe(raw));
+  });
+});
+
 // ─── Structured block JSON admission (RFC 0106) ──────────────────────────────
 
 describe('structured block JSON admission (RFC 0106)', () => {
@@ -895,15 +924,23 @@ describe('structured block JSON admission (RFC 0106)', () => {
     ['a duplicate member', `{${META},"value":1,"value":2}`, /duplicate member name "value"/],
     ['a duplicate after escape decoding', String.raw`{${META},"value":1,"value":2}`, /duplicate member name "value"/],
     ['a nested duplicate', `{${META},"inner":{"a":1,"a":2}}`, /duplicate member name "a"/],
-    ['a finite but over-limit number', `{${META},"value":1.7976931348623157e308}`, /NUM-03/],
-    ['an overflowing number', `{${META},"value":1e999}`, /NUM-03/],
-    ['an overflowing negative number', `{${META},"value":-1e400}`, /NUM-03/],
+    ['an overflowing number', `{${META},"value":1e999}`, /finite binary64/],
+    ['an overflowing negative number', `{${META},"value":-1e400}`, /finite binary64/],
     ['an escaped lone high surrogate', String.raw`{${META},"value":"\ud800"}`, /unpaired surrogate/],
     ['an escaped lone low surrogate', String.raw`{${META},"value":"\udc00"}`, /unpaired surrogate/],
     ['a lone surrogate in a member name', String.raw`{${META},"\ud801":"kept"}`, /unpaired surrogate/],
   ])('refuses %s, in non-strict and strict mode', (_label, body, defect) => {
     refusal(doc(body), defect);
     refusal(doc(body), defect, true);
+  });
+
+  it.each(yamlNumbers.numbers)('retains finite JSON token %s in both modes', raw => {
+    for (const strict of [false, true]) {
+      const parsed = parseUWFile(doc(`{${META},"value":${raw}}`), { strict });
+      const block = extensionBlocks(parsed.extensions['x_probe']!)[0]!;
+      expect(block.content['value']).toBe(Number(raw));
+      expect(numericSource(block.content, 'value', Number(raw))).toBe(raw);
+    }
   });
 
   it('refuses a malformed superseded block too (D4)', () => {

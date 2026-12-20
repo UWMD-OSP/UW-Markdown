@@ -57,25 +57,27 @@ def _period_key(key):
 
 
 def _member(value, key):
+    """Return the resolved value and its physical key for source-token lookup."""
     if key in _BLOCKED:
         raise CalcError("CALC-FORBIDDEN-PROP", "Forbidden property: " + key)
     if isinstance(value, dict) and key in value:
-        return value[key]
+        return value[key], key
     if isinstance(value, list):
         if key == "length":
-            return float(len(value))
+            return float(len(value)), None
         if key == "0" or key.isascii() and key.isdecimal() and not key.startswith("0"):
             if len(key) <= len(str(len(value))) and int(key) < len(value):
-                return value[int(key)]
+                return value[int(key)], key
     identity = _period_key(key)
     if identity is None:
-        return None
-    if isinstance(value, dict):
-        return value.get("year_" + str(identity[1])) if identity[0] == "year" else None
+        return None, key
+    if isinstance(value, dict) and identity[0] == "year":
+        actual = "year_" + str(identity[1])
+        return value.get(actual), actual
     if isinstance(value, list):
         # VIII.2 ordinary member traversal is the existing first matching row
         # access. It does not acquire VIII.2a @'s all-row/duplicate admission.
-        for row in value:
+        for index, row in enumerate(value):
             if not isinstance(row, dict):
                 continue
             if identity[0] == "year":
@@ -88,8 +90,8 @@ def _member(value, key):
             else:
                 match = row.get("period") == key
             if match:
-                return row
-    return None
+                return row, str(index)
+    return None, key
 
 
 def _spelling(key):
@@ -180,6 +182,7 @@ class _Inputs:
         if any(key in _BLOCKED for key in (reference.head, *reference.members)):
             raise CalcError("CALC-FORBIDDEN-PROP", "Forbidden reference property")
         self.source = None
+        self.keys = []
         period = reference.selector is not None
         if period:
             if reference.selector_after != 1 or (reference.head, reference.members[0]) not in PERIOD_SERIES:
@@ -196,12 +199,22 @@ class _Inputs:
             value = self.section(reference.head, period=True)
             if value is None:
                 return None
-            value = select_period_row(value, reference.head, reference.members[0], reference.selector)
+            series = reference.members[0]
+            row = select_period_row(value, reference.head, series, reference.selector)
+            if row is None:
+                return None
+            # Selection validates the whole series. Locate that same row by identity.
+            rows = value[series]
+            entries = rows.items() if isinstance(rows, dict) else enumerate(rows)
+            position = next(key for key, item in entries if item is row)
+            self.keys.extend((series, str(position)))
+            value = row
             members = reference.members[1:]
         else:
             fm = self.document.frontmatter.value
             if reference.head in fm:
                 self.source = self.document.frontmatter
+                self.keys.append(reference.head)
                 value = fm[reference.head]
             else:
                 value = self.section(reference.head)
@@ -209,7 +222,11 @@ class _Inputs:
                     value = self.prior.get(reference.head)
             members = reference.members
         for key in members:
-            value = _member(value, key)
+            value, actual = _member(value, key)
+            if actual is None:  # Computed array length has no source numeral.
+                self.source = None
+            else:
+                self.keys.append(actual)
         # Period path is a scalar expression surface; the standalone row resolver
         # may return a row, but an expression reading only that row returns null.
         return None if period and isinstance(value, (dict, list)) else value
@@ -221,7 +238,7 @@ def _kind(value):
     return type(value)
 
 
-def _binary(operator, left, right):
+def _binary(operator, left, right, exact):
     if operator in ("==", "!="):
         if _kind(left) != _kind(right):
             equal = False
@@ -234,6 +251,8 @@ def _binary(operator, left, right):
         return None
     if operator in ("<", "<=", ">", ">="):
         if _kind(left) != _kind(right) or _kind(left) not in ("number", str):
+            if exact:
+                raise CalcError('NUM-02', 'decimal_grammar')
             _type("Comparison requires operands of the same numeric or string type")
         if isinstance(left, str):
             left, right = (value.encode("utf-16-be", errors="surrogatepass") for value in (left, right))
@@ -241,7 +260,7 @@ def _binary(operator, left, right):
                 ">": lambda: left > right, ">=": lambda: left >= right}[operator]()
     if operator == "+" and isinstance(left, str) and isinstance(right, str):
         return left + right
-    if isinstance(left, Fraction) or isinstance(right, Fraction):
+    if exact:
         if not isinstance(left, Fraction) or not isinstance(right, Fraction):
             raise CalcError('NUM-02', 'decimal_grammar')
         if operator in ('/', '%') and not right:
@@ -268,7 +287,9 @@ def _binary(operator, left, right):
 
 def exact_call(name, args):
     if name == 'coalesce': return next((x for x in args if x is not None), None)
-    if name == 'if' and len(args) == 3 and type(args[0]) is bool:
+    if name == 'if' and len(args) == 3:
+        if type(args[0]) is not bool:
+            _type("Expected boolean")
         return args[1] if args[0] else args[2]
     if name == 'is_calendar_date': return call_builtin(name, args)
     if None in args: return None
@@ -291,7 +312,11 @@ def exact_call(name, args):
 
 def check_exact(tree):
     stack = [tree]
+    count = 0
     while stack:
+        count += 1
+        if count > _Execution.MAX_NODES:
+            raise CalcError("CALC-LIMIT-001", "Expression exceeds host node limit")
         node = stack.pop()
         if node[0] == 'call':
             if node[1] not in ('sum','avg','min','max','round','abs','floor','ceil','coalesce','if','is_calendar_date'):
@@ -321,12 +346,12 @@ class _Execution:
             value = self.inputs.resolve(ref)
             if not self.exact or type(value) not in (int, float): return value
             source = self.inputs.source
-            if source:
-                keys = ((ref.head,) if source is self.inputs.document.frontmatter else ()) + ref.members
-                pointer = '/' + '/'.join(k.replace('~', '~0').replace('/', '~1') for k in keys)
+            if source is not None:
+                pointer = '/' + '/'.join(k.replace('~', '~0').replace('/', '~1') for k in self.inputs.keys)
                 for token in source.numbers:
                     if token.pointer == pointer and float(token.lexeme) == value:
                         return decimal(token.lexeme)[0]
+                raise CalcError("REQ-06", "Missing numeric source token")
             return decimal(str(value))[0]
         if kind == "call":
             name = node[1]
@@ -340,7 +365,9 @@ class _Execution:
             if value is None:
                 return None
             if node[1] == "-":
-                return -value if isinstance(value, Fraction) else -number(value)
+                if self.exact and not isinstance(value, Fraction):
+                    raise CalcError("NUM-02", "decimal_grammar")
+                return -value if self.exact else -number(value)
             if type(value) is not bool:
                 _type("Logical negation requires a boolean or null")
             return not value
@@ -364,7 +391,7 @@ class _Execution:
                 if right is not None and type(right) is not bool:
                     _type("Logical operator requires booleans or null")
                 return right
-            return _binary(operator, left, self.run(node[3]))
+            return _binary(operator, left, self.run(node[3]), self.exact)
         raise CalcError("CALC-PARSE-001", "Unknown expression node")
 
 

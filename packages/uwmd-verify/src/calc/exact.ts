@@ -3,7 +3,19 @@ import { CalcError } from './errors.js';
 const limit = 10n ** 4096n;
 const abs = (n: bigint) => n < 0n ? -n : n;
 const ten = (n: number) => 10n ** BigInt(n);
-const units = new Map([['JPY', 0], ['USD', 2], ['EUR', 2], ['GBP', 2], ['KWD', 3], ['BHD', 3]]);
+// ISO 4217 List One (SIX, 2026-09-17), see Format §2.2. N.A. codes have no posting scale.
+const units = new Map<string, number>();
+for (const code of 'BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF'.split(' ')) units.set(code, 0);
+for (const code of 'AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BMD BND BOB BOV BRL BSD'.split(' ')) units.set(code, 2);
+for (const code of 'BTN BWP BYN BZD CAD CDF CHE CHF CHW CNY COP COU CRC CUP CVE CZK DKK DOP'.split(' ')) units.set(code, 2);
+for (const code of 'DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GTQ GYD HKD HNL HTG HUF'.split(' ')) units.set(code, 2);
+for (const code of 'IDR ILS INR IRR JMD KES KGS KHR KPW KYD KZT LAK LBP LKR LRD LSL MAD MDL'.split(' ')) units.set(code, 2);
+for (const code of 'MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR'.split(' ')) units.set(code, 2);
+for (const code of 'NZD PAB PEN PGK PHP PKR PLN QAR RON RSD RUB SAR SBD SCR SDG SEK SGD SHP'.split(' ')) units.set(code, 2);
+for (const code of 'SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TOP TRY TTD TWD TZS UAH USD'.split(' ')) units.set(code, 2);
+for (const code of 'USN UYU UZS VED VES WST XAD XCD XCG YER ZAR ZMW ZWG'.split(' ')) units.set(code, 2);
+for (const code of 'BHD IQD JOD KWD LYD OMR TND'.split(' ')) units.set(code, 3);
+for (const code of 'CLF UYW'.split(' ')) units.set(code, 4);
 
 export function minorUnits(code: unknown): number {
   if (code == null) throw new CalcError('REQ-02', 'currency_code');

@@ -27,8 +27,11 @@ export function postedInterest(schedule: Schedule, currency: string | undefined)
   const scale = minorUnits(currency);
   const { interest_accrual: convention, posting_basis: basis } = schedule;
   if (!basis) throw new CalcError('REQ-02', 'posting_basis', '/inputs/posting_basis');
-  if (!isDayCountConvention(convention) || (basis !== 'per_payment' && basis !== 'period_total')) {
-    throw new CalcError('REQ-05', 'accrual_convention');
+  if (basis !== 'per_payment' && basis !== 'period_total') {
+    throw new CalcError('REQ-05', 'accrual_convention', '/inputs/posting_basis');
+  }
+  if (!isDayCountConvention(convention)) {
+    throw new CalcError('REQ-05', 'accrual_convention', '/inputs/interest_accrual');
   }
   const payments = 'payments' in schedule ? schedule.payments : [[schedule]];
   if (!payments.length) throw new CalcError('REQ-02', 'payments');

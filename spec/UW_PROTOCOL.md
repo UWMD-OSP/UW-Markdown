@@ -2731,7 +2731,7 @@ states one; otherwise the default for its `unit`:
 
 | `unit` | Default `round_to` | Rationale |
 |---|---|---|
-| `$` | currency minor units for exact cards | JPY 0; USD, EUR, GBP 2; KWD, BHD 3. No identity: `REQ-02`; unsupported: `REQ-05`. Binary expression default: 2. |
+| `$` | currency minor units for exact cards | Format §2.2 ISO 4217 snapshot. No identity: `REQ-02`; unsupported: `REQ-05` (affected claims only). Binary expression default: 2. |
 | `%` | 6 | Rates are fractions (`0.0551`), so six places on the fraction is four on the percentage a reader sees. |
 | `x` | 4 | Ratio reporting precision; document statements may be coarser under §VIII.5.1. |
 | absent, or any other value | 6 | Residual case; matches the rate default rather than introducing a second convention. |

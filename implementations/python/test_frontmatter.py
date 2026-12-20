@@ -15,6 +15,23 @@ class FrontmatterTests(unittest.TestCase):
     def decode(self, text):
         return parse_frontmatter(text.encode("utf-8"))
 
+    def test_shared_yaml_numbers(self):
+        vectors = json.loads((Path(__file__).resolve().parents[2] /
+                              "conformance/vectors/yaml-numbers.json").read_text())
+        for raw in vectors["reject"]:
+            with self.subTest(raw=raw), self.assertRaises(FrontmatterError):
+                self.decode(f"probe: {raw} # comment\n")
+        for raw, expected in vectors["strings"].items():
+            result = self.decode(f"probe: {raw} # comment\n")
+            self.assertEqual(result.value["probe"], expected)
+            self.assertFalse(result.numbers)
+        for raw in vectors["numbers"]:
+            with self.subTest(raw=raw):
+                result = self.decode(f"probe: {raw} # comment\nitems:\n  - '2'\n  - {raw}\n")
+                self.assertEqual(result.value["probe"], float(raw))
+                self.assertEqual([(n.pointer, n.lexeme) for n in result.numbers],
+                                 [("/probe", raw), ("/items/1", raw)])
+
     def test_scalar_types_and_source_distinctions(self):
         result = self.decode("word: yes\nfalse_value: FALSE\ntrue_value: True\n"
                              "nil: null\nempty:\nnumber: 12\nfraction: 1.2300e-2\nflags: []\n")

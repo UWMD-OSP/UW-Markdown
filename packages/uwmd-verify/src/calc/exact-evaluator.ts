@@ -68,7 +68,7 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
       case 'literal': return typeof node.value === 'number' ? Q.parse(node.token) : node.value;
       case 'path': case 'period_path': case 'ident': {
         const { value, token } = resolveOperand(node, ctx, roles);
-        if (typeof value === 'number') return Q.parse(token ?? String(value));
+        if (typeof value === 'number') return Q.parse(token);
         if (value !== null && typeof value === 'object') throw new CalcError('CALC-TYPE-001', 'Expected scalar');
         return value;
       }

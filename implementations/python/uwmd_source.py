@@ -81,7 +81,7 @@ class ScannedSource:
     blocks: tuple[StructuredBlock, ...]
 
 
-_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 _SPACE = re.compile(r"[ \t\r\n]*")
 # Format §2.4 (RFC 0102): a structured block opens on a line that begins with
 # exactly three backticks, `json`, whitespace and the `uw:` annotation, and
@@ -96,7 +96,7 @@ def _pointer_child(parent: str, key: str) -> str:
     return parent + "/" + key.replace("~", "~0").replace("/", "~1")
 
 
-def parse_json_source(raw: bytes, *, byte_offset: int = 0, document_block=False) -> JSONSource:
+def parse_json_source(raw: bytes, *, byte_offset: int = 0) -> JSONSource:
     """Decode JSON and keep every number's original token and source location.
 
     All JSON numbers are binary64 values, including integer-looking tokens.
@@ -186,15 +186,11 @@ def parse_json_source(raw: bytes, *, byte_offset: int = 0, document_block=False)
             if text.startswith(literal, cursor):
                 cursor += len(literal)
                 return decoded
-        match = _NUMBER.match(text, cursor)
+        match = JSON_NUMBER.match(text, cursor)
         if match is None:
             raise SourceError("unsupported or malformed JSON value")
         start, cursor = match.span()
         lexeme = match.group()
-        if document_block:
-            from uwmd_exact import decimal, CalcError
-            try: decimal(lexeme)
-            except CalcError as error: raise SourceError(f'{error.code}: {error}') from error
         number = float(lexeme)
         if not math.isfinite(number):
             raise SourceError("JSON number is outside finite binary64 range")
@@ -266,7 +262,7 @@ def scan_source(raw: bytes) -> ScannedSource:
         body = Span(offsets[index + 1], offsets[end])
         where = "block at line " + str(index + 1)
         try:
-            parsed = parse_json_source(body.extract(raw), byte_offset=body.start, document_block=True)
+            parsed = parse_json_source(body.extract(raw), byte_offset=body.start)
         except SourceError as error:
             # A local resource limit is this seed's refusal, not a defect of
             # the source, so it keeps its own uncoded diagnostic.

@@ -1,6 +1,7 @@
 {
   "id": "irr_degenerate",
   "label": "IRR of all-positive flows",
+  "model": "binary64-fdlibm-1",
   "formula": "irr(100, 200, 300)",
   "unit": "%",
   "deterministic": true

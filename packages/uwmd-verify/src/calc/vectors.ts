@@ -5,6 +5,7 @@ import { CalcError } from './errors.js';
 type Vector = { model: string; scale: number; unit?: string; statement?: string; minimum?: number } & (
   | { operation: 'simple_interest'; inputs: Parameters<typeof postedInterest>[0] }
   | { operation: 'quantize'; inputs: { value: string } }
+  | { operation: 'product'; inputs: { factors: string[] } }
   | { operation: 'coverage'; inputs: { income?: string | null; service?: string | null } }
   | { operation: 'income_identity'; inputs: { amounts: (string | null)[] } }
 );
@@ -24,6 +25,13 @@ export function runVector(v: Vector) {
       case 'quantize':
         path = '/inputs/value';
         value = Q.parse(v.inputs.value);
+        break;
+      case 'product':
+        value = new Q(1n);
+        for (const [i, factor] of v.inputs.factors.entries()) {
+          path = `/inputs/factors/${i}`;
+          value = value.mul(Q.parse(factor));
+        }
         break;
       case 'coverage': {
         path = '/inputs/income';

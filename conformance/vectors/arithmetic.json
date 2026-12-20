@@ -898,5 +898,248 @@
       "path": "/unit"
     },
     "derivation": "No monetary identity."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "statement-mismatch",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1.25"
+    },
+    "statement": "1.24",
+    "scale": 2,
+    "expected": {
+      "state": "failed",
+      "codes": [
+        "CHK-01"
+      ],
+      "path": "/statement"
+    },
+    "derivation": "The stated 1.24 differs from 1.25 at two places."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "intermediate-limit",
+    "model": "decimal-core-1",
+    "operation": "product",
+    "inputs": {
+      "factors": [
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e37",
+        "1e25",
+        "10",
+        "0"
+      ]
+    },
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "path": "/inputs/factors/111"
+    },
+    "derivation": "110 \u00d7 37 + 25 = 4095. Ten to that power fits in 4096 digits. Multiplying by 10 exceeds the limit before the final zero."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "sum-null-middle",
+    "model": "decimal-core-1",
+    "operation": "income_identity",
+    "inputs": {
+      "amounts": [
+        "1",
+        null,
+        "2"
+      ]
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-03"
+      ],
+      "path": "/inputs/amounts/1"
+    },
+    "derivation": "The required middle term is null even though the last term is known."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-basis-missing",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "3600",
+      "annual_rate": "0.1",
+      "start": "2028-02-28",
+      "end_exclusive": "2028-03-31",
+      "interest_accrual": "30/360us"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02"
+      ],
+      "path": "/inputs/posting_basis"
+    },
+    "derivation": "Currency is known but the posting rule is absent."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-february-non-eom",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "3600",
+      "annual_rate": "0.1",
+      "start": "2028-02-28",
+      "end_exclusive": "2028-03-31",
+      "interest_accrual": "30/360us",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "codes": [],
+      "value": "33.00"
+    },
+    "derivation": "Start day 28 leaves day 31 unclamped. The numerator is 30 + 31 \u2212 28 = 33 at one dollar per day."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-unknown-accrual",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "3600",
+      "annual_rate": "0.1",
+      "start": "2028-02-28",
+      "end_exclusive": "2028-03-31",
+      "interest_accrual": "unknown",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "path": "/inputs/interest_accrual"
+    },
+    "derivation": "The unsupported convention belongs to the schedule."
   }
 ]

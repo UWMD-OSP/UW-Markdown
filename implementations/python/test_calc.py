@@ -45,7 +45,39 @@ class CalcExecutionTests(unittest.TestCase):
         result = self.check('property.value - 9007199254740992 + 5e-3', 1.01, **options)
         self.assertEqual(result['decimal'], '1.01')
         self.error('0 / 0', 'NUM-01', **options)
+        self.check('sum(1, null, 2)', None, **options)
         self.error('false ? pow(1, 2) : 1', 'REQ-05', **options)
+
+    def test_exact_period_tokens(self):
+        self.document = parse(HEADER + block("dcf", {"annual_cash_flows": [
+            {"year": 2, "amount": 0}, {"year": 1, "amount": 9007199254740993}],
+            "year_1": 9007199254740993}) + block("noi_model", {
+                "projections": {"year_1": {"amount": 9007199254740993}}}))
+        for ref in ("dcf.annual_cash_flows@Y1.amount", "dcf.annual_cash_flows.Y1.amount",
+                    "dcf.Y1", "noi_model.projections@Y1.amount", "noi_model.projections.Y1.amount"):
+            with self.subTest(ref=ref):
+                self.check(ref + " - 9007199254740992", 1, model="decimal-core-1")
+
+    def test_exact_source_evidence(self):
+        self.document.source.blocks[0].parsed.value["value"] = 8
+        self.error("property.value", "REQ-06", model="decimal-core-1")
+        self.check("true ? 1 : property.value", 1, model="decimal-core-1")
+        result = evaluate_calc(declared("property.value + prior", model="decimal-core-1", round_to=2),
+                               self.document, context={"overrides": {"property.value": 0.2}},
+                               prior_results={"prior": 0.1})
+        self.assertEqual(result["decimal"], "0.30")
+
+    def test_exact_errors_and_preflight(self):
+        for formula in ("'120000' / '100'", "1 < '2'", "-'1'", "true * false"):
+            with self.subTest(formula=formula):
+                self.error(formula, "NUM-02", model="decimal-core-1")
+        self.error("if(null, 1, 2)", "CALC-TYPE-001", model="decimal-core-1")
+
+    def test_exact_dormant_limit(self):
+        def dormant(n):
+            return "true ? 1 : sum(" + ",".join(["0"] * n) + ")"
+        self.check(dormant(1020), 1, model="decimal-core-1")
+        self.error(dormant(1021), "CALC-LIMIT-001", model="decimal-core-1")
 
     def test_all_21_builtins_and_reporting_defaults(self):
         examples = {

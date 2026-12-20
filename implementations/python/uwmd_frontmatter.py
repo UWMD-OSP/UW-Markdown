@@ -4,9 +4,10 @@ No YAML library, defaults, schema coercion, host date parser or underwriting
 selection is involved. Tokens retain their original UTF-8 spans and spelling.
 """
 from dataclasses import dataclass
+import math
 import re
 
-from uwmd_source import NumberToken, SourceError, Span
+from uwmd_source import JSON_NUMBER, NumberToken, SourceError, Span
 
 
 class FrontmatterError(SourceError):
@@ -28,7 +29,7 @@ _ESCAPES = {
 }
 _DECIMAL = re.compile(r"[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?")
 # Identify YAML numeric candidates; only the Format decimal subset is admitted.
-_INTEGER = re.compile(r"(?:0o[0-7]+|0x[0-9a-fA-F]+)")
+_INTEGER = re.compile(r"0[xob][0-9a-f]+", re.ASCII | re.IGNORECASE)
 
 
 def _quoted(text: str) -> tuple[str, int]:
@@ -82,12 +83,13 @@ def _scalar(text: str):
         return text.lower() == "true", None
     if text == "[]":
         return [], None
-    if _DECIMAL.fullmatch(text) or _INTEGER.fullmatch(text):
-        from uwmd_exact import decimal, CalcError
-        try: decimal(text)
-        except CalcError as error: raise FrontmatterError(f'{error.code}: {error}') from error
+    if JSON_NUMBER.fullmatch(text):
         value = float(text)
+        if not math.isfinite(value):
+            raise FrontmatterError("non-finite YAML number")
         return value, text
+    if _DECIMAL.fullmatch(text) or _INTEGER.fullmatch(text):
+        raise FrontmatterError("invalid YAML number")
     if text.lower() in (".inf", "+.inf", "-.inf", ".nan"):
         raise FrontmatterError("non-finite YAML number")
     if (text[0] in "&*!|>{}[],%@`" or text in ("-", "?", ":") or text.endswith(":")

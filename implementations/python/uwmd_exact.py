@@ -9,13 +9,25 @@ from uwmd_calc_errors import CalcError
 TOKEN = re.compile(r'(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?')
 LIMIT = 10**4096
 MISSING = object()
-UNITS = {'JPY': 0, 'USD': 2, 'EUR': 2, 'GBP': 2, 'KWD': 3, 'BHD': 3}
+# ISO 4217 List One (SIX, 2026-09-17), see Format §2.2. N.A. codes have no posting scale.
+UNITS = {}
+UNITS.update(dict.fromkeys('BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF'.split(), 0))
+UNITS.update(dict.fromkeys('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BMD BND BOB BOV BRL BSD'.split(), 2))
+UNITS.update(dict.fromkeys('BTN BWP BYN BZD CAD CDF CHE CHF CHW CNY COP COU CRC CUP CVE CZK DKK DOP'.split(), 2))
+UNITS.update(dict.fromkeys('DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GTQ GYD HKD HNL HTG HUF'.split(), 2))
+UNITS.update(dict.fromkeys('IDR ILS INR IRR JMD KES KGS KHR KPW KYD KZT LAK LBP LKR LRD LSL MAD MDL'.split(), 2))
+UNITS.update(dict.fromkeys('MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR'.split(), 2))
+UNITS.update(dict.fromkeys('NZD PAB PEN PGK PHP PKR PLN QAR RON RSD RUB SAR SBD SCR SDG SEK SGD SHP'.split(), 2))
+UNITS.update(dict.fromkeys('SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TOP TRY TTD TWD TZS UAH USD'.split(), 2))
+UNITS.update(dict.fromkeys('USN UYU UZS VED VES WST XAD XCD XCG YER ZAR ZMW ZWG'.split(), 2))
+UNITS.update(dict.fromkeys('BHD IQD JOD KWD LYD OMR TND'.split(), 3))
+UNITS.update(dict.fromkeys('CLF UYW'.split(), 4))
 
 
 def minor_units(unit):
     if unit is None:
         raise CalcError('REQ-02', 'currency_code')
-    if unit not in UNITS:
+    if not isinstance(unit, str) or unit not in UNITS:
         raise CalcError('REQ-05', 'currency_code')
     return UNITS[unit]
 
@@ -121,6 +133,10 @@ def posted_interest(inputs, unit):
             raise CalcError('REQ-02', 'posting_basis')
         if basis not in ('per_payment', 'period_total'):
             raise CalcError('REQ-05', 'accrual_convention')
+        convention = inputs['interest_accrual']
+        if convention not in ('actual/360', 'actual/365f', '30/360us'):
+            path = '/inputs/interest_accrual'
+            raise CalcError('REQ-05', 'accrual_convention')
         payments = inputs.get('payments', [[inputs]])
         if not payments or not all(payments):
             raise CalcError('REQ-02', 'payments')
@@ -136,7 +152,7 @@ def posted_interest(inputs, unit):
                 previous = civil(row['end_exclusive'])
                 if previous <= start:
                     raise CalcError('NUM-02', 'interval_order')
-                fraction = day_fraction(start, previous, inputs['interest_accrual'])
+                fraction = day_fraction(start, previous, convention)
                 path = prefix + '/principal'
                 principal = decimal(row.get('principal', MISSING))[0]
                 if principal < 0:
@@ -165,6 +181,11 @@ def run_vector(case):
         elif op == 'quantize':
             path = '/inputs/value'
             raw = decimal(inputs['value'])[0]
+        elif op == 'product':
+            raw = Fraction(1)
+            for i, factor in enumerate(inputs['factors']):
+                path = f'/inputs/factors/{i}'
+                raw = bounded(raw * decimal(factor)[0])
         elif op == 'coverage':
             path = '/inputs/income'
             income = decimal(inputs.get('income', MISSING))[0]

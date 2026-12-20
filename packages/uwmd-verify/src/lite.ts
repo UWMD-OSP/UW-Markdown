@@ -1,5 +1,5 @@
 import { canonicalize } from './integrity-canonical.js';
-import { isBlockedSegment, unsupportedFormatVersionError } from './parser.js';
+import { isBlockedSegment, parsePlainScalar, rememberNumericSource, unsupportedFormatVersionError, UWMDParseError } from './parser.js';
 import { SUPPORTED_FORMAT_VERSIONS } from './types.js';
 import { UW_LITE_REPRESENTATION_VERSION } from './source-representation.js';
 import { readYamlScalar, YAML_SCALAR_FAILURE_FEATURE } from './yaml-scalar.js';
@@ -372,7 +372,14 @@ function parseLiteFrontmatter(
       );
       continue;
     }
-    values[key] = scalar.quoted ? scalar.text : parseScalar(scalar.text);
+    try {
+      const value = scalar.quoted ? scalar.text : parsePlainScalar(scalar.text);
+      if (typeof value === 'number') rememberNumericSource(values, key, scalar.text);
+      values[key] = value;
+    } catch (error) {
+      if (!(error instanceof UWMDParseError)) throw error;
+      issues.push({ code: 'LITE_FRONTMATTER_SYNTAX', severity: 'error', message: error.message, line: index + 2 });
+    }
   }
   return values;
 }
@@ -497,15 +504,6 @@ function parseLiteDisplayValue(display: string, explicitUnit?: string): ParsedDi
     return { ok: true, value: value.slice(1, -1), ...(explicitUnit ? { unit: explicitUnit } : {}) };
   }
   return { ok: true, value, ...(explicitUnit ? { unit: explicitUnit } : {}) };
-}
-
-/** A plain scalar's text; quoted scalars are decoded by `readYamlScalar`. */
-function parseScalar(raw: string): UWLiteScalar {
-  if (raw === '' || raw === 'null' || raw === '~') return null;
-  if (raw === 'true') return true;
-  if (raw === 'false') return false;
-  const number = Number(raw);
-  return Number.isFinite(number) ? number : raw;
 }
 
 function unquote(value: string): string {

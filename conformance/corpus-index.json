@@ -7590,6 +7590,36 @@
       "suite": "vectors",
       "scenario": "interest-missing",
       "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "statement-mismatch",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "intermediate-limit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "sum-null-middle",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-basis-missing",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-february-non-eom",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-unknown-accrual",
+      "target": "verifier"
     }
   ]
 }

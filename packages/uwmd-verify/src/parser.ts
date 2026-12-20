@@ -1,4 +1,3 @@
-import { ExactDecimal } from './calc/exact.js';
 import { hasBlockShape } from './block-kind.js';
 // .uw.md parser — extracts frontmatter, section blocks, prose, and pipeline log
 // Spec: UW_FORMAT_SPEC.md §2.4 (annotation syntax), §2.7 (update semantics), §2.8 (multi-variant)
@@ -53,7 +52,7 @@ function firstJSONMember(json: string): string | undefined {
  * reads `Infinity`). Any defect refuses the whole document.
  */
 const evidence = new WeakMap<object, Map<string, string>>();
-function remember(parent: object, key: string, raw: string) {
+export function rememberNumericSource(parent: object, key: string, raw: string) {
   let fields = evidence.get(parent);
   if (!fields) {
     fields = new Map();
@@ -73,12 +72,6 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
       `Section '${sectionId}' block at line ${line} ${defect}.`, { line });
   };
   const tokens = /"(?:\\.|[^"\\])*"|[{}[\]]|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-  // Bound every numeric spelling before JSON.parse projects it to a number.
-  for (const [token] of rawJson.matchAll(tokens)) {
-    if (/^[-0-9]/.test(token)) {
-      try { ExactDecimal.parse(token); } catch (error) { refuse(`has an invalid number (${String(error)})`); }
-    }
-  }
   let value: unknown;
   try {
     value = JSON.parse(rawJson);
@@ -105,7 +98,9 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
     else if (token === '[') stack.push(null);
     else if (token === '}' || token === ']') stack.pop();
     else if (token[0] !== '"') {
-      if (parent) remember(parent.value, key, token);
+      // Arithmetic limits apply only when a claim uses the retained spelling.
+      if (!Number.isFinite(Number(token))) refuse('has a number outside finite binary64 range');
+      if (parent) rememberNumericSource(parent.value, key, token);
     } else {
       const decoded = JSON.parse(token) as string;
       for (let k = 0; k < decoded.length; k++) {
@@ -325,7 +320,9 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
       const arr: unknown[] = [];
       i++;
       while (i < lines.length && lines[i].trim().startsWith('- ')) {
-        arr.push(readFrontmatterScalar(lines[i].trim().slice(2), i).value);
+        const { value, raw } = readFrontmatterScalar(lines[i].trim().slice(2), i);
+        if (typeof value === 'number' && raw) rememberNumericSource(arr, String(arr.length), raw);
+        arr.push(value);
         i++;
       }
       if (keep) result[key] = arr;
@@ -342,7 +339,7 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
         const nKey = frontmatterKey(nLine, nColon, i);
         onMember?.([key, nKey]);
         const { value: nValue, raw } = readFrontmatterScalar(nLine.slice(nColon + 1), i);
-        if (typeof nValue === 'number' && raw) remember(nested, nKey, raw);
+        if (typeof nValue === 'number' && raw) rememberNumericSource(nested, nKey, raw);
         if (!isBlockedSegment(nKey)) nested[nKey] = nValue;
         i++;
       }
@@ -360,7 +357,7 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
           { line: next + 1, feature });
       }
       if (keep) result[key] = scalar.value;
-      if (keep && typeof scalar.value === 'number' && scalar.raw) remember(result, key, scalar.raw);
+      if (keep && typeof scalar.value === 'number' && scalar.raw) rememberNumericSource(result, key, scalar.raw);
       i++;
     }
   }
@@ -384,21 +381,24 @@ function readFrontmatterScalar(rest: string, lineIndex: number): { value: unknow
     );
   }
   if (scalar.quoted) return { value: scalar.text, raw: null };
+  if (scalar.text === '[]') return { value: [], raw: scalar.text };
   return { value: parsePlainScalar(scalar.text), raw: scalar.text };
 }
 
-/** A plain scalar's text, typed as this reader always has. */
-function parsePlainScalar(raw: string): unknown {
+/** Shared by full and Lite frontmatter after quote and comment handling. */
+export function parsePlainScalar(raw: string): string | number | boolean | null {
   if (raw === '' || raw === 'null' || raw === '~') return null;
   if (raw === 'true') return true;
   if (raw === 'false') return false;
-  if (raw === '[]') return [];
-  // Number
-  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw) || /^0[xob][\da-f]+$/i.test(raw)) {
-    try { ExactDecimal.parse(raw); } catch (error) {
-      throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', String(error));
-    }
-    return Number(raw);
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)) {
+    const value = Number(raw);
+    if (!Number.isFinite(value)) throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Non-finite YAML number');
+    return value;
+  }
+  // Refuse non-decimal YAML spellings instead of silently treating them as text.
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)
+    || /^(?:0[xob][\da-f]+|[+-]?\.inf|\.nan)$/i.test(raw)) {
+    throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Invalid YAML number');
   }
   return raw;
 }

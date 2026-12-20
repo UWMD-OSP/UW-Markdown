@@ -106,14 +106,27 @@ Sections MUST appear in the canonical order defined in Part IV. Parsers MUST tol
 **Source numbers (RFC 0135).** A numeric field in YAML or JSON requires the
 whole unquoted token `-?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?`.
 Strings stay strings. Neither a boolean nor a quoted numeral is a number.
-Before numeric conversion or expansion, limit the token to 128 UTF-8 bytes,
+Readers preserve source tokens even outside arithmetic bounds. Only when a
+calculation or stated-metric check consumes a number, before exact conversion
+or expansion, limit its token to 128 UTF-8 bytes,
 absolute exponent to 128, and mantissa to 38 digits including zeros. Expand
 at scale `max(0, fractional digits − signed exponent)` (at most 18); the
 plain result has at most 38 digits including zeros. Normalize negative zero,
 not scale: `1.400e1` becomes `14.00`, `-0e-2` becomes `0.00`. Refuse syntax
-as `NUM-02/decimal_grammar` and limit violations as `NUM-03` inside the
-applicable structural diagnostic. Rates are fractions. For monetary reporting
+as `NUM-02/decimal_grammar` and limit violations as `NUM-03` for the affected
+claim only. This does not relax JSON or YAML syntax. Rates are fractions. For monetary reporting
 resolve `currency_code` from frontmatter, never from locale or the `$` glyph.
+Use the following static snapshot of [ISO 4217 List One, SIX, 2026-09-17](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml).
+Missing identity (`REQ-02`), unknown identity or N.A. minor units (`REQ-05`)
+make only claims requiring currency precision unverifiable.
+
+| Minor units | Active codes |
+|---|---|
+| 0 | BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF |
+| 2 | AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CNY COP COU CRC CUP CVE CZK DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GTQ GYD HKD HNL HTG HUF IDR ILS INR IRR JMD KES KGS KHR KPW KYD KZT LAK LBP LKR LRD LSL MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD PAB PEN PGK PHP PKR PLN QAR RON RSD RUB SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TOP TRY TTD TWD TZS UAH USD USN UYU UZS VED VES WST XAD XCD XCG YER ZAR ZMW ZWG |
+| 3 | BHD IQD JOD KWD LYD OMR TND |
+| 4 | CLF UYW |
+| N.A. | XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XTS XUA XXX |
 
 RFC 0124 requires the uw_version declaration in UW Lite as well as structured
 and envelope representations. uw_lite_version is a representation label, not
