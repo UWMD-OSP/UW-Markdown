@@ -238,7 +238,7 @@ def _kind(value):
     return type(value)
 
 
-def _binary(operator, left, right, exact):
+def _binary(operator, left, right, exact=False):
     if operator in ("==", "!="):
         if _kind(left) != _kind(right):
             equal = False

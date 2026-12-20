@@ -13,7 +13,7 @@
       ],
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "887cbb6e52ec0c3a97a1969c22184abb3093cd669777d55ff0d0c786912bd5d1",
+        "calc.json": "4e725e49286184fe6d357a4d404e9c48698cd3a37c8641a92d17373cb0c41127",
         "expected-result.json": "3d07d7f06eafa36a5f6f2ad18a8b75992edeb754588744d46627871198fec057"
       }
     },
@@ -29,7 +29,7 @@
       ],
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "60a69653fd0bced7352045a6780d3087144ab9665ec13002fd089d038663d7c6",
+        "calc.json": "161dd44f71b8de5c8fa3ef596ca57dab7742449effdee95e665e3104dad8f954",
         "expected-result.json": "e65080a14a78e3298e9f64283f031b07eb1ab52dcf1ff70ad81bf3dff1320f12"
       }
     },
@@ -111,7 +111,7 @@
       "words": null,
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "86ecec97269fbee077575ebab1cd1294e6dd8fb50c23b4e74ff231433123448c",
+        "calc.json": "2ddeb32e4f3ac6bef8a1143e7e4b335bf2d2b34c0bb457b86b380d472cf5d9fa",
         "expected-result.json": "13bc4e9cb94d4d52efa28a65763f386f42eb7f40b2353c22769443c888f8e119"
       }
     },
@@ -132,7 +132,7 @@
       },
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "51770f8b2aa2caf4fb7fc136945ed097f37357f4fbeec6e59f5ba15d4be70d9f",
+        "calc.json": "ef1a55abcde369cb74f865b5bd7893d0b1af1eba830780ba07601cad44698715",
         "expected-result.json": "136a85860c195cacf4a052db5a61ff62e87d925506c9f454ebb7018405721df1"
       }
     },
@@ -179,7 +179,7 @@
       },
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "6688a5a8c6acc3a3bd81568343dbd98b4cacf797278d07f709fea7b4f066334c",
+        "calc.json": "b45c1dbef5fb257bcc2b024a7a6865ccb91dc476189232196b3217f15633215a",
         "expected-result.json": "52fba4acc9531586efba2304945e6696f0173328247e7887c5f8521e0e87e845"
       }
     },
@@ -223,7 +223,7 @@
       },
       "fixture_sha256": {
         "deal.uwx.md": "069651085adeabd0ad91ef145ba2e3b4fda2e23ee56b0e4271f8e5fc6d0077e3",
-        "calc.json": "f4497c9f736c01e7c2d494e8ec53490f62805e68af13a42b27309e8634b1dbbb",
+        "calc.json": "7ef7ab864129b9e2de8df28de3e69263b0260872d6e4f3bd6ac0f070c4dd7824",
         "expected-result.json": "0381294c85beea283fd0592e2f0d2c263ed59918ab460bf6ec1dd901847772bf"
       }
     },
@@ -245,7 +245,7 @@
       },
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "b29c4c823c5a47d6bb219aee629786a132b674502d325a912c4f71c874114b80",
+        "calc.json": "950cf6019153774f2fcdec755b143c2b0560ea6e71e1a33a0b6d3c1df5eda6dc",
         "expected-result.json": "04ce80a1c20c59f71a5a5fafd177371ebe57707c3d71ac507d06f04fb182810a"
       }
     },
@@ -296,7 +296,7 @@
       },
       "fixture_sha256": {
         "deal.uwx.md": "1f1fdfd344e9bd314d507f165528e49e307a6400876d285bf65d24c5985a0cf0",
-        "calc.json": "9b5884f3e60b16d29418ce620a17d1d2150cb9f20576e7d313a27bf50884dd17",
+        "calc.json": "e799003cf1b3c789260ccccd640dc476084832f8e6012c42f5657d437f20c345",
         "expected-result.json": "793f9176a381a7f7a31239d27e130b2cda741d47fe25c5e89933cf998025f247"
       }
     }
