@@ -30,6 +30,15 @@ export function references() {
           H: [hPlaces, hPlaces] } };
   });
 }
+// Native spreadsheet cells are binary64 controls, not document numerals.
+// Preserve the saved precision even for subnormals beyond Format §2.2.
+function nativePrecision(lexeme) {
+  const digits = getStatedDecimals(lexeme);
+  if (digits !== undefined) return digits;
+  const parts = /^-?(?:0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(lexeme);
+  if (!parts || !Number.isFinite(Number(lexeme))) throw new Error('Invalid numeric cell');
+  return Math.max(0, (parts[1]?.length ?? 0) - Number(parts[2] ?? 0));
+}
 export function compare(rows) {
   const refs = references();
   if (rows.length !== refs.length) throw new Error('Incomplete native control inventory');
@@ -44,7 +53,7 @@ export function compare(rows) {
       const [minimum, ceiling] = ref.precision[col];
       let comparison;
       if (native.kind === 'binary64' && Number.isFinite(expected)) {
-        comparison = compareStatedMetric(expected, native.value, getStatedDecimals(native.lexeme),
+        comparison = compareStatedMetric(expected, native.value, nativePrecision(native.lexeme),
           { minimum_stated_decimals: minimum, round_to: ceiling });
       } else {
         comparison = { state: 'not_numeric_comparable',
