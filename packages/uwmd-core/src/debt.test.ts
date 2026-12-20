@@ -63,8 +63,15 @@ describe('deriveDebt — rate-key tolerance & empty', () => {
     expect(d.issue).toEqual({ reason: 'ambiguous_rate', keys: ['interest_rate', 'interest_rate_at_close'] });
   });
 
+  it('does not flag a matching numeric string alongside a numeric rate', () => {
+    const d = deriveDebt({ loan_amount: 100, interest_rate: '0.05', note_rate_at_close: 0.05 });
+    expect(d.issue).toBeUndefined();
+    expect(field(d, 'annual_debt_service')).toBe(5);
+  });
+
   it('accepts matching rates and rounds IO half cents away from zero', () => {
     const d = deriveDebt({ loan_amount: 101, interest_rate: 0.125, all_in_rate_at_close: 0.125 });
+    expect(d.issue).toBeUndefined();
     expect(field(d, 'annual_debt_service')).toBe(12.63);
     expect(field(d, 'monthly_debt_service')).toBe(1.05);
   });

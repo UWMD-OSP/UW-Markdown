@@ -52,7 +52,7 @@ export function deriveDebt(content: Row): DebtDerivation {
   const interestOnly = months === 0;
   const keys = RATE_KEYS.filter((key) => num(content[key]) != null);
   const rate = keys.length ? num(content[keys[0]!]) : null;
-  if (keys.some((key) => content[key] !== rate)) {
+  if (keys.some((key) => num(content[key]) !== rate)) {
     return { fields, interestOnly, issue: { reason: 'ambiguous_rate', keys } };
   }
 
