@@ -12,7 +12,7 @@
 // `EGI = SUM(signed income lines)` and `NOI = EGI − total opex` both foot to the
 // stored `effective_gross_income` / `net_operating_income`.
 
-import { emitCalcExcelFormula, getSizeIntensive } from '@uwmd/core';
+import { emitCalcExcelFormula, getSizeIntensive, minorUnits } from '@uwmd/core';
 import type { ModuleManifest, ModuleCalcDecl } from '@uwmd/core';
 
 /** An operating-statement income line. */
@@ -187,14 +187,14 @@ export function buildNamedRangeMap(layout: WorkbookLayout): Map<string, string> 
  * the layout's pack against the layout's named-range map. Defining a metric in
  * `@uwmd/core`'s pack automatically surfaces it here.
  */
-export function buildDerivedMetrics(layout: WorkbookLayout): DerivedMetric[] {
+export function buildDerivedMetrics(layout: WorkbookLayout, currency?: string): DerivedMetric[] {
   const namedRanges = buildNamedRangeMap(layout);
   return (layout.pack.calculations ?? []).map((decl: ModuleCalcDecl) => ({
     id: decl.id,
     label: decl.label,
     // ROUND-wrapped at the declaration's effective round_to, so the cell holds
     // the same quantized number `evaluateCalc` reports (§VIII.5).
-    formula: `=${emitCalcExcelFormula(decl, { namedRanges })}`,
+    formula: `=${emitCalcExcelFormula(decl.unit === '$' && currency ? { ...decl, round_to: minorUnits(currency) } : decl, { namedRanges })}`,
     format: excelFormatFor(decl.unit),
   }));
 }

@@ -582,7 +582,7 @@ function buildMixedUseDerivedMetrics(
     out.push({
       id: decl.id,
       label: decl.label,
-      formula: `=${emitCalcExcelFormula(decl, { namedRanges })}`,
+      formula: `=${emitCalcExcelFormula({ ...decl, round_to: r.round_to }, { namedRanges })}`,
       format: excelFormatFor(decl.unit),
     });
   }
@@ -786,7 +786,7 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
   // engine below.
   if (layout.mixedUse) return toMixedUseWorkbook(parsed, layout, options);
 
-  const derivedMetrics = buildDerivedMetrics(layout);
+  const derivedMetrics = buildDerivedMetrics(layout, parsed.frontmatter.currency_code);
   const reader = new SectionReader(parsed, (layout.pack.calculations ?? []) as ModuleCalcDecl[]);
 
   const wb = new ExcelJS.Workbook();

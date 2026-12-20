@@ -15,7 +15,7 @@ import { deriveDCF } from './dcf.js';
 import type { DerivedField } from './derived.js';
 
 const fields = (list: DerivedField[]) => Object.fromEntries(list.map(f => [f.path, f.value]));
-const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\nasset_class: multifamily\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
+const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
 const dictionary = JSON.parse(readFileSync(new URL('../../../spec/metrics/builtin.json', import.meta.url), 'utf8')) as MetricDictionary;
 const metric = (id: string) => dictionary.calculations.find(m => m.id === id && m.asset_classes.includes('multifamily'))!;
 const run = (id: string, sections: Record<string, unknown>) => evaluateCalc(metric(id), { parsed: document(sections), prior_results: {}, locale: 'en-US' });
@@ -127,7 +127,7 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
     expect(deriveSourcesUses(s.sections.sources_uses, document(s.sections)).balanced).toBe(true);
     s.sections.dcf.annual_cash_flows[1]!.net_cash_flow_levered = s.noi;
     expect(run('cash_on_cash', s.sections)).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.totalUses, 6) });
-    expect(run('dscr', s.sections)).toMatchObject({ ok: false, error: { code: 'CALC-DIV-ZERO' } });
+    expect(run('dscr', s.sections)).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
     expect(stated('dscr', document(s.sections), 1, 2).state).toBe('unverifiable');
   });
 
