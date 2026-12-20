@@ -1,0 +1,23 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "failed",
+  "diagnostics": [
+    {
+      "code": "CHK-02",
+      "path": "/frontmatter/financing_scope",
+      "params": {
+        "conflicting_path": "/frontmatter/quick_metrics/dscr"
+      },
+      "action": "review_conflict"
+    },
+    {
+      "code": "CHK-02",
+      "path": "/frontmatter/financing_scope",
+      "params": {
+        "conflicting_path": "/frontmatter/quick_metrics/dscr"
+      },
+      "action": "review_conflict"
+    }
+  ]
+}

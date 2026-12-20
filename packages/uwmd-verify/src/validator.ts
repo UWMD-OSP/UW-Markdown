@@ -3724,7 +3724,7 @@ function computeStageReadiness(
       if (hasStageSection(parsed, section)) continue;
       ready = false;
       if (report && !(section === 'property' && cc14Fired)) issues.push({
-        code: 'DQ-06', severity: 'info', section,
+        code: 'DQ-06', severity: 'info', section, stage,
         message: `DQ-06: ${stage} requires ${section}; section is missing.`,
       });
     }
@@ -3732,7 +3732,7 @@ function computeStageReadiness(
       const [section, field] = paths[0]!.split('.');
       ready = false;
       if (report && !(stage === 'scope' && external)) issues.push({
-        code: 'DQ-04', severity: 'info', ...(paths.length === 1 ? { section, field } : { field: paths.join('|') }),
+        code: 'DQ-04', severity: 'info', stage, ...(paths.length === 1 ? { section, field } : { field: paths.join('|') }),
         message: `DQ-04: ${stage} requires ${paths.join(' or ')}.`,
       });
     };

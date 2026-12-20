@@ -25,7 +25,7 @@
     "gen-metric-dictionary": "node scripts/gen-metric-dictionary.mjs",
     "validate-schemas": "node scripts/validate-schemas.mjs",
     "verify-packages": "node --test scripts/npm-invocation.test.mjs && node scripts/verify-packages.mjs",
-    "verify-python-validation-parity": "node --test scripts/compare-python-validation.test.mjs && node scripts/compare-python-validation.mjs",
+    "verify-python-validation-parity": "node --test scripts/compare-python-validation.test.mjs && node scripts/compare-python-validation.mjs && node scripts/verdict-parity.mjs",
     "verify-lockfile": "node scripts/verify-lockfile.mjs",
     "verify-versions": "node scripts/verify-versions.mjs",
     "verify-indexes": "node --test scripts/adoption-counts.test.mjs scripts/docs-site-sources.test.mjs scripts/spec-refs.test.mjs scripts/agent-guidance.test.mjs scripts/public-identity.test.mjs scripts/public-voice.test.mjs && node scripts/verify-indexes.mjs",

@@ -1,0 +1,15 @@
+{
+  "valid": false,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {
+      "code": "NUM-02",
+      "path": "/frontmatter/quick_metrics/dscr",
+      "params": {
+        "constraint": "decimal_grammar"
+      },
+      "action": "review_inputs"
+    }
+  ]
+}

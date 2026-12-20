@@ -255,6 +255,21 @@ export function verifyStatedMetrics(
   parsed: ParsedUWFile,
   options: VerifyStatedMetricsOptions = {},
 ): StatedMetricsReport {
+  const {ruleSet,asset_class,statements} = statedMetricSubjects(parsed, options);
+  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan, token }) => ({
+    id: metric.id,
+    path,
+    stated,
+    ...(statedDecimals !== undefined ? { stated_decimals: statedDecimals } : {}),
+    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable', token !== undefined && Number(token) === stated ? token : undefined),
+  }));
+  const counts = { verified: 0, failed: 0, unverifiable: 0 };
+  for (const item of evidence) counts[item.state]++;
+  return { rule_set: ruleSet.format_version, asset_class, counts, evidence };
+}
+
+/** Shared statement discovery. Keep structured homes before rendering legacy labels. */
+export function statedMetricSubjects(parsed:ParsedUWFile, options:VerifyStatedMetricsOptions = {}) {
   // RFC 0111: the declared Format version selects the rule set; an unkept
   // version is refused, never checked under another one.
   const ruleSet = ruleSetFor(parsed);
@@ -279,6 +294,7 @@ export function verifyStatedMetrics(
     statedDecimals: number | undefined;
     sectionVariants?: Record<string, string>;
     selectedLoan?: UWBlock;
+    home?: string[];
     token?: string;
   }> = [];
 
@@ -297,6 +313,7 @@ export function verifyStatedMetrics(
         statements.push({
           metric,
           ...(metric.id === 'ltv' && section === 'debt_structure' ? { selectedLoan: block } : {}),
+          home: ['sections', section, ...(variant === undefined ? [] : [variant]), 'content', ...tail],
           path: `${section}${variant ? `[${variant}]` : ''}.${tail.join('.')}`,
           stated,
           token: readBlockTokens(block)?.get(JSON.stringify(tail)),
@@ -312,6 +329,7 @@ export function verifyStatedMetrics(
       if (typeof stated !== 'number') continue;
       statements.push({
         metric,
+        home: ['sections','property', ...(variant === undefined ? [] : [variant]), 'content', ...metric.path.split('.')],
         path: `property${variant ? `[${variant}]` : ''}.${metric.path}`,
         stated,
         token: readBlockTokens(block)?.get(JSON.stringify(metric.path.split('.'))),
@@ -321,16 +339,7 @@ export function verifyStatedMetrics(
     }
   }
 
-  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan, token }) => ({
-    id: metric.id,
-    path,
-    stated,
-    ...(statedDecimals !== undefined ? { stated_decimals: statedDecimals } : {}),
-    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable', token !== undefined && Number(token) === stated ? token : undefined),
-  }));
-  const counts = { verified: 0, failed: 0, unverifiable: 0 };
-  for (const item of evidence) counts[item.state]++;
-  return { rule_set: ruleSet.format_version, asset_class, counts, evidence };
+  return {ruleSet, asset_class, statements};
 }
 
 // ─── Source precision ────────────────────────────────────────────────────────

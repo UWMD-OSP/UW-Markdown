@@ -1,0 +1,7 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "not_present",
+  "diagnostics": [],
+  "absent": "/sections/debt_structure"
+}

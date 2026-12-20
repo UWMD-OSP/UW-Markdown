@@ -1,0 +1,15 @@
+{
+  "valid": null,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {
+      "code": "REQ-05",
+      "path": "/frontmatter/uw_version",
+      "params": {
+        "rule": "uw_version"
+      },
+      "action": "install_rule"
+    }
+  ]
+}

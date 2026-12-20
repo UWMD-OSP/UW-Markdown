@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "failed",
+  "diagnostics": [
+    {
+      "code": "CHK-02",
+      "path": "/frontmatter/distribution_scope",
+      "params": {
+        "conflicting_path": "/sections/ownership/content/partner_allocations"
+      },
+      "action": "review_conflict"
+    }
+  ]
+}

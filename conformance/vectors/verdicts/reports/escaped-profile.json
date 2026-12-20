@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-05",
+      "path": "/sections/dcf/content/a~1b~0c",
+      "params": {
+        "rule": "pro-forma/L1"
+      },
+      "action": "install_rule"
+    }
+  ],
+  "origins": 3
+}

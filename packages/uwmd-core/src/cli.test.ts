@@ -57,9 +57,9 @@ describe('RFC 0070 verify command', () => {
     );
     expect(result.status).toBe(status);
     const data = JSON.parse(result.stdout);
-    expect(data.ok).toBe(status === 0);
+    expect(data).not.toHaveProperty('ok');
     expect(data.replacement_funding_verification.state).toBe(state);
-    expect(data.validation.errors.some((i: { code: string }) => i.code === 'HDG-09')).toBe(false);
+    expect(data.assessment.diagnostics.some((i: { code: string }) => i.code === 'HDG-09')).toBe(false);
   });
   it('integrity-only verification explicitly leaves funding unchecked', async () => {
     const result = await spawnCli(
@@ -215,8 +215,13 @@ describe('RFC0093 actual source validation transport', () => {
       const result = await spawnCli(process.execPath, [cli, command, file, ...(command === 'verify' ? ['--validate'] : []), '--json'], { encoding: 'utf8' });
       expect(result.status).toBe(1);
       const json = JSON.parse(result.stdout);
-      const validation = command === 'verify' ? json.validation : json;
-      expect(validation.errors.filter((i: { code: string; field?: string }) => i.code === 'META-01' && i.field === '_meta')).toHaveLength(1);
+      if (command === 'verify') {
+        expect(json.assessment.diagnostics).toContainEqual(expect.objectContaining({
+          code: 'META-01', severity: 'error', path: '/sections/property/content/_meta',
+        }));
+      } else {
+        expect(json.errors.filter((i: { code: string; field?: string }) => i.code === 'META-01' && i.field === '_meta')).toHaveLength(1);
+      }
       expect(result.stderr).toBe('');
       expect(readFileSync(file, 'utf8')).toBe(source);
     } finally { unlinkSync(file); rmdirSync(dir); }

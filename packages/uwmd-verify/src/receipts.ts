@@ -45,7 +45,7 @@ import {
   type UWSourceRepresentation,
 } from './source-representation.js';
 import type { ParsedUWFile } from './types.js';
-import { validateUWFile } from './validator.js';
+import { assessRecord } from './assessment.js';
 import { VERIFY_PACKAGE_NAME, VERIFY_VERSION } from './version.js';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -551,6 +551,20 @@ export interface ReceiptIssuanceOptions extends ReceiptSubjectOptions {
   inputs_provenance?: readonly UWReceiptInputProvenance[];
 }
 
+// RFC 0136. Policy counts describe validation alone, independently of pack results.
+export function validationCounts(
+  diagnostics: readonly { code: string; severity: string; domain: string }[],
+): UWReceipt['policy']['validation'] {
+  let errors = 0;
+  let warnings = 0;
+  for (const { code, severity, domain } of diagnostics) {
+    if (domain !== 'structural') continue;
+    if (severity === 'error') errors++;
+    if (severity === 'warning' && !code.startsWith('REQ-') && !code.startsWith('NUM-')) warnings++;
+  }
+  return { errors, warnings };
+}
+
 /**
  * Issue an unsigned receipt for a record. Either returns a receipt or throws a
  * typed `ReceiptError` — never a caveated or partial receipt.
@@ -564,7 +578,7 @@ export async function issueReceipt(
   const ruleSet = ruleSetFor(resolved.parsed);
   const pack = resolvePack(resolved.parsed, ruleSet, options.pack);
   const results = computeReceiptResults(pack, resolved.parsed);
-  const validation = validateUWFile(resolved.subject.representation === UWX_REPRESENTATION_ID ? content : resolved.parsed);
+  const assessment = assessRecord(resolved.subject.representation === UWX_REPRESENTATION_ID ? content : resolved.parsed);
 
   return {
     receipt_version: UW_RECEIPT_VERSION,
@@ -586,10 +600,7 @@ export async function issueReceipt(
     policy: {
       policy_set: options.policy_set ?? BUILTIN_POLICY_SET,
       policy_set_version: options.policy_set_version ?? BUILTIN_POLICY_SET_VERSION,
-      validation: {
-        errors: validation.errors.length,
-        warnings: validation.warnings.length,
-      },
+      validation: validationCounts(assessment.diagnostics),
     },
     // Sorted by document_id so re-issuance over an unchanged record reproduces
     // byte-identical bytes regardless of the order the host listed them in —

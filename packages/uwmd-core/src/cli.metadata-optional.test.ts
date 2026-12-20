@@ -18,10 +18,18 @@ describe('RFC0095 actual CLI validation transport', () => {
     try {
       const observed = await runProcess(process.execPath, [cli, command, file, ...(command === 'verify' ? ['--validate'] : []), '--json'], { encoding: 'utf8' });
       expect(observed.status).toBe(1); expect(observed.stderr).toBe('');
-      const dto = JSON.parse(observed.stdout); const result = command === 'verify' ? dto.validation : dto;
-      expect(result.errors.filter((i: {code: string}) => ['META-05', 'META-06'].includes(i.code)).map((i: {code: string, field: string}) => [i.code, i.field])).toEqual([['META-05', '_meta.quality.flags[1]'], ['META-06', '_meta.provenance.market_data_ref']]);
-      expect(result.issues.filter((i: {severity: string}) => i.severity === 'error')).toEqual(result.errors);
-      expect(result.issues.some((i: {code: string, severity: string}) => i.code === 'DQ-06' && i.severity === 'error')).toBe(false);
+      const dto = JSON.parse(observed.stdout);
+      if (command === 'verify') {
+        const errors = dto.assessment.diagnostics.filter((i: { severity: string }) => i.severity === 'error');
+        expect(errors.map((i: { code: string; path: string }) => [i.code, i.path])).toEqual([
+          ['META-06', '/sections/property/content/_meta/provenance/market_data_ref'],
+          ['META-05', '/sections/property/content/_meta/quality/flags/1'],
+        ]);
+      } else {
+        expect(dto.errors.filter((i: {code: string}) => ['META-05', 'META-06'].includes(i.code)).map((i: {code: string, field: string}) => [i.code, i.field])).toEqual([['META-05', '_meta.quality.flags[1]'], ['META-06', '_meta.provenance.market_data_ref']]);
+        expect(dto.issues.filter((i: {severity: string}) => i.severity === 'error')).toEqual(dto.errors);
+        expect(dto.issues.some((i: {code: string, severity: string}) => i.code === 'DQ-06' && i.severity === 'error')).toBe(false);
+      }
       expect(readFileSync(file, 'utf8')).toBe(content);
     } finally { unlinkSync(file); rmdirSync(directory); }
   });

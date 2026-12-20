@@ -308,6 +308,8 @@
             "not_present"
           ]
         },
+        "assessment": { "const": "not_checkable" },
+        "reason": { "const": "no_applicable_formula" },
         "stated": {
           "type": "boolean"
         }

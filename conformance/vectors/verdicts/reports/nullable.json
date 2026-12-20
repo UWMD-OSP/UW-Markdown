@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-03",
+      "path": "/sections/debt_structure/content/annual_debt_service",
+      "params": {
+        "expected_type": "number"
+      },
+      "action": "request_input"
+    }
+  ]
+}

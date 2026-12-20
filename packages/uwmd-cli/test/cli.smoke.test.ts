@@ -1178,19 +1178,19 @@ describe('verify recomputes stated metrics (Protocol §II.2 item 2)', () => {
   const temp = mkdtempSync(resolve(tmpdir(), 'uwmd-metrics-'));
   afterAll(() => rmSync(temp, { recursive: true, force: true }));
 
-  it('verifies all nine stated metrics with the explicit LTV basis', async () => {
+  it('reports verified arithmetic with the explicit LTV basis', async () => {
     const r = await runCli(['verify', VALID]);
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('✓  OK — deal.uwx.md');
-    expect(r.stdout).toContain('Stated metrics: 9 verified, 0 failed, 0 unverifiable');
+    expect(r.stdout).toContain('Arithmetic: verified');
+    expect(r.stdout).toContain('[VERIFIED] /frontmatter/quick_metrics/ltv');
   });
 
   it('fails a document with a stated metric that disagrees with its recomputation', async () => {
     const r = await runCli(['verify', WRONG]);
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain('✗  FAIL — deal.wrong-cap-rate.uwx.md');
-    expect(r.stdout).toContain('Stated metrics: 8 verified, 1 failed, 0 unverifiable');
-    expect(r.stdout).toContain('[FAILED] quick_metrics.cap_rate: stated 0.06, recomputed 0.0542');
+    expect(r.stdout).toContain('Arithmetic: failed');
+    expect(r.stdout).toContain('[FAILED] /frontmatter/quick_metrics/cap_rate');
+    expect(r.stdout).toContain('CHK-01 /frontmatter/quick_metrics/cap_rate review_conflict');
     // --validate selects the same phase.
     expect((await runCli(['verify', WRONG, '--validate'])).status).toBe(1);
   });
@@ -1199,13 +1199,13 @@ describe('verify recomputes stated metrics (Protocol §II.2 item 2)', () => {
     const r = await runCli(['verify', WRONG, '--json']);
     expect(r.status).toBe(1);
     const out = JSON.parse(r.stdout);
-    expect(out.ok).toBe(false);
-    expect(out.stated_metrics.counts).toEqual({ verified: 8, failed: 1, unverifiable: 0 });
-    expect(out.stated_metrics.evidence.filter((e: { state: string }) => e.state === 'failed'))
-      .toEqual([expect.objectContaining({ id: 'cap_rate', path: 'quick_metrics.cap_rate', stated: 0.06, computed: 0.0542 })]);
+    expect(out).not.toHaveProperty('ok');
+    expect(out.assessment).toMatchObject({ valid: true, arithmetic: 'failed' });
+    expect(out.assessment.checks.filter((e: { state: string }) => e.state === 'failed'))
+      .toEqual([expect.objectContaining({ check: 'cap_rate', path: '/frontmatter/quick_metrics/cap_rate', stated: 0.06, computed: 0.0542 })]);
     const valid = JSON.parse((await runCli(['verify', VALID, '--json'])).stdout);
-    expect(valid.ok).toBe(true);
-    expect(valid.stated_metrics.counts).toEqual({ verified: 9, failed: 0, unverifiable: 0 });
+    expect(valid.assessment).toMatchObject({ valid: true, arithmetic: 'verified' });
+    expect(valid.assessment.checks.every((c: { state: string }) => c.state === 'verified')).toBe(true);
   });
 
   it('reports an unverifiable metric without failing, and an unrequested check as not checked', async () => {
@@ -1216,17 +1216,17 @@ describe('verify recomputes stated metrics (Protocol §II.2 item 2)', () => {
 
     const unverifiable = await runCli(['verify', stated]);
     expect(unverifiable.status).toBe(0);
-    expect(unverifiable.stdout).toContain('Stated metrics: 0 verified, 0 failed, 1 unverifiable');
-    expect(unverifiable.stdout).toContain('[UNVERIFIABLE] quick_metrics.cap_rate: missing_or_null_input');
+    expect(unverifiable.stdout).toContain('Arithmetic: unverifiable');
+    expect(unverifiable.stdout).toContain('[UNVERIFIABLE] /frontmatter/quick_metrics/cap_rate');
 
     const none = await runCli(['verify', blank]);
     expect(none.status).toBe(0);
-    expect(none.stdout).toContain("Stated metrics: none stated for asset class 'multifamily'");
+    expect(none.stdout).toContain("Arithmetic: not_present");
 
     const skipped = await runCli(['verify', WRONG, '--integrity']);
     expect(skipped.status).toBe(0);
-    expect(skipped.stdout).toContain('Stated metrics: not checked (validation not requested)');
-    expect(JSON.parse((await runCli(['verify', WRONG, '--integrity', '--json'])).stdout)).not.toHaveProperty('stated_metrics');
+    expect(skipped.stdout).toContain('Assessment: not checked (validation not requested)');
+    expect(JSON.parse((await runCli(['verify', WRONG, '--integrity', '--json'])).stdout)).not.toHaveProperty('assessment');
   });
 
   it('recomputes every builtin example and refuses malformed input hashes', async () => {
@@ -1235,10 +1235,12 @@ describe('verify recomputes stated metrics (Protocol §II.2 item 2)', () => {
       const result = JSON.parse(r.stdout);
       if (filename === 'Parkview-Apts-Glendale-AZ.uwx.md') {
         expect(r.status, filename).toBe(1);
-        expect(result.validation.errors.length).toBeGreaterThan(0);
-        expect(result.validation.errors.every((issue: { code: string }) => issue.code === 'INT-16')).toBe(true);
+        const errors = result.assessment.diagnostics.filter((i: { severity: string }) => i.severity === 'error');
+        expect(result.assessment).toMatchObject({ valid: false, ready: null, checks: [] });
+        expect(errors.length).toBeGreaterThan(0);
+        expect(errors.every((issue: { code: string }) => issue.code === 'INT-16')).toBe(true);
       } else expect(r.status, filename).toBe(0);
-      expect(result.stated_metrics.counts.failed, filename).toBe(0);
+      expect(result.assessment.checks.filter((c: { state: string }) => c.state === 'failed'), filename).toEqual([]);
     }
   });
 });

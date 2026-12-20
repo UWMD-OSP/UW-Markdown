@@ -1,0 +1,17 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-05",
+      "path": "/sections/valuation/content/series/0/value",
+      "params": {
+        "rule": "pro-forma/L1"
+      },
+      "action": "install_rule",
+      "period": "Y2"
+    }
+  ],
+  "origins": 2
+}

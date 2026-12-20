@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "NUM-03",
+      "path": "/frontmatter/quick_metrics/dscr",
+      "params": {
+        "resource": "scale",
+        "limit": 18
+      },
+      "action": "review_inputs"
+    }
+  ]
+}

@@ -820,6 +820,9 @@ export type { UWRuleSet } from './rule-sets.js';
 
 // Stated-metric verification against the metric dictionary (RFC 0083 §2).
 export { resolvePointer } from './pointers.js';
+export { assessRecord } from './assessment.js';
+export type { RecordAssessment, AssessmentOptions, InventoryEntry } from './assessment.js';
+export type { AssessmentCheck, AssessmentRequest } from './claim-checks.js';
 export { lookupDiagnostic } from './diagnostics.js';
 export type { Diagnostic } from './diagnostics.js';
 export { verifyStatedMetrics } from './metric-verification.js';

@@ -1,0 +1,15 @@
+{
+  "valid": false,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {
+      "code": "RESERVED_SELECTION_KEY",
+      "path": "",
+      "params": {
+        "line": 20
+      },
+      "action": "correct_record"
+    }
+  ]
+}

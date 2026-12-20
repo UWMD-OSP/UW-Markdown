@@ -28,11 +28,19 @@ ${JSON.stringify({ _meta: { ...m, quality: { ...m.quality, confidence: 'verified
       expect(checked.status).toBe(1);
       expect(checked.stderr).toBe('');
       const output = JSON.parse(checked.stdout);
-      const result = command === 'verify' ? output.validation : output;
-      const errors = result.errors.filter((i: { code: string }) => i.code === 'META-04');
-      expect(errors.map((i: { field: string }) => i.field)).toEqual(['_meta.quality.confidence', '_meta.lifecycle.revision', '_meta.provenance.timestamp']);
-      expect(errors.every((i: { severity: string }) => i.severity === 'error')).toBe(true);
-      expect(result.issues.filter((i: { severity: string }) => i.severity === 'error')).toEqual(result.errors);
+      if (command === 'verify') {
+        const errors = output.assessment.diagnostics.filter((i: { severity: string }) => i.severity === 'error');
+        expect(errors.map((i: { code: string; path: string }) => [i.code, i.path])).toEqual([
+          ['META-04', '/sections/property/content/_meta/lifecycle/revision'],
+          ['META-04', '/sections/property/content/_meta/provenance/timestamp'],
+          ['META-04', '/sections/property/content/_meta/quality/confidence'],
+        ]);
+      } else {
+        const errors = output.errors.filter((i: { code: string }) => i.code === 'META-04');
+        expect(errors.map((i: { field: string }) => i.field)).toEqual(['_meta.quality.confidence', '_meta.lifecycle.revision', '_meta.provenance.timestamp']);
+        expect(errors.every((i: { severity: string }) => i.severity === 'error')).toBe(true);
+        expect(output.issues.filter((i: { severity: string }) => i.severity === 'error')).toEqual(output.errors);
+      }
       expect(readFileSync(file, 'utf8')).toBe(content);
     } finally { unlinkSync(file); rmdirSync(directory); }
   });

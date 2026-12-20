@@ -1,0 +1,777 @@
+[
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-size-summary",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": { "fixture": "conformance/vectors/verdicts/inputs/size-summary.uwx.md" },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/size-summary.json"
+    },
+    "derivation": "Repeating the raw unit count does not assert a calculation."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-empty-currency",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/empty-currency.uwx.md",
+      "options": {
+        "intake": [
+          {
+            "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+            "unit": "EUR/year"
+          },
+          {
+            "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+            "unit": "USD/year"
+          },
+          {
+            "path": "/frontmatter/quick_metrics/loan_amount",
+            "unit": "EUR"
+          },
+          {
+            "path": "/frontmatter/quick_metrics/loan_amount",
+            "unit": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "CUR-01",
+        "UNIT-01",
+        "UNIT-01"
+      ],
+      "report": "conformance/vectors/verdicts/reports/empty-currency.json"
+    },
+    "derivation": "Empty currency is malformed (III.1b) and supplies no unit. Duplicate declarations conflict on both paths."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-escaped-profile",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/escaped-profile.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "report": "conformance/vectors/verdicts/reports/escaped-profile.json"
+    },
+    "derivation": "One escaped target has two declarations and its native origin."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-bound-period",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/bound-period.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "report": "conformance/vectors/verdicts/reports/bound-period.json"
+    },
+    "derivation": "Bound valuation row inherits its period outside DCF."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-bad-loan",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/bad-loan.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "NUM-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/bad-loan.json"
+    },
+    "derivation": "Text is not a decimal."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-bad-ratio",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/bad-ratio.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "NUM-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/bad-ratio.json"
+    },
+    "derivation": "Text is not a decimal."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-screen",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/screen.uwx.md"
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/screen.json"
+    },
+    "derivation": "Stated units and identity suffice."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-term",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/term.uwx.md",
+      "options": {
+        "stage": "term_sheet"
+      }
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [
+        "DQ-06",
+        "DQ-06",
+        "DQ-06"
+      ],
+      "report": "conformance/vectors/verdicts/reports/term.json"
+    },
+    "derivation": "Three sections first become required at term sheet."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-comparison",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/comparison.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "dscr"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/comparison.json"
+    },
+    "derivation": "No stated ratio for comparison."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-multi-period",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/multi-period.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "dscr",
+            "period": "Y2"
+          },
+          {
+            "check": "dscr",
+            "period": "Y1"
+          },
+          {
+            "check": "dscr",
+            "period": "Y1"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02",
+        "REQ-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/multi-period.json"
+    },
+    "derivation": "Identical requests collapse within, never across, periods."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-exclude",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/exclude.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "coverage"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_applicable",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/exclude.json"
+    },
+    "derivation": "Zero placeholder is not funded debt."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-single",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/single.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "waterfall"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_applicable",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/single.json"
+    },
+    "derivation": "No partner allocations."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-scope-conflict",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/scope-conflict.uwx.md"
+    },
+    "expected": {
+      "state": "failed",
+      "codes": [
+        "CHK-02",
+        "CHK-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/scope-conflict.json"
+    },
+    "derivation": "A stated ratio contradicts the exclusion on both scope and claim."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-missing",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/missing.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02",
+        "REQ-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/missing.json"
+    },
+    "derivation": "Both operands missing."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-compute",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/compute.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "dscr",
+            "mode": "compute"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/compute.json"
+    },
+    "derivation": "135 / 100 is 1.35 but no statement was made."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-match",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/match.uwx.md"
+    },
+    "expected": {
+      "state": "verified",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/match.json"
+    },
+    "derivation": "135 / 100 matches 1.35."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-mixed",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/mixed.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "x_unknown"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "failed",
+      "codes": [
+        "CHK-01",
+        "REQ-05"
+      ],
+      "report": "conformance/vectors/verdicts/reports/mixed.json"
+    },
+    "derivation": "135 / 100 differs from 1.40. An explicitly requested private check is unsupported."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-zero",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/zero.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-01"
+      ],
+      "report": "conformance/vectors/verdicts/reports/zero.json"
+    },
+    "derivation": "Zero divisor is undefined."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-nullable",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/nullable.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-03"
+      ],
+      "report": "conformance/vectors/verdicts/reports/nullable.json"
+    },
+    "derivation": "Null is not zero."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-limit-before-input",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/limit-before-input.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "report": "conformance/vectors/verdicts/reports/limit-before-input.json"
+    },
+    "derivation": "Scale 19 exceeds 18 before operand requests."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-intake",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/intake.uwx.md",
+      "options": {
+        "intake": [
+          {
+            "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+            "unit": "USD/month"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "UNIT-01"
+      ],
+      "report": "conformance/vectors/verdicts/reports/intake.json"
+    },
+    "derivation": "The supplied unit disagrees with the declared currency or annual period."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-euro-mismatch",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/euro-mismatch.uwx.md",
+      "options": {
+        "intake": [
+          {
+            "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+            "unit": "USD/year"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "UNIT-01"
+      ],
+      "report": "conformance/vectors/verdicts/reports/euro-mismatch.json"
+    },
+    "derivation": "The supplied unit disagrees with the declared currency or annual period."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-euro",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/euro.uwx.md",
+      "options": {
+        "intake": [
+          {
+            "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+            "unit": "EUR/year"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/euro.json"
+    },
+    "derivation": "Declared EUR and annual rent agree."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-no-id",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/no-id.uwx.md"
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/no-id.json"
+    },
+    "derivation": "Validator admits an omitted deal ID."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-nondeal",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/nondeal.uwx.md"
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/nondeal.json"
+    },
+    "derivation": "Source note has no deal identity obligation."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-unknown-version",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/unknown-version.uwx.md"
+    },
+    "expected": {
+      "state": "unsupported",
+      "codes": [
+        "REQ-05"
+      ],
+      "report": "conformance/vectors/verdicts/reports/unknown-version.json"
+    },
+    "derivation": "No rules for version 9."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-invalid-scope",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/invalid-scope.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "INVALID_FRONTMATTER_SCOPE"
+      ],
+      "report": "conformance/vectors/verdicts/reports/invalid-scope.json"
+    },
+    "derivation": "Unknown financing predicate."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-summaries",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/summaries.uwx.md"
+    },
+    "expected": {
+      "state": "verified",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/summaries.json"
+    },
+    "derivation": "135 / 100 verifies. Non-formula summaries have no arithmetic verdict."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-unsupported-extension",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/unsupported-extension.uwx.md"
+    },
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "report": "conformance/vectors/verdicts/reports/unsupported-extension.json"
+    },
+    "derivation": "A verified DSCR cannot certify an unsupported covenant."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-one-of",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/one-of.uwx.md"
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [
+        "CC-13",
+        "DQ-04"
+      ],
+      "report": "conformance/vectors/verdicts/reports/one-of.json"
+    },
+    "derivation": "Missing units and both price homes."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-superseded",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/superseded.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "coverage"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_applicable",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/superseded.json"
+    },
+    "derivation": "Prior loan is not current evidence."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-preferred",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/preferred.uwx.md",
+      "options": {
+        "requests": [
+          {
+            "check": "coverage"
+          },
+          {
+            "check": "waterfall"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "state": "not_applicable",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/preferred.json"
+    },
+    "derivation": "Preferred capital is neither debt nor a partner split."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-closing-equity",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/closing-equity.uwx.md",
+      "options": {
+        "stage": "closing"
+      }
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/closing-equity.json"
+    },
+    "derivation": "All closing increments are present except exempt debt."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-loan-intensity",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/loan-intensity.uwx.md"
+    },
+    "expected": {
+      "state": "failed",
+      "codes": [
+        "CHK-02",
+        "CHK-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/loan-intensity.json"
+    },
+    "derivation": "Even zero is a stated loan ratio."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-partners",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/partners.uwx.md"
+    },
+    "expected": {
+      "state": "failed",
+      "codes": [
+        "CHK-02"
+      ],
+      "report": "conformance/vectors/verdicts/reports/partners.json"
+    },
+    "derivation": "Partner allocation contradicts single ownership."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-unknown-diagnostic",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/unknown-diagnostic.uwx.md",
+      "received": {
+        "code": "FUTURE-99",
+        "capability": "external",
+        "path": "/frontmatter",
+        "params": {
+          "future": "opaque"
+        },
+        "message": "retain me",
+        "action": "do_not_execute",
+        "severity": "info",
+        "domain": "structural",
+        "reason": "future"
+      }
+    },
+    "expected": {
+      "state": "not_present",
+      "codes": [],
+      "report": "conformance/vectors/verdicts/reports/unknown-diagnostic.json"
+    },
+    "derivation": "Preserve unrecognized wire evidence without an automated disposition."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-reserved-annotation",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/reserved-annotation.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "RESERVED_SELECTION_KEY"
+      ],
+      "report": "conformance/vectors/verdicts/reports/reserved-annotation.json"
+    },
+    "derivation": "Envelope block members cannot name variants."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-reserved-content",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/reserved-content.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "RESERVED_SELECTION_KEY"
+      ],
+      "report": "conformance/vectors/verdicts/reports/reserved-content.json"
+    },
+    "derivation": "Envelope block members cannot name variants."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "verdict-reserved-prose",
+    "model": "decimal-core-1",
+    "operation": "assess_record",
+    "inputs": {
+      "fixture": "conformance/vectors/verdicts/inputs/reserved-prose.uwx.md"
+    },
+    "expected": {
+      "state": "invalid",
+      "codes": [
+        "RESERVED_SELECTION_KEY"
+      ],
+      "report": "conformance/vectors/verdicts/reports/reserved-prose.json"
+    },
+    "derivation": "Envelope block members cannot name variants."
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-02",
+      "path": "/sections/debt_structure",
+      "params": {
+        "expected_type": "object"
+      },
+      "action": "request_input"
+    },
+    {
+      "code": "REQ-02",
+      "path": "/sections/noi_model",
+      "params": {
+        "expected_type": "object"
+      },
+      "action": "request_input"
+    }
+  ]
+}

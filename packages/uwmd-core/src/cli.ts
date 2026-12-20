@@ -11,6 +11,8 @@ import {
   verifyWaterfallDocument,
   type SectionVerificationOptions,
   verifyReplacementFundingBindings,
+  assessRecord,
+  type RecordAssessment,
   verifyStatedMetrics,
   parseUWFile,
   isSupportedLocale,
@@ -199,6 +201,47 @@ async function cmdParse(file: string, flags: Record<string, string | boolean>): 
     ? parseUWFile(content, { strict: true }) : loaded.parsed;
   const output = projectUWParse(parsed);
   console.log(JSON.stringify(output, null, flags['compact'] ? 0 : 2));
+}
+
+function printAssessment(report: RecordAssessment): void {
+  console.log(`Structural validation: ${report.valid === null ? 'unknown' : report.valid ? 'valid' : 'invalid'}`);
+  console.log(`Readiness: ${report.ready === null ? 'not assessed' : report.ready ? 'ready' : 'incomplete'}${report.stage ? ` (${report.stage})` : ''}`);
+  console.log(`Arithmetic: ${report.arithmetic ?? 'not assessed'}`);
+  for (const diagnostic of report.diagnostics) {
+    console.log(`  [${diagnostic.severity.toUpperCase()}] ${diagnostic.path} ${diagnostic.code} ${diagnostic.message ?? diagnostic.action}`);
+  }
+  for (const flag of report.flags) console.log(`  [${flag.band.toUpperCase()} BAND] ${flag.path} ${flag.code}: ${flag.message}`);
+  for (const check of report.checks) {
+    const period = check.period === undefined ? '' : ` (${check.period})`;
+    const computed = check.computed === undefined ? '' : ` computed ${check.computed}`;
+    console.log(`  [${check.state.toUpperCase()}] ${check.path} ${check.check}${period}${computed}`);
+    for (const diagnostic of check.diagnostics) {
+      console.log(`    ${diagnostic.code} ${diagnostic.path} ${diagnostic.action} ${JSON.stringify(diagnostic.params)}`);
+    }
+  }
+}
+
+function assessmentRows(path: string | boolean | undefined, name: 'requests' | 'intake') {
+  if (path === undefined) return undefined;
+  const pointer = /^(?:\/(?:[^~/]|~[01])*)+$/;
+  if (typeof path === 'string') {
+    const text = readFile(path);
+    try {
+      const rows = JSON.parse(text);
+      if (Array.isArray(rows) && rows.every(row => {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
+        if ('path' in row && (typeof row.path !== 'string' || (!(name === 'requests' && row.path === '') && !pointer.test(row.path)))) return false;
+        if (name === 'intake') return 'path' in row && typeof row.unit === 'string' && row.unit.length > 0
+          && Object.keys(row).length === 2;
+        return typeof row.check === 'string' && row.check.length > 0
+          && Object.keys(row).every(key => ['check', 'path', 'mode', 'period'].includes(key))
+          && (!('mode' in row) || row.mode === 'compute' || row.mode === 'compare')
+          && (!('period' in row) || (typeof row.period === 'string' && row.period.length > 0));
+      })) return rows;
+    } catch { /* Report one usage error without echoing input. */ }
+  }
+  console.error(`--${name} requires a JSON file containing a valid array of ${name} entries.`);
+  process.exit(1);
 }
 
 async function cmdValidate(file: string, flags: Record<string, string | boolean>): Promise<void> {
@@ -435,19 +478,21 @@ async function cmdVerify(file: string, flags: Record<string, string | boolean>):
       delete sections['replacement_funding_verification'];
     }
     if (configError === undefined) {
-      const v = validateUWFile(loaded.parsed.raw || loaded.parsed, institution?.thresholds, partSources === undefined ? undefined : { parts: partSources.map(part => part.source) }, institution);
-      sections['validation'] = v;
+      // The standard assessment has no institution policy or physical part sources.
+      if (institution || partSources) {
+        const validation = validateUWFile(loaded.parsed.raw || loaded.parsed, institution?.thresholds,
+          partSources ? { parts: partSources.map(part => part.source) } : undefined, institution);
+        sections['validation'] = validation;
+        if (validation.errors.length) hadError = true;
+      }
       const funding = await verifyReplacementFundingBindings(parsed);
       sections['replacement_funding_verification'] = funding;
-      if (v.errors.length > 0 || (funding.state !== 'verified'
-        && !(funding.state === 'not_checked' && funding.reason === 'not_applicable'))) hadError = true;
-      // Protocol §II.2 item 2: a stated metric that disagrees with its
-      // recomputation is a verification failure. One whose inputs are absent is
-      // `unverifiable`, which is reported but is not a failure. Through 4.2.0 this
-      // check never ran here, so a wrong stated cap rate printed `OK`.
-      const metrics = verifyStatedMetrics(parsed);
-      sections['stated_metrics'] = metrics;
-      if (metrics.counts.failed > 0) hadError = true;
+      if (funding.state !== 'verified'
+        && !(funding.state === 'not_checked' && funding.reason === 'not_applicable')) hadError = true;
+      // Keep the institution and composed-source checks independent of claim verdicts.
+      const assessment = assessRecord(partSources === undefined ? loaded.parsed.raw || parsed : parsed);
+      sections['assessment'] = assessment;
+      if (assessment.valid !== true || assessment.arithmetic === 'failed') hadError = true;
     }
   }
   let chain: IntegrityResult | undefined;
@@ -489,34 +534,20 @@ async function cmdVerify(file: string, flags: Record<string, string | boolean>):
   }
 
   if (flags['json']) {
-    console.log(JSON.stringify({ ok: !hadError, ...sections }, null, 2));
+    console.log(JSON.stringify('assessment' in sections ? sections : { ok: !hadError, ...sections }, null, 2));
   } else {
-    console.log(`\n${hadError ? '✗' : '✓'}  ${hadError ? 'FAIL' : 'OK'} — ${basename(file)}\n`);
+    const assessment = sections['assessment'] as RecordAssessment | undefined;
+    console.log(`\nVerification — ${basename(file)}\n`);
     if (configError) institutionFailure(configError, false);
-    if ('validation' in sections && configError === undefined) {
-      const v = sections['validation'] as ReturnType<typeof validateUWFile>;
-      console.log(`Rule set: Format ${v.rule_set} (the record's declared uw_version, Protocol §XII.5)`);
-      console.log(`Structural validation: ${v.overall_status} (${v.issues.length} issue${v.issues.length === 1 ? '' : 's'})`);
-      for (const issue of v.issues) {
-        const tag = issue.severity === 'error' ? '[ERROR]' : issue.severity === 'warning' ? '[WARN] ' : '[INFO] ';
-        const loc = issue.section ? ` [${issue.section}${issue.field ? `.${issue.field}` : ''}]` : '';
-        console.log(`  ${tag}${loc} ${issue.code ? `${issue.code}: ` : ''}${issue.message}`);
+    else if (assessment) {
+      printAssessment(assessment);
+      const validation = sections['validation'] as ReturnType<typeof validateUWFile> | undefined;
+      if (validation) {
+        console.log(`Source and institution validation: ${validation.overall_status}`);
+        for (const issue of validation.issues) console.log(`  [${issue.severity.toUpperCase()}] ${issue.code}: ${issue.message}`);
+        printDealFlags(validation.deal_flags);
       }
-      printDealFlags(v.deal_flags);
-    }
-    const metrics = sections['stated_metrics'] as ReturnType<typeof verifyStatedMetrics> | undefined;
-    if (!metrics) {
-      if (!configError) console.log('Stated metrics: not checked (validation not requested)');
-    } else if (metrics.evidence.length === 0) {
-      console.log(`Stated metrics: none stated for asset class '${metrics.asset_class}'`);
-    } else {
-      const { verified, failed, unverifiable } = metrics.counts;
-      console.log(`Stated metrics: ${verified} verified, ${failed} failed, ${unverifiable} unverifiable`);
-      for (const item of metrics.evidence) {
-        if (item.state === 'failed') console.log(`  [FAILED] ${item.path}: stated ${item.stated}, recomputed ${item.computed}`);
-        else if (item.state === 'unverifiable') console.log(`  [UNVERIFIABLE] ${item.path}: ${item.reason ?? 'not checkable'}`);
-      }
-    }
+    } else console.log('Assessment: not checked (validation not requested)');
     const funding = sections['replacement_funding_verification'] as Awaited<ReturnType<typeof verifyReplacementFundingBindings>> | undefined;
     if (funding) {
       console.log(`Replacement funding verification: ${funding.state}${'reason' in funding ? ` / ${funding.reason}` : ''}`);
@@ -548,7 +579,7 @@ async function cmdVerify(file: string, flags: Record<string, string | boolean>):
     }
     console.log('');
   }
-  process.exit(hadError ? 1 : 0);
+  process.exitCode = hadError ? 1 : 0;
 }
 
 async function cmdDiff(fileA: string, fileB: string): Promise<void> {
@@ -1438,6 +1469,26 @@ switch (command) {
     await cmdParse(positional[0], flags);
     break;
 
+  case 'assess': {
+    const stage = flags['stage'];
+    if (positional.length !== 1 || (stage !== undefined && (typeof stage !== 'string' || !Object.hasOwn(STAGE_REQUIREMENTS, stage)))) {
+      console.error('Usage: uwmd assess <file> [--stage <stage>] [--requests <file.json>] [--intake <file.json>] [--json]');
+      process.exit(1);
+    }
+    const file = positional[0]!;
+    const source = CORE_CODEC_REGISTRY.findByFileName(file) || file.toLowerCase().endsWith('.uw.md')
+      ? (await loadSource(file)).parsed : readFile(file);
+    const report = assessRecord(source, {
+      stage: stage as DealStage | undefined,
+      requests: assessmentRows(flags['requests'], 'requests'),
+      intake: assessmentRows(flags['intake'], 'intake'),
+    });
+    if (flags['json']) console.log(JSON.stringify(report, null, 2));
+    else printAssessment(report);
+    process.exitCode = report.valid !== true || report.arithmetic === 'failed' ? 1 : 0;
+    break;
+  }
+
   case 'validate':
     if (!positional[0]) { console.error('Usage: uwmd validate <file> [--institution <config.json>] [--json]'); process.exit(1); }
     await cmdValidate(positional[0], flags);
@@ -2066,6 +2117,7 @@ uwmd — UW Markdown underwriting file toolkit
 
 Commands:
   parse    <file>              Parse file and output JSON
+  assess   <file>              Report validity, readiness, inventory and claim verdicts
   validate <file>              Run all validation checks
   verify   <file>              Validate + recompute stated metrics + verify integrity (hashes)
                                + provenance (actor/policy); a failed stated metric exits 1
@@ -2142,7 +2194,9 @@ Options (each command accepts only the flags listed for it; an unknown flag exit
   --state <s>        State code (init)
   --zip <z>          ZIP or postal code (init)
   --asset-class <ac> Asset class (init)
-  --stage <s>        Deal stage (init)
+  --stage <s>        Deal stage (init, assess)
+  --requests <file>  JSON array of requested checks (assess)
+  --intake <file>    JSON array of path and unit declarations (assess)
   --scenario <s>     A standard business plan or reverse-DNS extension (init)
   --asset-subtype <s> Descriptive subtype; build_to_rent on multifamily (init)
   --tier <t>         screener | analyst (init)

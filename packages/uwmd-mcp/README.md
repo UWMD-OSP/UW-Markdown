@@ -11,14 +11,20 @@ reads the results; it does no financial math.
 
 ## Tools
 
-All three are read-only (`readOnlyHint`, no network, no files). Each takes the
+All four are read-only (`readOnlyHint`, no network, no files). Each takes the
 record's text, not a path.
 
 | Tool | Input | Returns |
 |---|---|---|
-| `uwmd_validate` | `source`: the full `.uwx.md` text | `overall_status`, error and warning counts, `stage_readiness`, every issue (`code`, `severity`, `section`, `field`, `message`), and `deal_flags`: the Format §5.2 bands the deal crosses (`code`, `band`, `section`, `field`, `message`), reported apart from issues (RFC 0109) |
-| `uwmd_verify` | `source` | `ok`, the validation summary, stated-metric counts with each `failed` statement (stated vs recomputed) and each `unverifiable` one (reason), hash-chain integrity, provenance, and replacement-funding verification |
-| `uwmd_explain_code` | `code`, for example `CC-03` | the code's severity, title, description, remediation and spec reference |
+| `uwmd_assess` | `source` and optional `stage`, `requests`, `intake` | The record assessment with independent validity, stage readiness, inventory, arithmetic, checks, diagnostics, flags and skipped checks |
+| `uwmd_validate` | `source` | The assessment after successful parsing |
+| `uwmd_verify` | `source` | `assessment`, hash-chain integrity, provenance and replacement-funding verification |
+| `uwmd_explain_code` | case-exact `code` and optional `capability` | Registry reason, action, severity, parameter schema and available remediation |
+
+Each request names a `check` and can supply a `path`, `period` and `mode` (`compare` or `compute`).
+Each intake entry supplies a `path` and `unit`. Paths are JSON Pointers into the Envelope.
+An unsupported rule set gives `valid: null` on `uwmd_assess`. Both validation and verification
+refuse unsupported versions before processing the record.
 
 Results follow the [UW MCP binding](../../spec/bindings/UW_MCP_BINDING_v1.md)'s
 result rule (§3): structured content plus the same value as one JSON text block.
@@ -48,11 +54,9 @@ The root `npm run build` also builds dependencies in order when the whole toolki
 is needed. The server's stdout is the MCP protocol stream, not an interactive
 prompt; use an MCP client over stdio.
 
-For `uwmd_verify`, `ok: true` means no reported failure in its performed checks.
-It can coexist with an `unverifiable` stated metric whose input is missing.
-Inspect the counts, reasons and the particular assertion you need; an omitted
-or unavailable assertion is not verified. Signatures still need a separate
-verification route with keys, as described above.
+Inspect the particular check you need. A ready screening record can still have
+unverifiable claims. Use diagnostic codes, paths and actions even if messages
+are absent.
 
 The server speaks MCP over stdio. A client configuration, after launch:
 
