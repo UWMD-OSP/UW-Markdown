@@ -24,6 +24,17 @@ class ReceiptTests(unittest.TestCase):
     def fixture(self,name='14-dictionary-packless-clean'):
         root=ROOT/'conformance/receipts/verify'/name
         return json.loads((root/'receipt.json').read_text(encoding='utf8')),(root/'deal.uwx.md').read_bytes()
+    def test_subject_identity_before_digest(self):
+        cases = ROOT / 'conformance/vectors/patch/receipt-subjects.json'
+        for probe in json.loads(cases.read_text(encoding='utf-8')):
+            with self.subTest(probe=probe):
+                receipt, raw = self.fixture('01-clean')
+                receipt['subject'].update(probe['subject'])
+                if probe.get('duplicate'):
+                    raw = raw.replace(b'uw_version:', b'uw_version: "3.0"\nuw_version:', 1)
+                report = verify_receipt(receipt, raw)
+                self.assertEqual((report['verdict'], report['issues'][0]['code']), ('unverifiable', probe['code']))
+
     def test_dictionary_decimal_round_trip(self):
         from uwmd_envelope import source_digest
         from uwmd_reader import parse

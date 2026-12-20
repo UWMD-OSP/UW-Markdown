@@ -1,3 +1,4 @@
+import { encodeRecord } from './record-wire.js';
 import { parseUWJson } from './uwjson.js';
 import { parseUWFile } from './parser.js';
 import { parseUWLite } from './lite.js';
@@ -70,7 +71,7 @@ describe('RFC 0136 record admission', () => {
     doc.sections.x_probe = { [name]: peer };
     check(doc, false);
     const escapedName = `\\u00${name.charCodeAt(0).toString(16)}${name.slice(1)}`;
-    const escaped = JSON.stringify(doc).replace(`"x_probe":{"${name}":`, `"x_probe":{"${escapedName}":`);
+    const escaped = JSON.stringify(encodeRecord(doc)).replace(`"x_probe":{"${name}":`, `"x_probe":{"${escapedName}":`);
     expect(escaped).toContain(escapedName);
     expect(() => parseUWJson(escaped)).toThrow(/ENVELOPE_INVALID_SCHEMA/);
     delete doc.sections.x_probe;

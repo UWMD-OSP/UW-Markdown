@@ -1,6 +1,8 @@
 """Independent Format 4.28 structure and Protocol VIII.11 custody verification."""
 import copy
 import math
+from uwmd_exact import decimal
+from uwmd_calc_errors import CalcError
 
 from uwmd_envelope import EnvelopeError, source_digest
 from uwmd_jcs import CanonicalizationError
@@ -152,7 +154,7 @@ def _verify_reserve_blocks(document, blocks):
     Caller supplies its already-snapshotted original document. Never construct
     or hash a filtered document to select reserve variants.
     """
-    result = dict(state="not_checked", reason="not_applicable", source_digest=None, evidence=[], issues=[])
+    result: dict = dict(state="not_checked", reason="not_applicable", source_digest=None, evidence=[], issues=[])
     if not blocks:
         return result
     for block in blocks:
@@ -165,10 +167,11 @@ def _verify_reserve_blocks(document, blocks):
         result["source_digest"] = source_digest(document)
     except (EnvelopeError, CanonicalizationError, UnicodeError, ValueError, TypeError, OverflowError):
         result.update(state="unverifiable", reason="digest_unavailable")
-        return result
     overflow = False
     for block in blocks:
         variant = dict(block.attributes).get("variant")
+        tokens = {(id(t.owner), t.pointer.rsplit('/', 1)[-1]): t.lexeme
+                  for t in block.parsed.numbers if t.owner is not None} if result['source_digest'] is None else {}
         for ai, account in enumerate(block.parsed.value["accounts"]):
             previous = None
             for pi, period in enumerate(account["periods"]):
@@ -176,30 +179,59 @@ def _verify_reserve_blocks(document, blocks):
                 context = dict(variant=variant, account_id=account["account_id"], period_id=period["period_id"], source=period["source"])
                 def finding(code, suffix, message):
                     result["issues"].append(dict(code=code, severity="error", section="reserve_accounts", field=field + suffix, message=message, context=context))
-                ending = float(period["opening_balance"])
-                finite = True
-                for movement in period["movements"]:
-                    amount = float(movement["amount"])
-                    ending = ending + amount if movement["kind"] == "contribution" else ending - amount
-                    if not math.isfinite(ending):
-                        finite = False
-                        break
-                if not finite:
-                    overflow = True
-                    finding("RSV-08", ".ending_balance", "nonfinite balance arithmetic")
-                else:
-                    computed, stated = quantize(ending, 2), quantize(period["ending_balance"], 2)
-                    if not math.isfinite(computed) or not math.isfinite(stated):
+                def limited(owner, key, suffix):
+                    if result['source_digest'] is not None:
+                        return False
+                    value = owner[key]
+                    token = tokens.get((id(owner), key))
+                    # A host mutation can prove a refusal, not a source identity.
+                    if token is None or float(token) != value:
+                        token = str(value)
+                    try:
+                        decimal(token)
+                    except CalcError as error:
+                        if error.code == 'NUM-03':
+                            finding('NUM-03', suffix, 'Outside decimal-core-1 limits: ' + token)
+                            return True
+                    return False
+                opening_blocked = limited(period, 'opening_balance', '.opening_balance')
+                ending_blocked = limited(period, 'ending_balance', '.ending_balance')
+                blocked = opening_blocked or ending_blocked
+                for mi, movement in enumerate(period['movements']):
+                    if limited(movement, 'amount', f'.movements[{mi}].amount'):
+                        blocked = True
+                prior = previous
+                previous = None if ending_blocked else period
+                if not blocked:
+                    ending = float(period["opening_balance"])
+                    finite = True
+                    for movement in period["movements"]:
+                        amount = float(movement["amount"])
+                        ending = ending + amount if movement["kind"] == "contribution" else ending - amount
+                        if not math.isfinite(ending):
+                            finite = False
+                            break
+                    if not finite:
                         overflow = True
-                        finding("RSV-08", ".ending_balance", "nonfinite balance quantization")
+                        finding("RSV-08", ".ending_balance", "nonfinite balance arithmetic")
                     else:
-                        result["evidence"].append(dict(variant=variant, account_id=account["account_id"], period_id=period["period_id"], field=field + ".ending_balance", currency_code=account["currency_code"], source=period["source"], opening_balance=period["opening_balance"], stated_ending_balance=period["ending_balance"], computed_ending_balance=ending, movements=period["movements"]))
-                        if computed != stated:
-                            finding("RSV-06", ".ending_balance", "stated ending balance disagrees")
-                if "previous_period_id" in period and previous is not None:
-                    if quantize(period["opening_balance"], 2) != quantize(previous["ending_balance"], 2):
+                        computed, stated = quantize(ending, 2), quantize(period["ending_balance"], 2)
+                        if not math.isfinite(computed) or not math.isfinite(stated):
+                            overflow = True
+                            finding("RSV-08", ".ending_balance", "nonfinite balance quantization")
+                        else:
+                            result["evidence"].append(dict(variant=variant, account_id=account["account_id"], period_id=period["period_id"], field=field + ".ending_balance", currency_code=account["currency_code"], source=period["source"], opening_balance=period["opening_balance"], stated_ending_balance=period["ending_balance"], computed_ending_balance=ending, movements=period["movements"]))
+                            if computed != stated:
+                                finding("RSV-06", ".ending_balance", "stated ending balance disagrees")
+                if not opening_blocked and "previous_period_id" in period and prior is not None:
+                    if quantize(period["opening_balance"], 2) != quantize(prior["ending_balance"], 2):
                         finding("RSV-07", ".opening_balance", "explicitly claimed continuity disagrees")
-                previous = period
+    if result['source_digest'] is None:
+        if any(i['code'] == 'NUM-03' for i in result['issues']):
+            result['reason'] = 'numeric_limit'
+        else:
+            result.update(issues=[], evidence=[])
+        return result
     result["state"] = "unverifiable" if overflow else ("failed" if result["issues"] else "verified")
     if overflow:
         result["reason"] = "nonfinite_arithmetic"

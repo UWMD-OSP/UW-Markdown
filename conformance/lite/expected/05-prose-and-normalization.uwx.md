@@ -31,7 +31,7 @@ created_by: conformance
     },
     "section": "valuation"
   },
-  "going_in_cap_rate": 0.055,
+  "going_in_cap_rate": 0.0550,
   "purchase_price": 9400000
 }
 ```

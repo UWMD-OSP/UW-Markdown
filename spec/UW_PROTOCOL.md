@@ -665,7 +665,7 @@ exact null or strings, null-first then UTF-16 ordered, without aliases for
 null, empty string or `default`. Each portable block has `meta` iff `_meta`
 was authored (including null), and `content` excluding only `_meta` and
 `_notes`, retaining `_role`, `_overrides` and ordinary `content`. Annotation
-and prose echoes are not required. See [Envelope2.0](UW_ENVELOPE.md).
+and prose echoes are not required. See [Envelope3.0](UW_ENVELOPE.md).
 
 `_meta` carries **only the keys the document carried**. A parser that
 fills every optional field with a default MUST NOT project the filled
@@ -1963,7 +1963,7 @@ spellings and dates normalized by a permissive date parser MUST refuse.
 
 The subject has exactly these members: `representation: "uwx-markdown"`,
 `representation_version: "1.0"`, `canonicalization: "uw-envelope-semantic"`,
-`canonicalization_version: "2.0"`, and `digest: "sha256:<64 lowercase hex>"`.
+`canonicalization_version: "3.0"`, and `digest: "sha256:<64 lowercase hex>"`.
 Only structured Format 3.0 Markdown is supported by this first capability.
 
 The exact signing input is RFC 8785 canonical JSON of the artifact with only
@@ -2002,9 +2002,9 @@ also declare explicit variants (Format §2.8). Repeated `x_*` ids and superseded
 extension blocks MUST refuse under V.13's retained authentication admission
 guard, although the ordinary complete model can represent them (RFC0089). Unknown ordinary sections are retained, not filtered.
 
-The envelope semantic object has `envelope_version: "2.0"`,
+The envelope semantic object has `envelope_version: "3.0"`,
 `format_version: "3.0"`, the parsed `frontmatter`, `sections`, `pipeline_log`,
-`custom_calculations`, `custom_scenarios`, `extensions` and `superseded`.
+`custom_calculations`, `custom_scenarios`, `extensions` and `superseded`. Before JCS, project all numeric leaves to exact strings and include the required `decimal_paths` index per Envelope 3.0.
 Each projected block contains its parsed `annotation`, complete JSON `content`
 (including `_meta`), and `prose` only when that block's immediately preceding,
 trimmed Markdown is nonempty. JSON key order and CRLF versus LF do not change
@@ -2027,7 +2027,7 @@ envelope semantic digest as its authenticated source.
 Remove only top-level `generated_at`, `generator` and `semantic_digest` from
 the envelope. Canonicalize the remainder by RFC 8785, encode as UTF-8 and compute
 SHA-256, rendered as `sha256:` plus lowercase hex. These are the coordinated
-`uw-envelope-semantic`2.0 bytes (RFC0089; UW Receipt §3.1), with the retained
+`uw-envelope-semantic`3.0 bytes (RFC0089; UW Receipt §3.1), with the retained
 V.13 guards refusing inputs outside source authentication admission. Full
 carrier schema admission is separate from this JSON-value/source projection. No calculation pack, default filling or financial validation
 is part of this projection. A structurally authenticatable record with wrong
@@ -3975,10 +3975,14 @@ movements, project draws, accrue interest or derive releases.
    empty evidence and issues. No synthetic account or balance is produced.
 2. Apply §4.28 structural checks in block/account/period/movement source order;
    refuse before arithmetic on any finding as `unverifiable / invalid_structure`.
-3. Compute `source_digest` using the existing complete Envelope 1.0 semantic
-   SHA-256 digest (RFC 0014), including source content, provenance and history,
-   excluding only the envelope's digest/generator/generated-at fields. A digest
-   failure returns `unverifiable / digest_unavailable`; never claim verified.
+3. Compute `source_digest` over the complete Envelope 3.0 semantic subject
+   (RFC 0137), including source content, provenance and history. If a reserve
+   balance or movement exceeds decimal-core-1 limits, return `unverifiable /
+   numeric_limit` with null digest and `NUM-03` for each affected field,
+   identifying variant, account, period and source. Omit dependent calculations,
+   but retain evidence and findings for independent periods and check continuity
+   whenever both stated boundary values are usable. Otherwise a digest failure
+   returns `unverifiable / digest_unavailable`; never claim verified.
 4. For each period, start at its stated opening balance. In authored movement
    order, add each contribution and subtract each internal draw or external
    release exactly once. Use IEEE-754 binary64 with no intermediate rounding.

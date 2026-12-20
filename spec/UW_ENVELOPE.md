@@ -1,10 +1,10 @@
-# UW Document Envelope 2.0
+# UW Document Envelope 3.0
 
 The full model and complete source subject are defined by accepted [RFC 0089](../docs/rfcs/0089-lossless-extension-envelope.md), D1–D6. The executable shape is [uw-document-envelope.schema.json](schemas/uw-document-envelope.schema.json). This contract is distinct from the portable parse minimum and the source-authentication admission guard.
 
 ## Model and current extensions
 
-The Envelope has `envelope_version: "2.0"`, `format_version: "3.0"`, frontmatter, builtin `sections`, the three append-only arrays, `extensions` and `superseded`. Every collection is present. Each full block has `annotation`, complete JSON `content` (including `_meta`) and optional `prose`. Unknown outer and block members are retained. Absent values, null, empty strings/objects/arrays, and scalar types remain distinct; JCS identifies negative zero with zero.
+The Envelope has `envelope_version: "3.0"`, `format_version: "3.0"`, frontmatter, builtin `sections`, the three append-only arrays, `extensions` and `superseded`. Every collection is present. Each full block has `annotation`, complete JSON `content` (including `_meta`) and optional `prose`. Unknown outer and block members are retained. Absent values, null, empty strings/objects/arrays, and scalar types remain distinct; JCS identifies negative zero with zero.
 
 An extension entry is exactly one closed wrapper:
 
@@ -30,10 +30,12 @@ All JSON carriers, manifests and embedded JSON cells reject duplicate decoded me
 
 Full carrier schema admission requires complete block metadata and frontmatter. Complete source projection and low-level semantic commitments impose JSON-value and exact occurrence accounting without importing full carrier validation. V.13 keeps its stricter existing source guard, including refusal of repeated/historical extensions and ambiguous selections. Receipt issuance keeps its own admission and may record validation findings without blocking issuance. A validity finding does not describe deal quality.
 
-The complete identity is `uw-envelope-semantic`, canonicalization version `2.0`: remove only top-level `generated_at`, `generator` and `semantic_digest`, apply RFC 8785, hash UTF-8 with SHA-256 and render lowercase `sha256:<hex>`. Whole-model consumers use this identity deliberately. V.9 block content, V.11 six signed fields, V.12 selected payment vector, receipt results and signing-input commitments retain their separately specified scopes. A fresh stamp does not rebind a plan; rebinding is an explicit reviewed action.
+On the wire every numeric leaf, including in history and unknown members, is a decimal-core-1 plain string with its scale retained. The reserved outer `decimal_paths` is mandatory, even when empty. It lists exactly those leaves as RFC 6901 pointers in strictly increasing UTF-16 code-unit order. Reject duplicates, aliases, unresolved pointers, noncanonical spellings and raw numeric wire values. Ordinary strings are not indexed. Decode indexed values with decimal evidence before logical model checks. Never infer the source scale from binary floating point. Native safe-integer constructors denote scale zero; supply other numbers with explicit evidence. An unrepresentable number prevents this commitment, not unrelated assessment.
+
+The complete identity is `uw-envelope-semantic`, canonicalization version `3.0`: remove only top-level `generated_at`, `generator` and `semantic_digest`, apply RFC 8785, hash UTF-8 with SHA-256 and render lowercase `sha256:<hex>`. Whole-model consumers use this identity deliberately. V.9 block content, V.11 six signed fields, V.12 selected payment vector, receipt results and signing-input commitments retain their separately specified scopes. A fresh stamp does not rebind a plan; rebinding is an explicit reviewed action.
 
 ## Representations
 
-UW JSON representation 2.0.0 serializes this full model. [UW XML 2.0](UW_XML_MAPPING.md) and [UW CSV Bundle 2.0](UW_CSV_BUNDLE.md) are total mappings of it. Unknown full-model values cannot be silently discarded on conversion. Markdown writers must reproject and compare the complete semantic value, refusing models they cannot express; they cannot invent roles, variants, history flags or metadata.
+UW JSON representation 3.0.0 serializes this full model. [UW XML 3.0](UW_XML_MAPPING.md) and [UW CSV Bundle 3.0](UW_CSV_BUNDLE.md) are total mappings of it. Unknown full-model values cannot be silently discarded on conversion. Markdown writers must reproject and compare the complete semantic value, refusing models they cannot express; they cannot invent roles, variants, history flags or metadata.
 
 A schema-valid carrier is not financial verification. Source authentication, receipt policy, engine identity and financial recomputation retain their own ordered state machines.

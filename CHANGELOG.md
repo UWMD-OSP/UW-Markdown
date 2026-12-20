@@ -8,6 +8,8 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- RFC 0137: Envelope 3.0 replaces 2.0 for JSON, XML, CSV, document signatures and structured receipt subjects. Decimal scale is part of identity; Lite financial identity is unchanged.
+
 - RFC 0137: add an exact source projection, `canonical-record`, read-only MCP
   canonical text and guarded rent-input previews with byte-bound approval.
 

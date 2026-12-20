@@ -1,3 +1,4 @@
+import {rememberNumericSource} from './parser.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -105,6 +106,7 @@ describe('RFC 0045 property cash-flow assembly', () => {
     const d = fresh();
     const p = plan();
     payload(d).series.push({ date: '2026-12-31', amount: -7.125 });
+    rememberNumericSource(payload(d).series.at(-1)!,'amount','-7.125');
     p.coverage.find(c => c.slot === '2026-Q4' && c.category === 'operating_expenses')!.rows = [10, 5];
     const result = await assemblePropertyCashFlows(d, p);
     expect(result.series.series.at(-1)!.amount).toBe(-7.125);
@@ -132,14 +134,18 @@ describe('RFC 0045 property cash-flow assembly', () => {
   });
   it('copies fractional source amounts without early quantization', async () => {
     const d = fresh(); payload(d).series[4].amount = -40000.123456;
+    rememberNumericSource(payload(d).series[4]!,'amount','-40000.123456');
     const result = await assemblePropertyCashFlows(d, plan());
     expect(result.series.series[5]!.amount).toBe(-40000.123456);
   });
   it('checks stated supplemental metrics separately from declared completeness', async () => {
     const d = fresh(); const s = payload(d) as CashFlowSeries;
     s.stated_metrics = { xnpv: { rate: 0.08, value: quantizeDecimal(xnpvOf(datedFlowsOf(s)!, 0.08), 2) } };
+    rememberNumericSource(s.stated_metrics.xnpv!,'rate','0.08');
+    rememberNumericSource(s.stated_metrics.xnpv!,'value',s.stated_metrics.xnpv!.value.toFixed(2));
     expect((await assemblePropertyCashFlows(d, plan())).source_verification.supplemental_metrics).toBe('verified');
     s.stated_metrics.xnpv!.value += 1;
+    rememberNumericSource(s.stated_metrics.xnpv!,'value',s.stated_metrics.xnpv!.value.toFixed(2));
     expect((await refusal(d, plan())).evidence?.verification?.verdict).toBe('failed');
   });
   it.each([null, {}, { total_net: null, xirr: null }])('does not claim verification of absent metrics %j', async metrics => {
@@ -256,6 +262,7 @@ describe('RFC 0052 named exit sale deductions', () => {
   it('verifies net sale proceeds at a true half-cent boundary', async () => {
     const d = fresh();
     payload(d).series[7].amount = 1150000.005;
+    rememberNumericSource(payload(d).series[7]!,'amount','1150000.005');
     const result = await assemblePropertyCashFlows(d, named({ net_sale_proceeds: 1130000.01 }));
     expect(result.net_sale_proceeds).toEqual({ status: 'verified', stated: 1130000.01, computed: 1130000.01 });
   });

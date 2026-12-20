@@ -19,7 +19,8 @@ import { lawfulTwin } from '../variant-controls.mjs';
 packet.direct_models[0] = lawfulTwin(packet.direct_models[0]);
 const cases = [...packet.source_cases, ...packet.direct_models];
 const model = packet.direct_models[0].expected_model;
-const json = value => validateModel(readJSON(value), true);
+import { parseUWJson, stringifyUWEnvelope } from '../../../packages/uwmd-verify/dist/index.js';
+const json = value => validateModel(parseUWJson(value), true);
 const equal = (actual, expected) => assert.equal(jcs(actual), jcs(expected));
 const inventory = files => {
     const manifest = JSON.parse(files['manifest.json']);
@@ -77,13 +78,13 @@ test('D4 complete JSON/XML/CSV and actual STORE/DEFLATE; no prototype pollution'
     for (const item of cases) {
         const expected = { ...item.expected_model, semantic_digest: item.expected_digest };
         assert.equal(preimage(expected), item.expected_preimage);
-        const actual = [json(JSON.stringify(expected)), await decodeXML(await encodeXML(expected)), await decodeCSV(await encodeCSV(expected)), await decodeZIP(await encodeZIP(expected, 0)), await decodeZIP(await encodeZIP(expected, 6))];
+        const actual = [json(stringifyUWEnvelope(expected)), await decodeXML(await encodeXML(expected)), await decodeCSV(await encodeCSV(expected)), await decodeZIP(await encodeZIP(expected, 0)), await decodeZIP(await encodeZIP(expected, 6))];
         for (const value of actual)
             equal(value, expected);
         assert.deepEqual(await encodeZIP(expected), await encodeZIP(expected));
         const folder = resolve(evidence, item.name);
         mkdirSync(folder, { recursive: true });
-        writeFileSync(resolve(folder, 'node.json'), JSON.stringify(expected));
+        writeFileSync(resolve(folder, 'node.json'), stringifyUWEnvelope(expected));
         writeFileSync(resolve(folder, 'node.xml'), await encodeXML(expected));
         writeFileSync(resolve(folder, 'node-csv.json'), JSON.stringify(await encodeCSV(expected)));
         writeFileSync(resolve(folder, 'node-store.zip'), await encodeZIP(expected, 0));

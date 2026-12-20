@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 
 from uwmd_binding_sources import finite
 from uwmd_document_sources import number_source
-from uwmd_source import JSONSource, NumberToken
+from uwmd_source import JSONSource
 from uwmd_validation_selection import current_blocks, is_externalized, ValidationUnavailable
 
 # Accepted Protocol standard-section vocabulary, not a new closed record reader.
@@ -179,7 +179,7 @@ def resolve_composition(document, parts):
             for index, (_, tokens, origin) in enumerate(ordered):
                 for token in tokens:
                     if token.pointer != "/_meta" and not token.pointer.startswith("/_meta/"):
-                        rebased = NumberToken(prefix + "/" + str(index) + token.pointer, token.lexeme, token.span)
+                        rebased = replace(token, pointer=prefix + "/" + str(index) + token.pointer)
                         numbers.append(rebased)
                         number_origins.append((rebased, number_source(origin, token)))
             parsed = JSONSource(content, tuple(numbers))

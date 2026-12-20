@@ -1,14 +1,14 @@
-# UW XML Mapping 2.0
+# UW XML Mapping 3.0
 
 **Status:** Accepted contract (RFC 0089)  
-**Representation ID/version:** `uw-xml` / `2.0.0`  
+**Representation ID/version:** `uw-xml` / `3.0.0`
 **Media type:** `application/vnd.uwmd.document+xml`  
 **File extension:** `.uw.xml`  
-**Namespace:** `https://uwmd.org/ns/document/2`
+**Namespace:** `https://uwmd.org/ns/document/3`
 
 ## 1. Total model mapping
 
-UW XML encodes the entire [Envelope 2.0](UW_ENVELOPE.md), including unknown outer/block values, exact tagged extensions, annotations, metadata, prose and history. It does not preserve Markdown bytes. The root is `document` in the mapping namespace, with exactly the unqualified attributes `envelope-version="2.0"` and `format-version="3.0"`. It has exactly one `value` child encoding the entire model; root versions must agree with the enclosed model.
+UW XML encodes the entire [Envelope 3.0](UW_ENVELOPE.md), including unknown outer/block values, exact tagged extensions, annotations, metadata, prose and history. It does not preserve Markdown bytes. The root is `document` in the mapping namespace, with exactly the unqualified attributes `envelope-version="3.0"` and `format-version="3.0"`. It has exactly one `value` child encoding the entire model; root versions must agree with the enclosed model.
 
 Every element is in the mapping namespace. Namespace prefixes are arbitrary admitted XML names, including default namespaces; element matching uses expanded names. Mapping attributes are unqualified. Reserved XML/XMLNS bindings, undeclared prefixes, duplicate expanded attributes and unexpected mapping names/attributes refuse.
 
@@ -21,7 +21,7 @@ Every element is in the mapping namespace. Namespace prefixes are arbitrary admi
 | object | Ordered `member` children, each with exactly `name-json` and one `value` child |
 | array | Ordered `value` children |
 | string | Canonical ASCII JSON string lexical token S below |
-| number | Finite JCS number token, with negative zero encoded as `0` |
+| number | Forbidden. Use string leaves and the required ordered `decimal_paths` array in the root model (Envelope 3.0). |
 | boolean | `true` or `false` |
 | null | Empty content |
 
@@ -30,7 +30,7 @@ Object members may be received in any order; decoded duplicate names refuse befo
 S starts/ends with double quotes. Escape quote as `\"` and backslash as `\\`. Encode every UTF-16 code unit below U+0020 or at/above U+007F as lowercase `\u` plus four hex digits, including DEL. Supplementary characters use paired surrogate escapes; unpaired surrogates refuse. Other printable ASCII is literal. Short escapes and alternate spellings refuse. Decode XML entities/references exactly once, then decode the JSON string token and require its re-encoding to equal S. This preserves JSON NUL and noncharacters through lawful lexical escapes without admitting illegal XML characters.
 
 ```xml
-<uw:document xmlns:uw="https://uwmd.org/ns/document/2" envelope-version="2.0" format-version="3.0"><uw:value type="object">...</uw:value></uw:document>
+<uw:document xmlns:uw="https://uwmd.org/ns/document/3" envelope-version="3.0" format-version="3.0"><uw:value type="object">...</uw:value></uw:document>
 ```
 
 The ellipsis above is explanatory, not a valid document value. Actual contents must reconstruct a full schema-admitted, stamped Envelope.

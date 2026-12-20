@@ -6,9 +6,9 @@ import { canonicalize } from './integrity-canonical.js';
 import { sha256BytesHex } from './integrity.js';
 import { assertUWEnvelope, stampEnvelopeDigest, verifyEnvelopeDigest } from './envelope.js';
 import { assertJSONValue } from './json-admission.js';
-export const VERSION = '2.0';
-export const REPRESENTATION = '2.0.0';
-export const NAMESPACE = 'https://uwmd.org/ns/document/2';
+export const VERSION = '3.0';
+export const REPRESENTATION = '3.0.0';
+export const NAMESPACE = 'https://uwmd.org/ns/document/3';
 export function check(value: unknown, reason: string): asserts value { if (!value) throw new TypeError(reason); }
 export const object = (value: any): value is Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const has = (value: object, key: string) => Object.hasOwn(value, key);

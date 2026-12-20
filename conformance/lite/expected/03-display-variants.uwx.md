@@ -33,7 +33,7 @@ created_by: conformance
     "section": "debt_structure"
   },
   "annual_debt_service": 1289000,
-  "interest_rate": 0.0625,
+  "interest_rate": 0.062500,
   "loan_amount": 17250000
 }
 ```
@@ -119,7 +119,7 @@ created_by: conformance
     },
     "section": "valuation"
   },
-  "going_in_cap_rate": 0.0575,
+  "going_in_cap_rate": 0.05750,
   "purchase_price": 28750000
 }
 ```

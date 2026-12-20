@@ -1,5 +1,8 @@
 import { DOCUMENT_FACTS_PROFILES } from './protocol.js';
 import { extensionBlocks } from './extension-entry.js';
+import { ExactDecimal } from './calc/exact.js';
+import { transferNumbers } from './record-wire.js';
+import { numericSource, rememberNumericSource } from './parser.js';
 import { assertUWEnvelope, canonicalizeUWEnvelope, toUWEnvelope } from './envelope.js';
 import { parseUWFile } from './parser.js';
 import { hasBlockShape } from './block-kind.js';
@@ -300,7 +303,7 @@ export function compileUWLite(document: ParsedUWLite): UWLiteCompilationResult {
       );
     }
     const content = sectionValues.get(section) ?? {};
-    if (!setPath(content, path, field.value)) {
+    if (!setPath(content, path, field.value, field.display_value)) {
       report.issues.push({
         code: 'LITE_COMPILE_TARGET_CONFLICT',
         severity: 'error',
@@ -342,7 +345,7 @@ export function compileUWLite(document: ParsedUWLite): UWLiteCompilationResult {
   return {
     ok: true,
     envelope: {
-      envelope_version: '2.0',
+      envelope_version: '3.0',
       format_version: frontmatter.uw_version,
       frontmatter,
       sections,
@@ -536,7 +539,7 @@ function compileFrontmatter(
         : created,
   };
   delete output['uw_lite_version'];
-  return output as UWFrontmatter;
+  return transferNumbers(document.frontmatter,output) as UWFrontmatter;
 }
 
 function readRequiredString(
@@ -593,11 +596,11 @@ function createEnvelopeBlock(
       v: 1,
       confidence: 'high',
     },
-    content: { _meta: meta, ...values },
+    content: transferNumbers(values,{ _meta: meta, ...values }),
   };
 }
 
-function setPath(target: Record<string, unknown>, path: string[], value: unknown): boolean {
+function setPath(target: Record<string, unknown>, path: string[], value: unknown, display: string): boolean {
   let cursor = target;
   for (let index = 0; index < path.length - 1; index++) {
     const key = path[index];
@@ -610,6 +613,11 @@ function setPath(target: Record<string, unknown>, path: string[], value: unknown
   const leaf = path.at(-1);
   if (!leaf || Object.hasOwn(cursor, leaf)) return false;
   cursor[leaf] = value;
+  if (typeof value === 'number') {
+    const literal = display.trim().replace(/^\$\s*/, '').replaceAll(',', '').replace(/%$/, 'e-2').replace(/[xX]$/, '')
+      .replace(/^(-?)\./, '$10.').replace(/^(-?)0+(?=\d)/, '$1');
+    if (Number(literal) === value) rememberNumericSource(cursor,leaf,literal);
+  }
   return true;
 }
 
@@ -617,7 +625,7 @@ function projectFrontmatter(frontmatter: UWFrontmatter): string[] {
   const keys = ['uw_version', 'deal_id', 'deal_name', 'created', 'last_modified', 'asset_class', 'created_by'];
   return keys.flatMap((key) => {
     const value = frontmatter[key];
-    return value === undefined ? [] : [`${key}: ${serializeYamlScalar(value)}`];
+    return value === undefined ? [] : [`${key}: ${serializeYamlScalar(value,frontmatter,key)}`];
   });
 }
 
@@ -708,30 +716,31 @@ function serializeFrontmatter(frontmatter: UWFrontmatter): string {
         lines.push(`${key}: []`);
       } else {
         lines.push(`${key}:`);
-        for (const item of value) lines.push(`  - ${serializeYamlScalar(item)}`);
+        for (const [index,item] of value.entries()) lines.push(`  - ${serializeYamlScalar(item,value,String(index))}`);
       }
     } else if (isRecord(value)) {
       lines.push(`${key}:`);
       for (const [childKey, child] of Object.entries(value).sort(([left], [right]) =>
         left.localeCompare(right),
       )) {
-        lines.push(`  ${childKey}: ${serializeYamlScalar(child)}`);
+        lines.push(`  ${childKey}: ${serializeYamlScalar(child,value,childKey)}`);
       }
     } else {
-      lines.push(`${key}: ${serializeYamlScalar(value)}`);
+      lines.push(`${key}: ${serializeYamlScalar(value,frontmatter,key)}`);
     }
   }
   lines.push('---');
   return lines.join('\n');
 }
 
-function serializeYamlScalar(value: unknown): string {
+function serializeYamlScalar(value: unknown,parent: object,key: string): string {
+  if (typeof value === 'number') return ExactDecimal.parse(numericSource(parent,key,value) ?? String(value)).canonical!;
   if (value === null || value === undefined) return 'null';
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'boolean') return String(value);
   const text = String(value);
   if (
     text === '' ||
-    /^(?:true|false|null|~|-?\d+(?:\.\d+)?)$/i.test(text) ||
+    /^(?:true|false|null|~|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(text) ||
     /[:#\[\]{},&*!|>'"%@\`\s]/.test(text)
   ) {
     return JSON.stringify(text);
@@ -746,22 +755,20 @@ function serializeEnvelopeBlock(block: UWEnvelopeBlock): string {
     .map(([key, value]) => `${key}=${String(value)}`)
     .join(' ');
   const fence = `\`\`\`json uw:section=${block.annotation.section}${annotation ? ` ${annotation}` : ''}`;
-  const content = JSON.stringify(sortObject(block.content), null, 2);
+  const content = exactJSON(block.content);
   return [block.prose?.trim(), fence, content, '\`\`\`'].filter(Boolean).join('\n');
 }
 
-function sortObject(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortObject);
-  if (!isRecord(value)) return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([left], [right]) => {
-        if (left === '_meta') return -1;
-        if (right === '_meta') return 1;
-        return left.localeCompare(right);
-      })
-      .map(([key, child]) => [key, sortObject(child)]),
-  );
+function exactJSON(value: unknown, depth = 0, parent?: object, key?: string): string {
+  if (typeof value === 'number' && parent && key !== undefined) return ExactDecimal.parse(numericSource(parent,key,value) ?? String(value)).canonical!;
+  if (!value || typeof value !== 'object') return JSON.stringify(value);
+  const array = Array.isArray(value);
+  const keys = Object.keys(value);
+  if (!array) keys.sort((a,b) => a === '_meta' ? -1 : b === '_meta' ? 1 : a.localeCompare(b));
+  if (!keys.length) return array ? '[]' : '{}';
+  const pad = '  '.repeat(depth);
+  const lines = keys.map(k => `${pad}  ${array ? '' : `${JSON.stringify(k)}: `}${exactJSON((value as Record<string,unknown>)[k],depth+1,value,k)}`);
+  return `${array ? '[' : '{'}\n${lines.join(',\n')}\n${pad}${array ? ']' : '}'}`;
 }
 
 function isEnvelopeBlock(value: UWEnvelopeSectionEntry): value is UWEnvelopeBlock {

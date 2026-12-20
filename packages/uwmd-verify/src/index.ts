@@ -823,6 +823,7 @@ export { resolvePointer } from './pointers.js';
 export { assessRecord } from './assessment.js';
 export type { RecordAssessment, AssessmentOptions, InventoryEntry } from './assessment.js';
 export type { AssessmentCheck, AssessmentRequest } from './claim-checks.js';
+export { bindRecordDecimal, cloneWithDecimals } from './record-wire.js';
 export { parseExactRecord, projectWithSpans, canonicalRecordBytes, type ExactRecord } from './exact-record.js';
 export { lookupDiagnostic, diagnostic } from './diagnostics.js';
 export type { Diagnostic } from './diagnostics.js';

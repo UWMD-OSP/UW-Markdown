@@ -1,3 +1,4 @@
+import {cloneWithDecimals} from './record-wire.js';
 // RFC 0065 / Protocol §VIII.12: explicit funding identity, never cash assembly.
 import type { ParsedUWFile, UWBlock, ValidationMessage } from './types.js';
 import type {
@@ -65,7 +66,7 @@ export async function verifyReserveDrawBindings(
   parsed: ParsedUWFile,
   input?: unknown,
 ): Promise<ReserveDrawBindingVerification> {
-  const snapshot = structuredClone(parsed);
+  const snapshot = cloneWithDecimals(parsed);
   let value: unknown;
   try {
     value = structuredClone(input);
@@ -215,7 +216,7 @@ export async function verifyReserveDrawBindings(
       continue;
     }
     if (!reserveStates.has(ref.variant)) {
-      const selected = structuredClone(snapshot);
+      const selected = cloneWithDecimals(snapshot);
       selected.sections.reserve_accounts = block;
       const verification = await verifyReserveAccounts(selected);
       reserveStates.set(ref.variant, verification.state === 'verified');

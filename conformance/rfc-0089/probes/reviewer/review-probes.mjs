@@ -1,3 +1,4 @@
+import {indexed} from '../../decimal-oracle.mjs';
 // Retained independent probes; production import/parsed-entry/output paths and async API adaptation only.
 // Synchronous model hash facade is documented in ../model.mjs; actual async stamps are separately tested.
 import { mkdirSync } from 'node:fs';
@@ -38,7 +39,7 @@ const block = (id, variant) => {
         id = 'x_probe';
     return { annotation: { section: id, ...(variant !== undefined ? { variant } : {}) }, content: { _meta: meta(id), marker: 1 } };
 };
-const fresh = () => ({ envelope_version: '2.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-independent-review', deal_name: 'Synthetic independent review' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
+const fresh = () => ({ envelope_version: '3.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-independent-review', deal_name: 'Synthetic independent review' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
 const base = fresh();
 base.extensions.x_probe = { mode: 'single', block: block() };
 const refresh = files => {
@@ -81,7 +82,7 @@ for (const id of ['x_probe', 'property', 'pipeline_log', 'custom_calculations', 
                 expected.sections[id] = selected;
             expected.superseded[id] = (pattern === 'AHA' ? [rows[1], rows[0]] : pattern === 'AAH' ? [rows[0], rows[2]] : [rows[0]]).map(r => r.block);
         }
-        await probe(`independent-source-${id}-${pattern}`, 'equal', () => { const actual = m.projectSource(fm + rows.map(r => r.source).join('')); const { generated_at, generator, semantic_digest, ...semantic } = actual.model; assert.equal(actual.physical_count, rows.length); assert.equal(actual.accounted_count, rows.length); return stable(semantic) === stable(expected) && m.digest(actual.model) === hash(expected) ? 'equal' : 'different'; });
+        await probe(`independent-source-${id}-${pattern}`, 'equal', () => { const actual = m.projectSource(fm + rows.map(r => r.source).join('')); const { generated_at, generator, semantic_digest, ...semantic } = actual.model; assert.equal(actual.physical_count, rows.length); assert.equal(actual.accounted_count, rows.length); return stable(semantic) === stable(expected) && m.digest(actual.model) === hash(indexed(expected)) ? 'equal' : 'different'; });
     }
 }
 for (const reverse of [false, true]) {
@@ -90,7 +91,7 @@ for (const reverse of [false, true]) {
         rows.reverse();
     const expected = fresh();
     expected.extensions.x_probe = { mode: 'variants', blocks: [{ variant: null, block: rows.find(r => r.block.annotation.variant === undefined).block }, { variant: 'default', block: rows.find(r => r.block.annotation.variant === 'default').block }] };
-    await probe(`independent-null-default-${reverse}`, 'equal', () => m.preimage(m.projectSource(fm + rows.map(r => r.source).join('')).model) === stable(expected) ? 'equal' : 'different');
+    await probe(`independent-null-default-${reverse}`, 'equal', () => m.preimage(m.projectSource(fm + rows.map(r => r.source).join('')).model) === stable(indexed(expected)) ? 'equal' : 'different');
 }
 // Full domain values and XML lexical expectations, including independent words.
 const chars = ['', '\0', '\ufffe', '\uffff', '\u{10000}', '\u{1f600}', '\r\n\t', '"\\&<>', '\x7f'];
@@ -103,7 +104,7 @@ for (const str of chars) {
 for (const n of [-0, Number.MIN_VALUE, Number.MAX_VALUE, 1e-7, 1e21, 9007199254740992]) {
     const v = fresh();
     v.outer = n;
-    await probe(`binary64-${String(n)}`, 'equal', async () => Object.is((await x.decodeXML(await x.encodeXML(v))).outer, n) || n === 0 && (await x.decodeXML(await x.encodeXML(v))).outer === 0 ? 'equal' : 'different');
+    await probe(`binary64-${String(n)}`, n === 0 ? 'equal' : 'refused', async () => Object.is((await x.decodeXML(await x.encodeXML(v))).outer, n) || n === 0 && (await x.decodeXML(await x.encodeXML(v))).outer === 0 ? 'equal' : 'different');
 }
 const xml = await x.encodeXML(base);
 for (const [name, change] of [

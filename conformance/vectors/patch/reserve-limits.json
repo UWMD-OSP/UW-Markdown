@@ -1,0 +1,46 @@
+[
+  {
+    "token": "1e308",
+    "fields": [
+      "opening_balance",
+      "movements[0].amount"
+    ],
+    "evidence": [
+      "feb",
+      "mar"
+    ],
+    "codes": [
+      "NUM-03",
+      "NUM-03",
+      "RSV-06"
+    ]
+  },
+  {
+    "token": "1e307",
+    "fields": [
+      "opening_balance",
+      "ending_balance"
+    ],
+    "evidence": [],
+    "codes": [
+      "NUM-03",
+      "NUM-03"
+    ]
+  },
+  {
+    "token": "1e-19",
+    "fields": [
+      "opening_balance",
+      "movements[0].amount"
+    ],
+    "evidence": [
+      "feb",
+      "mar"
+    ],
+    "codes": [
+      "NUM-03",
+      "NUM-03",
+      "RSV-06"
+    ]
+  }
+]

@@ -3,7 +3,7 @@
 **Status:** Stable companion profile
 **Binding version:** 1.0.0
 **Protocol:** [UW Protocol](../UW_PROTOCOL.md); current versions are listed in [VERSIONS](../../VERSIONS.md)
-**Envelope:** UW Document Envelope 2.0
+**Envelope:** UW Document Envelope 3.0
 
 ## 1. Scope
 

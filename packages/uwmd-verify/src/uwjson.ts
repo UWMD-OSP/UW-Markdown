@@ -12,7 +12,9 @@ import {
 } from './envelope.js';
 import type { ParsedUWFile } from './types.js';
 
-export const UW_JSON_REPRESENTATION_VERSION = '2.0.0' as const;
+import { encodeRecord, decodeRecord } from './record-wire.js';
+import { canonicalize } from './integrity-canonical.js';
+export const UW_JSON_REPRESENTATION_VERSION = '3.0.0' as const;
 export const UW_JSON_MEDIA_TYPE = 'application/vnd.uwmd.document+json' as const;
 
 export class UWJsonError extends Error {
@@ -37,7 +39,7 @@ export function toUWJson(
 export function stringifyUWEnvelope(envelope: UWDocumentEnvelope): string {
   assertJSONValue(envelope);
   assertUWEnvelope(envelope);
-  return `${JSON.stringify(envelope, null, 2)}\n`;
+  return canonicalize(encodeRecord(envelope));
 }
 
 export function stringifyUWJson(
@@ -61,6 +63,8 @@ export function parseUWJson(text: string): UWDocumentEnvelope {
   } catch (error) {
     throw new UWJsonError('JSON_INVALID', `Not valid JSON: ${String(error)}`);
   }
+  if ((value as Record<string,unknown>)?.envelope_version !== '3.0') assertUWEnvelope(value);
+  value = decodeRecord(value as Record<string,unknown>);
   assertUWEnvelope(value);
   return value;
 }

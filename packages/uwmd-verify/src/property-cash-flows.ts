@@ -1,3 +1,4 @@
+import {cloneWithDecimals} from './record-wire.js';
 import { JSONValueError } from './json-admission.js';
 import { UWEnvelopeError } from './envelope.js';
 // RFC 0045 / Protocol VIII.9.6: assemble stated cash rows, never infer economics.
@@ -220,7 +221,7 @@ export async function assemblePropertyCashFlows(
 ): Promise<PropertyCashFlowAssembly> {
   validatePlan(input);
   const plan = structuredClone(input);
-  const snapshot = structuredClone(parsed);
+  const snapshot = cloneWithDecimals(parsed);
   const leaseBlock = select(snapshot, 'lease_up_schedule', plan.lease_up.source_variant);
   const original = periodPayload(select(parsed, 'cash_flow_series', plan.supplemental.source_variant));
   const sourcePointer = pointer('cash_flow_series', plan.supplemental.source_variant);

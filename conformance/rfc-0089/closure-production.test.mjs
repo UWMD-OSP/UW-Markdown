@@ -1,3 +1,4 @@
+import {indexed} from './decimal-oracle.mjs';
 // Adapted independent closure probes: unchanged 48 stamping/six storage expectations.
 // Changes: production imports, output folder, and failing assertions on accumulated results.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {test} from 'node:test';
@@ -28,7 +29,7 @@ for(const [api,fn] of [['generated',candidate.envelope.stampEnvelopeDigest],['ca
     let refused=false;try{await fn(value);}catch{refused=true;}
     stampResults.push({api,bad,refused,calls,pass:refused&&calls===0});
   }
-  for(const frozen of [false,true]){const value=structuredClone(base);value.outer=[null,{json:true}];if(frozen){Object.freeze(value.outer[1]);Object.freeze(value.outer);Object.freeze(value);}const result=await fn(value);const d=`sha256:${createHash('sha256').update(independentCanon(independentSubject(result))).digest('hex')}`;stampResults.push({api,frozen,pass:result.semantic_digest===d&&m.preimage(result)===m.preimage(value)});}
+  for(const frozen of [false,true]){const value=structuredClone(base);value.outer=[null,{json:true}];if(frozen){Object.freeze(value.outer[1]);Object.freeze(value.outer);Object.freeze(value);}const result=await fn(value);const d=`sha256:${createHash('sha256').update(independentCanon(indexed(independentSubject(result)))).digest('hex')}`;stampResults.push({api,frozen,pass:result.semantic_digest===d&&m.preimage(result)===m.preimage(value)});}
 }
 fs.writeFileSync(new URL('../../node_modules/.cache/rfc0089-production-evidence/closure-stamping.json',import.meta.url),JSON.stringify(stampResults,null,2));
 

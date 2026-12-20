@@ -30,3 +30,11 @@ class ExactRecordTest(unittest.TestCase):
                 self.assertIn(before.encode(), raw)
                 with self.assertRaises(ValueError):
                     envelope.exact_record(raw.replace(before.encode(), after.encode(), 1))
+
+    def test_wire(self):
+        model = envelope.project_source((ROOT / 'before.uwx.md').read_bytes())
+        expected = (ROOT / 'canonical.json').read_bytes()
+        self.assertEqual(envelope.preimage(model).encode(), expected)
+        for encode, decode in [(envelope.encode_xml, envelope.decode_xml),
+                               (envelope.encode_csv, envelope.decode_csv)]:
+            self.assertEqual(envelope.preimage(decode(encode(model))).encode(), expected)

@@ -4,8 +4,8 @@
     "representation": "uwx-markdown",
     "representation_version": "1.0",
     "canonicalization": "uw-envelope-semantic",
-    "canonicalization_version": "2.0",
-    "digest": "sha256:b555c0de020df312af6725b1842972e0bf8fbf259340ea653407ff55f2c1d693"
+    "canonicalization_version": "3.0",
+    "digest": "sha256:4bf555fd24c21b429100f2f2590545222265d4060ef11e61a32ee1ec7e9ff126"
   },
   "computation": {
     "pack": "com.example.pack.bespoke",

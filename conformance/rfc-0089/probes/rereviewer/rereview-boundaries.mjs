@@ -11,7 +11,7 @@ import * as x from '../xml.mjs';
 import * as c from '../csv.mjs';
 import { candidate } from '../build-runtime.mjs';
 import { planSourceEvidence } from '../../../../packages/uwmd-lake/dist/plan.js';
-const fresh = () => ({ envelope_version: '2.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-rereview', deal_name: 'Synthetic rereview' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
+const fresh = () => ({ envelope_version: '3.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-rereview', deal_name: 'Synthetic rereview' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
 const out = [];
 async function test(name, expected, fn) {
     let actual;
@@ -37,13 +37,13 @@ for (const prefix of ['p', '\u037f', '\u{10000}', '\u{effff}'])
     positive(`prefix-${JSON.stringify(prefix)}`, xml.replaceAll('xmlns:uw=', `xmlns:${prefix}=`).replace(/(<\/?)(?:uw:)/g, `$1${prefix}:`));
 positive('default-namespace', xml.replaceAll('xmlns:uw=', 'xmlns=').replaceAll('uw:', ''));
 positive('name-reference-quote', xml.replaceAll('&quot;', '&#x22;'));
-positive('root-stamp-reference', xml.replace('envelope-version="2.0"', 'envelope-version="&#50;.0"'));
+positive('root-stamp-reference', xml.replace('envelope-version="3.0"', 'envelope-version="&#51;.0"'));
 positive('reference-backslash', xml.replace('\\u0000', '&#92;u0000'));
 positive('namespace-reference', xml.replace('https://uwmd.org', 'https:&#x2f;&#47;uwmd.org'));
 positive('CR-LF-normalization', xml.replaceAll('><', '>\r\n<'));
 positive('bare-CR-normalization', xml.replaceAll('><', '>\r<'));
 positive('attribute-whitespace-normalization', xml.replace(' type="object"', '\r\ntype\t=\r"object"'));
-positive('xmlns-scope-shadow-restore', xml.replace('<uw:value type="object">', '<uw:value xmlns:other="urn:synthetic" xmlns:uw="https://uwmd.org/ns/document/2" type="object">'));
+positive('xmlns-scope-shadow-restore', xml.replace('<uw:value type="object">', '<uw:value xmlns:other="urn:synthetic" xmlns:uw="https://uwmd.org/ns/document/3" type="object">'));
 for (const decl of ['<?xml version="1.0"?>', '<?xml version="1.0" encoding="uTf-8"?>', "<?xml version = '1.0' standalone = 'no' ?>"])
     positive(`declaration-${decl}`, decl + xml);
 for (const [name, change] of [

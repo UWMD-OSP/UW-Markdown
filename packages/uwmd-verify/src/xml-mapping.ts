@@ -1,3 +1,4 @@
+import { encodeRecord, decodeRecord } from './record-wire.js';
 // RFC 0089 total XML mapping; reviewed lexical expectations remain frozen.
 import { xmlTree } from './xml-tree.js';
 import { check, put, unicode, readJSON, jcs, validateModel, stamp, VERSION, NAMESPACE } from './carrier-values.js';
@@ -25,7 +26,7 @@ function write(value: any): string {
   return `<uw:value type="${type}">${transport(type === 'string' ? lexical(value) : jcs(value))}</uw:value>`;
 }
 export async function encodeXML(input: import('./envelope.js').UWDocumentEnvelope) {
-  const model = await stamp(input);
+  const model = encodeRecord(await stamp(input)) as Record<string,any>;
   return `<uw:document xmlns:uw="${NAMESPACE}" envelope-version="${VERSION}" format-version="${model.format_version}">${write(model)}</uw:document>`;
 }
 
@@ -121,5 +122,5 @@ export async function decodeXML(source: string, options: {maxBytes?: number; max
   }
   const model = read(children[0], root.namespaces);
   check(root.attrs['envelope-version'] === model.envelope_version && root.attrs['format-version'] === model.format_version, 'XML stamp agreement');
-  return validateModel(model, true);
+  return validateModel(decodeRecord(model), true);
 }

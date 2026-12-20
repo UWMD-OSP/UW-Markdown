@@ -790,12 +790,12 @@ editing. Parse and representation conversion MUST preserve this annotation.
 the standard multi-variant section registry. Collect before choosing a version,
 so fence order cannot discard an unannotated peer. Superseded roles do not
 activate selection. Role-free Markdown retains its existing routing behavior;
-removing a section's last role ends this opt-in. UW JSON Envelope2.0 uses exact tagged extension entries under RFC0089;
+removing a section's last role ends this opt-in. UW JSON Envelope3.0 uses exact tagged extension entries under RFC0089;
 builtin variant maps keep their existing shape. Ordinary extension projection
 retains exact nullable variant identity and physical-event history order,
 including peers without a role. A history-only extension has no invented
 current block. Every physical occurrence appears exactly once. See
-[Envelope2.0](UW_ENVELOPE.md) and Protocol§II.6a.6 for the portable minimum.
+[Envelope3.0](UW_ENVELOPE.md) and Protocol§II.6a.6 for the portable minimum.
 
 ---
 
@@ -4929,8 +4929,7 @@ optional own leaves above must be finite binary64 numbers, with no coercion,
 null/default inference or additional financial range. Admit the entire selected
 config before applying any leaf. The root member `thresholds` is forbidden;
 the pure API's nested threshold map is a separate input. Other members remain
-opaque and are not claimed applied. Unknown overflow number spellings remain
-opaque; malformed Unicode or duplicate decoded names anywhere are refused.
+opaque and are not claimed applied. Unknown numbers outside decimal-core-1 bounds prevent Envelope 3.0 commitment, not unrelated claim evaluation; malformed Unicode or duplicate decoded names anywhere are refused.
 
 **Escalating deal flags (RFC 0109).** The optional own leaf
 `financial_validity_errors` is an array of registered `FV-NN` codes (§5.2). It

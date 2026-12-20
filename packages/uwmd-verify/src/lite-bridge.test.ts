@@ -1,3 +1,4 @@
+import {cloneWithDecimals} from './record-wire.js';
 import { extensionBlocks } from './extension-entry.js';
 import { describe, expect, it } from 'vitest';
 import { parseUWLite } from './lite.js';
@@ -162,7 +163,7 @@ describe('UWX bridge rendering and Lite projection', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const valuation = singleBlock(result.envelope.sections['valuation']);
-    const prior = structuredClone(valuation);
+    const prior = cloneWithDecimals(valuation);
     prior.annotation.superseded = true;
     prior.annotation.v = 0;
     const meta = prior.content['_meta'];

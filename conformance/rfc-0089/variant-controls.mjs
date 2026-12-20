@@ -24,7 +24,7 @@ export function lawfulTwin(item) {
   }
   assert.equal(api.canonicalizeUWEnvelope(item.expected_model), item.expected_preimage);
   assert.equal(api.canonicalizeUWEnvelope(model), preimage);
-  assert.equal(sha(preimage), 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16');
+  assert.equal(sha(preimage), 'sha256:d9bba641ee65b8b8fde0d1aa9b938a74e3d4f6996e81ad6d54d2af184e4b6147');
   return { name: `${item.name}-lawful`, expected_model: model,
     expected_preimage: preimage, expected_digest: sha(preimage) };
 }
@@ -34,7 +34,7 @@ export function lawfulTwin(item) {
 export async function reservedPayloads(item, twin) {
   const restore = text => text.replaceAll('"annotation_"', '"annotation"')
     .replaceAll('"content_"', '"content"').replaceAll(twin.expected_digest, item.expected_digest);
-  const json = JSON.stringify({...item.expected_model, semantic_digest:item.expected_digest});
+  const json = JSON.stringify({...JSON.parse(item.expected_preimage), semantic_digest:item.expected_digest});
   const xml = restore(await api.stringifyUWXml(twin.expected_model));
   const {files} = await api.encodeUWCSVBundle(twin.expected_model);
   const manifest = JSON.parse(restore(files['manifest.json']));

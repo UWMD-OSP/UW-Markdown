@@ -1,3 +1,4 @@
+import { cloneWithDecimals } from './record-wire.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -46,19 +47,29 @@ describe('RFC 0064 stated custody balances', () => {
         .map((i) => i.code),
     );
   });
-  it('retains later finite evidence and balance findings after nonfinite arithmetic', async () => {
-    // Out-of-domain magnitudes can only enter through an in-memory caller.
+  const limits: {token:string;fields:string[];codes:string[];evidence:string[]}[] = JSON.parse(read('conformance/vectors/patch/reserve-limits.json'));
+  it.each(limits)('retains independent period evidence when $token exceeds decimal limits', async probe => {
     const parsed = parseUWFile(fixture('overflow-then-finite-periods'));
-    const period = content(parsed).accounts[0]!.periods[0]!;
-    Object.assign(period, { opening_balance: 1e308 });
-    Object.assign(period.movements[0]!, { amount: 1e308 });
+    const account = content(parsed).accounts[0]!;
+    const period = account.periods[0]!;
+    const value = Number(probe.token);
+    period.opening_balance = value;
+    if (probe.fields.includes('ending_balance')) {
+      account.periods = [{...period,ending_balance:value,movements:[]}];
+    } else period.movements[0]!.amount = value;
     const result = await verifyReserveAccounts(parsed);
-    expect(result.state).toBe('unverifiable');
-    expect(result.reason).toBe('nonfinite_arithmetic');
-    expect(result.issues.map((i) => i.code)).toEqual(['RSV-08', 'RSV-06']);
-    expect(result.evidence.map((e) => e.period_id)).toEqual(['feb', 'mar']);
-    expect(result.evidence.every((e) => Number.isFinite(e.computed_ending_balance))).toBe(true);
-    expect(result.source_digest).toBeTypeOf('string');
+    expect(result).toMatchObject({state:'unverifiable',reason:'numeric_limit',source_digest:null});
+    expect(result.issues.map(i => i.code)).toEqual(probe.codes);
+    expect(result.issues.filter(i => i.code === 'NUM-03').map(i => [i.field,i.context?.period_id,i.context?.source]))
+      .toEqual(probe.fields.map(f => [`accounts[0].periods[0].${f}`,'jan',period.source]));
+    expect(result.evidence.map(e => e.period_id)).toEqual(probe.evidence);
+    expect(resultSchema(result),JSON.stringify(resultSchema.errors)).toBe(true);
+  });
+  it('uses the authored scale even when binary64 projects a whole number', async () => {
+    const source = fixture('overflow-then-finite-periods').replace('1e35','1.0000000000000000000');
+    const result = await verifyReserveAccounts(parseUWFile(source));
+    expect(result.issues.map(i => i.code)).toEqual(['NUM-03','RSV-06']);
+    expect(result.evidence.map(e => e.period_id)).toEqual(['feb','mar']);
   });
   it('preserves gross expenditure, source pointers, raw balances and the full semantic digest', async () => {
     const p = fresh();
@@ -85,17 +96,17 @@ describe('RFC 0064 stated custody balances', () => {
     ]);
     expect(result.evidence[0]!.movements.map((m) => m.amount)).toEqual([80, 30]);
   });
-  it('accepts very large finite balances using the existing shared quantizer', async () => {
+  it('does not attest an out-of-budget native amount', async () => {
     const p = fresh();
     const account = content(p).accounts[0]!;
     account.periods = [
       { ...account.periods[0]!, opening_balance: 1e307, ending_balance: 1e307, movements: [] },
     ];
-    expect((await verifyReserveAccounts(p)).state).toBe('verified');
+    expect(await verifyReserveAccounts(p)).toMatchObject({state:'unverifiable',reason:'numeric_limit',issues:[{code:'NUM-03'},{code:'NUM-03'}]});
   });
   it('snapshots before await and does not observe later caller mutations', async () => {
     const p = fresh();
-    const before = structuredClone(p);
+    const before = cloneWithDecimals(p);
     const pending = verifyReserveAccounts(p);
     content(p).accounts[0]!.periods[0]!.movements[0]!.amount = 999;
     p.frontmatter.currency_code = 'EUR';

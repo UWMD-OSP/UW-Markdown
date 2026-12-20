@@ -37,7 +37,7 @@ for (const [name, value] of [
 ])
     cases.push({ name, kind: 'xml', value, layer: 'accepted' });
 for (const [name, value, pattern] of [
-    ['namespace', xml.replace('https://uwmd.org/ns/document/2', 'urn:wrong'), 'namespace|root'],
+    ['namespace', xml.replace('https://uwmd.org/ns/document/3', 'urn:wrong'), 'namespace|root'],
     ['attribute', xml.replace('envelope-version=', 'unexpected="x" envelope-version='), 'attribute'],
     ['qualified-attribute', xml.replace(' type="object"', ' uw:type="object"'), 'attribute'],
     ['nested-rebinding', xml.replace('<uw:value type="object">', '<uw:value xmlns:uw="urn:wrong" type="object">'), 'namespace|value'],

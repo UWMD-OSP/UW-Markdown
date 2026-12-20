@@ -1333,3 +1333,16 @@ describe('seeded real-signature receipt adversarial properties', () => {
     }), { seed: 128015, numRuns: 100 });
   }, 30000);
 });
+
+it('compares the declared subject before accepting an equal digest', async () => {
+  const read = (p: string) => readFile(new URL(`../../../conformance/${p}`,import.meta.url),'utf8');
+  const cases = JSON.parse(await read('vectors/patch/receipt-subjects.json'));
+  const raw = await read('receipts/verify/01-clean/deal.uwx.md');
+  for (const probe of cases) {
+    const receipt = JSON.parse(await read('receipts/verify/01-clean/receipt.json'));
+    Object.assign(receipt.subject,probe.subject);
+    const source = probe.duplicate ? raw.replace('uw_version:', 'uw_version: "3.0"\nuw_version:') : raw;
+    const result = await verifyReceipt(receipt,source,{filename:'deal.uwx.md'});
+    expect.soft(result).toMatchObject({verdict:'unverifiable',issues:[{code:probe.code}]});
+  }
+});

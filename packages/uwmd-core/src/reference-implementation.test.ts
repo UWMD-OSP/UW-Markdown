@@ -21,7 +21,7 @@ describe('REFERENCE_IMPLEMENTATION_MANIFEST', () => {
   it('declares the actual current model codecs and their admitted regime',()=>{
     expect(REFERENCE_IMPLEMENTATION_MANIFEST.representations).toEqual(CORE_CODEC_REGISTRY.list());
     expect(REFERENCE_IMPLEMENTATION_MANIFEST.representations!.map(item=>[item.id,item.representation_version])).toEqual([
-      ['uw-csv-bundle','2.0.0'],['uw-json','2.0.0'],['uw-xml','2.0.0'],
+      ['uw-csv-bundle','3.0.0'],['uw-json','3.0.0'],['uw-xml','3.0.0'],
     ]);
   });
   it('reports the versions this build actually is', () => {

@@ -1,3 +1,4 @@
+import {indexed} from '../../decimal-oracle.mjs';
 // Retained independent probes; production import/parsed-entry/output paths and async API adaptation only.
 // Synchronous model hash facade is documented in ../model.mjs; actual async stamps are separately tested.
 import { mkdirSync } from 'node:fs';
@@ -17,7 +18,7 @@ export function oracle(source) {
         const [_, key, text] = /^([^:]+):\s*(.*)$/.exec(line);
         frontmatter[key] = JSON.parse(text);
     }
-    const model = { envelope_version: '2.0', format_version: '3.0', frontmatter, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} };
+    const model = { envelope_version: '3.0', format_version: '3.0', frontmatter, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} };
     const blocks = [];
     const body = source.slice(header[0].length);
     let end = 0;
@@ -74,7 +75,7 @@ const packet = JSON.parse(fs.readFileSync(new URL('../../cases.json', import.met
 const records = [];
 for (const item of packet.source_cases) {
     const { model, blocks } = oracle(item.source);
-    const expected_preimage = canon(model);
+    const expected_preimage = canon(indexed(model));
     const expected_digest = sha(expected_preimage);
     const actual = projectSource(item.source);
     const full = structuredClone(model);

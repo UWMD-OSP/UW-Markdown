@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwmd.org/schemas/uw-document-wire.schema.json",
+  "title": "UW Document Envelope 3.0 wire tree",
+  "description": "Resolve exact pointers, check canonical decimal tokens, then apply uw-document-envelope.schema.json to the restored logical model.",
+  "type": "object",
+  "required": [
+    "envelope_version",
+    "format_version",
+    "frontmatter",
+    "sections",
+    "pipeline_log",
+    "custom_calculations",
+    "custom_scenarios",
+    "extensions",
+    "superseded",
+    "decimal_paths"
+  ],
+  "properties": {
+    "decimal_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^/(?:[^~]|~[01])*$"
+      }
+    },
+    "envelope_version": {
+      "const": "3.0"
+    },
+    "format_version": {
+      "const": "3.0"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/leafOrTree"
+  },
+  "$defs": {
+    "leafOrTree": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/leafOrTree"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/leafOrTree"
+      }
+    }
+  }
+}

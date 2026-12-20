@@ -35,9 +35,9 @@ created_by: conformance
   "dscr_floor": 1.25,
   "exit_cap_rate": null,
   "hold_period_years": 7,
-  "rent_growth": -0.015,
+  "rent_growth": -0.0150,
   "vacancy": {
-    "year_1": 0.05
+    "year_1": 0.0500
   }
 }
 ```

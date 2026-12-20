@@ -31,11 +31,11 @@ from uwmd_frontmatter import check_scopes
 from uwmd_source_lifecycle import source_superseded
 from uwmd_text import trim
 
-VERSION, REPRESENTATION = '2.0', '2.0.0'
-NS = 'https://uwmd.org/ns/document/2'
+VERSION, REPRESENTATION = '3.0', '3.0.0'
+NS = 'https://uwmd.org/ns/document/3'
 ARRAYS = ['pipeline_log', 'custom_calculations', 'custom_scenarios']
 RESERVED = ['envelope_version', 'format_version', 'generated_at', 'generator', 'semantic_digest', 'frontmatter', 'sections', *ARRAYS, 'extensions', 'superseded']
-DOC = ['envelope_version', 'format_version', 'generated_at_json', 'generator_json', 'semantic_digest', 'deal_id_json', 'deal_name_json', 'extra_json', 'empty_collections_json']
+DOC = ['envelope_version', 'format_version', 'generated_at_json', 'generator_json', 'semantic_digest', 'deal_id_json', 'deal_name_json', 'extra_json', 'empty_collections_json', 'decimal_paths_json']
 BLOCK = ['block_ref', 'collection', 'section_json', 'variant_json', 'ordinal', 'state', 'extension_mode']
 VALUE = ['block_ref', 'scope', 'pointer', 'json_type', 'value_json']
 PROSE = ['prose_ref', 'scope', 'block_ref', 'prose_json']
@@ -92,7 +92,7 @@ def sha(value):
 
 
 def preimage(value):
-    return dump({key: item for key, item in value.items() if key not in ('generated_at', 'generator', 'semantic_digest')})
+    return dump(wire_record({key: item for key, item in value.items() if key not in ('generated_at', 'generator', 'semantic_digest')}))
 
 
 def digest(value):
@@ -205,7 +205,7 @@ def schema_ok(value, schema, root=None):
     return True
 
 
-def blocks(model):
+def blocks(model, wire=False):
     result = []
     def add(ref, collection, section, variant, ordinal, state, mode, block):
         need(isinstance(block, dict) and isinstance(block.get('annotation'), dict) and isinstance(block.get('content'), dict), 'block shape')
@@ -216,7 +216,8 @@ def blocks(model):
         need(all(kind(v) in ('string', 'number', 'boolean') for v in a.values()), 'annotation scalar')
         if malformed_input_hash(body):
             raise InputHashError("INT-16: malformed _meta.integrity.input_hash")
-        need(schema_ok(body, spec_schema('uwmd-block.schema.json')), 'block schema')
+        if not wire:
+            need(schema_ok(body, spec_schema('uwmd-block.schema.json')), 'block schema')
         need('prose' not in block or isinstance(block['prose'], str), 'prose type')
         result.append((ref, collection, section, variant, ordinal, state, mode, block))
     for section in sorted(model['sections'], key=lambda x: x.encode('utf-16-be')):
@@ -329,7 +330,7 @@ def lexical(value):
 
 
 def encode_xml(model):
-    model = stamp(model)
+    model = wire_record(stamp(model))
     ET.register_namespace('uw', NS)
     def write(value):
         t = kind(value)
@@ -399,7 +400,7 @@ def decode_xml(text):
     need(len(root) == 1 and space(root.text) and space(root[0].tail), 'XML root cardinality')
     model = read(root[0])
     need(root.attrib['envelope-version'] == model['envelope_version'] and root.attrib['format-version'] == model['format_version'], 'XML stamp agreement')
-    return validate(model)
+    return validate(restore_record(model))
 
 
 def flatten(value, pointer=''):
@@ -464,13 +465,13 @@ def rows(values):
 
 
 def encode_csv(model):
-    model = stamp(model)
-    extra = {key: value for key, value in model.items() if key not in RESERVED}
+    model = wire_record(stamp(model))
+    extra = {key: value for key, value in model.items() if key not in RESERVED and key != 'decimal_paths'}
     empty = sorted(({'path': '/superseded/' + esc(key), 'kind': 'array'} for key, value in model['superseded'].items() if not value), key=lambda v: v['path'].encode('utf-16-be'))
-    files = {'document.csv': rows([DOC, [VERSION, model['format_version'], dump(model.get('generated_at')), dump(model.get('generator')), model['semantic_digest'], dump(model['frontmatter']['deal_id']), dump(model['frontmatter']['deal_name']), dump(extra), dump(empty)]]),
+    files = {'document.csv': rows([DOC, [VERSION, model['format_version'], dump(model.get('generated_at')), dump(model.get('generator')), model['semantic_digest'], dump(model['frontmatter']['deal_id']), dump(model['frontmatter']['deal_name']), dump(extra), dump(empty), dump(model['decimal_paths'])]]),
              'frontmatter.csv': rows([FLAT, *flatten(model['frontmatter'])])}
     b_rows, v_rows, p_rows = [BLOCK], [VALUE], [PROSE]
-    for ref, collection, section, variant, ordinal, state, mode, block in blocks(model):
+    for ref, collection, section, variant, ordinal, state, mode, block in blocks(model, wire=True):
         b_rows.append([ref, collection, dump(section), dump(variant), ordinal, state, mode])
         scopes = {'annotation': block['annotation'], 'meta': block['content']['_meta'], 'content': {k: v for k, v in block['content'].items() if k != '_meta'}, 'block-extra': {k: v for k, v in block.items() if k not in ('annotation', 'content', 'prose')}}
         for scope in SCOPES:
@@ -509,7 +510,7 @@ def decode_csv(files):
     need(len(documents) == 1, 'CSV document cardinality')
     doc = documents[0]
     extra = load_json(doc[7])
-    need(isinstance(extra, dict) and not set(extra) & set(RESERVED), 'CSV outer overlap')
+    need(isinstance(extra, dict) and not set(extra) & set(RESERVED) and 'decimal_paths' not in extra, 'CSV outer overlap')
     model = dict(extra, envelope_version=doc[0], format_version=doc[1], semantic_digest=doc[4], frontmatter=unflatten(table(text['frontmatter.csv'], FLAT)), sections={}, pipeline_log=[], custom_calculations=[], custom_scenarios=[], extensions={}, superseded={})
     for key, token in [('generated_at', doc[2]), ('generator', doc[3])]:
         value = load_json(token)
@@ -582,6 +583,9 @@ def decode_csv(files):
         received.append([ref, collection, dump(section), dump(variant), ordinal, state, mode])
     need(not values and not prose, 'CSV unused rows')
     # Descriptor grammar must refuse before semantic digest comparison.
+    model['decimal_paths'] = load_json(doc[9])
+    need(dump(model['decimal_paths']) == doc[9], 'canonical decimal index')
+    model = restore_record(model)
     validate(model, False)
     expected = [[ref, collection, dump(section), dump(variant), ordinal, state, mode] for ref, collection, section, variant, ordinal, state, mode, _ in blocks(model)]
     need(sorted(received, key=lambda row: row[0]) == sorted(expected, key=lambda row: row[0]), 'CSV descriptor canonical agreement')
@@ -680,7 +684,7 @@ def _check_frontmatter_keys(value):
             _check_frontmatter_keys(child)
 
 
-def semantic_envelope(document, *, exact=False):
+def semantic_envelope(document, *, exact=True):
     """Complete source commitment; deliberately separate from carrier admission."""
     raw = document.source.raw
     source = document.source
@@ -780,35 +784,6 @@ def representation_capabilities():
                 ('uw-csv-bundle','application/vnd.uwmd.csv-bundle+zip','.uw.csv.zip')]]
 
 
-if __name__ == '__main__':
-    import argparse
-    from uwmd_spec_data import SpecDataError
-    parser = argparse.ArgumentParser(description='Independent complete Envelope library probe CLI')
-    parser.add_argument('command',choices=['source','json','xml','zip','representations'])
-    parser.add_argument('path',nargs='?')
-    arguments=parser.parse_args()
-    if arguments.command=='representations':
-        if arguments.path is not None:
-            parser.error('representations takes no file')
-        value=representation_capabilities()
-    else:
-        if arguments.path is None:
-            parser.error('the selected reader requires a file')
-        try:
-            data=Path(arguments.path).read_bytes()
-            value=(project_source(data) if arguments.command=='source' else
-                   decode_zip(data) if arguments.command=='zip' else
-                   decode_xml(data.decode('utf-8')) if arguments.command=='xml' else
-                   validate(load_json(data.decode('utf-8-sig'))))
-            value={'model':value,'preimage':preimage(value),'digest':digest(value)}
-        except (OSError,SpecDataError) as error:
-            print(json.dumps({'error':str(error)},ensure_ascii=True));sys.exit(2)
-        except (ValueError,TypeError,KeyError) as error:
-            print(json.dumps({'error':str(error)},ensure_ascii=True));sys.exit(1)
-    print(json.dumps(value,ensure_ascii=True,allow_nan=False))
-
-
-
 class RecordNumber(float):
     """Logical numeric view carrying source evidence through tree copies."""
     def __new__(cls, raw, span=None):
@@ -869,3 +844,54 @@ def exact_record(raw):
     model['envelope_version'] = '3.0'
     spans = {}
     return wire_record(model, spans), spans
+
+
+def restore_record(wire):
+    need(isinstance(wire, dict), 'wire shape')
+    paths = wire.get('decimal_paths')
+    need(isinstance(paths, list) and all(isinstance(p, str) for p in paths), 'decimal_paths')
+    remaining = set(paths)
+    need(sorted(remaining, key=lambda p: p.encode('utf-16-be')) == paths, 'decimal order')
+
+    def visit(value, path):
+        if path in remaining:
+            remaining.remove(path)
+            need(isinstance(value, str) and plain_decimal(value) == value, 'indexed decimal')
+            return RecordNumber(value)
+        if isinstance(value, dict):
+            return {key: visit(item, path + '/' + esc(key)) for key, item in value.items()}
+        if isinstance(value, list):
+            return [visit(item, path + '/' + str(i)) for i, item in enumerate(value)]
+        need(value is None or isinstance(value, (str, bool)), 'numeric wire value')
+        return value
+    result = visit({k: v for k, v in wire.items() if k != 'decimal_paths'}, '')
+    need(not remaining, 'unresolved decimal path')
+    return result
+
+
+if __name__ == '__main__':
+    import argparse
+    from uwmd_spec_data import SpecDataError
+    parser = argparse.ArgumentParser(description='Independent complete Envelope library probe CLI')
+    parser.add_argument('command',choices=['source','json','xml','zip','representations'])
+    parser.add_argument('path',nargs='?')
+    arguments=parser.parse_args()
+    if arguments.command=='representations':
+        if arguments.path is not None:
+            parser.error('representations takes no file')
+        value=representation_capabilities()
+    else:
+        if arguments.path is None:
+            parser.error('the selected reader requires a file')
+        try:
+            data=Path(arguments.path).read_bytes()
+            value=(project_source(data) if arguments.command=='source' else
+                   decode_zip(data) if arguments.command=='zip' else
+                   decode_xml(data.decode('utf-8')) if arguments.command=='xml' else
+                   validate(restore_record(load_json(data.decode('utf-8-sig')))))
+            value={'model':value,'preimage':preimage(value),'digest':digest(value)}
+        except (OSError,SpecDataError) as error:
+            print(json.dumps({'error':str(error)},ensure_ascii=True));sys.exit(2)
+        except (ValueError,TypeError,KeyError) as error:
+            print(json.dumps({'error':str(error)},ensure_ascii=True));sys.exit(1)
+    print(json.dumps(value,ensure_ascii=True,allow_nan=False))

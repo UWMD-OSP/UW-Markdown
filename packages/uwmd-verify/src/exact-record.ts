@@ -77,7 +77,6 @@ export function projectWithSpans(source: string | Uint8Array) {
   }
   locate(model,'');
   const wire = encodeRecord(model,decimals,spans);
-  wire.envelope_version = '3.0';
   return freeze({logical,decimals,spans,wire,get bytes() { return utf8.encode(raw); }});
 }
 export const parseExactRecord = projectWithSpans;

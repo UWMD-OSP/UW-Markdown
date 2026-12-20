@@ -1,10 +1,11 @@
+import { encodeRecord, decodeRecord, transferNumbers } from './record-wire.js';
 import { admitsCarrierSchema } from './carrier-schema.js';
 import { malformedInputHash } from './metadata.js';
 import { hasBlockShape } from './block-kind.js';
 // UW Document Envelope — format-neutral semantic model shared by machine codecs.
 
 import { canonicalize } from './integrity-canonical.js';
-import { assertJSONValue, snapshotJSONValue, assertDataDescriptors } from './json-admission.js';
+import { assertJSONValue, assertDataDescriptors } from './json-admission.js';
 import { mapExtensionEntry, extensionBlocks, compareExtensionIdentity } from './extension-entry.js';
 import { parsedPhysicalBlocks, retainParsedPhysicalBlocks } from './parser.js';
 import { sha256TextHex } from './integrity.js';
@@ -19,7 +20,7 @@ import type {
   UWExtensionEntry,
 } from './types.js';
 
-export const UW_ENVELOPE_VERSION = '2.0' as const;
+export const UW_ENVELOPE_VERSION = '3.0' as const;
 
 export interface UWEnvelopeBlock {
   [key: string]: unknown;
@@ -35,7 +36,7 @@ export type UWEnvelopeSectionEntry =
   | Record<string, UWEnvelopeBlock>;
 
 export type UWEnvelopeExtensionEntry = UWExtensionEntry<UWEnvelopeBlock>;
-const ENVELOPE_MEMBERS = new Set(['envelope_version', 'format_version', 'generated_at', 'generator', 'semantic_digest', 'frontmatter', 'sections', 'pipeline_log', 'custom_calculations', 'custom_scenarios', 'extensions', 'superseded']);
+const ENVELOPE_MEMBERS = new Set(['decimal_paths', 'envelope_version', 'format_version', 'generated_at', 'generator', 'semantic_digest', 'frontmatter', 'sections', 'pipeline_log', 'custom_calculations', 'custom_scenarios', 'extensions', 'superseded']);
 const BLOCK_MEMBERS = new Set(['annotation','content','prose']);
 function assertExtras(extras: Record<string, unknown> | undefined, reserved: Set<string>): void {
   if (extras !== undefined && (!isRecord(extras) || Object.keys(extras).some(key => reserved.has(key)))) throw new UWEnvelopeError('ENVELOPE_SOURCE_ACCOUNTING', 'Retained carrier extras must be an object disjoint from model members.');
@@ -147,7 +148,7 @@ export function toUWEnvelope(
     superseded,
   };
   assertJSONValue(envelope);
-  return envelope;
+  return transferNumbers(parsed.envelopeExtras,envelope);
 }
 
 /** Internal fresh-source boundary; metadata evidence on a mutable/assembled
@@ -220,7 +221,7 @@ export function fromUWEnvelope(envelope: UWDocumentEnvelope): ParsedUWFile {
     raw: '',
   };
   const extras = Object.fromEntries(Object.entries(envelope).filter(([key]) => !ENVELOPE_MEMBERS.has(key)));
-  if (Object.keys(extras).length) parsed.envelopeExtras = extras;
+  if (Object.keys(extras).length) parsed.envelopeExtras = transferNumbers(envelope,extras);
   // This inventory represents model occurrences only, never attributable Markdown.
   retainParsedPhysicalBlocks(parsed, [
     ...Object.values(parsed.sections).flatMap(entry => hasBlockShape(entry) ? [entry as UWBlock] : Object.values(entry)),
@@ -237,11 +238,11 @@ export function envelopeSemanticValue(
   assertJSONValue(envelope);
   const { generated_at: _generatedAt, generator: _generator, semantic_digest: _digest, ...semantic } =
     envelope;
-  return semantic;
+  return transferNumbers(envelope,semantic);
 }
 
 export function canonicalizeUWEnvelope(envelope: UWDocumentEnvelope): string {
-  return canonicalize(envelopeSemanticValue(envelope));
+  return canonicalize(encodeRecord(envelopeSemanticValue(envelope)));
 }
 
 export async function computeEnvelopeDigest(envelope: UWDocumentEnvelope): Promise<string> {
@@ -251,9 +252,10 @@ export async function computeEnvelopeDigest(envelope: UWDocumentEnvelope): Promi
 export async function stampEnvelopeDigest(
   envelope: UWDocumentEnvelope,
 ): Promise<UWDocumentEnvelope> {
-  const snapshot = snapshotJSONValue(envelope);
+  const snapshot = decodeRecord(encodeRecord(envelope)) as UWDocumentEnvelope;
   const semantic_digest = await computeEnvelopeDigest(snapshot);
-  return { ...snapshot, semantic_digest };
+  snapshot.semantic_digest = semantic_digest;
+  return snapshot;
 }
 
 export async function verifyEnvelopeDigest(
@@ -414,7 +416,7 @@ function toEnvelopeBlock(block: UWBlock): UWEnvelopeBlock {
     content: block.content,
   };
   if (block.prose.length > 0 || block.envelopeProsePresent === true) output.prose = block.prose;
-  return output;
+  return transferNumbers(block.envelopeExtras,output);
 }
 
 function fromEnvelopeBlock(block: UWEnvelopeBlock, pointer: string): UWBlock {
@@ -439,7 +441,7 @@ function fromEnvelopeBlock(block: UWEnvelopeBlock, pointer: string): UWBlock {
   };
   if (Object.hasOwn(block, 'prose') && block.prose === '') parsed.envelopeProsePresent = true;
   const extras = Object.fromEntries(Object.entries(block).filter(([key]) => !BLOCK_MEMBERS.has(key)));
-  if (Object.keys(extras).length) parsed.envelopeExtras = extras;
+  if (Object.keys(extras).length) parsed.envelopeExtras = transferNumbers(block,extras);
   return parsed;
 }
 
