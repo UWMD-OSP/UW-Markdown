@@ -295,7 +295,8 @@ def _inventory(model, checks, inputs):
         path = "/frontmatter/quick_metrics/" + esc(key)
         if path not in entries:
             add(path, True, value)
-            entries[path].update(assessment="not_checkable", reason="no_applicable_formula")
+            if entries[path]["stated"]:
+                entries[path].update(assessment="not_checkable", reason="no_applicable_formula")
     return [entries[path] for path in sorted(entries)]
 
 
@@ -333,7 +334,7 @@ def _issue_path(model, issue):
     return base + "".join("/" + esc(token) for token in tokens)
 
 
-def _validation_diagnostic(model, issue):
+def _validation_diagnostic(document, model, issue):
     code = issue["code"]
     if "stage" in issue:
         params = dict(stage=issue["stage"])
@@ -342,7 +343,15 @@ def _validation_diagnostic(model, issue):
             targets = []
             for selector in issue["field"].split("|"):
                 section, *fields = selector.split(".")
-                base = "/frontmatter" if section == "frontmatter" else "/sections/" + esc(section) + "/content"
+                base = "/frontmatter"
+                if section != "frontmatter":
+                    base = "/sections/" + esc(section)
+                    entry = model["sections"].get(section)
+                    if entry and "content" not in entry:
+                        block = select_section(document, section).block
+                        if block:
+                            base += "/" + esc(dict(block.attributes).get("variant", "default"))
+                    base += "/content"
                 targets.append(base + "/" + "/".join(map(esc, fields)))
             path, params["one_of"] = targets[0], targets
         return diagnostic(code, path, params, "readiness", issue["message"])
@@ -374,9 +383,11 @@ def _intake_issues(intake, document):
         return
     from uwmd_metrics import dictionary_entries
     fm = document.frontmatter.value
-    currency = fm.get("currency_code")
+    currency = fm.get("currency_code") or None
     prop = select_section(document, "property").block
-    asset = fm.get("asset_class") or (prop.parsed.value.get("asset_class") if prop else None)
+    local = prop.parsed.value.get("asset_class") if prop else None
+    front = fm.get("asset_class")
+    asset = None if front and local and front != local else front or local
     units = {m["id"]: m["unit"] for m in dictionary_entries(asset)}
     declared = {}
     for item in intake:
@@ -455,7 +466,7 @@ def assess_record(document, options=None):
     except ReaderError as error:
         return admission_failure(error, stage, origin)
     model = document.projection()
-    issues = [_validation_diagnostic(model, item) for item in validation["issues"]]
+    issues = [_validation_diagnostic(document, model, item) for item in validation["issues"]]
     issues.extend(_loan_issues(model))
     issues.extend(_intake_issues(options.get("intake", []), document))
     valid = not validation["errors"] and not any(d["severity"] == "error" for d in issues)
@@ -472,6 +483,8 @@ def assess_record(document, options=None):
     checks = claim_checks(document, _requests(options), diagnostic)
     inputs = _profile_inventory(document, model, checks)
     for key, path, body in _extension_blocks(model):
+        if any(c["check"] == key and c["path"] == path and not c.get("period") for c in checks):
+            continue
         if key != "x_uw_lite_source" and _stated(body):
             checks.append(dict(check=key, path=path, state="unverifiable",
                                diagnostics=[diagnostic("REQ-05", path, dict(rule=key))]))

@@ -17,6 +17,38 @@ def screen(extra="", blocks=b""):
 
 
 class AssessmentTests(unittest.TestCase):
+    def test_class_conflict_does_not_select_units(self):
+        doc = parse(HEADER + well_formed("property", asset_class="office", total_units=10))
+        intake = [{"path": "/frontmatter/quick_metrics/total_units", "unit": "wrong"}]
+        self.assertEqual([d["code"] for d in assess_record(doc, {"intake": intake})["diagnostics"]], ["CHK-02"])
+
+    def test_null_formula_is_unstated(self):
+        report = assess_record(parse(screen("quick_metrics:\n  cap_rate: null")))
+        self.assertIn(dict(path="/frontmatter/quick_metrics/cap_rate", state="present", stated=False), report["inventory"])
+
+    def test_raw_size_is_not_a_comparison(self):
+        report = assess_record(parse(screen("quick_metrics:\n  total_units: 99")))
+        self.assertEqual(report["arithmetic"], "not_present")
+
+    def test_requested_extension_once(self):
+        doc = parse(screen(blocks=well_formed("x_lender_covenant", target=2)))
+        request = dict(check="x_lender_covenant", path="/extensions/x_lender_covenant/block")
+        checks = assess_record(doc, {"requests": [request]})["checks"]
+        self.assertEqual(len(checks), 1)
+        self.assertEqual([d["code"] for d in checks[0]["diagnostics"]], ["REQ-05"])
+
+    def test_scope_variant_targets(self):
+        raw = (HEADER + well_formed("property", _role="primary", year_built=2000)
+               + well_formed("valuation", _role="primary", year=1))
+        raw = raw.replace(b"section=property", b"section=property variant=base").replace(
+            b"section=valuation", b"section=valuation variant=as_is")
+        self.assertIn("base", parse(raw).projection()["sections"]["property"])
+        report = assess_record(parse(raw), {"stage": "screening"})
+        gap = next(d for d in report["diagnostics"] if d["code"] == "DQ-04")
+        self.assertEqual(gap["params"]["one_of"], ["/sections/property/base/content/total_units",
+            "/sections/valuation/as_is/content/purchase_price", "/frontmatter/quick_metrics/purchase_price"])
+        self.assertEqual(gap["path"], gap["params"]["one_of"][0])
+
     def test_registered_unit(self):
         row = {"path": "/frontmatter/quick_metrics/dscr", "unit": "%"}
         report = assess_record(parse(screen()), {"intake": [row]})

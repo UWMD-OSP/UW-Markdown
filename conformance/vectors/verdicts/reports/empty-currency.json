@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {"code":"CUR-01","path":"/frontmatter/currency_code","params":{},"action":"correct_record"},
+    {"code":"UNIT-01","path":"/frontmatter/quick_metrics/loan_amount","params":{"expected_unit":"EUR","actual_unit":"USD"},"action":"correct_unit"},
+    {"code":"UNIT-01","path":"/sections/rent_roll/content/tenants/0/base_rent_annual","params":{"expected_unit":"EUR/year","actual_unit":"USD/year"},"action":"correct_unit"}
+  ]
+}

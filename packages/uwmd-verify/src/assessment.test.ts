@@ -131,6 +131,42 @@ it('requires actionable stage and alternatives', () => {
   expect(report.diagnostics.find(d => d.code === 'DQ-04')).toMatchObject({path:'/sections/property/content/total_units', params: {stage:'scope', one_of:['/sections/property/content/total_units','/sections/valuation/content/purchase_price','/frontmatter/quick_metrics/purchase_price']}});
   expect(report.diagnostics.find(d => d.code === 'DQ-06')?.params).toEqual({stage:'term_sheet'});
 });
+it('does not choose a unit registry from conflicting classes', () => {
+  const input = source.replace('"total_units"', '"asset_class":"office","total_units"');
+  const intake = [{ path: '/frontmatter/quick_metrics/total_units', unit: 'wrong' }];
+  expect(assessRecord(input, { intake }).diagnostics.map(d => d.code)).toEqual(['CHK-02']);
+});
+it('inventories an unstated formula without denying the formula exists', () => {
+  const report = assessRecord(source.replace('flags: []', '  cap_rate: null\nflags: []'));
+  expect(report.inventory).toContainEqual({ path: '/frontmatter/quick_metrics/cap_rate', state: 'present', stated: false });
+});
+it('does not turn conflicting raw sizes into formula failures', () => {
+  expect(assessRecord(source.replace('flags: []', '  total_units: 99\nflags: []')).arithmetic).toBe('not_present');
+});
+it('reports a requested extension block only once', () => {
+  const input = source + block('x_lender_covenant', { target: 2 });
+  const request = { check: 'x_lender_covenant', path: '/extensions/x_lender_covenant/block' };
+  expect(assessRecord(input, { requests: [request] }).checks).toMatchObject([
+    { ...request, diagnostics: [{ code: 'REQ-05', params: { rule: request.check } }] },
+  ]);
+});
+it('targets the selected variants in scope alternatives', () => {
+  const input = readFileSync(new URL('../../../conformance/vectors/verdicts/inputs/one-of.uwx.md', import.meta.url), 'utf8')
+    .replace('section=property', 'section=property variant=base').replace('"year_built"', '"_role":"primary","year_built"')
+    + block('valuation', { _role: 'primary', year: 1 }, ' variant=as_is');
+  expect(parseUWFile(input).sections.property).toHaveProperty('base');
+  const gap = assessRecord(input).diagnostics.find(d => d.code === 'DQ-04');
+  expect(gap).toMatchObject({ path: '/sections/property/base/content/total_units', params: { one_of: [
+    '/sections/property/base/content/total_units', '/sections/valuation/as_is/content/purchase_price',
+    '/frontmatter/quick_metrics/purchase_price',
+  ] } });
+});
+it('validates the requested stage before parsing', () => {
+  for (const stage of ['bogus', ''] as const) {
+    // @ts-expect-error Invalid caller input at the JavaScript boundary.
+    expect(() => assessRecord('not a record', { stage })).toThrow('Unknown assessment stage');
+  }
+});
 it('uses declared rent currency', () => {
   const intake = [{path:'/sections/rent_roll/content/units/0/base_rent_annual', unit:'EUR/year'}];
   expect(assessRecord(source.replace('flags: []', 'currency_code: EUR\nflags: []'), {intake}).valid).toBe(true);

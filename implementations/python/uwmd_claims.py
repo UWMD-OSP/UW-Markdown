@@ -286,7 +286,8 @@ def claim_checks(document, requests, diagnostic):
                 if finite(_read(model, path)[0]):
                     add(dict(check=check, path=path))
     for check, value in (front.get('quick_metrics') or {}).items():
-        if finite(value) and (check in metrics or check == 'dscr_ncf'):
+        metric = metrics.get(check)
+        if finite(value) and (check == 'dscr_ncf' or (metric and metric.get('null_semantics') != 'finite_stated_number')):
             add(dict(check=check))
     for request in requests:
         add(request)

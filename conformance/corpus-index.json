@@ -7408,6 +7408,16 @@
     },
     {
       "suite": "vectors",
+      "scenario": "verdict-empty-currency",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-size-summary",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "verdict-screen",
       "target": "verifier"
     },

@@ -326,7 +326,8 @@ export function claimChecks(parsed: ParsedUWFile, requests: readonly AssessmentR
   }
 
   for (const [check, value] of Object.entries(parsed.frontmatter.quick_metrics ?? {})) {
-    if (finite(value) && (metrics.has(check) || check === 'dscr_ncf')) add({ check });
+    const metric = metrics.get(check);
+    if (finite(value) && ((metric && metric.round_to !== null) || check === 'dscr_ncf')) add({ check });
   }
   for (const request of requests) add(request);
   return [...subjects.values()].map((request) =>

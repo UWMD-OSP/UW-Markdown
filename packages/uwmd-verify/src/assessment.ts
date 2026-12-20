@@ -103,8 +103,11 @@ function validationDiagnostic(doc: ParsedUWFile, issue: ValidationMessage): Diag
   if (issue.stage) {
     const one_of = issue.field?.includes('|') ? issue.field.split('|').map(selector => {
       const [section, ...fields] = selector.split('.');
-      const base = section === 'frontmatter' ? '/frontmatter' : `${sectionPath(section!)}/content`;
-      return [base, ...fields.map(escapeKey)].join('/');
+      if (section === 'frontmatter') return ['/frontmatter', ...fields.map(escapeKey)].join('/');
+      const selected = resolveRoleBlock(doc.sections[section!], section!);
+      const variant = selected.state === 'resolved' ? selected.variant : undefined;
+      const base = sectionPath(section!) + (variant === undefined ? '' : `/${escapeKey(variant)}`);
+      return [`${base}/content`, ...fields.map(escapeKey)].join('/');
     }) : undefined;
     return diagnostic(code, one_of?.[0] ?? path, {stage: issue.stage, ...(one_of && {one_of})}, 'readiness', message);
   }
@@ -157,7 +160,9 @@ function admission(doc: ParsedUWFile): Diagnostic[] {
 }
 function units(doc: ParsedUWFile, intake: NonNullable<AssessmentOptions['intake']>): Diagnostic[] {
   if (!intake.length) return [];
-  const asset = doc.frontmatter.asset_class || resolveRoleBlock(doc.sections.property, 'property').block?.content.asset_class;
+  const local = resolveRoleBlock(doc.sections.property, 'property').block?.content.asset_class;
+  const front = doc.frontmatter.asset_class;
+  const asset = front && local && front !== local ? undefined : front || local;
   const dict = ruleSetFor(doc).metric_dictionary;
   const metrics = [...dict.calculations, ...dict.size_intensives].filter(m => m.asset_classes.some(a => a === asset));
   const declarations = new Map<string, string>();
@@ -165,7 +170,7 @@ function units(doc: ParsedUWFile, intake: NonNullable<AssessmentOptions['intake'
   for (const { path, unit } of intake) {
     if (!/^(?:\/(?:[^~/]|~[01])*)+$/.test(path) || !unit) throw new TypeError('Invalid intake path or unit');
     const field = path.split('/').at(-1)!;
-    const currency = doc.frontmatter.currency_code;
+    const currency = doc.frontmatter.currency_code || undefined;
     const period = ['base_rent_annual', 'annual_debt_service'].includes(field) ? 'year'
       : ['base_rent_monthly', 'monthly_debt_service'].includes(field) ? 'month' : undefined;
     const registered = path === `/frontmatter/quick_metrics/${field}` ? metrics.find(m => m.id === field)?.unit : undefined;
@@ -344,7 +349,9 @@ function inventory(doc: ParsedUWFile, checks: AssessmentCheck[], inputs: Set<str
   }
   for (const [key, value] of Object.entries(doc.frontmatter.quick_metrics ?? {})) {
     const path = `/frontmatter/quick_metrics/${escapeKey(key)}`;
-    if (!entries.has(path)) entries.set(path, { path, state: 'present', stated: stated(value),
+    if (entries.has(path)) continue;
+    if (!stated(value)) add(path, true, false);
+    else entries.set(path, { path, state: 'present', stated: true,
       assessment: 'not_checkable', reason: 'no_applicable_formula' });
   }
   return [...entries.values()].sort((a, b) => compare(a.path, b.path));
@@ -357,6 +364,8 @@ function aggregate(checks: AssessmentCheck[]) {
 
 /** Assess the current record only. Never infer a claim from a stage requirement. */
 export function assessRecord(record: ParsedUWFile | string, options: AssessmentOptions = {}): RecordAssessment {
+  if (options.stage !== undefined && (typeof options.stage !== 'string' || !Object.hasOwn(STAGE_REQUIREMENTS, options.stage)))
+    throw new TypeError('Unknown assessment stage');
   const report: RecordAssessment = {
     registry_version: '1.0',
     valid: false,
@@ -384,8 +393,6 @@ export function assessRecord(record: ParsedUWFile | string, options: AssessmentO
       report.stage = doc.frontmatter.deal_stage;
       report.origin = 'declared';
     }
-    if (options.stage && !Object.hasOwn(STAGE_REQUIREMENTS, options.stage))
-      throw new TypeError('Unknown assessment stage');
     validation = validateUWFile(
       record,
       undefined,
@@ -433,6 +440,7 @@ export function assessRecord(record: ParsedUWFile | string, options: AssessmentO
   const checks = claimChecks(doc, options.requests ?? []);
   const inputs = profileInventory(doc, checks);
   for (const { id, path, block } of extensionBlocks(doc)) {
+    if (checks.some(c => c.check === id && c.path === path && c.period === undefined)) continue;
     if (id !== 'x_uw_lite_source' && stated(blockPayload(block))) {
       checks.push({ check: id, path, state: 'unverifiable', diagnostics: [diagnostic('REQ-05', path, { rule: id })] });
     }
