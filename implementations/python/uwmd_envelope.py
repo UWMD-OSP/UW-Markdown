@@ -671,6 +671,19 @@ def project_source(raw, *, generated_at="2000-01-01T00:00:00Z", generator="@uwmd
     return dict(model, generated_at=generated_at, generator=generator)
 
 
+_BLOCKED_KEYS = {'__proto__', 'constructor', 'prototype'}
+
+
+def _check_frontmatter_keys(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            need(_BLOCKED_KEYS.isdisjoint(key.split('.')), 'unsafe frontmatter member')
+            _check_frontmatter_keys(child)
+    elif isinstance(value, list):
+        for child in value:
+            _check_frontmatter_keys(child)
+
+
 def semantic_envelope(document, *, exact=True):
     """Complete source commitment; deliberately separate from carrier admission."""
     raw = document.source.raw
@@ -683,6 +696,9 @@ def semantic_envelope(document, *, exact=True):
         annotation = {}
         for key, value in block.attributes:
             key = 'section' if key == 'uw:section' else key
+            if exact:
+                need(key not in _BLOCKED_KEYS and re.fullmatch(r'\w+', key, re.ASCII),
+                     'unsafe or malformed annotation key')
             if key == 'v':
                 if re.fullmatch(r'[1-9][0-9]*', value) is None:
                     raise EnvelopeError('invalid annotation revision')
@@ -701,10 +717,7 @@ def semantic_envelope(document, *, exact=True):
         cursor = block.fence_span.end
         physical.append((block.section, source_superseded(block), projected))
     if exact:
-        front = document.frontmatter.value
-        for mapping in [front, *(v for v in front.values() if isinstance(v, dict))]:
-            need(not any(segment in ('__proto__', 'constructor', 'prototype')
-                         for key in mapping for segment in key.split('.')), 'unsafe frontmatter member')
+        _check_frontmatter_keys(document.frontmatter.value)
     model = dict(envelope_version=VERSION, format_version='3.0', frontmatter=attach_tokens(document.frontmatter) if exact else document.frontmatter.value, sections={}, pipeline_log=[], custom_calculations=[], custom_scenarios=[], extensions={}, superseded={})
     active = [(id, block) for id, history, block in physical if not history]
     role_sections = {id for id, block in active if '_role' in block['content']}

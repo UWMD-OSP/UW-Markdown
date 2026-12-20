@@ -62,7 +62,9 @@ export function projectWithSpans(source: string | Uint8Array) {
       const attributes = lines[block.lineStart-1]!.trim().split(/\s+/).slice(2);
       const seen = new Set(['section']);
       for (const attr of attributes) {
-        const name = attr.split('=')[0]!;
+        const match = /^(\w+)=([^\s=]+)$/.exec(attr);
+        if (!match) throw new TypeError('Malformed annotation');
+        const name = match[1]!;
         if ((name === 'v' && !/^v=[1-9]\d*$/.test(attr)) ||
             (name === 'superseded' && !/^superseded=(true|false)$/.test(attr))) throw new TypeError('Malformed annotation');
         if (seen.has(name) || !Object.hasOwn(block.annotation,name)) throw new TypeError('Unaccounted annotation');
