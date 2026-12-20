@@ -354,11 +354,12 @@ def _skipped(document, model, coverage):
             entry["reason"] = "not_applicable"
     # CC-02 needs the selected loan's explicit basis before a denominator
     # section can be required (RFC 0092).
-    if skipped.get("CC-02", {}).get("reason") == "section_absent":
-        debt = select_section(document, "debt_structure", preferred_role="senior").block
-        if debt and debt.parsed.value.get("ltv_basis") not in (
-                "purchase-price", "underwritten-value", "total-project-cost"):
-            skipped["CC-02"].update(reason="field_absent", detail="debt_structure.ltv_basis")
+    selection = select_section(document, "debt_structure", preferred_role="senior")
+    if selection.block and selection.block.parsed.value.get("ltv_basis") not in (
+            "purchase-price", "underwritten-value", "total-project-cost"):
+        skipped["CC-02"] = dict(status="skipped", reason="field_absent", detail="debt_structure.ltv_basis")
+        if selection.evidence:
+            skipped["CC-02"]["resolutions"] = {"debt_structure": selection.evidence}
     return skipped
 
 

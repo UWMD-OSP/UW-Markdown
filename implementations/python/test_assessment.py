@@ -17,6 +17,15 @@ def screen(extra="", blocks=b""):
 
 
 class AssessmentTests(unittest.TestCase):
+    def test_missing_ltv_basis_precedes_denominator(self):
+        for name in ('08-variant-cross-checks', '10-declared-roles'):
+            path = Path(__file__).resolve().parents[2] / 'conformance/documents/fixtures' / (name + '.uwx.md')
+            skipped = assess_record(parse(path.read_bytes()))['skipped']
+            self.assertIn('CC-02', skipped)
+            self.assertEqual(skipped['CC-02']['reason'], 'field_absent')
+            if name == '10-declared-roles':
+                self.assertEqual(skipped['CC-02']['resolutions']['debt_structure']['via'], 'role')
+
     def test_cli_stage_and_empty_comparison(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "record.uwx.md"
