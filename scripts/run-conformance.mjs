@@ -2893,7 +2893,7 @@ async function runPropertyCashFlowAssembly() {
           throw new Error('Source tie ordering mismatch');
         if (expected.metrics) {
           const metricDoc = parseUWFile([
-            '---', "uw_version: \"3.0\"", '---', '',
+            '---', "uw_version: \"3.0\"", 'currency_code: USD', '---', '',
             '```json uw:section=cash_flow_series variant=base', JSON.stringify(result.series), '```',
           ].join('\n'));
           const decls = ['xirr', 'xnpv', 'moic', 'total_net'].map(metric => ({ id: metric, metric, series_path: 'cash_flow_series', variant: 'base', ...(metric === 'xnpv' ? { rate: 0.08 } : {}) }));
