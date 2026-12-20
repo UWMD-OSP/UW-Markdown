@@ -1,5 +1,5 @@
 """Independent accepted tax and capex stated-fact validation (0053/0057/0081)."""
-import math
+from uwmd_exact import decimal, fixed
 
 from uwmd_binding_sources import finite
 from uwmd_numeric import calendar_date, quantize
@@ -17,6 +17,10 @@ def _period(value):
 
 def _money_equal(a, b):
     return finite(a) and finite(b) and quantize(a, 2) == quantize(b, 2)
+
+
+def _tax_quantize(value, places):
+    return float(fixed(decimal(str(value))[0], places))
 
 
 def tax_rules(ledger):
@@ -77,7 +81,7 @@ def tax_rules(ledger):
                     if not (finite(places) and int(places) == places and -12 <= places <= 12):
                         issue("TAX-03", rpath("round_to_decimals"), "Rounding decimals must be an integer in [-12,12] (NUM-02/round_scale)")
                     else:
-                        if not terminal and not _money_equal(line.get("value"), quantize(r["indicated_tax"], int(places))):
+                        if not terminal and not _money_equal(line.get("value"), _tax_quantize(r["indicated_tax"], int(places))):
                             issue("TAX-03", "value", "Stated tax does not equal indicated tax at the declared quantum")
         abatement = line.get("abatement")
         if abatement is not None:
