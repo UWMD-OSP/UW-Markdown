@@ -17,7 +17,8 @@ the root [`CLAUDE.md`](../../CLAUDE.md) and core's
   a starter service, take it by injection (`bindings.ts`'s
   `UWSourceEditAdapter`; `@uwmd/core`'s `bindings-edit.ts` supplies the editor).
 - **No vendor SDK, no static `node:` import.** The one reviewed site is
-  `integrity.ts`'s guarded dynamic `node:crypto`.
+  `sha256-node.ts`'s dynamic `node:crypto`, selected only through the
+  `#sha256` Node import condition (`sha256-web.ts` serves browsers).
 - `src/standard-closure.test.ts` enforces all of it: every source file must be
   in its `STANDARD_MODULES` inventory (or an entry), may import only another
   source file here or an allowed package, and package.json may name no
