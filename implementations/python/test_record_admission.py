@@ -10,7 +10,7 @@ from uwmd_source import SourceError
 
 
 def model():
-    packet = json.loads((Path(__file__).resolve().parents[2] / "conformance/rfc-0089/cases.json").read_text())
+    packet = json.loads((Path(__file__).resolve().parents[2] / "conformance/rfc-0089/cases.json").read_text(encoding="utf-8"))
     return next(case["expected_model"] for case in packet["source_cases"] if case["name"] == "named-default-single")
 
 
