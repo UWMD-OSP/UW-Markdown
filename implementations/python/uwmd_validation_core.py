@@ -124,15 +124,19 @@ def _identity(prop, fm):
         local, summary = prop.get(key), fm.get(front)
         if key == "address" and isinstance(local, dict):
             local = local.get("street")
-        if key == "address" and isinstance(local, str) and isinstance(summary, str):
-            if ("," in local) != ("," in summary):
-                local, summary = (s.partition(",")[0].strip() for s in (local, summary))
         if not isinstance(local, str) or not local:
             resolved[key] = summary if isinstance(summary, str) and summary else None
-        elif isinstance(summary, str) and summary and local != summary:
+            continue
+        resolved[key] = local
+        if not isinstance(summary, str) or not summary:
+            continue
+        # Presence precedes comparison: an empty street component of a
+        # stated display line must not turn it into an absent carrier.
+        if key == "address" and ("," in local) != ("," in summary):
+            local, summary = (s.partition(",")[0].strip() for s in (local, summary))
+        if local != summary:
             conflicts[key] = front
-        else:
-            resolved[key] = local
+            del resolved[key]
     return resolved, conflicts
 
 

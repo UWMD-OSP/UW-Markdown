@@ -1,5 +1,7 @@
 """Integrated Format 5.1 readiness/declared gaps, not complete validation."""
 import copy
+import json
+from pathlib import Path
 import unittest
 
 from test_reader import HEADER, block
@@ -66,6 +68,14 @@ class ValidationReadinessTests(unittest.TestCase):
             with self.subTest(front=front):
                 result = validate(parse(front + well_formed("property", asset_class="office", asset_subtype="build_to_rent")))
                 self.assertEqual({i["code"] for i in result["issues"]} & {"CC-13", "DQ-09", "CHK-02"}, expected)
+
+    def test_address_comparison(self):
+        vectors = Path(__file__).resolve().parents[2] / "conformance/vectors/address-comparison.json"
+        for local, summary, conflict in json.loads(vectors.read_text()):
+            with self.subTest(local=local, summary=summary):
+                raw = HEADER.replace(b"123 Main St", summary.encode()) + property_block(address=local)
+                result = validate(parse(raw))
+                self.assertEqual(any(i["code"] == "CHK-02" for i in result["errors"]), conflict)
 
     def test_display_address(self):
         result = validate(parse(header() + property_block(address="123 Main St, Phoenix AZ")))
