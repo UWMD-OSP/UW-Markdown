@@ -8,6 +8,8 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- Derive monthly and annual debt service independently to cents from the verifier's stabilized payment calculation. Conflicting numeric rate keys now return `ambiguous_rate` instead of selecting one rate.
+
 - Add `@uwmd/signing/browser` for document, block and receipt verification
   without Node builtins. Signing no longer depends on `@uwmd/core`.
 

@@ -6,13 +6,26 @@ function field(d: ReturnType<typeof deriveDebt>, path: string): number | undefin
 }
 
 describe('deriveDebt — amortizing', () => {
+  it('quantizes each output once, not the monthly input to annual service', () => {
+    // 13,000,000 × (.065/12) / (1 − (1 + .065/12)^−360) = 82,168.843054…
+    const d = deriveDebt({ loan_amount: 13_000_000, interest_rate: 0.065, amortization_years: 30 });
+    expect(field(d, 'monthly_debt_service')).toBe(82_168.84);
+    expect(field(d, 'annual_debt_service')).toBe(986_026.12);
+  });
+
   it('foots monthly and annual debt service from the mortgage payment', () => {
-    // $1,000,000 at 6.00% over 30 years: monthly pmt = 5,995.51 → $5,996 whole.
+    // $1,000,000 at 6.00% over 30 years: monthly pmt = 5,995.505251…
     const d = deriveDebt({ loan_amount: 1_000_000, interest_rate: 0.06, amortization_years: 30 });
     expect(d.interestOnly).toBe(false);
-    expect(field(d, 'monthly_debt_service')).toBe(5996);
-    // Annual is exactly 12 × the whole-dollar monthly payment.
-    expect(field(d, 'annual_debt_service')).toBe(71952);
+    expect(field(d, 'monthly_debt_service')).toBe(5995.51);
+    expect(field(d, 'annual_debt_service')).toBe(71946.06);
+  });
+
+  it('does not round-trip monthly PMT through annual service at a half cent', () => {
+    // 63 / 360 = 0.175, but multiplying by 12 then dividing gives 0.17499999999999996.
+    const d = deriveDebt({ loan_amount: 63, interest_rate: 0, amortization_years: 30 });
+    expect(field(d, 'monthly_debt_service')).toBe(0.18);
+    expect(field(d, 'annual_debt_service')).toBe(2.10);
   });
 
   it('matches the calc-engine pmt convention (rate 0 → pv/n)', () => {
@@ -44,7 +57,26 @@ describe('deriveDebt — interest-only', () => {
 });
 
 describe('deriveDebt — rate-key tolerance & empty', () => {
-  it('reads the first present rate key', () => {
+  it('refuses conflicting rates without writing either payment', () => {
+    const d = deriveDebt({ loan_amount: 1_000_000, interest_rate: 0, interest_rate_at_close: 0.05 });
+    expect(d.fields).toEqual([]);
+    expect(d.issue).toEqual({ reason: 'ambiguous_rate', keys: ['interest_rate', 'interest_rate_at_close'] });
+  });
+
+  it('does not flag a matching numeric string alongside a numeric rate', () => {
+    const d = deriveDebt({ loan_amount: 100, interest_rate: '0.05', note_rate_at_close: 0.05 });
+    expect(d.issue).toBeUndefined();
+    expect(field(d, 'annual_debt_service')).toBe(5);
+  });
+
+  it('accepts matching rates and rounds IO half cents away from zero', () => {
+    const d = deriveDebt({ loan_amount: 101, interest_rate: 0.125, all_in_rate_at_close: 0.125 });
+    expect(d.issue).toBeUndefined();
+    expect(field(d, 'annual_debt_service')).toBe(12.63);
+    expect(field(d, 'monthly_debt_service')).toBe(1.05);
+  });
+
+  it('reads a single stated rate', () => {
     const d = deriveDebt({ loan_amount: 1_000_000, note_rate_at_close: 0.05 });
     expect(field(d, 'annual_debt_service')).toBe(50000);
   });

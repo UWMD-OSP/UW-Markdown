@@ -26,11 +26,17 @@ function stated(id: string, parsed: ParsedUWFile, value: number, decimals: numbe
 }
 
 // Independent payment oracle: discounted unit annuity sum, rather than the
-// production closed-form PMT. The existing starter helper reports whole dollars.
+// production closed-form PMT. Annualize before rounding to cents.
 function monthlyPayment(principal: number, annualRate: number, months: number): number {
   let annuity = 0;
   for (let k = 1; k <= months; k++) annuity += (1 + annualRate / 12) ** -k;
-  return Math.round(principal / annuity);
+  return principal / annuity;
+}
+
+function debtFields(input: Record<string, unknown>) {
+  const { fields: payments, issue } = deriveDebt(input);
+  if (issue) throw new Error(`${issue.reason}: ${issue.keys.join(', ')}`);
+  return fields(payments);
 }
 
 function acquisition(interestOnly: boolean, expenseShock = 0) {
@@ -53,9 +59,9 @@ function acquisition(interestOnly: boolean, expenseShock = 0) {
   const noi = egi - opex;
   const loan = 600000;
   const rate = 0.06;
-  const debtInput = { loan_amount: loan, interest_rate: rate, ...(interestOnly ? { amortization: 'interest_only' } : { amortization_years: 30, interest_only_months: 12 }) };
-  const debt = fields(deriveDebt(debtInput).fields);
-  const service = interestOnly ? loan * rate : monthlyPayment(loan, rate, 360) * 12;
+  const debtInput = { loan_amount: loan, interest_rate: rate, ...(interestOnly ? { amortization: 'interest_only' } : { amortization_years: 30, io_period_months: 12 }) };
+  const debt = debtFields(debtInput);
+  const service = quantizeDecimal(interestOnly ? loan * rate : monthlyPayment(loan, rate, 360) * 12, 2);
   const uses = { purchase_price: 900000, closing_costs: { legal: 5000, transfer: 5000 }, renovation: { budget: 20000, contingency: 2000 } };
   const totalUses = uses.purchase_price + uses.closing_costs.legal + uses.closing_costs.transfer + uses.renovation.budget + uses.renovation.contingency;
   // The scenario explicitly states aggregate equity and its sole source. No
@@ -76,6 +82,11 @@ function acquisition(interestOnly: boolean, expenseShock = 0) {
 }
 
 describe('multifamily acquisition workflow with explicit source assumptions', () => {
+  it('stops before calculating metrics when debt rates conflict', () => {
+    expect(() => debtFields({ loan_amount: 600000, interest_rate: 0.06, note_rate_at_close: 0.07 }))
+      .toThrow('ambiguous_rate: interest_rate, note_rate_at_close');
+  });
+
   for (const interestOnly of [true, false]) for (const shock of [0, 150000]) {
     it(`connects revenue, NOI, ${interestOnly ? 'IO' : 'amortizing'} debt and ${shock ? 'negative' : 'positive'} cash flow`, () => {
       const s = acquisition(interestOnly, shock);
@@ -101,7 +112,7 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
         expect(stated(id, document(s.sections), value + 0.1, id === 'dscr' ? 4 : 6).state).toBe('failed');
       }
       const annual = deriveDCF({ annual_cash_flows: [{ year: 1, net_operating_income: s.noi, annual_debt_service: s.service, cumulative_equity_invested: s.equity }] });
-      expect(fields(annual.fields)['annual_cash_flows.0.net_cash_flow_levered']).toBe(s.noi - s.service);
+      expect(fields(annual.fields)['annual_cash_flows.0.net_cash_flow_levered']).toBe(quantizeDecimal(s.noi - s.service, 0));
       expect(annual.fields.some(f => f.path.includes('unlevered') || f.path.includes('returns'))).toBe(false);
     });
   }
