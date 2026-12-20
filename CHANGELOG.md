@@ -8,6 +8,9 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- Add `@uwmd/signing/browser` for document, block and receipt verification
+  without Node builtins. Signing no longer depends on `@uwmd/core`.
+
 - Fix waterfall outcome and schedule comparisons to use Protocol §VIII.5 decimal quantization. Half-cent ties such as `1.005` now round to `1.01`, matching the Python verifier.
 
 - Pin the exact Python 3.12.3 production-evidence cell to Ubuntu 24.04, the newest image setup-python provides it for; the current-3.12 cells keep the latest runners.

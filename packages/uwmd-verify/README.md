@@ -42,9 +42,8 @@ const report = verifyStatedMetrics(parsed);
 
 The browser entry `@uwmd/verify/browser` exports the same surface. No module
 imports a `node:` builtin statically; SHA-256 uses Web Crypto in a browser and
-`node:crypto` in Node, loaded only when Node is detected. A browser bundler
-should treat `node:crypto` as external; the guarded dynamic import is never
-evaluated in a browser.
+`node:crypto` in Node. The package's `#sha256` import selects the Web Crypto
+adapter in browser builds, without externalizing Node modules.
 
 ## Document snapshot authentication (RFC 0084, Protocol §V.13)
 

@@ -5,8 +5,8 @@ All tools depend on the reference library — `@uwmd/core`, or only
 emits (RFC 0083) — and nothing else from this monorepo (the dependency rule
 from [01 — Architecture](01-architecture.md)). Today `@uwmd/batch`,
 `@uwmd/lake` and the VS Code extension build on `@uwmd/verify`;
-`@uwmd/signing` uses it for the signing payloads and keeps core for the
-capability-token types; the CLI, Excel, report and the web editor build on
+`@uwmd/signing` uses it for the signing payloads and defines its own
+structural capability-token types; the CLI, Excel, report and the web editor build on
 `@uwmd/core`, which re-exports everything verify exports. The human-oriented
 "which tool should I use" guide is [`docs/TOOLS.md`](../TOOLS.md); this page is the
 developer view (where the code is, how it's built, what to know when changing it).
@@ -267,15 +267,12 @@ uwmd verify deal.uwx.md --signing --keystore=./keystore.json
 `ed25519` / `es256` / `es384` over Web Crypto (Node 20 or later). Also supplies
 `signReceipt` + `createReceiptSignatureVerifier`, which is what made receipt
 signing real. Key distribution is out of scope by design — the JSON key store
-in `keystore-file.ts` is a reference format, and an adopter backing a `KeyStore`
-with an HSM never touches it. **Published:** signing 0.2.12 pairs with core
-2.8.0. The release workflow publishes core, CLI, signing and batch.
+in `keystore.ts` is a reference format. The `@uwmd/signing/browser` entry
+exports key parsing and verification without the Node file loader.
 
-The CLI reaches it by dynamic import as an optional peer, so core takes no
-dependency on a sibling package. Signing depends on `@uwmd/verify` (the
-signing payloads, verifier seams and `parseActorSource`) and on `@uwmd/core`
-for the `Capability*` types, which are starter products (RFC 0083); both pins
-are exact.
+Core's CLI reaches signing by dynamic import as an optional peer. Signing
+pins only `@uwmd/verify` (signing payloads, verifier seams and `parseActorSource`).
+The editor's capability interface is structural and stays outside verify.
 
 ## Excel converter — `packages/uwmd-excel` (`@uwmd/excel`; see VERSIONS.md)
 
