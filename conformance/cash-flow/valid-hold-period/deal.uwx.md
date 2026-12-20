@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: CF-VALID-01
 asset_class: multifamily
 ---

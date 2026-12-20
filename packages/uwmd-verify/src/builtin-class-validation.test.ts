@@ -42,12 +42,16 @@ describe('RFC 0080 official builtin controls', () => {
   });
   it('has exact primary-size identity checks with negative controls', () => {
     for (const [file, field, code] of [['Mesa-Gateway-Data-Center-Mesa-AZ.uwx.md', 'critical_it_load_kw', 'CC-DC-08'], ['Desert-Palms-MHC-Apache-Junction-AZ.uwx.md', 'total_sites', 'CC-MH-08']]) {
-      const parsed = parseUWFile(readFileSync(resolve(root, 'examples', file!), 'utf8'));
+      const source = readFileSync(resolve(root, 'examples', file!), 'utf8');
+      const parsed = parseUWFile(source);
       expect(checkBuiltinClassContent(parsed).some(i => i.code === code)).toBe(false);
       expect(resolveDealSize(parsed)?.basis).toBe(field);
       const property = parsed.sections.property! as import('./types.js').UWBlock;
       (property.content as Record<string, number>)[field!] += 1;
-      expect(checkBuiltinClassContent(parsed).map(i => i.code)).toContain(code);
+      // An in-memory edit invalidates the source token, not the identity.
+      expect(checkBuiltinClassContent(parsed).map(i => i.code)).toContain('MOD-RULE-ERROR');
+      const changed = source.replace(new RegExp(`"${field}": (\\d+)`), (_: string, value: string) => `"${field}": ${Number(value) + 1}`);
+      expect(checkBuiltinClassContent(parseUWFile(changed)).map(i => i.code)).toContain(code);
     }
   });
   it('mirrors every standard section schema without field-contract drift', () => {
@@ -124,6 +128,25 @@ describe('Every class follows the same rules (RFC 0081 §5)', () => {
   };
   const classIssues = (source: string) => checkBuiltinClassContent(parseUWFile(source));
   const calcErrors = (source: string) => classIssues(source).filter(i => i.code === 'MOD-CALC-ERROR');
+
+  it('does not invalidate class facts when the monetary reporting scale is missing', () => {
+    expect(calcErrors(mutate(saguaro, 'currency_code: "USD"', ''))).toEqual([]);
+  });
+
+  it('compares physical sizes and capacity using the original source integers', () => {
+    const codes = classIssues(`---
+uw_version: "3.0"
+asset_class: data_center
+---
+\`\`\`json uw:section=property
+{"critical_it_load_kw":9007199254740992}
+\`\`\`
+\`\`\`json uw:section=dc_capacity
+{"critical_it_load_kw":9007199254740993,"planned_it_load_kw":9007199254740992}
+\`\`\``).map(i => i.code);
+    expect(codes).toContain('CC-DC-03');
+    expect(codes).toContain('CC-DC-08');
+  });
 
   // No calculation is exempt for having predated the builtin, and no
   // `modules` entry changes a severity.

@@ -3,13 +3,14 @@
 The dictionary is normative data, not a copied starter pack. Every current bound
 home is inspected; raw expressions quantize once at authored comparison precision.
 """
+from dataclasses import replace
 import re
 from uwmd_binding_sources import finite
 from uwmd_calc import evaluate_expression
 from uwmd_calc_errors import CalcError, CalcUnavailable
 from uwmd_expressions import ExpressionError
 from uwmd_periods import PeriodError
-from uwmd_numeric import quantize
+from uwmd_exact import decimal, fixed, minor_units, Fraction
 from uwmd_spec_data import metric_dictionary
 from uwmd_validation_selection import current_blocks, field
 
@@ -47,8 +48,8 @@ def metric_value(document,entry,context=None):
                     value=field(inputs.section(section),tail)
                     if finite(value) and value<0:
                         return None,'negative_size_denominator'
-        value=evaluate_expression(entry['formula'],document,context=context,roles=entry.get('section_roles',{}))
-        return (value,None) if finite(value) else (None,'missing_usable_inputs')
+        value=evaluate_expression(entry['formula'],document,context=context,roles=entry.get('section_roles',{}),exact=True,metric=entry['id'])
+        return (value,None) if isinstance(value,Fraction) else (None,'missing_usable_inputs')
     except (CalcError,ExpressionError,PeriodError) as error:
         return None,error.code
     except CalcUnavailable as error:
@@ -88,28 +89,40 @@ def verify_stated_metrics(document):
             stated=field(payload,local)
             if not finite(stated): continue
             token=next((token.lexeme for token in tokens if token.pointer==_pointer(local)),None)
-            s=_precision(token,stated)
-            context={}
-            # RFC0126 pins a land NOI statement's own current physical variant.
-            if identifier=='land_carry_noi' and home is not None and home[0].section=='noi_model':
-                # Bind every NOI operand to this exact physical current home,
-                # including the unlabelled/component case. Missing stays null.
-                context={'overrides':{path:field(home[0].parsed.value,path.partition('.')[2])
-                         for path in entry['input_paths'] if path.startswith('noi_model.')}}
-            if entry['null_semantics']=='finite_stated_number':
-                context={'overrides':{path:field(home[0].parsed.value,path.partition('.')[2])
-                         for path in entry['input_paths'] if path.startswith('property.')}}
-            value,reason=metric_value(document,entry,context)
+            try:
+                if token is None or float(token) != stated:
+                    raise CalcError('REQ-06', 'stated_precision')
+                statement, s = decimal(token)
+            except CalcError as error:
+                counts['unverifiable'] += 1
+                evidence.append(dict(id=identifier, path=path, stated=stated, state='unverifiable',
+                                     computed=None, reason=error.code))
+                continue
+            # Check a physical home against its own operands, including component
+            # variants. Numeric overrides would discard the original source tokens.
+            subject = document
+            context = {}
+            if home is not None and (entry['null_semantics'] == 'finite_stated_number' or
+                    identifier == 'land_carry_noi' and home[0].section == 'noi_model'):
+                block = home[0]
+                subject = replace(document, source=replace(document.source, blocks=(block,)))
+                variant = dict(block.attributes).get('variant')
+                if variant is not None:
+                    context = {'sectionVariants': {block.section: variant}}
+            value,reason=metric_value(subject,entry,context)
             item=dict(id=identifier,path=path,stated=stated,stated_decimals=s,state='unverifiable',computed=None)
             if value is None:
                 item['reason']=reason
             else:
-                r=entry['round_to']
-                d=0 if r is None else min(max(s,entry['minimum_stated_decimals']),r)
-                computed=value if r is None else quantize(value,d)
-                comparison=stated if r is None or s<=r else quantize(stated,r)
-                item.update(computed=computed,comparison=comparison,comparison_decimals=d,
-                            state='verified' if computed==comparison else 'failed')
+                try:
+                    r = entry['round_to'] if 'round_to' in entry else minor_units(document.frontmatter.value.get('currency_code'))
+                    d = 0 if r is None else min(max(s, entry['minimum_stated_decimals']), r)
+                    computed = value if r is None else fixed(value, d)
+                    comparison = statement if r is None else fixed(statement, d)
+                    item.update(computed=float(computed), comparison=float(comparison), comparison_decimals=d,
+                                state='verified' if computed == comparison else 'failed')
+                except CalcError as error:
+                    item['reason'] = error.code
             counts[item['state']]+=1
             evidence.append(item)
     return dict(rule_set=document.frontmatter.value['uw_version'],asset_class=asset_class,counts=counts,evidence=evidence)

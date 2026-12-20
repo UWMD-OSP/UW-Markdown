@@ -7,7 +7,7 @@ import { parseCashFlowVerificationArgs, verifyCashFlowDocument } from './cli-cas
 const specimen = JSON.parse(readFileSync(new URL('../../../conformance/cash-flow/verify-all-metrics/case.json', import.meta.url), 'utf8')).series;
 const block = (content: unknown, variant = 'base', suffix = '') =>
   `\n\`\`\`json uw:section=cash_flow_series variant=${variant} source=manual v=1${suffix}\n${JSON.stringify(content)}\n\`\`\`\n`;
-const FRONTMATTER = '---\nuw_version: "3.0"\n---\n';
+const FRONTMATTER = '---\nuw_version: "3.0"\ncurrency_code: USD\n---\n';
 const doc = (content: unknown = specimen) => `${FRONTMATTER}${block(content)}`;
 
 describe('cash-flow verification CLI boundary', () => {
@@ -124,4 +124,10 @@ describe('cash-flow verification arguments', () => {
     ['a', '--variant=a', '--variant=b'], ['a', '--calc-context=x']])('refuses %j', (...args) => {
     expect(() => parseCashFlowVerificationArgs(args as string[])).toThrow(CalcError);
   });
+});
+
+it('passes document currency through to monetary claims', () => {
+  const raw = doc({ series: [{ date: '2026-01-01', amount: 1.001 }], stated_metrics: { total_net: 1 } });
+  expect(verifyCashFlowDocument(raw.replace('USD', 'KWD')).report.status).toBe('failed');
+  expect(verifyCashFlowDocument(raw.replace('currency_code: USD\n', '')).report.status).toBe('unverifiable');
 });

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   evaluateCalc, parseUWFile, quantizeDecimal,
   verifyStatedMetrics, verifyCashFlowSeries, datedFlowsOf, xnpvOf, xirrOf,
-  type CashFlowSeries, type MetricDictionary, type ParsedUWFile, type UWBlock,
+  type CashFlowSeries, type MetricDictionary, type ParsedUWFile,
 } from '@uwmd/verify';
 import { deriveRentRoll } from './rentroll.js';
 import { deriveOperatingStatement } from './opstatement.js';
@@ -15,7 +15,7 @@ import { deriveDCF } from './dcf.js';
 import type { DerivedField } from './derived.js';
 
 const fields = (list: DerivedField[]) => Object.fromEntries(list.map(f => [f.path, f.value]));
-const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\nasset_class: multifamily\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
+const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
 const dictionary = JSON.parse(readFileSync(new URL('../../../spec/metrics/builtin.json', import.meta.url), 'utf8')) as MetricDictionary;
 const metric = (id: string) => dictionary.calculations.find(m => m.id === id && m.asset_classes.includes('multifamily'))!;
 const run = (id: string, sections: Record<string, unknown>) => evaluateCalc(metric(id), { parsed: document(sections), prior_results: {}, locale: 'en-US' });
@@ -127,7 +127,7 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
     expect(deriveSourcesUses(s.sections.sources_uses, document(s.sections)).balanced).toBe(true);
     s.sections.dcf.annual_cash_flows[1]!.net_cash_flow_levered = s.noi;
     expect(run('cash_on_cash', s.sections)).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.totalUses, 6) });
-    expect(run('dscr', s.sections)).toMatchObject({ ok: false, error: { code: 'CALC-DIV-ZERO' } });
+    expect(run('dscr', s.sections)).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
     expect(stated('dscr', document(s.sections), 1, 2).state).toBe('unverifiable');
   });
 
@@ -143,12 +143,11 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
 
   it('selects senior coverage but refuses role-free multi-tranche cash-flow fallback', () => {
     const s = acquisition(true);
-    const p = document(s.sections);
-    const base = p.sections.debt_structure as UWBlock;
-    p.sections.debt_structure = {
-      senior: { ...base, annotation: { ...base.annotation, variant: 'senior' }, content: { ...base.content, _role: 'senior' } },
-      mezz: { ...base, annotation: { ...base.annotation, variant: 'mezz' }, content: { _role: 'junior', loan_amount: 100000, annual_debt_service: 10000 } },
-    };
+    const { debt_structure, ...rest } = s.sections;
+    const p = document({ ...rest,
+      'debt_structure variant=senior': { ...debt_structure, _role: 'senior' },
+      'debt_structure variant=mezz': { _role: 'junior', loan_amount: 100000, annual_debt_service: 10000 },
+    });
     expect(evaluateCalc(metric('dscr'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.service, 4) });
     expect(evaluateCalc(metric('cash_on_cash'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true });
     delete p.sections.dcf;
@@ -190,8 +189,8 @@ describe('authored hold-period ledger and preferred-equity sale', () => {
     expect(quantizeDecimal(xnpvOf(flows, 0.1), 2)).toBe(expectedNpv);
     expect(quantizeDecimal(xirrOf(flows), 6)).toBe(expectedIrr);
     series.stated_metrics = { xirr: expectedIrr, xnpv: { rate: 0.1, value: expectedNpv } };
-    expect(verifyCashFlowSeries(series).verdict).toBe('verified');
+    expect(verifyCashFlowSeries(series, 'USD').verdict).toBe('verified');
     series.stated_metrics.xirr = expectedIrr + 0.01;
-    expect(verifyCashFlowSeries(series).verdict).toBe('failed');
+    expect(verifyCashFlowSeries(series, 'USD').verdict).toBe('failed');
   });
 });

@@ -24,6 +24,27 @@ class ReceiptTests(unittest.TestCase):
     def fixture(self,name='14-dictionary-packless-clean'):
         root=ROOT/'conformance/receipts/verify'/name
         return json.loads((root/'receipt.json').read_text(encoding='utf8')),(root/'deal.uwx.md').read_bytes()
+    def test_dictionary_decimal_round_trip(self):
+        from uwmd_envelope import source_digest
+        from uwmd_reader import parse
+        for price, value, code in (
+            (b'9007199254740993.01', 9007199254740994, 'RCP-03'),
+            (b'9007199254740994.00', 9007199254740994, 'RCP-05'),
+            (b'0.10', 0.1, 'RCP-05'),
+        ):
+            with self.subTest(price=price):
+                receipt, source = self.fixture()
+                source = source.replace(b'"total_units": 160', b'"total_units": 1')
+                source = source.replace(b'"purchase_price": 24000000', b'"purchase_price": ' + price, 1)
+                receipt['subject']['digest'] = source_digest(parse(source, filename='deal.uwx.md'))
+                results = [dict(calc_id='price_per_unit', value=value, computed=True, unit='$')]
+                receipt['computation'].update(results=results, results_digest=_hash(results))
+                report = verify_receipt(receipt, source, filename='deal.uwx.md')
+                self.assertEqual([i['code'] for i in report['issues']], [code])
+                if code == 'RCP-03':
+                    self.assertEqual(report['verdict'], 'failed')
+                    self.assertEqual(report['recomputed'], [])
+
     def test_authentication_before_financial_refusal_and_exactly_once(self):
         receipt,source=self.fixture('21-dictionary-packless-refusal')
         receipt['signature']=dict(algorithm='test-only',key_id='synthetic-key',value='synthetic-signature')

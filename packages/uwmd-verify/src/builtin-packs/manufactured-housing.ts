@@ -23,6 +23,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Cap Rate",
       "formula": "noi_model.net_operating_income / valuation.purchase_price",
       "unit": "%",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -33,6 +34,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -43,6 +45,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -53,6 +56,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -63,6 +67,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -70,6 +75,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Cash-on-Cash",
       "formula": "sources_uses.equity_metrics.equity_total == null ? null : (dcf.annual_cash_flows.Y1.net_cash_flow_levered != null ? dcf.annual_cash_flows.Y1.net_cash_flow_levered : noi_model.net_operating_income - debt_structure.annual_debt_service) / sources_uses.equity_metrics.equity_total",
       "unit": "%",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -78,6 +84,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "formula": "mhc_sites.occupied_sites / mhc_sites.total_sites",
       "unit": "%",
       "round_to": 4,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -85,7 +92,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Annual Pad Rent Potential",
       "formula": "mhc_sites.weighted_pad_rent_monthly * mhc_sites.total_sites * 12",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -94,6 +101,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "formula": "mhc_sites.park_owned_homes / mhc_sites.total_sites",
       "unit": "%",
       "round_to": 4,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -101,7 +109,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Annual Park-Owned Home Rent Potential",
       "formula": "mhc_sites.poh_home_rent_monthly * mhc_sites.park_owned_homes * 12",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -109,7 +117,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Price per Site",
       "formula": "valuation.purchase_price / property.total_sites",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -117,7 +125,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "NOI per Site",
       "formula": "noi_model.net_operating_income / property.total_sites",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -125,6 +133,7 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "label": "Loan / Site",
       "formula": "debt_structure.loan_amount / property.total_sites",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true,
       "section_roles": {
         "debt_structure": "senior"

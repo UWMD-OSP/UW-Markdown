@@ -65,6 +65,7 @@ function fixture(opts: { multifamilyAllocation?: number | null } = {}): string {
     "uw_version: \"3.0\"",
     'deal_id: "uw_2026_mixed_001"',
     'deal_name: "Cactus Corners Mixed-Use — Tempe, AZ"',
+    'currency_code: USD',
     'asset_class: "mixed_use"',
     'deal_stage: "full_underwrite"',
     '---',

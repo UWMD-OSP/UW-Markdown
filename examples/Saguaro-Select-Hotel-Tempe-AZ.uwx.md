@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_hospitality_001"
 deal_name: "Saguaro Select Hotel - Tempe, AZ"
 created: "2026-08-11T09:00:00Z"

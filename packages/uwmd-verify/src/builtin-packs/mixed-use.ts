@@ -58,6 +58,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Cap Rate (going-in)',
       formula: 'noi_model.net_operating_income / valuation.purchase_price',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -65,6 +66,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'LTV',
       formula: "debt_structure.loan_amount / (debt_structure.ltv_basis == 'purchase-price' ? valuation.purchase_price : (debt_structure.ltv_basis == 'underwritten-value' ? valuation.underwritten_value : (debt_structure.ltv_basis == 'total-project-cost' ? sources_uses.total_project_cost : null)))",
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -73,6 +75,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'DSCR',
       formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service',
       unit: 'x',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -81,6 +84,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Debt Yield',
       formula: 'noi_model.net_operating_income / debt_structure.loan_amount',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -90,6 +94,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         'sources_uses.equity_metrics.equity_total == null ? null : (dcf.annual_cash_flows.Y1.net_cash_flow_levered != null ? dcf.annual_cash_flows.Y1.net_cash_flow_levered : noi_model.net_operating_income - debt_structure.annual_debt_service) / sources_uses.equity_metrics.equity_total',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
 
@@ -99,6 +104,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Multifamily NOI Share',
       formula: 'components.multifamily.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -106,6 +112,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Retail NOI Share',
       formula: 'components.retail.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -113,6 +120,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Office NOI Share',
       formula: 'components.office.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -120,6 +128,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Industrial NOI Share',
       formula: 'components.industrial.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -127,6 +136,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Self-Storage NOI Share',
       formula: 'components.self_storage.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -134,6 +144,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Hospitality NOI Share',
       formula: 'components.hospitality.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -141,6 +152,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Senior Housing NOI Share',
       formula: 'components.senior_housing.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -148,6 +160,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Student Housing NOI Share',
       formula: 'components.student_housing.net_operating_income / noi_model.net_operating_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
 
@@ -158,6 +171,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.multifamily.allocation_pct) / components.multifamily.total_units',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -166,6 +180,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.retail.allocation_pct) / components.retail.nra_sqft',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -174,6 +189,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.office.allocation_pct) / components.office.nra_sqft',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -182,6 +198,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.industrial.allocation_pct) / components.industrial.nra_sqft',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -190,6 +207,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.self_storage.allocation_pct) / components.self_storage.nra_sqft',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -198,6 +216,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       formula:
         '(valuation.purchase_price * components.student_housing.allocation_pct) / components.student_housing.total_beds',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
 
@@ -207,6 +226,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Hospitality Gross Operating Profit',
       formula: 'components.hospitality.gross_operating_profit',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -214,11 +234,12 @@ export const MIXED_USE_PACK: ModuleManifest = {
       label: 'Senior Housing Total Labor Expense',
       formula: 'components.senior_housing.total_labor_expense',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
-    {"id": "data_center_noi_share", "label": "data_center NOI Share", "formula": "components.data_center.net_operating_income / noi_model.net_operating_income", "unit": "%", "deterministic": true},
-    {"id": "data_center_price_per_kw", "label": "data_center Price / kw", "formula": "(valuation.purchase_price * components.data_center.allocation_pct) / components.data_center.critical_it_load_kw", "unit": "$", "deterministic": true},
-    {"id": "manufactured_housing_noi_share", "label": "manufactured_housing NOI Share", "formula": "components.manufactured_housing.net_operating_income / noi_model.net_operating_income", "unit": "%", "deterministic": true},
-    {"id": "manufactured_housing_price_per_site", "label": "manufactured_housing Price / site", "formula": "(valuation.purchase_price * components.manufactured_housing.allocation_pct) / components.manufactured_housing.total_sites", "unit": "$", "deterministic": true},
+    {"id": "data_center_noi_share", "label": "data_center NOI Share", "formula": "components.data_center.net_operating_income / noi_model.net_operating_income", "unit": "%", "model": "decimal-core-1", "deterministic": true},
+    {"id": "data_center_price_per_kw", "label": "data_center Price / kw", "formula": "(valuation.purchase_price * components.data_center.allocation_pct) / components.data_center.critical_it_load_kw", "unit": "$", "model": "decimal-core-1", "deterministic": true},
+    {"id": "manufactured_housing_noi_share", "label": "manufactured_housing NOI Share", "formula": "components.manufactured_housing.net_operating_income / noi_model.net_operating_income", "unit": "%", "model": "decimal-core-1", "deterministic": true},
+    {"id": "manufactured_housing_price_per_site", "label": "manufactured_housing Price / site", "formula": "(valuation.purchase_price * components.manufactured_housing.allocation_pct) / components.manufactured_housing.total_sites", "unit": "$", "model": "decimal-core-1", "deterministic": true},
   ],
 };

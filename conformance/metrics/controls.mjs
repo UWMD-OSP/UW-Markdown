@@ -6,13 +6,13 @@ import { readLiteSections, verifyExample, verifyStatedMetric as verifyWithPrecis
 import { jsonNumericTokens, jsonStatedDecimals, quickMetricDecimals } from './numeric-tokens.mjs';
 
 // Synthetic controls explicitly declare the full dictionary output precision.
-const verifyStatedMetric = (metric, parsed, stated, variants) => verifyWithPrecision(metric, parsed, stated, variants, metric.round_to ?? 0);
+const verifyStatedMetric = (metric, parsed, stated, variants) => verifyWithPrecision(metric, parsed, stated, variants, metric.round_to ?? 2);
 
 export function controls(root) {
   const d = JSON.parse(readFileSync(join(root, 'spec/metrics/builtin.json'), 'utf8'));
   const metric = (id, cls = 'multifamily') => d.calculations.find(m => m.id === id && m.asset_classes.includes(cls));
   const block = (section, content) => ({ annotation: { section }, meta: {}, content });
-  const deal = (sections) => ({ ...parseUWFile('---\nuw_version: "3.0"\n---\n'), sections });
+  const deal = (sections) => ({ ...parseUWFile('---\nuw_version: "3.0"\ncurrency_code: USD\n---\n'), sections });
   const simple = () => deal({
     property: block('property', { total_units: 1 }),
     valuation: block('valuation', { purchase_price: 100000.21 }),
@@ -67,11 +67,11 @@ export function controls(root) {
     }],
     ['zero-divisor-refuses', () => {
       const p = simple(); p.sections.debt_structure.content.annual_debt_service = 0;
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'CALC-DIV-ZERO');
+      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'NUM-01');
     }],
     ['invalid-input-refuses', () => {
       const p = simple(); p.sections.noi_model.content.net_operating_income = 'not a number';
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'CALC-TYPE-001');
+      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'NUM-02');
     }],
     ['dictionary-formula-controls-comparison', () => {
       const m = { ...metric('dscr'), formula: 'noi_model.net_operating_income / debt_structure.loan_amount' };
@@ -181,7 +181,7 @@ export function controls(root) {
       p.sections.property.content.total_units = -1;
       assert.deepEqual(verifyStatedMetric(m, p, -100000.21), { state: 'unverifiable', reason: 'negative_size_denominator', computed: null });
       p.sections.property.content.total_units = 0;
-      assert.equal(verifyStatedMetric(m, p, 0).reason, 'CALC-DIV-ZERO');
+      assert.equal(verifyStatedMetric(m, p, 0).reason, 'NUM-01');
       assert.equal(metric('dscr').null_semantics, 'expression');
     }],
     ['all-class-LTV-requires-the-declared-basis-without-fallback', () => {
@@ -192,7 +192,7 @@ export function controls(root) {
         delete p.sections.valuation.content.purchase_price;
         assert.equal(verifyStatedMetric(metric('ltv', cls), p, 0.625).state, 'verified');
         p.sections.valuation.content.underwritten_value = 0;
-        assert.equal(verifyStatedMetric(metric('ltv', cls), p, 0.625).reason, 'CALC-DIV-ZERO');
+        assert.equal(verifyStatedMetric(metric('ltv', cls), p, 0.625).reason, 'NUM-01');
         p.sections.valuation.content.underwritten_value = null;
         p.sections.valuation.content.purchase_price = 100000.21;
         assert.equal(verifyStatedMetric(metric('ltv', cls), p, 0.749998).state, 'unverifiable');

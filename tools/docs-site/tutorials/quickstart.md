@@ -11,7 +11,7 @@ or repository clone is required.
 
 This walkthrough is tested with **published `@uwmd/cli@4.3.0`**, whose npm source
 revision is `80c68c3d0950948c85a1d3a90c02cd05f3a650a4`. The teaching record is
-pinned to fixture revision `4f716a0a024fb213aef546467d7aba027b56115c`. Every command
+pinned to fixture revision `b32f93d39899139dd39f03ec12cae4bbec4a591a`. Every command
 below uses that CLI version and the same `quickstart.uwx.md` file. CI downloads
 the pinned bytes and executes this walkthrough with both the published CLI and
 the current source CLI.
@@ -26,10 +26,10 @@ It contains no real property, borrower or transaction.
 <!-- quickstart:start -->
 
 ```bash
-node --input-type=module -e "import { writeFile } from 'node:fs/promises'; const r = await fetch('https://raw.githubusercontent.com/UWMD-OSP/UW-Markdown/4f716a0a024fb213aef546467d7aba027b56115c/docs/downloads/tutorials/quickstart.uwx.md'); if (!r.ok) throw new Error('HTTP ' + r.status); await writeFile('quickstart.uwx.md', await r.text());"
+node --input-type=module -e "import { writeFile } from 'node:fs/promises'; const r = await fetch('https://raw.githubusercontent.com/UWMD-OSP/UW-Markdown/b32f93d39899139dd39f03ec12cae4bbec4a591a/docs/downloads/tutorials/quickstart.uwx.md'); if (!r.ok) throw new Error('HTTP ' + r.status); await writeFile('quickstart.uwx.md', await r.text());"
 ```
 
-You can also [download those exact fixture bytes](https://raw.githubusercontent.com/UWMD-OSP/UW-Markdown/4f716a0a024fb213aef546467d7aba027b56115c/docs/downloads/tutorials/quickstart.uwx.md).
+You can also [download those exact fixture bytes](https://raw.githubusercontent.com/UWMD-OSP/UW-Markdown/b32f93d39899139dd39f03ec12cae4bbec4a591a/docs/downloads/tutorials/quickstart.uwx.md).
 Keep this file as the record throughout the walkthrough.
 
 ## 2. Read its summary

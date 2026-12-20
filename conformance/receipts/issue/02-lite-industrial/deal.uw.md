@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 uw_lite_version: 1.0
 deal_id: uw_lite_ironwood
 deal_name: Ironwood Logistics

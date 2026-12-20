@@ -97,12 +97,12 @@ describe('renderReportHtml', () => {
   it('reports numbers exactly as stored in the file (no recomputation)', () => {
     const result = renderReportHtml(loadParkview(), { tier: 'screener' });
 
-    expect(result.html).toContain('$7,200,000');   // purchase price
-    expect(result.html).toContain('$396,635');     // underwritten NOI
+    expect(result.html).toContain('USD 7,200,000');   // purchase price
+    expect(result.html).toContain('USD 396,635');     // underwritten NOI
     expect(result.html).toContain('1.109x');       // DSCR
     expect(result.html).toContain('5.51%');        // cap rate
     expect(result.html).toContain('70.00%');       // LTV
-    expect(result.html).toContain('$5,040,000');   // loan amount
+    expect(result.html).toContain('USD 5,040,000');   // loan amount
   });
 
   it('escapes HTML in user-controlled content', () => {
@@ -204,8 +204,8 @@ describe('renderReportHtml — exit proceeds with preferred equity (RFC 0077)', 
     };
     const { html } = renderReportHtml(parsed, { tier: 'screener' });
     expect(html).toContain('Preferred equity redemption');
-    expect(html).toContain('$1,500,000');
+    expect(html).toContain('USD 1,500,000');
     expect(html).toContain('Net proceeds to common equity');
-    expect(html).toContain('$1,295,718');
+    expect(html).toContain('USD 1,295,718');
   });
 });

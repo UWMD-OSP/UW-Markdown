@@ -20,6 +20,7 @@ import { ASSET_CLASSES } from './types.js';
 // receipt rather than silently ignoring the signature.
 
 import { verifyStatedMetric } from './metric-verification.js';
+import { ExactDecimal } from './calc/exact.js';
 import { evaluateCalc } from './calc/index.js';
 import {
   canonicalizeUWEnvelope,
@@ -412,6 +413,18 @@ async function digestOf(canonical: string): Promise<string> {
 
 // ─── Computation ─────────────────────────────────────────────────────────────
 
+// Receipt numbers must recover the reported decimal from their JCS spelling.
+// Compare rational values so trailing zeros and exponent notation are harmless.
+function roundTrips(decimal: string, value: unknown): boolean {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+  try {
+    return ExactDecimal.parse(decimal).compare(ExactDecimal.parse(canonicalize(value))) === 0n;
+  } catch {
+    // Rounding up to the next power of ten can exceed the decimal digit limit.
+    return false;
+  }
+}
+
 /**
  * Run every calc a pack declares. Throws when any one fails — a receipt states
  * the pack's complete output set or it states nothing (RFC 0016).
@@ -441,6 +454,10 @@ export function computeReceiptResults(
       failures.push(
         `${decl.id} (${error?.code ?? 'unknown'})${message}${pointer}`,
       );
+      continue;
+    }
+    if (result.decimal !== undefined && !roundTrips(result.decimal, result.value)) {
+      failures.push(`${decl.id} (lossy receipt number)`);
       continue;
     }
     // The engine reports "inputs absent" as a successful evaluation to null.
@@ -474,14 +491,20 @@ function dictionaryReceiptResults(stated: readonly UWReceiptResult[], parsed: Pa
   return stated.flatMap(result => {
     const metric = byId.get(result.calc_id);
     if (!metric) return [];
-    // The existing dictionary evaluator owns selectors, prerequisites and all
-    // expression dependencies. A dummy numeric statement obtains the quantized
-    // value; comparison happens below against the actual receipt, exactly once.
-    const outcome = verifyStatedMetric(metric, parsed, 0, undefined, metric.round_to);
+    // Keep dictionary prerequisites independent of the receipt's stated value.
+    const outcome = verifyStatedMetric(metric, parsed, 0, undefined, metric.round_to ?? 12);
     if (outcome.state === 'unverifiable' && outcome.reason !== 'missing_or_null_input') {
       throw new ReceiptError('RCP_COMPUTATION_FAILED', `${metric.id}: ${outcome.reason}`);
     }
     const computed = outcome.computed !== null;
+    if (computed) {
+      // The statement API exposes only a number. Recover the authoritative
+      // decimal from the dictionary declaration, never from a held pack.
+      const exact = evaluateCalc(metric, { parsed, prior_results: {}, locale: 'en-US' });
+      if (exact.decimal === undefined || !roundTrips(exact.decimal, outcome.computed)) {
+        throw new ReceiptError('RCP_COMPUTATION_FAILED', `${metric.id}: lossy receipt number`);
+      }
+    }
     return [{ calc_id: metric.id, value: outcome.computed, computed, unit: metric.unit }];
   });
 }

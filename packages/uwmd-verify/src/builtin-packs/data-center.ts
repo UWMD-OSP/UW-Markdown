@@ -26,6 +26,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Price / SqFt",
       "formula": "valuation.purchase_price / property.rentable_square_feet",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -33,6 +34,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Cap Rate",
       "formula": "noi_model.net_operating_income / valuation.purchase_price",
       "unit": "%",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -43,6 +45,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -53,6 +56,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -63,6 +67,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -73,6 +78,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "section_roles": {
         "debt_structure": "senior"
       },
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -80,6 +86,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Cash-on-Cash",
       "formula": "sources_uses.equity_metrics.equity_total == null ? null : (dcf.annual_cash_flows.Y1.net_cash_flow_levered != null ? dcf.annual_cash_flows.Y1.net_cash_flow_levered : noi_model.net_operating_income - debt_structure.annual_debt_service) / sources_uses.equity_metrics.equity_total",
       "unit": "%",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -88,6 +95,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "formula": "dc_capacity.contracted_it_load_kw / dc_capacity.critical_it_load_kw",
       "unit": "%",
       "round_to": 4,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -96,6 +104,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "formula": "dc_capacity.critical_it_load_kw / dc_capacity.planned_it_load_kw",
       "unit": "%",
       "round_to": 4,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -104,6 +113,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "formula": "dc_capacity.critical_it_load_kw * dc_capacity.design_pue",
       "unit": "kW",
       "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -112,6 +122,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "formula": "dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)",
       "unit": "kWh",
       "round_to": 0,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -119,7 +130,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Annual Power Cost (Landlord)",
       "formula": "dc_power.billing == 'metered_pass_through' ? 0 : (dc_power.stated_annual_power_cost != null ? dc_power.stated_annual_power_cost : ((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)) == null ? null : round((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)), 0) * dc_power.utility_rate_per_kwh))",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -127,7 +138,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Power Cost per kW-Month (Landlord)",
       "formula": "(dc_power.billing == 'metered_pass_through' ? 0 : (dc_power.stated_annual_power_cost != null ? dc_power.stated_annual_power_cost : ((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)) == null ? null : round((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)), 0) * dc_power.utility_rate_per_kwh))) == null ? null : round((dc_power.billing == 'metered_pass_through' ? 0 : (dc_power.stated_annual_power_cost != null ? dc_power.stated_annual_power_cost : ((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)) == null ? null : round((dc_power.metered_annual_kwh != null ? dc_power.metered_annual_kwh : (dc_power.draw_factor == null ? null : dc_capacity.contracted_it_load_kw * dc_power.draw_factor * (dc_capacity.measured_pue != null ? dc_capacity.measured_pue : dc_capacity.design_pue) * 8760)), 0) * dc_power.utility_rate_per_kwh))), 2) / (dc_capacity.contracted_it_load_kw * 12)",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -135,7 +146,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Annual Rent Revenue",
       "formula": "dc_revenue.rent_per_kw_month * dc_capacity.contracted_it_load_kw * 12",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -143,7 +154,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Blended Revenue per kW-Month",
       "formula": "(round((dc_revenue.rent_per_kw_month * dc_capacity.contracted_it_load_kw * 12), 2) + dc_revenue.interconnection_revenue_annual + dc_revenue.services_revenue_annual) / (dc_capacity.contracted_it_load_kw * 12)",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -152,6 +163,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "formula": "(dc_revenue.market_rent_per_kw_month - dc_revenue.rent_per_kw_month) / dc_revenue.rent_per_kw_month",
       "unit": "%",
       "round_to": 4,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -159,7 +171,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Price per Commissioned kW",
       "formula": "valuation.purchase_price / dc_capacity.critical_it_load_kw",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -167,7 +179,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "NOI per Commissioned kW",
       "formula": "noi_model.net_operating_income / dc_capacity.critical_it_load_kw",
       "unit": "$",
-      "round_to": 2,
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -175,6 +187,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Price / Critical IT kW",
       "formula": "valuation.purchase_price / property.critical_it_load_kw",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -182,6 +195,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "NOI / Critical IT kW",
       "formula": "noi_model.net_operating_income / property.critical_it_load_kw",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -189,6 +203,7 @@ export const DATA_CENTER_PACK: ModuleManifest = {
       "label": "Loan / Critical IT kW",
       "formula": "debt_structure.loan_amount / property.critical_it_load_kw",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true,
       "section_roles": {
         "debt_structure": "senior"

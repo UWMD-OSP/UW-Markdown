@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_i3k9m2"
 deal_name: "Ironwood Logistics Center — Tolleson, AZ"
 created: "2026-05-19T08:00:00Z"

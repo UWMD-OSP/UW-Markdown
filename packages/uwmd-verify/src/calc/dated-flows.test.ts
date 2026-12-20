@@ -10,6 +10,7 @@ import { parseUWFile } from '../parser.js';
 
 const DOC = `---
 uw_version: "3.0"
+currency_code: USD
 deal_id: TEST-CF-DECL
 asset_class: multifamily
 ---
@@ -92,6 +93,12 @@ describe('evaluateCashFlowMetric', () => {
     expect(evaluateCashFlowMetric({ id: 'n', series_path: 'cash_flow_series', metric: 'xnpv', rate: 0.06 }, c))
       .toMatchObject({ ok: true, value: 1_022_812.04, unit: '$', round_to: 2 });
   });
+  it('reports exact total at the document minor units after cancellation', () => {
+    const parsed = parseUWFile(DOC.replace('USD', 'KWD').replace('-14250000', '-9007199254740992')
+      .replace('19800000', '9007199254740992.0005'));
+    const total = evaluateCashFlowMetric({ id: 't', series_path: 'cash_flow_series', metric: 'total_net' }, { ...ctx(), parsed });
+    expect(total).toMatchObject({ decimal: '493000.001', round_to: 3 });
+  });
   it('reads a named variant', () => {
     const r = evaluateCashFlowMetric({ ...XIRR_DECL, variant: 'downside' }, ctx());
     expect(r.ok).toBe(true);
@@ -144,7 +151,7 @@ describe('evaluateCashFlowMetric', () => {
       'cash_flow_series.series[0].amount': 14_250_000,
       'cash_flow_series.series[3].amount': 350_000,
     }));
-    expect(r.error?.code).toBe('CALC-CF-SERIES');
+    expect(r.error?.code).toBe('NUM-01');
   });
   it('round_to on the declaration wins over the unit default, within bounds', () => {
     const r = evaluateCashFlowMetric({ ...XIRR_DECL, round_to: 4 }, ctx());

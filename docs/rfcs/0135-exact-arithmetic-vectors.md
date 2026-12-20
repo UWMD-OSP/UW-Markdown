@@ -30,6 +30,14 @@ Replace the six examples with all active codes and minor units in
 unverifiable for missing currency (`REQ-02`), unknown currency or an N.A.
 minor unit (`REQ-05`). Never infer cents or replace an explicit `round_to`.
 
+For a numeric statement, check its source token and decimal bounds before
+resolving formula inputs. An out-of-bounds statement with missing operands
+therefore reports `NUM-03`, not `missing_or_null_input`. In exact expressions,
+a section object is not a scalar (`CALC-TYPE-001`). Only `section == null` and
+`section != null` admit a bare section object as a presence guard, with the
+identifier on the left and literal null on the right. See the shared
+[claim vectors](../../conformance/vectors/exact-claims.json).
+
 ## Summary
 
 Specify exact inputs, calculation boundaries and refusal states for core acquisition arithmetic. Require two independent implementations to pass the same hand-worked JSON cases. An expected answer MUST NOT come from the implementation being tested.

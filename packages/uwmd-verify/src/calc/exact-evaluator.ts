@@ -61,7 +61,7 @@ function call(name: string, args: Scalar[]): Scalar {
   throw new CalcError('CALC-TYPE-001', `Invalid arguments for ${name}`);
 }
 
-export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: ModuleCalcDecl['section_roles']): Scalar {
+export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: ModuleCalcDecl['section_roles'], metric?: string): Scalar {
   preflight(root);
   function visit(node: Expr): Scalar {
     switch (node.kind) {
@@ -82,8 +82,14 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
         return x === null ? null : node.op === '-' ? numeric(x).neg() : !logical(x);
       }
       case 'binary': {
-        const a = visit(node.left);
         const op = node.op;
+        // Class rules may guard a whole section before reading its fields.
+        if ((op === '==' || op === '!=') && node.left.kind === 'ident' &&
+            node.right.kind === 'literal' && node.right.value === null) {
+          const { value } = resolveOperand(node.left, ctx, roles);
+          return op === '==' ? value === null : value !== null;
+        }
+        const a = visit(node.left);
         if (op === '&&' || op === '||') {
           if (a === null || logical(a) === (op === '||')) return a;
           const b = visit(node.right);
@@ -105,6 +111,7 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
         if (op === '+') return x.add(y);
         if (op === '-') return x.add(y.neg());
         if (op === '*') return x.mul(y);
+        if (node === root && metric === 'dscr' && y.n < 0n) throw new CalcError('NUM-02', 'positive_denominator');
         const ratio = x.div(y);
         return op === '/' ? ratio : x.add(y.mul(new Q(-(ratio.n / ratio.d))));
       }

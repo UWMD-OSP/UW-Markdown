@@ -1,0 +1,70 @@
+{
+  "classes": [
+    {
+      "id": "CC-DC-08",
+      "source": "---\nuw_version: \"3.0\"\nasset_class: data_center\n---\n```json uw:section=property\n{\"critical_it_load_kw\": 1e-19}\n```\n```json uw:section=dc_capacity\n{\"critical_it_load_kw\": 2}\n```\n",
+      "include": [
+        "MOD-RULE-ERROR"
+      ],
+      "exclude": [
+        "CC-DC-08"
+      ]
+    },
+    {
+      "id": "CC-MH-08",
+      "source": "---\nuw_version: \"3.0\"\nasset_class: manufactured_housing\n---\n```json uw:section=property\n{\"total_sites\": 1e-19}\n```\n```json uw:section=mhc_sites\n{\"total_sites\": 2}\n```\n",
+      "include": [
+        "MOD-RULE-ERROR"
+      ],
+      "exclude": [
+        "CC-MH-08"
+      ]
+    },
+    {
+      "id": "rooms",
+      "source": "---\nuw_version: \"3.0\"\nasset_class: hospitality\n---\n```json uw:section=hotel_metrics\n{\"market_revpar\": 100}\n```\n```json uw:section=noi_model\n{\"income\": {\"rooms_revenue\": 1000}}\n```\n```json uw:section=rent_roll\n{\"available_room_nights\": 10}\n```\n",
+      "include": [],
+      "exclude": [
+        "CC-HOSP-01",
+        "CC-HOSP-04"
+      ]
+    },
+    {
+      "id": "no rooms",
+      "source": "---\nuw_version: \"3.0\"\nasset_class: hospitality\n---\n```json uw:section=hotel_metrics\n{\"market_revpar\": 100}\n```\n```json uw:section=noi_model\n{\"income\": {}}\n```\n```json uw:section=rent_roll\n{\"available_room_nights\": 10}\n```\n",
+      "include": [
+        "CC-HOSP-04"
+      ],
+      "exclude": [
+        "CC-HOSP-01"
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "formula": "null != dc_capacity",
+      "error": "CALC-TYPE-001"
+    },
+    {
+      "formula": "coalesce(dc_capacity, 1)",
+      "error": "CALC-TYPE-001"
+    },
+    {
+      "formula": "dc_capacity == dc_capacity",
+      "error": "CALC-TYPE-001"
+    },
+    {
+      "formula": "dc_capacity != null",
+      "value": true
+    },
+    {
+      "formula": "dc_capacity == null",
+      "value": false
+    }
+  ],
+  "metric": {
+    "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\nquick_metrics:\n  cap_rate: 1.1368683772161603e-13\n---\n```json uw:section=valuation\n{\"purchase_price\": 10}\n```\n",
+    "path": "quick_metrics.cap_rate",
+    "reason": "NUM-03"
+  }
+}

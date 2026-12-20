@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: TEST-MOD-HOSP-062
 deal_name: "Boutique Hotel Austin"
 created: "2026-08-27T00:00:00Z"

@@ -16,7 +16,7 @@ function runFormula(formula: string, values: Record<string, number | string | nu
 }
 
 async function parity(asset: string, sections: Record<string, unknown>, expected: Record<string, number | null>, quickPrice = 10000000) {
-  const parsed = parseUWFile(`---\nuw_version: "3.0"\nasset_class: ${asset}\nquick_metrics:\n  purchase_price: ${quickPrice}\n---\n${Object.entries(sections).map(([section, value]) => `\n\`\`\`json uw:section=${section} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`).join('')}`);
+  const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: ${asset}\nquick_metrics:\n  purchase_price: ${quickPrice}\n---\n${Object.entries(sections).map(([section, value]) => `\n\`\`\`json uw:section=${section} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`).join('')}`);
   const layout = getLayoutForAssetClass(asset)!;
   const emitted = await toWorkbook(parsed);
   const workbook = new ExcelJS.Workbook();
@@ -107,7 +107,7 @@ describe('connected data-center workbook controls', () => {
     }, { price_per_kw: 5000, price_per_commissioned_kw: 5000 }, 12000000);
   });
   it('no draw factor and no meter is null, never full draw', () => {
-    const parsed = parseUWFile(`---\nuw_version: "3.0"\nasset_class: data_center\n---\n\n\`\`\`json uw:section=dc_capacity source=manual\n${JSON.stringify({ critical_it_load_kw: 2000, planned_it_load_kw: 2500, contracted_it_load_kw: 1000, design_pue: 1.25 })}\n\`\`\`\n\n\`\`\`json uw:section=dc_power source=manual\n${JSON.stringify({ utility_rate_per_kwh: 0.08, billing: 'all_in' })}\n\`\`\`\n`);
+    const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: data_center\n---\n\n\`\`\`json uw:section=dc_capacity source=manual\n${JSON.stringify({ critical_it_load_kw: 2000, planned_it_load_kw: 2500, contracted_it_load_kw: 1000, design_pue: 1.25 })}\n\`\`\`\n\n\`\`\`json uw:section=dc_power source=manual\n${JSON.stringify({ utility_rate_per_kwh: 0.08, billing: 'all_in' })}\n\`\`\`\n`);
     const pack = getLayoutForAssetClass('data_center')!.pack;
     for (const id of ['annual_facility_kwh', 'annual_power_cost', 'power_cost_per_kw_month']) {
       const result = evaluateCalc(pack.calculations!.find((decl) => decl.id === id)!, { parsed, prior_results: {}, locale: 'en-US' });

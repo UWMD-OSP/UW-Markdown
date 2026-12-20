@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: "uw_2026_dc7q4m1"
 deal_name: "Mesa Gateway Data Center — Mesa, AZ"
 created: "2026-09-09T08:00:00Z"

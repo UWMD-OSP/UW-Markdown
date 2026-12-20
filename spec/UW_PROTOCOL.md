@@ -2718,7 +2718,11 @@ use this model throughout. A custom declaration without an explicit model uses
 the binary expression language. An exact declaration cannot call these
 functions, even in a dormant branch, or consume their unreported results.
 Refuse model conflicts and unsupported models with `REQ-05`; never retry in a
-different model.
+different model. For an exact consumer of a numeric prior result, supply the
+reported fixed-scale decimal (`prior_decimals` keyed by the same calculation
+ID) alongside its numeric projection. Reject a missing or mismatched boundary
+with `REQ-05`; never use the projection to reconstruct the decimal. A null
+result is not a posting and requires no currency until a monetary amount exists.
 
 **Reporting.** The `value` a host reports for a calculation MUST be
 quantized to that calculation's *effective decimal places*, using
@@ -2774,7 +2778,10 @@ zero: `1.200e-2` carries five. A representation using percent tokens, such as
 Lite, shifts this precision by two when decoding the value to its stored
 fraction. Optional display strings do not set precision.
 
-Evaluate the dictionary formula unrounded under §VIII.1–VIII.4. Let `s` be the
+Every builtin calculation card declares `model: decimal-core-1`. For `$`
+its `round_to` is omitted and resolves to the minor units in §VIII.5. For
+other units the card states `round_to`. Missing source precision is `REQ-06`.
+Evaluate the dictionary formula unrounded under §VIII.1–VIII.5. Let `s` be the
 statement's source decimal places, `m = minimum_stated_decimals`, and
 `d = min(max(s, m), round_to)`. Quantize that **unrounded** result once at `d`,
 half away from zero under §VIII.5. Compare it to the stated value (quantized to
@@ -2868,7 +2875,12 @@ stated metric comparisons retain their distinct §VIII.5/§VIII.5.1 boundaries.
 | `CALC-RESOLVE-001` | Identifier could not be resolved. |
 | `CALC-RESOLVE-002` | An identifier names a present variant-map section from which §VIII.2 selects no block. Either an explicitly requested variant is absent or carries an invalid role, or a declared role or `primary` is claimed more than once, or no generic rule applies (RFC 0066). |
 | `CALC-TYPE-001` | Operator applied to incompatible types. |
-| `CALC-DIV-ZERO` | Division by zero. |
+| `CALC-DIV-ZERO` | Division by zero in a binary expression. |
+| `NUM-01` | Exact division by zero, including 0/0. |
+| `NUM-02` | Invalid decimal syntax, scale, date, interval, or denominator constraint (§VIII.5). |
+| `NUM-03` | Exceeded the numeral, reduced intermediate, or reported decimal limits. |
+| `REQ-02`, `REQ-03` | Missing evidence or an explicit unavailable null, respectively. |
+| `REQ-05`, `REQ-06` | Unsupported model or currency, or missing source precision, respectively. |
 | `CALC-IRR-DIVERGE` | IRR did not converge. |
 | `CALC-LIMIT-001` | Expression exceeded host complexity limits. |
 | `CALC-SENS-001` | Sensitivity axis missing or has no variable (§VIII.7.4). |
@@ -3242,7 +3254,10 @@ result carries a date. `CalcEvaluationContext.overrides` applies: a
 caller MAY shadow an individual row
 (`cash_flow_series.series[7].amount`) without touching the document,
 the same shadowing contract sensitivity sweeps use. Quantization
-follows the §VIII.5 unit defaults (`$` → 2, `%` → 6, `x` → 4).
+follows §VIII.5 (`%` → 6, `x` → 4). For `total_net` and stated monetary
+series comparisons, use the document currency minor units (Format §2.2),
+unless the declaration supplies `round_to`. A missing scale makes only that
+claim unverifiable (`CF-UNEVALUABLE` with `REQ-02` or `REQ-05`).
 
 A declaration naming a missing, malformed, or wrong-variant series
 raises `CALC-CF-SERIES`. A host that evaluates cash-flow declarations

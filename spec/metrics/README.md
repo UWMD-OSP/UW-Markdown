@@ -38,10 +38,10 @@ expression's declared role preferences under §VIII.2 (RFC 0066); `{}` means
 there is no declared role. It does not confer a senior preference implicitly.
 
 `unit` is the existing unit token; `%` values are fractions. `round_to` is the
-full §VIII.5 reporting precision: money (`$`) uses 2, rates (`%`) use 6 and ratios
+full §VIII.5 reporting precision: money (`$`) omits the fixed scale and resolves currency minor units, rates (`%`) use 6 and ratios
 (`x`) use 4. **`minimum_stated_decimals`** is each entry's minimum **comparison** precision,
 in stored units, under [RFC 0079](../../docs/rfcs/0079-metric-precision.md).
-It is an integer from zero through `round_to`, stated explicitly in each entry;
+It is an integer from zero through 12, capped at the resolved `round_to` when comparing, stated explicitly in each entry;
 it does not change engine/Excel reporting.
 
 Retain source decimal places, including trailing zeroes and exponent shifts:
@@ -49,7 +49,7 @@ Retain source decimal places, including trailing zeroes and exponent shifts:
 `0.0550` carries four (0.01%); an anchored Lite `5.50%` decodes to that same
 precision. A derived display string carries none.
 
-Evaluate unrounded in binary64. Quantize the **unrounded** expression once,
+Use `model: decimal-core-1` for every builtin calculation. Quantize the **unrounded** expression once,
 half away from zero, at `min(max(stated_decimals, minimum_stated_decimals), round_to)`.
 Compare to the stated value, quantizing the statement only above `round_to`.
 A coarse statement is checked at the minimum: `0.07` can equal 7.0%; LTC `0.6`
@@ -196,7 +196,7 @@ changes none of them.
 
 Data-center `price_per_sqft` divides stated valuation.purchase_price by explicit
 property.rentable_square_feet, a registered secondary size. The existing SF
-aliases apply; $ round_to 2/minimum 2 and positive-size refusal rules stand.
+aliases apply; $ currency minor units/minimum 2 and positive-size refusal rules stand.
 Critical IT kW remains primary. Missing area is not inferred from kW, footprint
 or raised-floor area; no measurement conversion or new area requirement.
 
@@ -205,6 +205,6 @@ or raised-floor area; no measurement conversion or new area requirement.
 `land_carry_noi` is stated EGI less stated total OpEx, with explicit alias
 noi_model.net_operating_income. The three fields in one land noi_model block
 assert one scope/period/basis; both operands come from that same exact variant.
-Dollar round_to 2/minimum 0 and ordinary null semantics apply. Negative and zero
+Currency minor units/minimum 0 and ordinary null semantics apply. Negative and zero
 results can verify. Do not sum expense rows, infer zero, annualize or borrow
 operands from other blocks. No land cap rate, DSCR or debt yield is introduced.

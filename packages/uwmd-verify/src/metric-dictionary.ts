@@ -34,7 +34,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -57,7 +58,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -77,7 +79,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -97,7 +100,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_unit",
@@ -111,11 +115,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_unit",
@@ -129,13 +133,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -149,13 +153,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -175,7 +179,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -193,7 +198,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -216,7 +222,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -236,7 +243,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -256,7 +264,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -276,7 +285,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -290,11 +300,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -308,13 +318,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -328,11 +338,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -350,7 +360,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -370,7 +381,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -388,7 +400,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -406,7 +419,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -429,7 +443,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -449,7 +464,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -469,7 +485,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -489,7 +506,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -503,11 +521,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -521,13 +539,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -541,11 +559,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -563,7 +581,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_recovery_ratio",
@@ -581,7 +600,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -601,7 +621,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -619,7 +640,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -637,7 +659,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -660,7 +683,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -680,7 +704,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -700,7 +725,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -720,7 +746,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -734,11 +761,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -752,13 +779,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -772,11 +799,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -794,7 +821,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_recovery_ratio",
@@ -812,7 +840,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -832,7 +861,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -850,7 +880,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -868,7 +899,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -891,7 +923,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -911,7 +944,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -931,7 +965,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -951,7 +986,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_nrsf",
@@ -965,11 +1001,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_nrsf",
@@ -983,13 +1019,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_nrsf",
@@ -1003,11 +1039,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -1025,7 +1061,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1045,7 +1082,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "physical_occupancy",
@@ -1063,7 +1101,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "economic_occupancy",
@@ -1081,7 +1120,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1099,7 +1139,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1122,7 +1163,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -1142,7 +1184,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1162,7 +1205,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1182,7 +1226,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_key",
@@ -1196,11 +1241,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_key",
@@ -1214,13 +1259,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_key",
@@ -1234,11 +1279,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -1256,7 +1301,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1276,7 +1322,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -1294,7 +1341,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "adr",
@@ -1308,11 +1356,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "rent_roll.occupied_room_nights"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpar",
@@ -1326,11 +1374,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "rent_roll.available_room_nights"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "gop_margin",
@@ -1348,7 +1396,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "total_room_revenue",
@@ -1361,11 +1410,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "noi_model.income.rooms_revenue"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "room_revenue_per_key",
@@ -1379,11 +1428,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpar_index",
@@ -1402,7 +1451,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "fb_gross_margin",
@@ -1420,7 +1470,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1438,7 +1489,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1461,7 +1513,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1481,7 +1534,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1501,7 +1555,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1521,7 +1576,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "multifamily_noi_share",
@@ -1539,7 +1595,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "retail_noi_share",
@@ -1557,7 +1614,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "office_noi_share",
@@ -1575,7 +1633,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "industrial_noi_share",
@@ -1593,7 +1652,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "self_storage_noi_share",
@@ -1611,7 +1671,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "hospitality_noi_share",
@@ -1629,7 +1690,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "senior_housing_noi_share",
@@ -1647,7 +1709,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "student_housing_noi_share",
@@ -1665,7 +1728,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "multifamily_price_per_unit",
@@ -1680,11 +1744,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.multifamily.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "retail_price_psf",
@@ -1699,11 +1763,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.retail.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "office_price_psf",
@@ -1718,11 +1782,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.office.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "industrial_price_psf",
@@ -1737,11 +1801,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.industrial.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "self_storage_price_psf",
@@ -1756,11 +1820,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.self_storage.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "student_housing_price_per_bed",
@@ -1775,11 +1839,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.student_housing.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "hospitality_gross_operating_profit",
@@ -1792,11 +1856,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.hospitality.gross_operating_profit"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "senior_housing_total_labor_expense",
@@ -1809,11 +1873,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.senior_housing.total_labor_expense"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "data_center_noi_share",
@@ -1831,7 +1895,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "data_center_price_per_kw",
@@ -1846,11 +1911,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.data_center.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "manufactured_housing_noi_share",
@@ -1868,7 +1933,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "manufactured_housing_price_per_site",
@@ -1883,11 +1949,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "components.manufactured_housing.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1905,7 +1971,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1928,7 +1995,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -1948,7 +2016,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1968,7 +2037,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1988,7 +2058,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_unit",
@@ -2002,11 +2073,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_unit",
@@ -2020,13 +2091,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_unit",
@@ -2040,11 +2111,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -2062,7 +2133,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2082,7 +2154,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -2100,7 +2173,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpor",
@@ -2114,11 +2188,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "rent_roll.occupied_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "labor_ratio",
@@ -2136,7 +2210,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "care_revenue_ratio",
@@ -2154,7 +2229,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -2172,7 +2248,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2195,7 +2272,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2215,7 +2293,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -2235,7 +2314,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -2255,7 +2335,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_bed",
@@ -2269,11 +2350,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_bed",
@@ -2287,13 +2368,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_bed",
@@ -2307,11 +2388,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -2329,7 +2410,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2349,7 +2431,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -2367,7 +2450,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "pre_lease_rate",
@@ -2385,7 +2469,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revenue_per_bed",
@@ -2399,11 +2484,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "rent_per_bed_monthly",
@@ -2417,11 +2502,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "land_carry_noi",
@@ -2435,11 +2520,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "noi_model.expenses.total_operating_expenses"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_acre",
@@ -2453,11 +2538,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_usable_acre",
@@ -2471,11 +2556,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.usable_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_buildable_unit",
@@ -2489,11 +2574,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.entitled_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "usable_land_ratio",
@@ -2511,7 +2596,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "density_per_usable_acre",
@@ -2529,7 +2615,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2552,7 +2639,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2572,7 +2660,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_acre",
@@ -2586,13 +2675,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "basis_per_buildable_unit",
@@ -2606,11 +2695,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.entitled_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "carry_ratio",
@@ -2628,7 +2717,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "carry_cost_per_acre",
@@ -2642,11 +2732,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "land_to_sellout_ratio",
@@ -2664,7 +2754,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -2678,11 +2769,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -2700,7 +2791,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2723,7 +2815,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2743,7 +2836,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -2763,7 +2857,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -2783,7 +2878,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2803,7 +2899,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "utilization",
@@ -2821,7 +2918,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "commissioned_share",
@@ -2839,7 +2937,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "facility_load_kw",
@@ -2857,7 +2956,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_facility_kwh",
@@ -2878,7 +2978,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_power_cost",
@@ -2898,11 +2999,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_power.utility_rate_per_kwh"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "power_cost_per_kw_month",
@@ -2922,11 +3023,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_power.utility_rate_per_kwh"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_rent_revenue",
@@ -2940,11 +3041,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_capacity.contracted_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "blended_revenue_per_kw_month",
@@ -2960,11 +3061,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_revenue.services_revenue_annual"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "mark_to_market",
@@ -2982,7 +3083,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_commissioned_kw",
@@ -2996,11 +3098,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_capacity.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_commissioned_kw",
@@ -3014,11 +3116,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "dc_capacity.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_kw",
@@ -3032,11 +3134,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_kw",
@@ -3050,11 +3152,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_kw",
@@ -3068,13 +3170,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -3092,7 +3194,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -3115,7 +3218,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -3135,7 +3239,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -3155,7 +3260,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -3175,7 +3281,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -3195,7 +3302,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "physical_occupancy",
@@ -3213,7 +3321,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_pad_rent_potential",
@@ -3227,11 +3336,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "mhc_sites.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "poh_share",
@@ -3249,7 +3358,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_poh_home_rent_potential",
@@ -3263,11 +3373,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "mhc_sites.park_owned_homes"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_site",
@@ -3281,11 +3391,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_site",
@@ -3299,11 +3409,11 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_site",
@@ -3317,13 +3427,13 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     }
   ],
   "size_intensives": [

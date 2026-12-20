@@ -183,6 +183,7 @@ class _Inputs:
             raise CalcError("CALC-FORBIDDEN-PROP", "Forbidden reference property")
         self.source = None
         self.keys = []
+        self.is_prior = False
         period = reference.selector is not None
         if period:
             if reference.selector_after != 1 or (reference.head, reference.members[0]) not in PERIOD_SERIES:
@@ -219,6 +220,7 @@ class _Inputs:
             else:
                 value = self.section(reference.head)
                 if value is None:
+                    self.is_prior = True
                     value = self.prior.get(reference.head)
             members = reference.members
         for key in members:
@@ -329,11 +331,12 @@ def check_exact(tree):
 class _Execution:
     MAX_NODES = 1024
 
-    def __init__(self, inputs, exact=False):
+    def __init__(self, inputs, exact=False, prior_decimals=None):
+        self.prior_decimals = prior_decimals or {}
         self.exact = exact
         self.inputs, self.visited = inputs, 0
 
-    def run(self, node):
+    def run(self, node, *, section_guard=False):
         self.visited += 1
         if self.visited > self.MAX_NODES:
             raise CalcError("CALC-LIMIT-001", "Expression exceeds host node limit")
@@ -344,7 +347,16 @@ class _Execution:
         if kind == "reference":
             ref = node[1]
             value = self.inputs.resolve(ref)
+            # Class rules may guard an entire section against null. Its member
+            # operands, however, must be scalar even in equality comparisons.
+            if self.exact and not section_guard and isinstance(value, (dict, list)):
+                _type("Expected scalar")
             if not self.exact or type(value) not in (int, float): return value
+            if self.inputs.is_prior:
+                token = self.prior_decimals.get(ref.head)
+                if not isinstance(token, str) or not re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?', token) or float(token) != value:
+                    raise CalcError('REQ-05', 'reported_decimal')
+                return decimal(token)[0]
             source = self.inputs.source
             if source is not None:
                 pointer = '/' + '/'.join(k.replace('~', '~0').replace('/', '~1') for k in self.inputs.keys)
@@ -379,7 +391,10 @@ class _Execution:
                 _type("Conditional requires a boolean or null")
             return self.run(node[2] if condition else node[3])
         if kind == "binary":
-            operator, left = node[1], self.run(node[2])
+            operator = node[1]
+            guard = (self.exact and operator in ("==", "!=") and node[2][0] == "reference"
+                     and not node[2][1].members and node[3][0] == "null")
+            left = self.run(node[2], section_guard=guard)
             if operator in ("&&", "||"):
                 if left is None:
                     return None
@@ -395,18 +410,24 @@ class _Execution:
         raise CalcError("CALC-PARSE-001", "Unknown expression node")
 
 
-def evaluate_expression(formula, document, *, context=None, roles=None, prior_results=None, exact=False):
+def evaluate_expression(formula, document, *, context=None, roles=None, prior_results=None, exact=False, metric=None, prior_decimals=None):
     """Unrounded expression result; raw exceptional values stay internal."""
     context = parse_context(context if context is not None else {})
     tree = parse_expression(formula)
     if exact: check_exact(tree)
     try:
-        return _Execution(_Inputs(document, context, roles or {}, prior_results or {}), exact).run(tree)
+        execution = _Execution(_Inputs(document, context, roles or {}, prior_results or {}), exact, prior_decimals)
+        if exact and metric == 'dscr' and tree[:2] == ('binary', '/'):
+            income, service = execution.run(tree[2]), execution.run(tree[3])
+            if isinstance(service, Fraction) and service < 0:
+                raise CalcError('NUM-02', 'positive_denominator')
+            return _binary('/', income, service, True)
+        return execution.run(tree)
     except RecursionError as error:
         raise CalcError("CALC-LIMIT-001", "Expression exceeds host recursion resources") from error
 
 
-def evaluate_calc(declaration, document, *, context=None, prior_results=None):
+def evaluate_calc(declaration, document, *, context=None, prior_results=None, prior_decimals=None):
     """Single CalcResult; source/model/context remain read-only."""
     if not isinstance(declaration, dict) or not isinstance(declaration.get("id"), str) or not declaration["id"]:
         _type("Calculation requires a nonempty authored id")
@@ -421,8 +442,6 @@ def evaluate_calc(declaration, document, *, context=None, prior_results=None):
         if model not in ('decimal-core-1', 'binary64-fdlibm-1'): raise CalcError('REQ-05', 'model')
         exact = model == 'decimal-core-1'
         places = declaration.get("round_to", {"$": 2, "%": 6, "x": 4}.get(unit, 6))
-        if exact and unit == '$' and 'round_to' not in declaration:
-            places = minor_units(document.frontmatter.value.get('currency_code'))
         if type(places) not in (int, float) or not math.isfinite(places) or not float(places).is_integer() or not 0 <= places <= 12:
             if exact: raise CalcError("NUM-02", "round_scale")
             _type("round_to requires an integer in [0,12]")
@@ -431,7 +450,12 @@ def evaluate_calc(declaration, document, *, context=None, prior_results=None):
         if not isinstance(roles, dict) or any(not isinstance(key, str) or not isinstance(role, str) or role not in _ROLES - {"component"} for key, role in roles.items()):
             _type("section_roles requires registered role values")
         value = evaluate_expression(declaration.get("formula"), document, context=context, roles=roles,
-                                    prior_results=prior_results, exact=exact)
+                                    prior_results=prior_results, exact=exact, metric=declaration["id"],
+                                    prior_decimals=prior_decimals)
+        currency = document.frontmatter.value.get('currency_code')
+        if exact and unit == '$' and 'round_to' not in declaration and (value is not None or currency is not None):
+            places = minor_units(currency)
+            result['round_to'] = places
         if isinstance(value, Fraction):
             result['decimal'] = fixed(value, int(places))
             value = float(result['decimal'])

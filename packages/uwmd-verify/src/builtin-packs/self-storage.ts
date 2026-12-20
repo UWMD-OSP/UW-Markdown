@@ -25,6 +25,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'Cap Rate',
       formula: 'noi_model.net_operating_income / valuation.purchase_price',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -32,6 +33,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'LTV',
       formula: "debt_structure.loan_amount / (debt_structure.ltv_basis == 'purchase-price' ? valuation.purchase_price : (debt_structure.ltv_basis == 'underwritten-value' ? valuation.underwritten_value : (debt_structure.ltv_basis == 'total-project-cost' ? sources_uses.total_project_cost : null)))",
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -40,6 +42,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'LTC',
       formula: 'debt_structure.loan_amount / sources_uses.uses.total',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -48,6 +51,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'DSCR',
       formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service',
       unit: 'x',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -56,6 +60,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'Debt Yield',
       formula: 'noi_model.net_operating_income / debt_structure.loan_amount',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -64,6 +69,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'Price / NRSF',
       formula: 'valuation.purchase_price / property.net_rentable_square_feet',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -71,6 +77,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'Loan / NRSF',
       formula: 'debt_structure.loan_amount / property.net_rentable_square_feet',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -79,6 +86,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'NOI / NRSF',
       formula: 'noi_model.net_operating_income / property.net_rentable_square_feet',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -87,6 +95,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       formula:
         'noi_model.expenses.total_operating_expenses / noi_model.income.effective_gross_income',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -95,6 +104,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       formula:
         'sources_uses.equity_metrics.equity_total == null ? null : (dcf.annual_cash_flows.Y1.net_cash_flow_levered != null ? dcf.annual_cash_flows.Y1.net_cash_flow_levered : noi_model.net_operating_income - debt_structure.annual_debt_service) / sources_uses.equity_metrics.equity_total',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -102,6 +112,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       label: 'Physical Occupancy',
       formula: 'rent_roll.occupied_units / property.rentable_units',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -110,6 +121,7 @@ export const SELF_STORAGE_PACK: ModuleManifest = {
       // RFC 0132: both amounts assert one common period and property scope.
       formula: 'rent_roll.economic_occupancy_inputs.gross_potential_rent > 0 ? rent_roll.economic_occupancy_inputs.rent_collected / rent_roll.economic_occupancy_inputs.gross_potential_rent : null',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
   ],

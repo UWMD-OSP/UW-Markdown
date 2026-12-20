@@ -454,3 +454,11 @@ describe('RFC 0063 explicit final-period boundary', () => {
     expect((await pending).plan.disposition_period_rule).toBe('allow_exclusive_end');
   });
 });
+
+it('checks supplemental total_net against the original decimal tokens before asynchronous assembly', async () => {
+  const raw = source.replace('"series": [', '"stated_metrics": {"total_net": 10000}, "series": [')
+    .replace('"amount": -1000000,', '"amount": -1000000.005000000001,');
+  expect((await refusal(parseUWFile(raw), plan())).evidence).toMatchObject({
+    verification: { issues: [{ metric: 'total_net', actual: '9999.99' }] },
+  });
+});

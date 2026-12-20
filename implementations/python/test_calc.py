@@ -39,6 +39,15 @@ class CalcExecutionTests(unittest.TestCase):
         self.assertEqual(result["error"]["code"], code, result)
         self.assertEqual(result["error"]["category"], "calc")
 
+    def test_prior_requires_a_matching_reported_decimal(self):
+        decl = declared('reported - 9007199254740992', model='decimal-core-1', round_to=0)
+        def run(tokens):
+            return evaluate_calc(decl, self.document, prior_decimals=tokens,
+                                 prior_results={'reported': 9007199254740992})
+        self.assertEqual(run({})['error']['code'], 'REQ-05')
+        self.assertEqual(run({'reported': '9007199254740993'})['decimal'], '1')
+        self.assertEqual(run({'reported': '3'})['error']['code'], 'REQ-05')
+
     def test_exact_model(self):
         self.document = parse(HEADER + block('property', {'value': 9007199254740993}))
         options = dict(model='decimal-core-1', round_to=2)
@@ -64,7 +73,7 @@ class CalcExecutionTests(unittest.TestCase):
         self.check("true ? 1 : property.value", 1, model="decimal-core-1")
         result = evaluate_calc(declared("property.value + prior", model="decimal-core-1", round_to=2),
                                self.document, context={"overrides": {"property.value": 0.2}},
-                               prior_results={"prior": 0.1})
+                               prior_results={"prior": 0.1}, prior_decimals={"prior": "0.1"})
         self.assertEqual(result["decimal"], "0.30")
 
     def test_exact_errors_and_preflight(self):
@@ -315,6 +324,9 @@ if __name__ == "__main__":
     unittest.main()
 
 
+MONEY_HEADER = HEADER.replace(b'deal_id:', b'currency_code: USD\ndeal_id:')
+
+
 class DataCenterRentableSfTests(unittest.TestCase):
     """Independent expression evidence; no unclaimed verify-metrics capability."""
     def test_dictionary_sf_definition_and_null_inputs(self):
@@ -322,11 +334,11 @@ class DataCenterRentableSfTests(unittest.TestCase):
         dictionary = json.loads((ROOT / "spec/metrics/builtin.json").read_text(encoding="utf-8"))
         metric = next(row for row in dictionary["calculations"] if row["id"] == "price_per_sqft" and row["asset_classes"] == ["data_center"])
         for area, expected in [(3, 333.33), (None, None)]:
-            document = parse(HEADER + block("property", {"rentable_square_feet": area, "critical_it_load_kw": 50}) + block("valuation", {"purchase_price": 1000}))
+            document = parse(MONEY_HEADER + block("property", {"rentable_square_feet": area, "critical_it_load_kw": 50}) + block("valuation", {"purchase_price": 1000}))
             result = evaluate_calc(metric, document)
             self.assertTrue(result["ok"], result)
             self.assertEqual(result["value"], expected)
-        document = parse(HEADER + block("property", {"critical_it_load_kw": 50}) + block("valuation", {"purchase_price": 1000}))
+        document = parse(MONEY_HEADER + block("property", {"critical_it_load_kw": 50}) + block("valuation", {"purchase_price": 1000}))
         self.assertIsNone(evaluate_calc(metric, document)["value"])
 
 
@@ -336,7 +348,7 @@ class LandCarryIdentityTests(unittest.TestCase):
         dictionary = json.loads((ROOT / "spec/metrics/builtin.json").read_text(encoding="utf-8"))
         metric = next(row for row in dictionary["calculations"] if row["id"] == "land_carry_noi" and row["asset_classes"] == ["land"])
         for egi, opex, expected in [(20, 30, -10), (30, 30, 0), (30, 20, 10), (None, 30, None), (20, None, None), (0, 1.005, -1.01)]:
-            document = parse(HEADER + block("noi_model", {"income": {"effective_gross_income": egi}, "expenses": {"total_operating_expenses": opex, "detail": 999999}, "net_operating_income": -10}))
+            document = parse(MONEY_HEADER + block("noi_model", {"income": {"effective_gross_income": egi}, "expenses": {"total_operating_expenses": opex, "detail": 999999}, "net_operating_income": -10}))
             result = evaluate_calc(metric, document)
             self.assertTrue(result["ok"], result)
             self.assertEqual(result["value"], expected)

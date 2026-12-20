@@ -54,11 +54,13 @@ export function evaluateCalc(decl: ModuleCalcDecl, ctx: CalcEvaluationContext): 
   try {
     if (decl.model !== undefined && decl.model !== 'decimal-core-1' && decl.model !== 'binary64-fdlibm-1') throw new CalcError('REQ-05', 'model');
     const exact = decl.model === 'decimal-core-1';
-    if (exact && decl.unit === '$' && decl.round_to === undefined) roundTo = minorUnits(ctx.parsed.frontmatter.currency_code);
     checkScale(roundTo);
     const ast = parseExpression(decl.formula);
     // A declaration's `section_roles` reaches resolution here and nowhere else.
-    const raw = exact ? evaluateExact(ast, ctx, decl.section_roles) : evaluateDeclared(ast, ctx, decl.section_roles);
+    const raw = exact ? evaluateExact(ast, ctx, decl.section_roles, decl.id) : evaluateDeclared(ast, ctx, decl.section_roles);
+    if (exact && decl.unit === '$' && decl.round_to === undefined && (raw !== null || ctx.parsed.frontmatter.currency_code != null)) {
+      roundTo = minorUnits(ctx.parsed.frontmatter.currency_code);
+    }
     if (raw instanceof ExactDecimal) {
       const decimal = raw.fixed(roundTo);
       return { calc_id: decl.id, ok: true, decimal, value: Number(decimal), ...(decl.unit ? { unit: decl.unit } : {}), round_to: roundTo };

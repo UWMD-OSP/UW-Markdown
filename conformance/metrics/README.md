@@ -48,7 +48,7 @@ resolution refusals are **unverifiable**. Missing precision passed to the
 comparison API (`verifyStatedMetric`) is a typed caller error; at document level
 `verifyStatedMetrics` reports a statement whose source token it cannot read
 (an envelope-decoded document, for example) as unverifiable
-`missing_stated_precision`. Every fixture statement has its source token. Definitions or inputs not stated are not invented or counted
+`REQ-06`. Every fixture statement has its source token. Definitions or inputs not stated are not invented or counted
 as numeric claims. The market-data example therefore has zero claims; standalone
 deal examples each state one primary size.
 

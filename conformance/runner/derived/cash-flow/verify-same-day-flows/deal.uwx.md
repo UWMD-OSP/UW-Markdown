@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 ---
 
 # Restated from conformance/cash-flow/verify-same-day-flows/case.json

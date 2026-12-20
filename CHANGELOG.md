@@ -8,6 +8,9 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- Use exact arithmetic for the builtin metric dictionary and starter packs.
+  Monetary cards report at document currency precision rather than fixed cents.
+
 - RFC 0135: admit bounded decimal tokens, evaluate `decimal-core-1` declarations
   with reduced rationals, and post signed accruals using calendar day counts and
   currency minor units. TypeScript and Python check the same read-only vectors.

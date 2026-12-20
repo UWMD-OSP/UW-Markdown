@@ -22,6 +22,7 @@ interface EvalState {
   nodes: number;
   token?: string;
   fromDocument?: boolean;
+  exactOperand?: boolean;
   /** The evaluated declaration's `section_roles` (RFC 0066); never caller-supplied. */
   roles?: Readonly<Record<string, BlockRole>>;
 }
@@ -293,14 +294,22 @@ function resolveIdentifier(name: string, ctx: CalcEvaluationContext, state: Eval
       })
     : null;
   if (section) {
-    state.fromDocument = true;
+    // A programmatic block may have been added to a parsed frontmatter shell.
+    // Only a physical block has source tokens to lose.
+    state.fromDocument = section.lineStart > 0 || !!section.rawJson && !!ctx.parsed.raw?.includes(section.rawJson);
     // Per §VIII.2: identifier maps to the canonical block's payload (the block
     // minus its reserved members; see blockPayload).
     return coerceCalcValue(blockPayload(section));
   }
 
   if (Object.prototype.hasOwnProperty.call(ctx.prior_results, name)) {
-    return ctx.prior_results[name] ?? null;
+    const prior = ctx.prior_results[name];
+    if (state.exactOperand && typeof prior === 'number') {
+      const token = ctx.prior_decimals?.[name];
+      if (typeof token !== 'string' || !/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(token) || Number(token) !== prior) throw new CalcError('REQ-05', 'reported_decimal');
+      state.token = token;
+    }
+    return prior ?? null;
   }
 
   return null;
@@ -370,7 +379,7 @@ function strictEqual(a: CalcValue, b: CalcValue): boolean {
 }
 
 export function resolveOperand(expr: Extract<Expr, { kind: 'ident' | 'path' | 'period_path' }>, ctx: CalcEvaluationContext, roles: EvalState['roles']) {
-  const state: EvalState = { nodes: 0, roles };
+  const state: EvalState = { nodes: 0, roles, exactOperand: true };
   const value = evalNode(expr, ctx, state);
   if (typeof value === 'number' && state.token === undefined) {
     if (state.fromDocument && ctx.parsed.raw) {

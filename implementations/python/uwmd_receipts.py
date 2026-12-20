@@ -14,7 +14,7 @@ from uwmd_expressions import ExpressionError,parse_expression,expression_referen
 from uwmd_jcs import canonicalize
 from uwmd_lite_subject import lite_subject
 from uwmd_metrics import metric_value
-from uwmd_numeric import quantize
+from uwmd_exact import fixed, minor_units, Fraction
 from uwmd_periods import PeriodError
 from uwmd_reader import parse
 from uwmd_spec_data import schema,metric_dictionary
@@ -89,8 +89,8 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
         # typed expression refusal. No negative size can produce a positive claim.
         guard,reason=metric_value(document,entry)
         if reason=='negative_size_denominator':value=None
-        else:value=evaluate_expression(entry['formula'],document,roles=entry.get('section_roles',{}),prior_results=prior)
-        if value is not None and not finite(value):raise CalcError('CALC-TYPE-001','Dictionary result is not finite')
+        else:value=evaluate_expression(entry['formula'],document,roles=entry.get('section_roles',{}),prior_results=prior,exact=True,metric=entry['id'])
+        if value is not None and not isinstance(value,Fraction):raise CalcError('CALC-TYPE-001','Dictionary result is not finite')
         visiting.remove(identifier);cache[identifier]=value
         return value
     try:
@@ -98,7 +98,14 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
             identifier=stated['calc_id']
             if identifier not in entries:continue
             entry=entries[identifier];raw_value=compute(identifier)
-            value=raw_value if raw_value is None or entry['round_to'] is None else quantize(raw_value,entry['round_to'])
+            value = None
+            if raw_value is not None:
+                scale = entry['round_to'] if 'round_to' in entry else minor_units(document.frontmatter.value.get('currency_code'))
+                reported = fixed(raw_value, scale)
+                value = float(reported)
+                # Compare the decimal the digest would cover, including JCS exponent notation.
+                if Fraction(canonicalize(value)) != Fraction(reported):
+                    raise CalcUnavailable(identifier + ': lossy receipt number')
             current=dict(calc_id=identifier,value=value,computed=value is not None,unit=entry['unit'])
             recomputed.append(current)
             if (type(value)!=type(stated['value']) and not (finite(value) and finite(stated['value'])) or value!=stated['value'] or current['computed']!=stated['computed'] or current.get('unit')!=stated.get('unit')):

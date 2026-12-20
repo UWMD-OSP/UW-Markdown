@@ -67,6 +67,7 @@
     {
       "calc_id": "moic",
       "ok": true,
+      "decimal": "1.2131",
       "value": 1.2131,
       "unit": "x",
       "round_to": 4
@@ -74,6 +75,7 @@
     {
       "calc_id": "total_net",
       "ok": true,
+      "decimal": "244000.00",
       "value": 244000,
       "unit": "$",
       "round_to": 2

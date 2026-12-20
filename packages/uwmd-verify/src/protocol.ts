@@ -1049,6 +1049,8 @@ export interface CalcEvaluationContext {
   parsed: ParsedUWFile;
   /** Result map of previously-evaluated calculations in the same batch. */
   prior_results: Readonly<Record<string, number | string | boolean | null>>;
+  /** Explicit reported values for exact consumers; never reconstructed from a float. */
+  prior_decimals?: Readonly<Record<string, string>>;
   /**
    * Values that shadow document lookup, keyed by **full dotted path** exactly
    * as an expression writes it (`dcf.exit_cap_rate`, not `exit_cap_rate`).
@@ -1324,7 +1326,8 @@ export interface MetricDictionaryCalculation {
   readonly input_paths: readonly string[];
   readonly unit: string;
   /** Effective Protocol §VIII.5 decimal places, including unit defaults. */
-  readonly round_to: number;
+  readonly model: 'decimal-core-1';
+  readonly round_to?: number;
   /** RFC 0079 comparison floor in stored units; coarse statements are checked at this precision. */
   readonly minimum_stated_decimals: number;
   readonly section_roles: Readonly<Record<string, Exclude<BlockRole, 'component'>>>;
@@ -1339,7 +1342,7 @@ export interface MetricDictionaryCalculation {
 
 /** A stated primary-size selector. It preserves raw quantities without rounding. */
 export interface MetricDictionarySize extends Omit<MetricDictionaryCalculation,
-  'round_to' | 'null_semantics' | 'deterministic'> {
+  'round_to' | 'null_semantics' | 'deterministic' | 'model'> {
   readonly round_to: null;
   readonly minimum_stated_decimals: 0;
   readonly null_semantics: 'finite_stated_number';

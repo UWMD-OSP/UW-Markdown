@@ -82,15 +82,16 @@ def cash_totals(amounts):
     Returns None for an undefined MOIC (no contributed capital). No overall
     verification verdict is implied; source binding/validation are not present.
     """
-    total = incoming = outgoing = 0.0
+    from uwmd_exact import bounded, decimal, Fraction
+    total = incoming = outgoing = Fraction()
     for amount in amounts:
-        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount):
-            raise ValueError("finite stated amount required")
-        total += amount
+        if not isinstance(amount, Fraction):
+            if type(amount) not in (int, float) or not math.isfinite(amount):
+                raise ValueError('finite stated amount required')
+            amount = decimal(str(amount))[0]
+        total = bounded(total + amount)
         if amount > 0:
-            incoming += amount
+            incoming = bounded(incoming + amount)
         elif amount < 0:
-            outgoing += -amount
-        if not all(map(math.isfinite, (total, incoming, outgoing))):
-            raise ValueError("finite cash totals required")
-    return total, incoming / outgoing if outgoing else None
+            outgoing = bounded(outgoing - amount)
+    return total, bounded(incoming / outgoing) if outgoing else None

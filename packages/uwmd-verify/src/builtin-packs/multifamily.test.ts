@@ -22,7 +22,7 @@ function deal(equity: unknown = 3_000_000, allocation?: Record<string, unknown>,
   const blocks = Object.entries(sections).map(([id, value]) =>
     `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`,
   ).join('');
-  return parseUWFile(`---\nuw_version: "3.0"\nasset_class: multifamily\n---\n${blocks}`);
+  return parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\n---\n${blocks}`);
 }
 
 describe.each(ASSET_CLASSES.filter(c => c !== 'land'))('%s deal-level cash_on_cash (RFC 0079)', assetClass => {
@@ -54,7 +54,7 @@ describe.each(ASSET_CLASSES.filter(c => c !== 'land'))('%s deal-level cash_on_ca
   });
 
   it('reports the existing typed division-by-zero refusal', () => {
-    expect(result(deal(0))).toMatchObject({ ok: false, error: { code: 'CALC-DIV-ZERO' } });
+    expect(result(deal(0))).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
   });
 
   it.each([0, -600_000])('preserves zero and negative stated year-1 flows: %s', (flow) => {
@@ -88,7 +88,7 @@ describe.each(ASSET_CLASSES)('%s declared LTV basis (RFC 0092)', assetClass => {
   const ltv = getPackForAssetClass(assetClass)!.calculations!.find(c => c.id === 'ltv')!;
   const value = (basis: unknown, valuation: Record<string, unknown> = { purchase_price: 100000, underwritten_value: 120000 }, cost: unknown = 150000) => {
     const sections = { debt_structure: { loan_amount: 75000, ltv_basis: basis }, valuation, sources_uses: { total_project_cost: cost } };
-    const parsed = parseUWFile(`---\nuw_version: "3.0"\nasset_class: ${assetClass}\n---\n${Object.entries(sections).map(([id, v]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(v)}\n\`\`\`\n`).join('')}`);
+    const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: ${assetClass}\n---\n${Object.entries(sections).map(([id, v]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(v)}\n\`\`\`\n`).join('')}`);
     return evaluateCalc(ltv, { parsed, prior_results: {}, locale: 'en-US' });
   };
   it.each([['purchase-price', 0.75], ['underwritten-value', 0.625], ['total-project-cost', 0.5]])('uses only the declared %s denominator', (basis, expected) => {
@@ -102,7 +102,7 @@ describe.each(ASSET_CLASSES)('%s declared LTV basis (RFC 0092)', assetClass => {
     expect(value('total-project-cost', {}, null)).toMatchObject({ ok: true, value: null });
   });
   it('preserves the native zero and invalid-number refusals', () => {
-    expect(value('underwritten-value', { underwritten_value: 0 })).toMatchObject({ ok: false, error: { code: 'CALC-DIV-ZERO' } });
-    expect(value('underwritten-value', { underwritten_value: '120000' })).toMatchObject({ ok: false, error: { code: 'CALC-TYPE-001' } });
+    expect(value('underwritten-value', { underwritten_value: 0 })).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
+    expect(value('underwritten-value', { underwritten_value: '120000' })).toMatchObject({ ok: false, error: { code: 'NUM-02' } });
   });
 });

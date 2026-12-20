@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: SYNTHETIC-SAME-DAY
 asset_class: office
 deal_stage: screening

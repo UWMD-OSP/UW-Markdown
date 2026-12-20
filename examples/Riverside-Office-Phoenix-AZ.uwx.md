@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_b8c2d4"
 deal_name: "Riverside Office Center — Phoenix, AZ"
 created: "2026-04-25T08:30:00Z"

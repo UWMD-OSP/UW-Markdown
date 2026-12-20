@@ -57,6 +57,7 @@ export function evaluateModuleCalculations(
   options: ModuleRuntimeOptions = {},
 ): ModuleCalcOutcome[] {
   const outcomes: ModuleCalcOutcome[] = [];
+  const prior_decimals: Record<string, string> = Object.create(null);
   const prior: Record<string, number | string | boolean | null> = {};
 
   for (const manifest of applicableModules(parsed, registry, options)) {
@@ -65,7 +66,7 @@ export function evaluateModuleCalculations(
       // dependent's declaration runs where the dependent declares it, so each
       // module's own calculations keep their declaration order.
       if (!ownsDeclaration(registry, 'calculations', decl.id, manifest.id)) continue;
-      const result = evaluateCalc(decl, { parsed, prior_results: prior, locale: 'en-US' });
+      const result = evaluateCalc(decl, { parsed, prior_results: prior, prior_decimals, locale: 'en-US' });
       outcomes.push({ module_id: manifest.id, result });
       // Only successful results are published. This is principle rather than
       // effect: an unresolved identifier already evaluates to `null` (§VIII.2),
@@ -78,7 +79,10 @@ export function evaluateModuleCalculations(
       // "inputs absent". `validateAgainstModules` reports the original failure
       // as `MOD-CALC-ERROR` precisely so the cause is visible; without that,
       // one typo in a formula quietly disables every rule downstream of it.
-      if (result.ok) prior[decl.id] = result.value;
+      if (result.ok) {
+        prior[decl.id] = result.value;
+        if (result.decimal !== undefined) prior_decimals[decl.id] = result.decimal;
+      }
     }
   }
   return outcomes;

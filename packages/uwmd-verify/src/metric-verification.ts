@@ -11,11 +11,12 @@
 // This promotes `conformance/metrics/verifier.mjs`, which now calls it; the
 // semantics are that fixture's, unchanged. Browser-safe; performs no I/O.
 
-import { evaluateDeclared } from './calc/evaluator.js';
+import { evaluateExact } from './calc/exact-evaluator.js';
+import { ExactDecimal, minorUnits } from './calc/exact.js';
 import { parseExpression, type Expr } from './calc/parser.js';
-import { compareStatedMetric, getStatedDecimals } from './calc/stated-precision.js';
+import { getStatedDecimals } from './calc/stated-precision.js';
 import { BUILTIN_METRIC_DICTIONARY } from './metric-dictionary.js';
-import { blockPayload } from './parser.js';
+import { blockPayload, numericSource } from './parser.js';
 import { SIZE_INTENSIVES, type MetricDictionary, type MetricDictionaryCalculation, type MetricDictionarySize } from './protocol.js';
 import { ruleSetFor } from './rule-sets.js';
 import { resolveSectionBlock } from './section-resolution.js';
@@ -30,7 +31,7 @@ export type StatedMetricDefinition = MetricDictionaryCalculation | MetricDiction
 
 /**
  * Why a statement could not be checked. Calc refusals carry their `CALC-*` code.
- * `missing_stated_precision`: the document view carries no source token for the
+ * `REQ-06`: the document view carries no source token for the
  * statement (RFC 0079 compares at the stated precision) and the caller supplied
  * none.
  */
@@ -39,7 +40,7 @@ export type StatedMetricUnverifiableReason =
   | 'missing_or_null_input'
   | 'nonfinite_or_nonnumeric_result'
   | 'no_numeric_statement'
-  | 'missing_stated_precision'
+  | 'REQ-06'
   | 'evaluation_error'
   | (string & {});
 
@@ -104,7 +105,7 @@ export interface VerifyStatedMetricsOptions {
    * decoded from an envelope or another representation (`fromUWEnvelope`),
    * which has no `rawJson` or frontmatter source text. Takes precedence over
    * the source. A rounded statement with no precision from either is
-   * `unverifiable` with reason `missing_stated_precision`.
+   * `unverifiable` with reason `REQ-06`.
    */
   statedDecimals?: ReadonlyMap<string, number>;
 }
@@ -173,7 +174,7 @@ export function sizeDenominators(formula: string, assetClasses: readonly string[
 /**
  * `missingPrecision` says what an absent `statedDecimals` means for a rounded
  * metric: a caller error at the comparison API (RFC 0079, `CALC-TYPE-001`), or
- * a document whose source tokens are unavailable (`missing_stated_precision`).
+ * a document whose source tokens are unavailable (`REQ-06`).
  */
 function checkStatement(
   metric: StatedMetricDefinition,
@@ -182,8 +183,13 @@ function checkStatement(
   sectionVariants: Readonly<Record<string, string>> | undefined,
   statedDecimals: number | undefined,
   missingPrecision: 'caller_error' | 'unverifiable',
+  token?: string,
 ): StatedMetricOutcome {
   try {
+    if (typeof stated !== 'number' || !Number.isFinite(stated)) {
+      return { state: 'unverifiable', reason: 'no_numeric_statement', computed: null };
+    }
+    const statement = ExactDecimal.parse(token ?? String(stated));
     if (metric.null_semantics === 'finite_stated_number') {
       const block = resolveSectionBlock(parsed, 'property', { sectionVariants });
       const raw = block ? get(blockPayload(block), metric.path) : undefined;
@@ -202,20 +208,29 @@ function checkStatement(
         }
       }
     }
-    const value = evaluateDeclared(parseExpression(metric.formula), {
+    const value = evaluateExact(parseExpression(metric.formula), {
       parsed, prior_results: {}, locale: 'en-US', ...(sectionVariants ? { sectionVariants } : {}),
-    }, metric.section_roles);
+    }, metric.section_roles, metric.id);
     if (value === null) return { state: 'unverifiable', reason: 'missing_or_null_input', computed: null };
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
+    if (!(value instanceof ExactDecimal)) {
       return { state: 'unverifiable', reason: 'nonfinite_or_nonnumeric_result', computed: null };
     }
-    if (typeof stated !== 'number' || !Number.isFinite(stated)) {
-      return { state: 'unverifiable', reason: 'no_numeric_statement', computed: null };
+    if (metric.round_to === null) {
+      // Primary sizes are raw source fields, not quantized calculations.
+      if (value.canonical === undefined) return { state: 'unverifiable', reason: 'REQ-06', computed: null };
+      return { state: value.compare(statement) === 0n ? 'verified' : 'failed', computed: Number(value.canonical), comparison: stated };
     }
-    if (statedDecimals === undefined && metric.round_to !== null && missingPrecision === 'unverifiable') {
-      return { state: 'unverifiable', reason: 'missing_stated_precision', computed: null };
+    if (statedDecimals === undefined || !Number.isSafeInteger(statedDecimals) || statedDecimals < 0) {
+      return { state: 'unverifiable', reason: missingPrecision === 'caller_error' ? 'CALC-TYPE-001' : 'REQ-06', computed: null };
     }
-    return compareStatedMetric(value, stated, statedDecimals, metric);
+    const ceiling = metric.round_to ?? minorUnits(parsed.frontmatter.currency_code);
+    const d = Math.min(Math.max(statedDecimals, metric.minimum_stated_decimals), ceiling);
+    const computed = value.fixed(d);
+    const comparison = statedDecimals > ceiling ? ExactDecimal.parse(statement.fixed(ceiling)) : statement;
+    return {
+      state: ExactDecimal.parse(computed).compare(comparison) === 0n ? 'verified' : 'failed', computed: Number(computed),
+      comparison: Number(comparison.canonical), comparison_decimals: d,
+    };
   } catch (error) {
     const e = error as { proto?: { code?: string }; code?: string } | null;
     return { state: 'unverifiable', reason: e?.proto?.code ?? e?.code ?? 'evaluation_error', computed: null };
@@ -233,7 +248,7 @@ function checkStatement(
  * Stated precision (RFC 0079) is read from the source: each block's `rawJson`
  * and the frontmatter text in `parsed.raw`. A document decoded from an
  * envelope or another representation has neither, so its rounded statements
- * are `unverifiable` (`missing_stated_precision`) unless the caller supplies
+ * are `unverifiable` (`REQ-06`) unless the caller supplies
  * `options.statedDecimals` for them. Primary sizes compare raw and need none.
  */
 export function verifyStatedMetrics(
@@ -264,13 +279,14 @@ export function verifyStatedMetrics(
     statedDecimals: number | undefined;
     sectionVariants?: Record<string, string>;
     selectedLoan?: UWBlock;
+    token?: string;
   }> = [];
 
   for (const metric of dictionary.calculations.filter((m) => (m.asset_classes as readonly string[]).includes(asset_class))) {
     const quick = (parsed.frontmatter.quick_metrics as Record<string, unknown> | undefined)?.[metric.id];
     if (typeof quick === 'number') {
       const path = `quick_metrics.${metric.id}`;
-      statements.push({ metric, path, stated: quick, statedDecimals: precision?.get(path) ?? quickMetricDecimals(source, metric.id, quick) });
+      statements.push({ metric, path, token: numericSource(parsed.frontmatter.quick_metrics!, metric.id, quick), stated: quick, statedDecimals: precision?.get(path) ?? quickMetricDecimals(source, metric.id, quick) });
     }
     const paths = [...bindings.output_sections.map((s) => `${s}.${metric.id}`), ...(bindings.aliases?.[metric.id] ?? [])];
     for (const path of new Set(paths)) {
@@ -283,6 +299,7 @@ export function verifyStatedMetrics(
           ...(metric.id === 'ltv' && section === 'debt_structure' ? { selectedLoan: block } : {}),
           path: `${section}${variant ? `[${variant}]` : ''}.${tail.join('.')}`,
           stated,
+          token: readBlockTokens(block)?.get(JSON.stringify(tail)),
           statedDecimals: precision?.get(path) ?? blockDecimals(block, tail.join('.'), stated),
           ...(variant ? { sectionVariants: { [section]: variant } } : {}),
         });
@@ -297,18 +314,19 @@ export function verifyStatedMetrics(
         metric,
         path: `property${variant ? `[${variant}]` : ''}.${metric.path}`,
         stated,
+        token: readBlockTokens(block)?.get(JSON.stringify(metric.path.split('.'))),
         statedDecimals: precision?.get(`property.${metric.path}`) ?? blockDecimals(block, metric.path, stated),
         ...(variant ? { sectionVariants: { property: variant } } : {}),
       });
     }
   }
 
-  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan }) => ({
+  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan, token }) => ({
     id: metric.id,
     path,
     stated,
     ...(statedDecimals !== undefined ? { stated_decimals: statedDecimals } : {}),
-    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable'),
+    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable', token !== undefined && Number(token) === stated ? token : undefined),
   }));
   const counts = { verified: 0, failed: 0, unverifiable: 0 };
   for (const item of evidence) counts[item.state]++;

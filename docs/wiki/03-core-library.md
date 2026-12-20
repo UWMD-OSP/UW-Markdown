@@ -689,7 +689,7 @@ alias path (`valuation.going_in_cap_rate`, `debt_structure.sizing_metrics.dscr_u
 text. A document decoded from an envelope or another representation
 (`fromUWEnvelope`) has neither, so pass `options.statedDecimals` (keyed by
 `section.path` or `quick_metrics.<id>`); without it a rounded statement is
-`unverifiable` with reason `missing_stated_precision`.
+`unverifiable` with reason `REQ-06`.
 
 ## Where to start, by task
 

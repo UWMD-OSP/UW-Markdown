@@ -11,6 +11,45 @@ from uwmd_reader import parse
 ROOT=Path(__file__).resolve().parents[2]
 
 class MetricTests(unittest.TestCase):
+    def test_physical_home_keeps_source_evidence(self):
+        doc = parse(b'''---
+uw_version: "3.0"
+asset_class: land
+currency_code: CAD
+---
+```json uw:section=noi_model
+{"income":{"effective_gross_income":9007199254740993},"expenses":{"total_operating_expenses":9007199254740992},"net_operating_income":1}
+```
+```json uw:section=property
+{"gross_acres":9007199254740993}
+```
+''')
+        self.assertEqual(verify_stated_metrics(doc)['counts'], dict(verified=2, failed=0, unverifiable=0))
+
+    def test_arithmetic_limits_are_claim_local(self):
+        for residual in ('1.1368683772161603e-13', '1e-' + '9' * 4500):
+            source = b'''---
+uw_version: "3.0"
+asset_class: multifamily
+quick_metrics:
+  cap_rate: RESIDUAL
+  price_per_unit: 10
+---
+```json uw:section=property
+{"total_units":1}
+```
+```json uw:section=valuation
+{"purchase_price":10,"extension":RESIDUAL}
+```
+```json uw:section=noi_model
+{"net_operating_income":1}
+```
+'''.replace(b'RESIDUAL', residual.encode())
+            items = {e['path']: e for e in verify_stated_metrics(parse(source))['evidence']}
+            self.assertEqual(items['quick_metrics.cap_rate']['reason'], 'NUM-03')
+            self.assertEqual(items['quick_metrics.price_per_unit']['reason'], 'REQ-02')
+            self.assertEqual(items['property.total_units']['state'], 'verified')
+
     def test_original_token_precision(self):
         for token,value,places in [('1.20',1.2,2),('1.200e-2',.012,5),('1e3',1000,0)]:
             self.assertEqual(_precision(token,value),places)

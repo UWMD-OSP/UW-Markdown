@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_student_housing_001"
 deal_name: "Mill Ave Commons - Tempe, AZ"
 created: "2026-08-12T09:00:00Z"

@@ -134,7 +134,8 @@ def assemble_property_cash_flows(document,plan):
         projection=project_lease_up_cash_flows(document,dict(source_variant=plan['lease_up']['source_variant'],day_count=plan['day_count'],cash_dates=plan['lease_up']['cash_dates']))
     except ProjectionError as error:refuse('verification','plan.lease_up',str(error),dict(lease_up=error.projection()))
     except (ValueError,TypeError,OverflowError,UnicodeError) as error:refuse('structure','sections','Source envelope cannot canonicalize: '+str(error))
-    verification,checked=verify_cash_flow_series(supplement)
+    verification,checked=verify_cash_flow_series(
+        supplement, supplemental.parsed.numbers, currency_code=plan['supplemental']['currency_code'])
     if checked and verification['verdict']!='verified':refuse('verification',sp+'.stated_metrics','Supplemental metric verification refuses',dict(verification=verification))
     periods=[row['period'] for row in lease.parsed.value['schedule']]
     acquisition,disposition=plan['acquisition_date'],plan['disposition_date']

@@ -1,4 +1,5 @@
 {
+  "currency_code": "USD",
   "series": {
     "day_count": "actual/365f",
     "series": [
