@@ -125,6 +125,25 @@ describe('Every class follows the same rules (RFC 0081 §5)', () => {
   const classIssues = (source: string) => checkBuiltinClassContent(parseUWFile(source));
   const calcErrors = (source: string) => classIssues(source).filter(i => i.code === 'MOD-CALC-ERROR');
 
+  it('does not invalidate class facts when the monetary reporting scale is missing', () => {
+    expect(calcErrors(mutate(saguaro, 'currency_code: "USD"', ''))).toEqual([]);
+  });
+
+  it('compares physical sizes and capacity using the original source integers', () => {
+    const codes = classIssues(`---
+uw_version: "3.0"
+asset_class: data_center
+---
+\`\`\`json uw:section=property
+{"critical_it_load_kw":9007199254740992}
+\`\`\`
+\`\`\`json uw:section=dc_capacity
+{"critical_it_load_kw":9007199254740993,"planned_it_load_kw":9007199254740992}
+\`\`\``).map(i => i.code);
+    expect(codes).toContain('CC-DC-03');
+    expect(codes).toContain('CC-DC-08');
+  });
+
   // No calculation is exempt for having predated the builtin, and no
   // `modules` entry changes a severity.
   // RFC 0103: room revenue per key reads the stated rooms revenue, so a string

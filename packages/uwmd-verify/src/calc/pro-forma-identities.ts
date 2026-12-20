@@ -1,10 +1,11 @@
 // RFC0092 admitted identities only. Reuse native procedures and comparison
 // contracts; this module never generates a flow, schedule, assumption or payoff.
 import { recomputeSizing, verifyCapitalStack, CAPITAL_STACK_SIZING_DECIMALS, type CapitalStack, type SizingFigure } from '../capital-stack.js';
-import { cashRatio, datedFlowsOf, xnpvOf, xirrOf, verifyCashFlowSeries, type CashFlowSeries } from '../cash-flow-series.js';
+import { CASH_FLOW_VERIFY_DECIMALS, cashRatio, datedFlowsOf, xnpvOf, xirrOf, verifyCashFlowSeries, type CashFlowSeries } from '../cash-flow-series.js';
 import { leaseUpContext, leaseUpPeriodOrdinal, verifyLeaseUpSchedule, type LeaseUpSchedule } from '../lease-up.js';
 import { quantizeDecimal } from './quantize.js';
-import { compareStatedMetric } from './stated-precision.js';
+import { ExactDecimal, minorUnits } from './exact.js';
+import { numericSource } from '../parser.js';
 import { getSizeIntensive } from '../protocol.js';
 import { CalcError } from './errors.js';
 import { record, finite, type ResolvedProFormaAddress } from '../pro-forma-address.js';
@@ -22,6 +23,16 @@ export const unavailableIdentity = (reason: string, findings: unknown[] = []): P
 const fixed = (stated: number, computed: number, decimals: number, findings: unknown[] = []): ProFormaIdentityOutcome =>
   ({ state: finite(computed) && quantizeDecimal(stated, decimals) === quantizeDecimal(computed, decimals) ? 'verified' : 'failed',
     computed: finite(computed) ? computed : null, findings });
+// Follow the resolved variant and pointer to the object holding the source token.
+function decimalAt(parsed: ParsedUWFile, resolved: ResolvedProFormaAddress, value: number) {
+  let parent: unknown = resolved.block ? resolved.block.content : parsed.frontmatter;
+  for (const part of resolved.parts.slice(0, -1)) {
+    parent = (parent as Record<string, unknown>)[part];
+  }
+  const token = numericSource(parent as object, String(resolved.parts.at(-1)), value);
+  return ExactDecimal.parse(token ?? String(value));
+}
+
 export function evaluateProFormaIdentity(
   rel: ProFormaRelationship,
   target: ResolvedProFormaAddress,
@@ -59,6 +70,7 @@ export function evaluateProFormaIdentity(
     if (series.day_count !== 'actual/365f' || conventions.cash_flow_timing !== 'dated' ||
       (identity === 'xirr' && conventions.irr_frequency !== 'xirr')) return unavailableIdentity('unsupported_or_missing_convention');
     if (!expectUnit(identity === 'moic' ? 'x' : identity === 'xirr' ? '%' : '$')) return unavailableIdentity('unit_mismatch');
+    const scale = identity === 'total_net' ? minorUnits(parsed.frontmatter.currency_code) : CASH_FLOW_VERIFY_DECIMALS.ratio;
     if ((identity === 'total_net' || identity === 'xnpv') && !monetary()) return unavailableIdentity('missing_or_mismatched_currency');
     if (rel.currency !== undefined && rel.currency !== parsed.frontmatter.currency_code) return unavailableIdentity('currency_mismatch');
     if (target.block === stream.block && target.address.pointer.startsWith('/series/')) return unavailableIdentity('self_reference');
@@ -68,19 +80,30 @@ export function evaluateProFormaIdentity(
     if (anchor && (anchor.block !== stream.block || anchor.address.pointer !== '/series/0/date')) return unavailableIdentity('anchor_mismatch');
     const rate = input('rate')?.value;
     if (identity === 'xnpv' && !finite(rate)) return missing();
+    if (identity === 'total_net' || identity === 'moic') {
+      const ratio = cashRatio(series.series, identity);
+      if (!ratio) {
+        const native = verifyCashFlowSeries({ ...series, stated_metrics: { moic: stated } });
+        return unavailableIdentity('CF-UNEVALUABLE', native.issues);
+      }
+      const actual = ratio.fixed(scale);
+      const expected = decimalAt(parsed, target, stated).fixed(scale);
+      if (actual !== expected) {
+        return { state: 'failed', computed: null, reason: 'CF-METRIC-DISAGREES', findings: [{
+          code: 'CF-METRIC-DISAGREES', severity: 'failure', metric: identity, expected, actual,
+          message: `stated_metrics.${identity} states ${expected} but the series recomputes to ${actual}.`,
+        }] };
+      }
+      return { state: 'verified', computed: Number(actual), findings: [] };
+    }
     const metrics = identity === 'xnpv' ? { xnpv: { rate: rate as number, value: stated } } : { [identity]: stated };
-    const native = verifyCashFlowSeries({ ...series, stated_metrics: metrics });
+    const native = verifyCashFlowSeries({ ...series, stated_metrics: metrics }, parsed.frontmatter.currency_code);
     if (native.verdict !== 'verified') return { state: native.verdict, computed: null,
       reason: native.issues[0]?.code, findings: native.issues };
     let computed = 0;
-    if (identity === 'total_net' || identity === 'moic') {
-      const ratio = cashRatio(series.series, identity);
-      if (!ratio) return unavailableIdentity('CF-UNEVALUABLE', native.issues);
-      return { state: 'verified', computed: Number(ratio.n) / Number(ratio.d), findings: native.issues };
-    }
     if (identity === 'xnpv') computed = xnpvOf(flows, rate as number);
     if (identity === 'xirr') computed = xirrOf(flows);
-    return fixed(stated, computed, identity === 'xirr' ? 6 : 2, native.issues);
+    return { state: native.verdict, computed, findings: native.issues };
   }
   if (['coverage', 'blended_coverage', 'debt_yield_through', 'ltc_through', 'ltv_through', 'weighted_cost'].includes(identity)) {
     const selected = home('stack', 'capital_stack', '');
@@ -184,10 +207,13 @@ export function evaluateProFormaIdentity(
     if (target.address.section === 'debt_structure' && target.block !== loan.block) return unavailableIdentity('loan_context_mismatch');
     if (!denominator || denominator.address.section !== expected[0] || denominator.address.pointer !== expected[1]) return unavailableIdentity('denominator_binding_mismatch');
     if (!finite(denominator.value)) return missing();
-    if (denominator.value === 0) throw new CalcError('CALC-DIV-ZERO', 'Selected LTV denominator is zero.');
-    if (decimals === undefined) return unavailableIdentity('missing_stated_precision');
-    const raw = loan.value.loan_amount / denominator.value;
-    return { ...compareStatedMetric(raw, stated, decimals, { minimum_stated_decimals: 2, round_to: 6 }), findings: [] };
+    const amount = ExactDecimal.parse(numericSource(loan.value, 'loan_amount', loan.value.loan_amount) ?? String(loan.value.loan_amount));
+    const ratio = amount.div(decimalAt(parsed, denominator, denominator.value));
+    const statement = decimalAt(parsed, target, stated);
+    if (decimals === undefined) throw new CalcError('REQ-06', 'stated_precision');
+    const scale = Math.min(Math.max(decimals, 2), 6);
+    const actual = ratio.fixed(scale);
+    return { state: actual === statement.fixed(scale) ? 'verified' : 'failed', computed: Number(actual), findings: [] };
   }
   return unavailableIdentity('identity_not_defined');
 }

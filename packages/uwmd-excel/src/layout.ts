@@ -189,12 +189,19 @@ export function buildNamedRangeMap(layout: WorkbookLayout): Map<string, string> 
  */
 export function buildDerivedMetrics(layout: WorkbookLayout, currency?: string): DerivedMetric[] {
   const namedRanges = buildNamedRangeMap(layout);
+  function formula(decl: ModuleCalcDecl): string {
+    if (decl.unit === '$' && decl.round_to === undefined) {
+      // Excel's N(text) embeds the refusal in the formula bar without changing
+      // the #N/A result or preventing unrelated rows from being emitted.
+      if (currency == null) return '=NA()+N("REQ-02: currency_code")';
+      decl = { ...decl, round_to: minorUnits(currency) };
+    }
+    return `=${emitCalcExcelFormula(decl, { namedRanges })}`;
+  }
   return (layout.pack.calculations ?? []).map((decl: ModuleCalcDecl) => ({
     id: decl.id,
     label: decl.label,
-    // ROUND-wrapped at the declaration's effective round_to, so the cell holds
-    // the same quantized number `evaluateCalc` reports (§VIII.5).
-    formula: `=${emitCalcExcelFormula(decl.unit === '$' && currency ? { ...decl, round_to: minorUnits(currency) } : decl, { namedRanges })}`,
+    formula: formula(decl),
     format: excelFormatFor(decl.unit),
   }));
 }

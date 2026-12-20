@@ -40,7 +40,7 @@ uw_version: "3.0"
 
 function periodCalc(formula: string, parsed = parseUWFile(periods), overrides = {}) {
   return evaluateCalc({ id: 'test', label: 'Test', formula, round_to: 2, deterministic: true, model: 'decimal-core-1' },
-    { parsed, prior_results: { prior: 0.1 }, overrides, locale: 'en-US' });
+    { parsed, prior_results: { prior: 0.1 }, prior_decimals: { prior: '0.1' }, overrides, locale: 'en-US' });
 }
 
 test.each(['dcf.annual_cash_flows@Y1.amount', 'dcf.annual_cash_flows.Y1.amount',

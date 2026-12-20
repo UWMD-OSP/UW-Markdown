@@ -1,4 +1,4 @@
-import { ExactDecimal as Q } from './calc/exact.js';
+import { ExactDecimal as Q, minorUnits } from './calc/exact.js';
 import { numericSource } from './parser.js';
 // Cash-flow series — state-and-verify dated flows (RFC 0034, UW_FORMAT_SPEC §4.26).
 //
@@ -104,10 +104,8 @@ export interface CashFlowVerification {
 // ─── Quantization ────────────────────────────────────────────────────────────
 
 /**
- * The decimal quantum each metric family is compared at (protocol §VIII.5
- * posture: both sides quantize at the same boundary; §VIII.9.4 unit defaults:
- * `$` → 2, `%` → 6, `x` → 4). Exported so any emitting surface quantizes
- * where this verifier does rather than keeping its own copy.
+ * Unit defaults for emitting surfaces. Monetary claims in a series use the
+ * document currency minor units on both sides of the comparison.
  */
 export const CASH_FLOW_VERIFY_DECIMALS = Object.freeze({
   currency: 2,
@@ -261,7 +259,7 @@ export function xirrOf(flows: readonly DatedFlow[]): number {
  * A `verified` series means the stated metrics follow deterministically from
  * the stated rows. It does not mean the projection is achievable.
  */
-export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerification {
+export function verifyCashFlowSeries(series: CashFlowSeries, currencyCode?: string | null): CashFlowVerification {
   const issues: CashFlowIssue[] = [];
   const stated = series.stated_metrics;
   if (!stated) return { verdict: 'verified', issues };
@@ -285,52 +283,39 @@ export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerificati
     return { verdict: 'unverifiable', issues };
   }
 
-  if (isNum(stated.total_net)) {
-    const dp = CASH_FLOW_VERIFY_DECIMALS.currency;
-    const recomputed = Number(cashRatio(series.series, 'total_net')!.fixed(dp));
-    const claim = roundTo(stated.total_net, dp);
-    if (claim !== recomputed) {
-      issues.push({
-        code: 'CF-METRIC-DISAGREES',
-        severity: 'failure',
-        metric: 'total_net',
-        message: `stated_metrics.total_net states ${stated.total_net} but the series sums to ${recomputed}.`,
-        expected: String(claim),
-        actual: String(recomputed),
-      });
-    }
-  }
-
-  if (isNum(stated.moic)) {
-    const multiple = cashRatio(series.series, 'moic');
-    if (!multiple) {
-      issues.push({
-        code: 'CF-UNEVALUABLE',
-        severity: 'indeterminate',
-        metric: 'moic',
-        message: 'stated_metrics.moic is stated but the series has no outflows, so the multiple is undefined and cannot be verified.',
-      });
-    } else {
-      const dp = CASH_FLOW_VERIFY_DECIMALS.ratio;
-      const recomputed = Number(multiple.fixed(dp));
-      const claim = roundTo(stated.moic, dp);
+  for (const metric of ['total_net', 'moic'] as const) {
+    const value = stated[metric];
+    if (!isNum(value)) continue;
+    try {
+      const dp = metric === 'total_net' ? minorUnits(currencyCode) : CASH_FLOW_VERIFY_DECIMALS.ratio;
+      const claim = Q.parse(numericSource(stated, metric, value) ?? String(value)).fixed(dp);
+      const ratio = cashRatio(series.series, metric);
+      if (!ratio) {
+        issues.push({
+          code: 'CF-UNEVALUABLE', severity: 'indeterminate', metric,
+          message: 'stated_metrics.moic is stated but the series has no outflows, so the multiple is undefined and cannot be verified.',
+        });
+        continue;
+      }
+      const recomputed = ratio.fixed(dp);
       if (claim !== recomputed) {
         issues.push({
-          code: 'CF-METRIC-DISAGREES',
-          severity: 'failure',
-          metric: 'moic',
-          message: `stated_metrics.moic states ${stated.moic} but the series recomputes to ${recomputed}.`,
-          expected: String(claim),
-          actual: String(recomputed),
+          code: 'CF-METRIC-DISAGREES', severity: 'failure', metric,
+          message: `stated_metrics.${metric} states ${claim} but the series recomputes to ${recomputed}.`,
+          expected: claim,
+          actual: recomputed,
         });
       }
+    } catch (error) {
+      if (!(error instanceof CalcError)) throw error;
+      issues.push({ code: 'CF-UNEVALUABLE', severity: 'indeterminate', metric, message: error.message });
     }
   }
 
   const xnpvClaim = stated.xnpv;
   if (xnpvClaim && isNum(xnpvClaim.rate) && isNum(xnpvClaim.value)) {
     try {
-      const dp = CASH_FLOW_VERIFY_DECIMALS.currency;
+      const dp = minorUnits(currencyCode);
       const recomputed = roundTo(xnpvOf(flows, xnpvClaim.rate), dp);
       const claim = roundTo(xnpvClaim.value, dp);
       if (claim !== recomputed) {
@@ -344,7 +329,9 @@ export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerificati
         });
       }
     } catch (e) {
-      issues.push({
+      if (e instanceof CalcError && e.proto.code.startsWith('REQ-')) {
+        issues.push({ code: 'CF-UNEVALUABLE', severity: 'indeterminate', metric: 'xnpv', message: e.message });
+      } else issues.push({
         code: 'CF-PROCEDURE-REFUSES',
         severity: 'failure',
         metric: 'xnpv',

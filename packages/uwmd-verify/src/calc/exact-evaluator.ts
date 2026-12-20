@@ -82,8 +82,14 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
         return x === null ? null : node.op === '-' ? numeric(x).neg() : !logical(x);
       }
       case 'binary': {
-        const a = visit(node.left);
         const op = node.op;
+        // Class rules may guard a whole section before reading its fields.
+        if ((op === '==' || op === '!=') && node.left.kind === 'ident' &&
+            node.right.kind === 'literal' && node.right.value === null) {
+          const { value } = resolveOperand(node.left, ctx, roles);
+          return op === '==' ? value === null : value !== null;
+        }
+        const a = visit(node.left);
         if (op === '&&' || op === '||') {
           if (a === null || logical(a) === (op === '||')) return a;
           const b = visit(node.right);

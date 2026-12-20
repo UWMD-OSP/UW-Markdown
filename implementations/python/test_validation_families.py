@@ -295,5 +295,28 @@ class CapitalStackAdmissionTests(unittest.TestCase):
                                      [("CS-01",path+"tranches[0]."+m) for m in ("id","class","position","amount")])
 
 
+class ExactClassRules(unittest.TestCase):
+    def test_no_currency_is_not_a_class_error(self):
+        raw = (ROOT / 'examples/Saguaro-Select-Hotel-Tempe-AZ.uwx.md').read_bytes()
+        ledger = Ledger(parse(raw.replace(b'currency_code: "USD"', b'')))
+        builtin_rules(ledger)
+        self.assertNotIn('MOD-CALC-ERROR', [i['code'] for i in ledger.issues])
+
+    def test_source_precision_and_decimal_boundary(self):
+        raw=HEADER.replace(b'multifamily',b'data_center')+well_formed('dc_capacity',design_pue=1.1,measured_pue=1.265,
+            critical_it_load_kw=9007199254740993,planned_it_load_kw=9007199254740992)
+        ledger=Ledger(parse(raw))
+        builtin_rules(ledger)
+        codes=[i['code'] for i in ledger.issues]
+        self.assertIn('CC-DC-03',codes)
+        self.assertNotIn('CC-DC-06',codes)
+
+    def test_size_comparison_uses_both_source_tokens(self):
+        ledger=Ledger(document("manufactured_housing", property=dict(total_sites=9007199254740993),
+                               mhc_sites=dict(total_sites=9007199254740992)))
+        builtin_rules(ledger)
+        self.assertIn('CC-MH-08',[i['code'] for i in ledger.issues])
+
+
 if __name__=="__main__":
     unittest.main()

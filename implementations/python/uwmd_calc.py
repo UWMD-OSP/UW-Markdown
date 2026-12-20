@@ -414,7 +414,7 @@ def evaluate_expression(formula, document, *, context=None, roles=None, prior_re
             income, service = execution.run(tree[2]), execution.run(tree[3])
             if isinstance(service, Fraction) and service < 0:
                 raise CalcError('NUM-02', 'positive_denominator')
-            return _binary('/', income, service)
+            return _binary('/', income, service, True)
         return execution.run(tree)
     except RecursionError as error:
         raise CalcError("CALC-LIMIT-001", "Expression exceeds host recursion resources") from error

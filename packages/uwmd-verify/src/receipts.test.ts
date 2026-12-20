@@ -95,6 +95,37 @@ describe('resolveReceiptSubject', () => {
   });
 });
 
+describe('exact receipt projections', () => {
+  const directory = resolve(__dirname, '../../../conformance/receipts/verify/14-dictionary-packless-clean');
+  const filename = 'deal.uwx.md';
+  async function source(price: string) {
+    return (await readFile(resolve(directory, filename), 'utf8'))
+      .replace('"total_units": 160', '"total_units": 1')
+      .replace('"purchase_price": 24000000', `"purchase_price": ${price}`);
+  }
+
+  it('refuses issuance when the receipt number loses cents', async () => {
+    const pack = { ...MULTIFAMILY_PACK, calculations: MULTIFAMILY_PACK.calculations!.filter(c => c.id === 'price_per_unit') };
+    await expect(issueReceipt(await source('9007199254740993.01'), { filename, pack }))
+      .rejects.toMatchObject({ code: 'RCP_COMPUTATION_FAILED', message: expect.stringContaining('price_per_unit') });
+  });
+
+  it.each([
+    ['9007199254740993.01', 9007199254740994, 'RCP-03'],
+    ['9007199254740994.00', 9007199254740994, 'RCP-05'],
+    ['0.10', 0.1, 'RCP-05'],
+  ] as const)('checks dictionary round trip for %s without a pack', async (price, value, code) => {
+    const raw = await source(price);
+    const receipt: UWReceipt = JSON.parse(await readFile(resolve(directory, 'receipt.json'), 'utf8'));
+    receipt.subject = (await resolveReceiptSubject(raw, { filename })).subject;
+    receipt.computation.results = [{ calc_id: 'price_per_unit', value, computed: true, unit: '$' }];
+    receipt.computation.results_digest = await computeResultsDigest(receipt.computation.results);
+    const report = await verifyReceipt(receipt, raw, { filename });
+    expect(report.issues.map(i => i.code)).toEqual([code]);
+    if (code === 'RCP-03') expect(report).toMatchObject({ verdict: 'failed', recomputed: [] });
+  });
+});
+
 describe('issueReceipt', () => {
   it('issues a complete receipt for a structured multifamily record', async () => {
     const receipt = await issueReceipt(await parkview(), {

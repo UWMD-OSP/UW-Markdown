@@ -73,7 +73,7 @@ class CalcExecutionTests(unittest.TestCase):
         self.check("true ? 1 : property.value", 1, model="decimal-core-1")
         result = evaluate_calc(declared("property.value + prior", model="decimal-core-1", round_to=2),
                                self.document, context={"overrides": {"property.value": 0.2}},
-                               prior_results={"prior": 0.1})
+                               prior_results={"prior": 0.1}, prior_decimals={"prior": "0.1"})
         self.assertEqual(result["decimal"], "0.30")
 
     def test_exact_errors_and_preflight(self):

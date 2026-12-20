@@ -294,7 +294,9 @@ function resolveIdentifier(name: string, ctx: CalcEvaluationContext, state: Eval
       })
     : null;
   if (section) {
-    state.fromDocument = true;
+    // A programmatic block may have been added to a parsed frontmatter shell.
+    // Only a physical block has source tokens to lose.
+    state.fromDocument = section.lineStart > 0 || !!section.rawJson && !!ctx.parsed.raw?.includes(section.rawJson);
     // Per §VIII.2: identifier maps to the canonical block's payload (the block
     // minus its reserved members; see blockPayload).
     return coerceCalcValue(blockPayload(section));

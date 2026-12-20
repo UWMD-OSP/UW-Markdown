@@ -3024,7 +3024,7 @@ async function runCashFlow() {
           record('cash-flow', id, 'fail', 'expected a verdict but the document has no cash_flow_series base/default variant');
           continue;
         }
-        const verification = verifyCashFlowSeries(block.content);
+        const verification = verifyCashFlowSeries(block.content, parsed.frontmatter.currency_code);
         if (verification.verdict !== expected.verdict) {
           record('cash-flow', id, 'fail', `verdict ${verification.verdict}, expected ${expected.verdict}: ${verification.issues.map((i) => i.code).join(', ') || '(none)'}`);
           continue;
@@ -3059,7 +3059,7 @@ async function runCashFlow() {
 
     // ── verifyCashFlowSeries three-state over a bare payload ─────────────────
     const testCase = readCase(dir, 'case.json');
-    const verification = verifyCashFlowSeries(testCase.series);
+    const verification = verifyCashFlowSeries(testCase.series, testCase.currency_code);
     if (verification.verdict !== expected.verdict) {
       record('cash-flow', id, 'fail', `verdict ${verification.verdict}, expected ${expected.verdict}: ${verification.issues.map((i) => i.code).join(', ') || '(none)'}`);
       continue;

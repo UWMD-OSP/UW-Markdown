@@ -2,6 +2,8 @@
 // protocol §VIII.9). Structure is validation (validator.cash-flow.test.ts);
 // this file covers the procedures and the verifier.
 
+import { parseUWFile } from './parser.js';
+import { periodSection } from './period-path.js';
 import { describe, expect, it } from 'vitest';
 import { toBits } from './calc/pinned-fdlibm/words.js';
 import {
@@ -183,7 +185,7 @@ describe('verifyCashFlowSeries', () => {
       const v = verifyCashFlowSeries({
         series: [{ date: '2026-01-01', amount }],
         stated_metrics: { total_net: claim, xnpv: { rate: 0, value: claim } },
-      });
+      }, 'USD');
       expect(v).toEqual({ verdict: 'verified', issues: [] });
     },
   );
@@ -205,7 +207,7 @@ describe('verifyCashFlowSeries', () => {
   });
 
   it('verifies the spec worked example — all four metrics', () => {
-    const v = verifyCashFlowSeries(SPEC_EXAMPLE);
+    const v = verifyCashFlowSeries(SPEC_EXAMPLE, 'USD');
     expect(v.issues).toEqual([]);
     expect(v.verdict).toBe('verified');
   });
@@ -229,7 +231,7 @@ describe('verifyCashFlowSeries', () => {
     const v = verifyCashFlowSeries({
       ...SPEC_EXAMPLE,
       stated_metrics: { total_net: 6_043_000.004 },
-    });
+    }, 'USD');
     expect(v.verdict).toBe('verified');
   });
   it('a stated xirr the procedure refuses is failed, not unverifiable', () => {
@@ -277,7 +279,7 @@ describe('verifyCashFlowSeries', () => {
         { date: '2027-01-01', amount: 200 },
       ],
       stated_metrics: { moic: 2, total_net: 999 }, // moic unverifiable, total wrong
-    });
+    }, 'USD');
     expect(v.verdict).toBe('failed');
   });
   it('quantization is half away from zero on negatives — the §VIII.5 rule', () => {
@@ -288,8 +290,8 @@ describe('verifyCashFlowSeries', () => {
       { date: '2026-01-01', amount: -100.125 },
       { date: '2027-01-01', amount: 100 },
     ];
-    expect(verifyCashFlowSeries({ series, stated_metrics: { total_net: -0.13 } }).verdict).toBe('verified');
-    expect(verifyCashFlowSeries({ series, stated_metrics: { total_net: -0.12 } }).verdict).toBe('failed');
+    expect(verifyCashFlowSeries({ series, stated_metrics: { total_net: -0.13 } }, 'USD').verdict).toBe('verified');
+    expect(verifyCashFlowSeries({ series, stated_metrics: { total_net: -0.12 } }, 'USD').verdict).toBe('failed');
   });
   it('exports its quanta so emitting surfaces cannot drift', () => {
     expect(CASH_FLOW_VERIFY_DECIMALS).toEqual({ currency: 2, rate: 6, ratio: 4 });
@@ -359,5 +361,44 @@ describe('RFC 0088 dated-power activation', () => {
       { date: '2025-03-01', amount: 120_000 },
     ] })!;
     expect(toBits(xnpvOf(flows, 0.1))).toBe('40d67625e0fa93ac');
+  });
+});
+
+describe('cash flow claim boundaries', () => {
+  const series = [{ date: '2026-01-01', amount: -1 }, { date: '2027-01-01', amount: 2 }];
+  it.each([['JPY', 1.49, 'verified'], ['KWD', 1.001, 'failed']] as const)(
+    'compares total_net at the %s quantum', (currency, total_net, verdict) => {
+      expect(verifyCashFlowSeries({ series, stated_metrics: { total_net } }, currency).verdict).toBe(verdict);
+    },
+  );
+  it('requires currency only for monetary claims', () => {
+    const v = verifyCashFlowSeries({ series, stated_metrics: {
+      total_net: 1, moic: 2, xnpv: { rate: 0, value: 1 }, xirr: 1,
+    } });
+    expect(v.verdict).toBe('unverifiable');
+    expect(v.issues).toMatchObject([
+      { metric: 'total_net', code: 'CF-UNEVALUABLE', message: expect.stringContaining('REQ-02') },
+      { metric: 'xnpv', code: 'CF-UNEVALUABLE', message: expect.stringContaining('REQ-02') },
+    ]);
+  });
+  it('reports decimal limits only for the affected claims', () => {
+    const v = verifyCashFlowSeries({ series: [...series, { date: '2027-01-01', amount: 1e-19 }],
+      stated_metrics: { total_net: 1, moic: 2, xirr: 1 } }, 'USD');
+    expect(v.issues).toMatchObject([
+      { metric: 'total_net', code: 'CF-UNEVALUABLE', message: expect.stringContaining('NUM-03') },
+      { metric: 'moic', code: 'CF-UNEVALUABLE', message: expect.stringContaining('NUM-03') },
+    ]);
+    const claim = verifyCashFlowSeries({ series, stated_metrics: { total_net: 1e-19, moic: 3 } }, 'USD');
+    expect(claim.issues.map(i => i.code)).toEqual(['CF-UNEVALUABLE', 'CF-METRIC-DISAGREES']);
+    expect(claim.issues[0]?.message).toContain('NUM-03');
+    expect(claim.verdict).toBe('failed');
+  });
+  it('compares source decimals even when the binary64 projections coincide', () => {
+    const parsed = parseUWFile('---\nuw_version: "3.0"\n---\n```json uw:section=cash_flow_series\n' +
+      '{"series":[{"date":"2026-01-01","amount":9007199254740992}],"stated_metrics":{"total_net":9007199254740993}}\n```');
+    const payload = periodSection(parsed, 'cash_flow_series', {})!.content as unknown as CashFlowSeries;
+    expect(verifyCashFlowSeries(payload, 'JPY').issues[0]).toMatchObject({
+      code: 'CF-METRIC-DISAGREES', expected: '9007199254740993', actual: '9007199254740992',
+    });
   });
 });

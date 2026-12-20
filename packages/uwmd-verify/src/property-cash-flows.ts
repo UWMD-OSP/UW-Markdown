@@ -222,10 +222,12 @@ export async function assemblePropertyCashFlows(
   const plan = structuredClone(input);
   const snapshot = structuredClone(parsed);
   const leaseBlock = select(snapshot, 'lease_up_schedule', plan.lease_up.source_variant);
-  const sourceBlock = select(snapshot, 'cash_flow_series', plan.supplemental.source_variant);
-  const source = periodPayload(sourceBlock);
+  const original = periodPayload(select(parsed, 'cash_flow_series', plan.supplemental.source_variant));
   const sourcePointer = pointer('cash_flow_series', plan.supplemental.source_variant);
-  validateSupplemental(source, sourcePointer, plan.day_count);
+  validateSupplemental(original, sourcePointer, plan.day_count);
+  // structuredClone drops the parser's token evidence. Verify before the first await.
+  const verification = verifyCashFlowSeries(original, plan.supplemental.currency_code);
+  const source = structuredClone(original);
   let projection: Awaited<ReturnType<typeof projectLeaseUpCashFlows>>;
   try {
     projection = await projectLeaseUpCashFlows(snapshot, {
@@ -239,7 +241,6 @@ export async function assemblePropertyCashFlows(
       refuse('structure', 'The source envelope contains a value that cannot be canonicalized.', 'sections');
     throw e;
   }
-  const verification = verifyCashFlowSeries(source);
   if (verification.verdict !== 'verified')
     refuse('verification', `Supplemental metrics are ${verification.verdict}.`, sourcePointer, { verification });
   const hasMetrics = ['total_net', 'moic', 'xirr', 'xnpv'].some(k =>

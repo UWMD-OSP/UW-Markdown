@@ -39,7 +39,8 @@ async def verify_source(raw,*,filename=None,receipts=(),inputs=None,reserve_draw
         for block in current_blocks(document,section):
             payload=block.parsed.value;variant=dict(block.attributes).get('variant')
             if section=='cash_flow_series':
-                verification,checked=verify_cash_flow_series(payload)
+                verification,checked=verify_cash_flow_series(
+                    payload, block.parsed.numbers, currency_code=document.frontmatter.value.get('currency_code'))
                 if not checked:continue
             elif section=='capital_stack':verification=verify_capital_stack(payload,context(document))
             elif section=='lease_up_schedule':verification=verify_lease_up_schedule(payload,lease_up_context(document))

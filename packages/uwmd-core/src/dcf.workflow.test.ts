@@ -190,8 +190,8 @@ describe('authored hold-period ledger and preferred-equity sale', () => {
     expect(quantizeDecimal(xnpvOf(flows, 0.1), 2)).toBe(expectedNpv);
     expect(quantizeDecimal(xirrOf(flows), 6)).toBe(expectedIrr);
     series.stated_metrics = { xirr: expectedIrr, xnpv: { rate: 0.1, value: expectedNpv } };
-    expect(verifyCashFlowSeries(series).verdict).toBe('verified');
+    expect(verifyCashFlowSeries(series, 'USD').verdict).toBe('verified');
     series.stated_metrics.xirr = expectedIrr + 0.01;
-    expect(verifyCashFlowSeries(series).verdict).toBe('failed');
+    expect(verifyCashFlowSeries(series, 'USD').verdict).toBe('failed');
   });
 });

@@ -216,7 +216,9 @@ function checkStatement(
     }
     const statement = ExactDecimal.parse(token ?? String(stated));
     if (metric.round_to === null) {
-      return { state: value.compare(statement) === 0n ? 'verified' : 'failed', computed: stated, comparison: stated };
+      // Primary sizes are raw source fields, not quantized calculations.
+      if (value.canonical === undefined) return { state: 'unverifiable', reason: 'REQ-06', computed: null };
+      return { state: value.compare(statement) === 0n ? 'verified' : 'failed', computed: Number(value.canonical), comparison: stated };
     }
     if (statedDecimals === undefined || !Number.isSafeInteger(statedDecimals) || statedDecimals < 0) {
       return { state: 'unverifiable', reason: missingPrecision === 'caller_error' ? 'CALC-TYPE-001' : 'REQ-06', computed: null };
@@ -224,10 +226,10 @@ function checkStatement(
     const ceiling = metric.round_to ?? minorUnits(parsed.frontmatter.currency_code);
     const d = Math.min(Math.max(statedDecimals, metric.minimum_stated_decimals), ceiling);
     const computed = value.fixed(d);
-    const comparison = statement.fixed(d);
+    const comparison = statedDecimals > ceiling ? ExactDecimal.parse(statement.fixed(ceiling)) : statement;
     return {
-      state: computed === comparison ? 'verified' : 'failed', computed: Number(computed),
-      comparison: Number(comparison), comparison_decimals: d,
+      state: ExactDecimal.parse(computed).compare(comparison) === 0n ? 'verified' : 'failed', computed: Number(computed),
+      comparison: Number(comparison.canonical), comparison_decimals: d,
     };
   } catch (error) {
     const e = error as { proto?: { code?: string }; code?: string } | null;

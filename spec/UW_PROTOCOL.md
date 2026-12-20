@@ -3254,7 +3254,10 @@ result carries a date. `CalcEvaluationContext.overrides` applies: a
 caller MAY shadow an individual row
 (`cash_flow_series.series[7].amount`) without touching the document,
 the same shadowing contract sensitivity sweeps use. Quantization
-follows the §VIII.5 unit defaults (`$` → 2, `%` → 6, `x` → 4).
+follows §VIII.5 (`%` → 6, `x` → 4). For `total_net` and stated monetary
+series comparisons, use the document currency minor units (Format §2.2),
+unless the declaration supplies `round_to`. A missing scale makes only that
+claim unverifiable (`CF-UNEVALUABLE` with `REQ-02` or `REQ-05`).
 
 A declaration naming a missing, malformed, or wrong-variant series
 raises `CALC-CF-SERIES`. A host that evaluates cash-flow declarations

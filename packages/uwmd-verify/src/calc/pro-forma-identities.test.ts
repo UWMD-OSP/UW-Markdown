@@ -90,7 +90,7 @@ it('refuses implicit per-loan bases, wrong denominator homes and zero division',
   const bindings: Array<[string,string,string]> = [['loan','debt_structure',''],['denominator','valuation','/purchase_price']];
   expect(run('ltv',0.5,{debt_structure:{loan_amount:50},valuation:{purchase_price:100}},bindings).reason).toBe('missing_or_unknown_ltv_basis');
   expect(run('ltv',0.5,{debt_structure:{loan_amount:50,ltv_basis:'underwritten-value'},valuation:{purchase_price:100}},bindings).reason).toBe('denominator_binding_mismatch');
-  expect(() => run('ltv',0.5,{debt_structure:{loan_amount:50,ltv_basis:'purchase-price'},valuation:{purchase_price:0}},bindings)).toThrow(/CALC-DIV-ZERO/);
+  expect(() => run('ltv',0.5,{debt_structure:{loan_amount:50,ltv_basis:'purchase-price'},valuation:{purchase_price:0}},bindings)).toThrow(/NUM-01/);
 });
 
 it('refuses malformed and ambiguous native rows without invoking unsafe helpers', () => {
@@ -98,4 +98,14 @@ it('refuses malformed and ambiguous native rows without invoking unsafe helpers'
     expect(run('weighted_cost',0.1,{capital_stack:{tranches}},[['stack','capital_stack','']],{selectors:{over:'*'}}).state).toBe('unverifiable');
   }
   expect(run('final_occupied_sf',80,{lease_up_schedule:{period_granularity:'monthly',schedule:[null]}},[['schedule','lease_up_schedule','']],{unit:'sqft'}).state).toBe('unverifiable');
+});
+
+it('reports exact cash identities at the native quantum', () => {
+  const bindings: Array<[string,string,string]> = [['stream','cash_flow_series','']];
+  const cash_flow_series = { ...stream, series: [{ ...stream.series[0], amount: -3 }, { ...stream.series[1], amount: 1 }] };
+  expect(run('moic', 0.3333, { cash_flow_series }, bindings, { unit: 'x' }))
+    .toMatchObject({ state: 'verified', computed: 0.3333 });
+  cash_flow_series.series[1]!.amount = 4.005;
+  expect(run('total_net', 1.01, { cash_flow_series }, bindings, { unit: '$' }))
+    .toMatchObject({ state: 'verified', computed: 1.01 });
 });

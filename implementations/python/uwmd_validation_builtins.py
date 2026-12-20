@@ -7,12 +7,9 @@ never executed. This implements no calc command/capability, defaults or models.
 
 from uwmd_binding_sources import finite
 from uwmd_builtin_field_homes import removed_hospitality_fields
-from uwmd_expressions import parse_expression
-from uwmd_numeric import quantize
-from uwmd_calc import _binary as _calc_binary, evaluate_calc
-from uwmd_calc_errors import CalcUnavailable
+from uwmd_calc import evaluate_calc, evaluate_expression
+from uwmd_calc_errors import CalcError, CalcUnavailable
 from uwmd_spec_data import metric_dictionary, schema as spec_schema
-from uwmd_periods import select_period_row, PeriodError
 from uwmd_validation_selection import current_blocks, select_section, field
 
 _SCHEMAS = {
@@ -63,115 +60,6 @@ _RULES = {
 }
 
 
-class _OperationError(ValueError):
-    def __init__(self, code, message):
-        super().__init__(message)
-        self.code = code
-
-
-def _number(value):
-    if not finite(value):
-        raise _OperationError("CALC-TYPE-001", "A finite numeric operand is required")
-    return value
-
-
-def _logical(value):
-    if value is not None and not isinstance(value, bool):
-        raise _OperationError("CALC-TYPE-001", "A boolean or null operand is required")
-    return value
-
-
-def _evaluate(node, resolve):
-    kind = node[0]
-    if kind == "reference":return resolve(node[1])
-    if kind == "number":return _number(float(node[1]))
-    if kind in ("string", "boolean"):return node[1]
-    if kind == "null":return None
-    if kind == "conditional":
-        condition = _logical(_evaluate(node[1], resolve))
-        return _evaluate(node[2] if condition is True else node[3], resolve)
-    if kind == "unary":
-        value = _evaluate(node[2], resolve)
-        if node[1] == "!":
-            return None if value is None else not _logical(value)
-        return None if value is None else -_number(value)
-    if kind == "call":
-        # abs (RFC 0103 CC-HOSP-05) propagates null as Protocol VIII.3 does.
-        if node[1] == "abs" and len(node[2]) == 1:
-            value = _evaluate(node[2][0], resolve)
-            return None if value is None else abs(_number(value))
-        if node[1] != "round" or len(node[2]) != 2:
-            raise _OperationError("CALC-TYPE-001", "Only reviewed builtin round and abs calls are admitted here")
-        value, places = (_evaluate(n, resolve) for n in node[2])
-        if value is None:return None
-        _number(value);_number(places)
-        if int(places) != places or not -12 <= places <= 12:
-            raise _OperationError("CALC-TYPE-001", "Reviewed round places must be whole and in range")
-        return quantize(value, int(places))
-    if kind != "binary":
-        raise _OperationError("CALC-PARSE-001", "Unexpected reviewed dictionary node")
-    operator = node[1]
-    left = _evaluate(node[2], resolve)
-    if operator in ("&&", "||"):
-        _logical(left)
-        if operator == "&&" and left is False:return False
-        if operator == "||" and left is True:return True
-        right = _logical(_evaluate(node[3], resolve))
-        if left is None or right is None:return None
-        return left and right if operator == "&&" else left or right
-    right = _evaluate(node[3], resolve)
-    if operator in ("==", "!="):
-        return _calc_binary(operator, left, right)
-    if left is None or right is None:return None
-    left, right = _number(left), _number(right)
-    if operator == "+":return _number(left + right)
-    if operator == "-":return _number(left - right)
-    if operator == "*":return _number(left * right)
-    if operator == "/":
-        if right == 0:raise _OperationError("CALC-DIV-ZERO", "Division by zero")
-        return _number(left / right)
-    if operator == ">":return left > right
-    if operator == "<":return left < right
-    if operator == ">=":return left >= right
-    if operator == "<=":return left <= right
-    raise _OperationError("CALC-PARSE-001", "Unexpected reviewed dictionary operator")
-
-
-def _resolver(document, prior, roles):
-    fm = document.frontmatter.value
-    def resolve(ref):
-        if any(k in ("constructor", "prototype", "__proto__") for k in (ref.head, *ref.members)):
-            return None
-        if ref.selector is None and ref.head in fm:
-            value = fm[ref.head]
-        elif current_blocks(document, ref.head, include_external=True):
-            selection = select_section(document, ref.head, preferred_role=roles.get(ref.head))
-            if selection.externalized:
-                return None
-            if selection.block is None:
-                raise _OperationError("CALC-RESOLVE-002", selection.detail)
-            value = selection.block.parsed.value
-        elif ref.selector is None:
-            value = prior.get(ref.head)
-        else:
-            return None
-        members = ref.members
-        if ref.selector is not None:
-            if ref.selector_after != 1:
-                raise _OperationError("CALC-PERIOD-001", "Unregistered period path")
-            try:value = select_period_row(value, ref.head, members[0], ref.selector)
-            except PeriodError as error:raise _OperationError(error.code, str(error)) from error
-            members = members[1:]
-        for key in members:
-            if isinstance(value, dict):value = value.get(key)
-            elif isinstance(value, list) and key.isascii() and key.isdecimal():
-                index = int(key)
-                value = value[index] if 0 <= index < len(value) else None
-            else:return None
-        return value
-    return resolve
-
-
 def _field_valid(value, schema):
     if "not" in schema and schema["not"] == {"type":"null"}:
         return value is not None
@@ -216,27 +104,43 @@ def builtin_rules(ledger):
                                  "Hospitality field is stated outside its canonical home")
     dictionary = metric_dictionary()
     prior = {}
+    prior_decimals = {}
     for definition in dictionary["calculations"]:
         if asset not in definition["asset_classes"] or definition["id"] not in _CALCULATIONS[asset]:continue
         try:
-            result = evaluate_calc(definition, document)
+            result = evaluate_calc(definition, document, prior_results=prior, prior_decimals=prior_decimals)
         except CalcUnavailable:
             # Composition owns unresolved inputs. Do not evaluate an absent
             # payload as zero or turn its absence into a class-rule failure.
             prior[definition["id"]] = None
             continue
         prior[definition["id"]] = result["value"]
+        if "decimal" in result:
+            prior_decimals[definition["id"]] = result["decimal"]
         if not result["ok"]:
+            if definition.get('unit') == '$' and result['error']['code'] in ('REQ-02', 'REQ-05'):
+                continue
             ledger.issue("MOD-CALC-ERROR", "error", "", "", "Builtin calculation cannot evaluate from the stated operands",
                          value={"code": result["error"]["code"]})
-    for code, severity, formula in _RULES[asset]:
+    rules = list(_RULES[asset])
+    if asset in ("data_center", "manufactured_housing"):
+        section, key, code = (("dc_capacity", "critical_it_load_kw", "CC-DC-08")
+                              if asset == "data_center" else ("mhc_sites", "total_sites", "CC-MH-08"))
+        prop, other = select_section(document, "property"), select_section(document, section)
+        if (prop.block and other.block and finite(field(prop.block.parsed.value, key))
+                and finite(field(other.block.parsed.value, key))):
+            rules.append((code, "error", f"property.{key} == {section}.{key}"))
+    for code, severity, formula in rules:
         try:
-            value = _evaluate(parse_expression(formula), _resolver(document, prior, {}))
+            value = evaluate_expression(formula, document, exact=True, prior_results=prior,
+                                        prior_decimals=prior_decimals)
             if value is False:
                 ledger.issue(code, severity, "", "", "Stated class facts violate the registered assertion")
             elif value is not None and not isinstance(value, bool):
-                raise _OperationError("CALC-TYPE-001","Registered assertion must return boolean or null")
-        except _OperationError as error:
+                raise CalcError("CALC-TYPE-001","Registered assertion must return boolean or null")
+        except CalcUnavailable:
+            continue
+        except CalcError as error:
             ledger.issue("MOD-RULE-ERROR", "error", "", "", "Builtin rule cannot evaluate from the stated operands",
                          value={"code":error.code})
     if asset == "hospitality":
@@ -245,11 +149,3 @@ def builtin_rules(ledger):
         if market is not None and prior.get("revpar") is None:
             ledger.issue("CC-HOSP-04","warning","rent_roll","available_room_nights",
                          "Market RevPAR cannot be compared without usable actual rooms revenue/available room nights")
-    if asset in ("data_center","manufactured_housing"):
-        section, prop_key, other_key, code = (("dc_capacity","critical_it_load_kw","critical_it_load_kw","CC-DC-08")
-            if asset == "data_center" else ("mhc_sites","total_sites","total_sites","CC-MH-08"))
-        prop, other = select_section(document,"property"), select_section(document,section)
-        a = field(prop.block.parsed.value,prop_key) if prop.block is not None else None
-        b = field(other.block.parsed.value,other_key) if other.block is not None else None
-        if finite(a) and finite(b) and a != b:
-            ledger.issue(code,"error","","","Stated property size and class size disagree")

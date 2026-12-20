@@ -101,7 +101,11 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
             value = None
             if raw_value is not None:
                 scale = entry['round_to'] if 'round_to' in entry else minor_units(document.frontmatter.value.get('currency_code'))
-                value = float(fixed(raw_value, scale))
+                reported = fixed(raw_value, scale)
+                value = float(reported)
+                # Compare the decimal the digest would cover, including JCS exponent notation.
+                if Fraction(canonicalize(value)) != Fraction(reported):
+                    raise CalcUnavailable(identifier + ': lossy receipt number')
             current=dict(calc_id=identifier,value=value,computed=value is not None,unit=entry['unit'])
             recomputed.append(current)
             if (type(value)!=type(stated['value']) and not (finite(value) and finite(stated['value'])) or value!=stated['value'] or current['computed']!=stated['computed'] or current.get('unit')!=stated.get('unit')):

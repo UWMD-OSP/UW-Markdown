@@ -78,9 +78,16 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
     }
   }
   const prior: Record<string, number | string | boolean | null> = {};
+  const prior_decimals: Record<string, string> = {};
   for (const decl of (ruleSet ?? ruleSetFor(parsed)).packFor(assetClass)?.calculations ?? []) {
     const result = evaluateCalc(decl, { parsed, prior_results: {}, locale: 'en-US' });
-    if (result.ok) { prior[decl.id] = result.value; continue; }
+    if (result.ok) {
+      prior[decl.id] = result.value;
+      if (result.decimal !== undefined) prior_decimals[decl.id] = result.decimal;
+      continue;
+    }
+    // A missing posting scale makes a money claim unavailable, not a class error.
+    if (decl.unit === '$' && (result.error?.code === 'REQ-02' || result.error?.code === 'REQ-05')) continue;
     if (!content.calculation_ids.includes(decl.id)) continue;
     issues.push({ code: 'MOD-CALC-ERROR', severity: 'error', message: `Builtin ${assetClass} calculation ${decl.id} failed: ${result.error?.message}` });
   }
@@ -96,8 +103,8 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
   }
   for (const rule of content.validations) {
     if (rule.code === 'CC-HOSP-01' && revparUncomputable) continue;
-    const result = evaluateCalc({ id: rule.code, label: rule.code, formula: rule.rule, deterministic: true },
-      { parsed, prior_results: prior, locale: 'en-US' });
+    const result = evaluateCalc({ id: rule.code, label: rule.code, formula: rule.rule, deterministic: true, model: 'decimal-core-1' },
+      { parsed, prior_results: prior, prior_decimals, locale: 'en-US' });
     if (!result.ok) issues.push({ code: 'MOD-RULE-ERROR', severity: 'error',
       message: `Builtin ${assetClass} rule ${rule.code} failed: ${result.error?.message}` });
     else if (result.value === false) issues.push({ code: rule.code, severity: rule.severity, message: rule.message });
@@ -108,8 +115,13 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
     const detail = resolveRoleBlock(parsed.sections[assetClass === 'data_center' ? 'dc_capacity' : 'mhc_sites'], assetClass === 'data_center' ? 'dc_capacity' : 'mhc_sites', ['default', 'base']).block;
     const a = property ? (blockPayload(property) as Record<string, unknown>)[size] : undefined;
     const b = detail ? (blockPayload(detail) as Record<string, unknown>)[size] : undefined;
-    if (typeof a === 'number' && Number.isFinite(a) && typeof b === 'number' && Number.isFinite(b) && a !== b) {
-      issues.push({ code: assetClass === 'data_center' ? 'CC-DC-08' : 'CC-MH-08', severity: 'error',
+    if (typeof a === 'number' && Number.isFinite(a) && typeof b === 'number' && Number.isFinite(b)) {
+      const section = assetClass === 'data_center' ? 'dc_capacity' : 'mhc_sites';
+      // Different finite projections prove inequality, but equal projections do not prove equality.
+      const same = a !== b ? { ok: true, value: false, error: undefined } : evaluateCalc({ id: 'size', label: 'Size', deterministic: true, model: 'decimal-core-1',
+        formula: `property.${size} == ${section}.${size}` }, { parsed, prior_results: {}, locale: 'en-US' });
+      if (!same.ok) issues.push({ code: 'MOD-RULE-ERROR', severity: 'error', message: `Size comparison failed: ${same.error?.code}` });
+      if (same.value === false) issues.push({ code: assetClass === 'data_center' ? 'CC-DC-08' : 'CC-MH-08', severity: 'error',
         message: `property.${size} must equal the stated class-section ${size}; these identify one physical quantity.` });
     }
   }

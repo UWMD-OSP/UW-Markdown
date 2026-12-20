@@ -100,11 +100,11 @@ it('uses exact model precision evidence and never stale source tokens', () => {
   const model = parseUWFile(source);
   const r = verifyProForma(model);
   const key = r.assertions.find(a => a.address.section === 'dcf')!.key;
-  expect(r.relationships[0]!.reason).toBe('missing_stated_precision');
+  expect(r.relationships[0]!.reason).toBe('REQ-06');
   const before = JSON.stringify(model);
   expect(verifyProForma(model, { numericTokens: new Map([[key, '0.63']]) }).relationships[0]!.state).toBe('verified');
   expect(verifyProForma(model, { numericTokens: new Map([[key, '0.630000']]) }).relationships[0]!.state).toBe('failed');
-  for (const token of ['+0.63',' 0.63','0.64','NaN','.63']) expect(verifyProForma(model, { numericTokens: new Map([[key, token]]) }).relationships[0]!.reason).toBe('missing_stated_precision');
+  for (const token of ['+0.63',' 0.63','0.64','NaN','.63']) expect(verifyProForma(model, { numericTokens: new Map([[key, token]]) }).relationships[0]!.reason).toBe('REQ-06');
   expect(JSON.stringify(model)).toBe(before);
 });
 it.each(['0.63','6.3e-1','0.630000'])('retains original fractional LTV token precision: %s', token => {
@@ -247,4 +247,23 @@ it('puts unresolved targets last in stable declaration order within each collect
   const report = verifyProForma(source);
   expect(report.assertions.map(a => a.address.pointer)).toEqual(['/computed', '/missing_z', '/missing_a']);
   expect(report.inputs.map(i => i.address.pointer)).toEqual(['/assumption', '/input_z', '/input_a']);
+});
+
+it.each([
+  ['0.624999999999999999', '1', '0.62', 0.62],
+  ['0.625', '1.000000000000000001', '0.62', 0.62],
+  ['0.625', '1', '0.625000499999999999', 0.625],
+])('compares LTV from source decimals %s / %s against %s', (amount, value, result, computed) => {
+  const source = specimen({ result, pro_forma: claimOf([ltvRel()], { rows: [{ address: at('valuation', '/underwritten_value'), kind: 'input' }] }) }, {
+    valuation: { underwritten_value: value }, debt_structure: { loan_amount: amount, ltv_basis: 'underwritten-value' },
+  }).replace(/("(?:result|loan_amount|underwritten_value)":)"([0-9.]+)"/g, '$1$2');
+  expect(verifyProForma(source).relationships[0]).toMatchObject({ state: 'verified', computed });
+});
+
+it('uses the document currency for the total_net comparison and reported value', () => {
+  const rel = { ...moicRel(), identity: 'total_net', currency: 'JPY', unit: '$' };
+  const source = specimen({ result: 21, pro_forma: claimOf([rel]) }, { cash_flow_series: flows })
+    .replace('currency_code: USD', 'currency_code: JPY').replace('"amount":120', '"amount":120.5');
+  expect(verifyProForma(source).relationships[0]).toMatchObject({ state: 'verified', computed: 21 });
+  expect(verifyProForma(source.replace('currency_code: JPY', '')).relationships[0]?.reason).toBe('REQ-02');
 });

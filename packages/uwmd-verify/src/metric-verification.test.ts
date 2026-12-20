@@ -106,6 +106,23 @@ describe('verifyStatedMetric — one statement', () => {
     expect(verifyStatedMetric(metric('dscr'), simple(), 2.0001, undefined, 4).state).toBe('failed');
   });
 
+  it('does not round the statement down to a caller-supplied coarser comparison scale', () => {
+    expect(verifyStatedMetric(metric('dscr'), simple(), 2.001, undefined, 2))
+      .toMatchObject({ state: 'failed', computed: 2, comparison: 2.001 });
+  });
+
+  it('isolates arithmetic limits and missing currency to the affected claims', () => {
+    const source = ['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'quick_metrics:',
+      '  cap_rate: 1.1368683772161603e-13', '  price_per_unit: 10', '---',
+      '```json uw:section=property', '{"total_units":1}', '```',
+      '```json uw:section=valuation', '{"purchase_price":10,"extra":1.1368683772161603e-13}', '```',
+      '```json uw:section=noi_model', '{"net_operating_income":1}', '```'].join('\n');
+    const items = verifyStatedMetrics(parseUWFile(source)).evidence;
+    expect(items.find(e => e.id === 'cap_rate')?.reason).toBe('NUM-03');
+    expect(items.find(e => e.id === 'price_per_unit')?.reason).toBe('REQ-02');
+    expect(items.find(e => e.path === 'property.total_units')?.state).toBe('verified');
+  });
+
   it('never defaults a missing or null input', () => {
     const p = simple();
     delete (p.sections['debt_structure'] as UWBlock).content['annual_debt_service'];
@@ -127,7 +144,7 @@ describe('verifyStatedMetric — one statement', () => {
     const p = simple();
     (p.sections['property'] as UWBlock).content = { gross_acres: 123.123456789 };
     expect(verifyStatedMetric(size, p, 123.123456789).state).toBe('verified');
-    expect(verifyStatedMetric(size, p, 123.123457).state).toBe('failed');
+    expect(verifyStatedMetric(size, p, 123.123457)).toMatchObject({ state: 'failed', computed: 123.123456789, comparison: 123.123457 });
     (p.sections['property'] as UWBlock).content = {};
     expect(verifyStatedMetric(size, p, 100).reason).toBe('missing_or_invalid_size');
   });

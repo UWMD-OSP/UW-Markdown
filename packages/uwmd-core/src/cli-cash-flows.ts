@@ -84,7 +84,7 @@ export function verifyCashFlowDocument(source: string | ReturnType<typeof parseU
   // A block that states no metric has no claim to check: not_applicable, the
   // same answer as an absent section, kept apart from a verified comparison.
   if (!checked.length) return absent(block.annotation.variant ?? null);
-  const verification = verifyCashFlowSeries(series);
+  const verification = verifyCashFlowSeries(series, parsed.frontmatter.currency_code);
   return {
     // RFC 0115 (§II.6a.2): only a failed verification exits 1; unverifiable is
     // a reported outcome, not an operation failure.
