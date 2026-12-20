@@ -70,7 +70,7 @@ for (const mode of ['published', 'source']) {
     assert.equal(run.status, 0, `${mode}: ${command}\n${run.error ?? ''}\n${run.stdout}\n${run.stderr}`);
     if (words.includes('summary')) {
       assert.match(run.stdout, /Synthetic Ten-Unit Example/);
-      assert.match(run.stdout, /\$74,000/);
+      assert.match(run.stdout, mode === 'published' ? /\$74,000/ : /USD 74,000/);
       assert.match(run.stdout, /60\.00%/);
     }
   }
