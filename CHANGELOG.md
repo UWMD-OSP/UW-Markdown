@@ -8,6 +8,14 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-20
+
+### Release
+
+- All eight packages move to 4.5.0 together; receipts name `@uwmd/verify` 4.5.0 as the engine.
+
+### Changed
+
 - RFC 0138: distinguish NOI and NCF coverage and debt yield. State scheduled
   and amortizing service side by side, reconcile operating expenses and
   below-NOI provisions, and check sizing choices separately from ratios.
