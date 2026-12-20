@@ -1,7 +1,7 @@
 // RFC0092 admitted identities only. Reuse native procedures and comparison
 // contracts; this module never generates a flow, schedule, assumption or payoff.
 import { recomputeSizing, verifyCapitalStack, CAPITAL_STACK_SIZING_DECIMALS, type CapitalStack, type SizingFigure } from '../capital-stack.js';
-import { datedFlowsOf, xnpvOf, xirrOf, verifyCashFlowSeries, type CashFlowSeries } from '../cash-flow-series.js';
+import { cashRatio, datedFlowsOf, xnpvOf, xirrOf, verifyCashFlowSeries, type CashFlowSeries } from '../cash-flow-series.js';
 import { leaseUpContext, leaseUpPeriodOrdinal, verifyLeaseUpSchedule, type LeaseUpSchedule } from '../lease-up.js';
 import { quantizeDecimal } from './quantize.js';
 import { compareStatedMetric } from './stated-precision.js';
@@ -73,16 +73,14 @@ export function evaluateProFormaIdentity(
     if (native.verdict !== 'verified') return { state: native.verdict, computed: null,
       reason: native.issues[0]?.code, findings: native.issues };
     let computed = 0;
-    if (identity === 'total_net') for (const flow of flows) computed += flow.amount;
-    if (identity === 'moic') {
-      let inflow = 0; let outflow = 0;
-      for (const flow of flows) { if (flow.amount >= 0) inflow += flow.amount; else outflow += -flow.amount; }
-      if (outflow === 0) return unavailableIdentity('CF-UNEVALUABLE', native.issues);
-      computed = inflow / outflow;
+    if (identity === 'total_net' || identity === 'moic') {
+      const ratio = cashRatio(series.series, identity);
+      if (!ratio) return unavailableIdentity('CF-UNEVALUABLE', native.issues);
+      return { state: 'verified', computed: Number(ratio.n) / Number(ratio.d), findings: native.issues };
     }
     if (identity === 'xnpv') computed = xnpvOf(flows, rate as number);
     if (identity === 'xirr') computed = xirrOf(flows);
-    return fixed(stated, computed, identity === 'moic' ? 4 : identity === 'xirr' ? 6 : 2, native.issues);
+    return fixed(stated, computed, identity === 'xirr' ? 6 : 2, native.issues);
   }
   if (['coverage', 'blended_coverage', 'debt_yield_through', 'ltc_through', 'ltv_through', 'weighted_cost'].includes(identity)) {
     const selected = home('stack', 'capital_stack', '');

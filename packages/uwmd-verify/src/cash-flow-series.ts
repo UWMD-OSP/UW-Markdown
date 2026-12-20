@@ -1,3 +1,5 @@
+import { ExactDecimal as Q } from './calc/exact.js';
+import { numericSource } from './parser.js';
 // Cash-flow series — state-and-verify dated flows (RFC 0034, UW_FORMAT_SPEC §4.26).
 //
 // A deal states dated, irregular flows — ISO calendar dates, signed amounts —
@@ -143,6 +145,19 @@ export interface DatedFlow {
  * decides whether that is a validator error, a verifier `unverifiable`,
  * or a `CALC-CF-SERIES` refusal; this function never throws.
  */
+export function cashRatio(rows: readonly CashFlowRow[], metric: 'total_net' | 'moic'): Q | null {
+  let total = new Q(0n);
+  let inflows = total;
+  let outflows = total;
+  for (const row of rows) {
+    const amount = Q.parse(numericSource(row, 'amount', row.amount) ?? String(row.amount));
+    if (metric === 'total_net') total = total.add(amount);
+    else if (amount.n < 0n) outflows = outflows.add(amount.neg());
+    else inflows = inflows.add(amount);
+  }
+  return metric === 'total_net' ? total : outflows.n ? inflows.div(outflows) : null;
+}
+
 export function datedFlowsOf(series: CashFlowSeries): DatedFlow[] | null {
   const rows = series.series;
   if (!Array.isArray(rows) || rows.length === 0) return null;
@@ -272,7 +287,7 @@ export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerificati
 
   if (isNum(stated.total_net)) {
     const dp = CASH_FLOW_VERIFY_DECIMALS.currency;
-    const recomputed = roundTo(flows.reduce((acc, f) => acc + f.amount, 0), dp);
+    const recomputed = Number(cashRatio(series.series, 'total_net')!.fixed(dp));
     const claim = roundTo(stated.total_net, dp);
     if (claim !== recomputed) {
       issues.push({
@@ -287,13 +302,8 @@ export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerificati
   }
 
   if (isNum(stated.moic)) {
-    let inflows = 0;
-    let outflows = 0;
-    for (const f of flows) {
-      if (f.amount >= 0) inflows += f.amount;
-      else outflows += -f.amount;
-    }
-    if (outflows === 0) {
+    const multiple = cashRatio(series.series, 'moic');
+    if (!multiple) {
       issues.push({
         code: 'CF-UNEVALUABLE',
         severity: 'indeterminate',
@@ -302,7 +312,7 @@ export function verifyCashFlowSeries(series: CashFlowSeries): CashFlowVerificati
       });
     } else {
       const dp = CASH_FLOW_VERIFY_DECIMALS.ratio;
-      const recomputed = roundTo(inflows / outflows, dp);
+      const recomputed = Number(multiple.fixed(dp));
       const claim = roundTo(stated.moic, dp);
       if (claim !== recomputed) {
         issues.push({

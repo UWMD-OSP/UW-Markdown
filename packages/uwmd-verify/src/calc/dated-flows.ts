@@ -1,4 +1,3 @@
-import { ExactDecimal as Q } from './exact.js';
 // Cash-flow metric declarations — protocol §VIII.9.4 (RFC 0034).
 //
 // The §VIII.7/§VIII.8 pattern, third instance: a JSON declaration reaches
@@ -14,10 +13,11 @@ import { ExactDecimal as Q } from './exact.js';
 // as written; only paths under the declaration's `series_path` are consulted.
 
 import type { CalcEvaluationContext, CalcResult } from '../protocol.js';
-import { getSectionVariant, numericSource } from '../parser.js';
+import { minorUnits } from './exact.js';
+import { getSectionVariant } from '../parser.js';
 import {
   type CashFlowSeries,
-  datedFlowsOf,
+  datedFlowsOf, cashRatio,
   xnpvOf,
   xirrOf,
 } from '../cash-flow-series.js';
@@ -167,7 +167,7 @@ export function evaluateCashFlowMetric(
   }
 
   const unit = decl.unit ?? DEFAULT_UNIT_BY_METRIC[decl.metric];
-  const round_to = resolveRoundTo({
+  let round_to = resolveRoundTo({
     unit,
     ...(decl.round_to !== undefined ? { round_to: decl.round_to } : {}),
   });
@@ -177,20 +177,11 @@ export function evaluateCashFlowMetric(
     switch (decl.metric) {
       case 'total_net':
       case 'moic': {
-        let total = new Q(0n);
-        let inflows = total;
-        let outflows = total;
-        for (const [i, f] of flows.entries()) {
-          const amount = Q.parse(numericSource(series.series[i]!, 'amount', f.amount) ?? String(f.amount));
-          if (decl.metric === 'total_net') total = total.add(amount);
-          else if (amount.n < 0n) outflows = outflows.add(amount.neg());
-          else inflows = inflows.add(amount);
-        }
-        if (decl.metric === 'moic') {
-          if (!outflows.n) return declRefusal(decl.id, 'moic is undefined on a series with no outflows.', 'metric');
-          total = inflows.div(outflows);
-        }
-        return { calc_id: decl.id, ok: true, value: Number(total.fixed(round_to)), unit, round_to };
+        const total = cashRatio(series.series, decl.metric);
+        if (!total) return { calc_id: decl.id, ok: false, value: null, error: calcError('NUM-01', 'moic has no outflows') };
+        if (unit === '$' && decl.round_to === undefined) round_to = minorUnits(ctx.parsed.frontmatter.currency_code);
+        const decimal = total.fixed(round_to);
+        return { calc_id: decl.id, ok: true, decimal, value: Number(decimal), unit, round_to };
       }
       case 'xnpv':
         raw = xnpvOf(flows, decl.rate!);

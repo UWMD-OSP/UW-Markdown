@@ -61,7 +61,7 @@ function call(name: string, args: Scalar[]): Scalar {
   throw new CalcError('CALC-TYPE-001', `Invalid arguments for ${name}`);
 }
 
-export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: ModuleCalcDecl['section_roles']): Scalar {
+export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: ModuleCalcDecl['section_roles'], metric?: string): Scalar {
   preflight(root);
   function visit(node: Expr): Scalar {
     switch (node.kind) {
@@ -105,6 +105,7 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
         if (op === '+') return x.add(y);
         if (op === '-') return x.add(y.neg());
         if (op === '*') return x.mul(y);
+        if (node === root && metric === 'dscr' && y.n < 0n) throw new CalcError('NUM-02', 'positive_denominator');
         const ratio = x.div(y);
         return op === '/' ? ratio : x.add(y.mul(new Q(-(ratio.n / ratio.d))));
       }

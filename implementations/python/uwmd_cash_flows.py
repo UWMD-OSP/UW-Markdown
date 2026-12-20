@@ -7,6 +7,7 @@ import math
 from uwmd_binding_sources import finite, cash_flow_findings
 from uwmd_calc_errors import CalcError
 from uwmd_fdlibm import pinned_pow
+from uwmd_exact import fixed, decimal
 from uwmd_numeric import year_fraction, cash_totals, quantize
 from uwmd_verifier_common import selected, result, finding
 
@@ -44,7 +45,7 @@ def xirr(rows, day_count='actual/365f', *, anchor=None):
     raise CalcError('CALC-XIRR-DIVERGE','XIRR exhausted its accepted procedure')
 
 
-def verify_cash_flow_series(payload):
+def verify_cash_flow_series(payload, numbers=()):
     stated=payload.get('stated_metrics') or {}
     if not isinstance(stated,dict):stated={}
     checked=[key for key in METRICS if finite(stated.get(key)) or
@@ -55,13 +56,17 @@ def verify_cash_flow_series(payload):
         return result([finding('CF-UNEVALUABLE','indeterminate','Cash flow series is structurally invalid')]),checked
     rows=payload['series']
     day_count=payload.get('day_count') or 'actual/365f'
-    total,multiple=cash_totals([row['amount'] for row in rows])
+    tokens = {t.pointer: t.lexeme for t in numbers}
+    total, multiple = cash_totals(decimal(tokens.get(f'/series/{i}/amount', str(row['amount'])))[0]
+                                  for i, row in enumerate(rows))
     for key in checked:
         value=stated[key]['value'] if key=='xnpv' else stated[key]
         places={'total_net':2,'moic':4,'xnpv':2,'xirr':6}[key]
         try:
             expected=(total if key=='total_net' else multiple if key=='moic' else
                       (xnpv(stated[key]['rate'],rows,day_count) if finite(stated[key].get('rate')) else None) if key=='xnpv' else xirr(rows,day_count))
+            if key in ('total_net', 'moic') and expected is not None:
+                expected = float(fixed(expected, places))
             if expected is None or not finite(expected):
                 issues.append(finding('CF-UNEVALUABLE','indeterminate','Metric has no finite value',metric=key))
             elif quantize(expected,places)!=quantize(value,places):
@@ -77,7 +82,7 @@ def cash_flow_report(document,variant=None):
     report=dict(section='cash_flow_series',variant=None,status='not_applicable',checked_metrics=[],verification=None)
     if block is None: return report
     report['variant']=dict(block.attributes).get('variant')
-    verification,checked=verify_cash_flow_series(block.parsed.value)
+    verification,checked=verify_cash_flow_series(block.parsed.value, block.parsed.numbers)
     if checked:
         report.update(status=verification['verdict'],checked_metrics=checked,verification=verification)
     return report

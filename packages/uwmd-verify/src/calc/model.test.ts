@@ -19,6 +19,7 @@ test('exact dispatch preserves JSON, YAML and literal evidence', () => {
     expect(calc(`${ref} - 9007199254740992 + 5e-4`, '$')).toMatchObject({ value: 1.001, decimal: '1.001' });
   }
   expect(calc('1.5', '$', 'JPY').value).toBe(2);
+  expect(calc('valuation.missing', '$', '')).toMatchObject({ ok: true, value: null });
   expect(calc('1', '$', '').error?.code).toBe('REQ-02');
   expect(calc('1', '$', 'XYZ').error?.code).toBe('REQ-05');
   expect(calc('1/0').error?.code).toBe('NUM-01');
@@ -65,4 +66,26 @@ test('exact numeric and boolean errors and dormant node limit', () => {
   const dormant = (n: number) => calc(`true ? 1 : sum(${Array(n).fill('0').join(',')})`);
   expect(dormant(1020).value).toBe(1);
   expect(dormant(1021).error?.code).toBe('CALC-LIMIT-001');
+});
+
+test('coverage excludes negative service but preserves losses', () => {
+  const parsed = parseUWFile('---\nuw_version: "3.0"\n---\n');
+  const decl = { id: 'dscr', label: 'DSCR', formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service', unit: 'x', deterministic: true, model: 'decimal-core-1' } as const;
+  const run = (service: number) => evaluateCalc(decl, {
+    parsed, prior_results: {}, locale: 'en-US',
+    overrides: { 'noi_model.net_operating_income': -1, 'debt_structure.annual_debt_service': service },
+  });
+  expect(run(-1).error?.code).toBe('NUM-02');
+  expect(run(0).error?.code).toBe('NUM-01');
+  expect(run(3).decimal).toBe('-0.3333');
+});
+
+test('an exact consumer requires the reported decimal of a numeric dependency', () => {
+  const parsed = parseUWFile('---\nuw_version: "3.0"\n---\n');
+  const run = (prior_decimals: Record<string, string>) => evaluateCalc({ id: 'diff', label: 'Difference',
+    formula: 'reported - 9007199254740992', model: 'decimal-core-1', deterministic: true, round_to: 0 },
+    { parsed, locale: 'en-US', prior_results: { reported: 9007199254740992 }, prior_decimals });
+  expect(run({}).error?.code).toBe('REQ-05');
+  expect(run({ reported: '9007199254740993' }).decimal).toBe('1');
+  expect(run({ reported: '3' }).error?.code).toBe('REQ-05');
 });
