@@ -217,7 +217,7 @@ order.
 
 **Validation code families** (all defined with copy in `BUILTIN_REMEDIATIONS`):
 - `INVALID-DEAL-STAGE-001`, `INVALID-TIER-001`, `INVALID-STATUS-001`, `INVALID-RECOMMENDATION-001` — closed non-null frontmatter values (RFC 0118); absent/null are unstated, and invalid stages do not run DQ-06.
-- `CC-01..CC-10` — cross-section consistency (NOI/DSCR/LTV/cap/sources-uses/…). RFC 0119 evaluates non-positive model NOI in CC-05/06 against $500 absolute, while positive NOI retains its existing percentages.
+- `CC-01..CC-10` — cross-section consistency (NOI/DSCR/LTV/cap/sources-uses/…). CC-05 checks underwritten NOI and NCF independently against reconstructed income. CC-06 uses stated model NOI. For a positive reference the limits are 1% and 2% respectively, otherwise 500 currency units.
 - `DQ-01..DQ-06` — data quality (provisional/partial blocks, scope readiness, stale gaps and missing stated sections). RFCs 0116 and 0136 make readiness cumulative; scaffolds do not count. A screen may use frontmatter address and class and, without valuation, quick purchase price. Class overlays still apply. `assessRecord` reports these gaps separately from arithmetic and admission.
 - `INT-01..INT-04` — integrity (parent/content hash chain), `INT-05..INT-08` — block signatures (RFC 0010) — surfaced by `integrity.ts`.
 - `POL-01..POL-02` — provenance/policy (unauthorized actor, replace-where-supersede).
@@ -683,8 +683,10 @@ numeric statement of the document's dictionary metrics and returns one
 `verified`, `failed` or `unverifiable` result per statement. Where a document
 states a metric is the dictionary's closed `statement_bindings` registry
 (RFC 0099): `quick_metrics.<id>`, `<id>` at each output section root, and each
-alias path (`valuation.going_in_cap_rate`, `debt_structure.sizing_metrics.dscr_underwritten`,
-…). Every bound address is checked and counted separately. Stated precision
+alias path such as `valuation.going_in_cap_rate`. For RFC 0138 coverage use
+only quick scalars and indexed `value` leaves under sizing, in-place and
+DSCR shock arrays. Read each selector from the same entry or quick pair.
+Every bound address is checked and counted separately. Stated precision
 (RFC 0079) comes from the source: each block's `rawJson` and the frontmatter
 text. A document decoded from an envelope or another representation
 (`fromUWEnvelope`) has neither, so pass `options.statedDecimals` (keyed by

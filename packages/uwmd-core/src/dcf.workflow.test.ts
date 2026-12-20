@@ -15,12 +15,12 @@ import { deriveDCF } from './dcf.js';
 import type { DerivedField } from './derived.js';
 
 const fields = (list: DerivedField[]) => Object.fromEntries(list.map(f => [f.path, f.value]));
-const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
+const document = (sections: Record<string, unknown>) => parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\nconventions:\n  reserves_placement: below-noi\n  dscr_debt_service: ${'amortizing_sizing_annual_debt_service' in ((sections.debt_structure ?? {}) as object) ? 'amortizing-constant' : 'actual'}\n---\n${Object.entries(sections).map(([id, content]) => `\n\`\`\`json uw:section=${id} source=manual\n${JSON.stringify(content)}\n\`\`\`\n`).join('')}`);
 const dictionary = JSON.parse(readFileSync(new URL('../../../spec/metrics/builtin.json', import.meta.url), 'utf8')) as MetricDictionary;
 const metric = (id: string) => dictionary.calculations.find(m => m.id === id && m.asset_classes.includes('multifamily'))!;
 const run = (id: string, sections: Record<string, unknown>) => evaluateCalc(metric(id), { parsed: document(sections), prior_results: {}, locale: 'en-US' });
 function stated(id: string, parsed: ParsedUWFile, value: number, decimals: number) {
-  parsed.frontmatter.quick_metrics = { [id]: value };
+  parsed.frontmatter.quick_metrics = { [id]: value, ...(id === 'dscr_noi' ? { dscr_noi_dscr_debt_service: parsed.frontmatter.conventions?.dscr_debt_service } : {}) };
   return verifyStatedMetrics(parsed, { statedDecimals: new Map([[`quick_metrics.${id}`, decimals]]) })
     .evidence.find(e => e.path === `quick_metrics.${id}`)!;
 }
@@ -69,12 +69,13 @@ function acquisition(interestOnly: boolean, expenseShock = 0) {
   const equity = totalUses - loan;
   const sources = { senior_loan: loan, sponsor_equity: equity };
   const sourceContent = { sources, uses, equity_metrics: { equity_total: equity } };
+  const coverage_period = { start: '2028-01-01', end_exclusive: '2029-01-01', point_in_time: 'closing' };
   const sections = {
     property: { total_units: units.length, total_nra_sqft: 8000 },
     rent_roll: { ...roll },
-    noi_model: { income: { effective_gross_income: egi }, expenses: { total_operating_expenses: opex }, net_operating_income: operating.net_operating_income },
+    noi_model: { coverage_period, income: { effective_gross_income: egi }, expenses: { operating_ex_reserves: opex, total_operating_expenses: opex, replacement_reserves: { value: expenses.replacement_reserves }, ti_lc: { value: 0 }, recurring_capital_expenditures: { value: 0 } }, net_operating_income: operating.net_operating_income },
     valuation: { purchase_price: uses.purchase_price },
-    debt_structure: { ...debtInput, annual_debt_service: debt.annual_debt_service },
+    debt_structure: { coverage_period, ...debtInput, ...debt },
     sources_uses: sourceContent,
     dcf: { annual_cash_flows: [{ year: 2, net_cash_flow_levered: 99999 }, { year: 1, net_cash_flow_levered: noi - service, cumulative_equity_invested: equity }] },
   };
@@ -96,20 +97,20 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
       expect(s.operating['income.effective_gross_income']).toBe(s.egi);
       expect(s.operating['expenses.total_operating_expenses']).toBe(s.opex);
       expect(s.operating.net_operating_income).toBe(s.noi);
-      expect(s.debt.annual_debt_service).toBe(s.service);
+      expect(s.debt[interestOnly ? 'annual_debt_service' : 'amortizing_sizing_annual_debt_service']).toBe(s.service);
       const funding = deriveSourcesUses(s.sourceContent, document(s.sections));
       expect(funding.sourcesTotal).toBe(s.totalUses);
       expect(funding.usesTotal).toBe(s.totalUses);
       expect(funding.balanced).toBe(true);
       const expected = {
         cap_rate: quantizeDecimal(s.noi / 900000, 6),
-        dscr: quantizeDecimal(s.noi / s.service, 4),
+        dscr_noi: quantizeDecimal(s.noi / s.service, 4),
         cash_on_cash: quantizeDecimal((s.noi - s.service) / s.equity, 6),
       };
       for (const [id, value] of Object.entries(expected)) {
         expect(run(id, s.sections)).toMatchObject({ ok: true, value });
-        expect(stated(id, document(s.sections), value, id === 'dscr' ? 4 : 6).state).toBe('verified');
-        expect(stated(id, document(s.sections), value + 0.1, id === 'dscr' ? 4 : 6).state).toBe('failed');
+        expect(stated(id, document(s.sections), value, id === 'dscr_noi' ? 4 : 6).state).toBe('verified');
+        expect(stated(id, document(s.sections), value + 0.1, id === 'dscr_noi' ? 4 : 6).state).toBe('failed');
       }
       const annual = deriveDCF({ annual_cash_flows: [{ year: 1, net_operating_income: s.noi, annual_debt_service: s.service, cumulative_equity_invested: s.equity }] });
       expect(fields(annual.fields)['annual_cash_flows.0.net_cash_flow_levered']).toBe(quantizeDecimal(s.noi - s.service, 0));
@@ -119,7 +120,7 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
 
   it('keeps all-equity cash flow computable without reporting finite zero-debt coverage', () => {
     const s = acquisition(true);
-    s.sections.debt_structure = { loan_amount: 0, interest_rate: 0.06, amortization: 'interest_only', annual_debt_service: 0 };
+    Object.assign(s.sections.debt_structure, { loan_amount: 0, annual_debt_service: 0 });
     s.sections.sources_uses.sources.senior_loan = 0;
     s.sections.sources_uses.sources.sponsor_equity = s.totalUses;
     s.sections.sources_uses.equity_metrics.equity_total = s.totalUses;
@@ -127,8 +128,8 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
     expect(deriveSourcesUses(s.sections.sources_uses, document(s.sections)).balanced).toBe(true);
     s.sections.dcf.annual_cash_flows[1]!.net_cash_flow_levered = s.noi;
     expect(run('cash_on_cash', s.sections)).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.totalUses, 6) });
-    expect(run('dscr', s.sections)).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
-    expect(stated('dscr', document(s.sections), 1, 2).state).toBe('unverifiable');
+    expect(run('dscr_noi', s.sections)).toMatchObject({ ok: false, error: { code: 'NUM-01' } });
+    expect(stated('dscr_noi', document(s.sections), 1, 2).state).toBe('unverifiable');
   });
 
   it('requires total equity and exposes incomplete funding without making an equity plug', () => {
@@ -148,7 +149,7 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
       'debt_structure variant=senior': { ...debt_structure, _role: 'senior' },
       'debt_structure variant=mezz': { _role: 'junior', loan_amount: 100000, annual_debt_service: 10000 },
     });
-    expect(evaluateCalc(metric('dscr'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.service, 4) });
+    expect(evaluateCalc(metric('dscr_noi'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.service, 4) });
     expect(evaluateCalc(metric('cash_on_cash'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true });
     delete p.sections.dcf;
     expect(evaluateCalc(metric('cash_on_cash'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: false, error: { code: 'CALC-RESOLVE-002' } });

@@ -16,6 +16,7 @@
 // construction. See `toWorkbook.ts` for the per-component-statement writer.
 
 import { MIXED_USE_PACK } from '@uwmd/core';
+import { coverageInputs } from './layout.js';
 import type { WorkbookLayout, MixedUseComponentSpec } from './layout.js';
 
 /**
@@ -81,6 +82,7 @@ export const MIXED_USE_PROPERTY_PATHS: readonly string[] = [
   'sources_uses.total_project_cost',
   'debt_structure.loan_amount',
   'debt_structure.annual_debt_service',
+  ...coverageInputs.map(({ source }) => `${source.section}.${source.path}`),
   'sources_uses.equity_metrics.equity_total',
   'dcf.annual_cash_flows.Y1.net_cash_flow_levered',
 ];

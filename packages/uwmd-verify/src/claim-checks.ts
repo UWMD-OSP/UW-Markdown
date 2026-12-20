@@ -1,13 +1,12 @@
 // RFC 0136. Only assertions and requested computations, never scope or readiness.
 import { resolveRoleBlock } from './block-roles.js';
-import { hasBlockShape } from './block-kind.js';
+import { blocks, coverageChecks, isCoverage, limitIssue, read, retired } from './coverage-checks.js';
 import { CalcError } from './calc/errors.js';
 import { evaluateExact } from './calc/exact-evaluator.js';
 import { ExactDecimal, minorUnits } from './calc/exact.js';
 import { parseExpression, type Expr } from './calc/parser.js';
 import { diagnostic, type Diagnostic } from './diagnostics.js';
 import { statedMetricSubjects, type StatedMetricDefinition } from './metric-verification.js';
-import { numericSource } from './parser.js';
 import { finite, pointerOf } from './pro-forma-address.js';
 import { ruleSetFor } from './rule-sets.js';
 import { resolveSectionBlock } from './section-resolution.js';
@@ -31,60 +30,6 @@ export interface AssessmentCheck {
   predicate?: string;
 }
 
-function blocks(parsed: ParsedUWFile, section: string): [string, UWBlock][] {
-  const entry = parsed.sections[section];
-  const base = pointerOf(['sections', section]);
-  if (!entry) return [];
-  return hasBlockShape(entry)
-    ? [[base, entry as UWBlock]]
-    : Object.entries(entry as Record<string, UWBlock>).map(([key, block]) => [base + pointerOf([key]), block]);
-}
-
-// Retain the first absent ancestor and the exact token, including trailing zeroes.
-function read(root: unknown, path: string) {
-  if (path !== '' && (!path.startsWith('/') || /~(?![01])/.test(path)))
-    throw new TypeError('Invalid JSON pointer');
-  let value = root;
-  let at = '';
-  let token: string | undefined;
-  for (const part of path.split('/').slice(1)) {
-    at += `/${part}`;
-    const key = part.replace(/~1/g, '/').replace(/~0/g, '~');
-    if (
-      !value ||
-      typeof value !== 'object' ||
-      !Object.hasOwn(value, key) ||
-      (Array.isArray(value) && !/^(0|[1-9]\d*)$/.test(key))
-    )
-      return { at, value: undefined };
-    const parent = value;
-    value = (parent as Record<string, unknown>)[key];
-    token = finite(value) ? numericSource(parent, key, value) : undefined;
-    if (value === null) break;
-  }
-  return { at, value, token };
-}
-
-function limitIssue(path: string, token?: string) {
-  let resource = 'output_digits';
-  let limit = 38;
-  if (token !== undefined) {
-    const [mantissa, power = '0'] = token.toLowerCase().split('e');
-    const exponent = Number(power);
-    if (token.length > 128) {
-      resource = 'token_bytes';
-      limit = 128;
-    } else if (Math.abs(exponent) > 128) {
-      resource = 'exponent_magnitude';
-      limit = 128;
-    } else if ((mantissa.split('.')[1]?.length ?? 0) - exponent > 18) {
-      resource = 'scale';
-      limit = 18;
-    } else resource = 'coefficient_digits';
-  }
-  return diagnostic('NUM-03', path, { resource, limit });
-}
-
 function assess(
   parsed: ParsedUWFile,
   request: AssessmentRequest,
@@ -104,14 +49,7 @@ function assess(
   if (finite(target.value)) item.stated = target.value;
   const unsupported = () => diagnostic('REQ-05', path, { rule: check });
   if (!metric) {
-    // NCF reconstruction is not a dictionary DSCR comparison. Report
-    // independently known gaps before refusing the unsupported procedure.
-    const required =
-      check === 'dscr_ncf'
-        ? ['debt_structure', 'noi_model']
-        : check === 'waterfall'
-          ? ['distribution_waterfall']
-          : [];
+    const required = check === 'waterfall' ? ['distribution_waterfall'] : [];
     for (const section of required) {
       if (!parsed.sections[section])
         issues.push(diagnostic('REQ-02', `/sections/${section}`, { expected_type: 'object' }));
@@ -318,19 +256,25 @@ export function claimChecks(parsed: ParsedUWFile, requests: readonly AssessmentR
   for (const metric of [...dict.calculations, ...dict.size_intensives]) {
     if (!metric.asset_classes.some((cls) => cls === asset)) continue;
     const check = metric.id;
-    metrics.set(check, metric);
+    if (!isCoverage(check) && !retired.has(check)) metrics.set(check, metric);
   }
   // A raw size is evidence, not an independent arithmetic comparison.
   for (const { metric, home } of statedMetricSubjects(subject).statements) {
-    if (home && metric.round_to !== null) add({ check: metric.id, path: pointerOf(home) });
+    if (home && metrics.has(metric.id) && metric.round_to !== null) add({ check: metric.id, path: pointerOf(home) });
   }
 
   for (const [check, value] of Object.entries(parsed.frontmatter.quick_metrics ?? {})) {
     const metric = metrics.get(check);
-    if (finite(value) && ((metric && metric.round_to !== null) || check === 'dscr_ncf')) add({ check });
+    if (finite(value) && metric && metric.round_to !== null) add({ check });
   }
-  for (const request of requests) add(request);
-  return [...subjects.values()].map((request) =>
-    assess(parsed, request, request.path, metrics.get(request.check === 'coverage' ? 'dscr' : request.check)),
-  );
+  const native = coverageChecks(parsed, requests, asset);
+  for (const item of native) subjects.delete(JSON.stringify([item.path, item.check, item.period]));
+  for (const request of requests) {
+    if (isCoverage(request.check)) continue;
+    if (request.path && native.some(c => c.path === request.path && c.check === request.check)) continue;
+    add(request);
+  }
+  return [...native, ...[...subjects.values()].map(request =>
+    assess(parsed, request, request.path, metrics.get(request.check)),
+  )];
 }

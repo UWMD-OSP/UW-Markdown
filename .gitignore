@@ -8,6 +8,7 @@ dist/
 .idea/
 *.tsbuildinfo
 coverage/
+!conformance/vectors/coverage/
 .claude
 
 # Workspace members (packages/*) resolve through the root package-lock.json.

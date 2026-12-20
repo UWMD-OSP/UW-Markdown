@@ -31,7 +31,8 @@ describe('frontmatter YAML scalars (Format Appendix D)', () => {
       .replace('quick_metrics:', 'quick_metrics: # stated at screening');
     const fm = parseUWFile(doc).frontmatter as Record<string, unknown>;
     expect(fm.flags).toEqual(['high_vacancy', 'rate "cap"']);
-    expect(fm.quick_metrics).toMatchObject({ purchase_price: null, dscr: null });
+    expect(Object.keys(fm.quick_metrics as object)).not.toContainEqual(expect.stringMatching(/^(dscr|debt_yield)/));
+    expect(fm.quick_metrics).toMatchObject({ purchase_price: null, ltv: null });
   });
 
   it('reads quoted indicators as content and still refuses them unquoted', () => {

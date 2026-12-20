@@ -74,7 +74,7 @@ describe('RFC 0136 assessment', () => {
   });
   it('separates a ready screen from an asserted ratio', () => {
     expect(assessRecord(source)).toMatchObject({ valid: true, ready: true, arithmetic: 'not_present' });
-    const result = assessRecord(source, { requests: [{ check: 'dscr' }] });
+    const result = assessRecord(source, { requests: [{ check: 'dscr_noi' }] });
     expect(result.inventory).toContainEqual({
       path: '/sections/debt_structure',
       state: 'not_present',
@@ -86,8 +86,8 @@ describe('RFC 0136 assessment', () => {
   });
   it('honors exclusion only without contradiction', () => {
     const input = source.replace('flags: []', '  loan_amount: 0\nfinancing_scope: all_equity\nflags: []');
-    expect(assessRecord(input, { requests: [{ check: 'dscr' }] }).arithmetic).toBe('not_applicable');
-    expect(assessRecord(input.replace('loan_amount: 0', 'dscr: 1.40'))).toMatchObject({
+    expect(assessRecord(input, { requests: [{ check: 'dscr_noi' }] }).arithmetic).toBe('not_applicable');
+    expect(assessRecord(input.replace('loan_amount: 0', 'dscr_noi: 1.40'))).toMatchObject({
       valid: true,
       arithmetic: 'failed',
     });
@@ -95,7 +95,7 @@ describe('RFC 0136 assessment', () => {
   });
   it('accepts omitted deal id but refuses malformed request pointers', () => {
     expect(assessRecord(source.replace('deal_id:', 'unknown:')).valid).toBe(true);
-    expect(() => assessRecord(source, { requests: [{ check: 'dscr', path: '/a~3b' }] })).toThrow();
+    expect(() => assessRecord(source, { requests: [{ check: 'dscr_noi', path: '/a~3b' }] })).toThrow();
   });
   it('does not make up results after admission failure', () => {
     expect(assessRecord(source.replace('"3.0"', '"9.0"'))).toMatchObject({
@@ -130,6 +130,14 @@ it('requires actionable stage and alternatives', () => {
   const report = assessRecord(source.replace('total_units', 'units').replace('purchase_price', 'price'), { stage: 'term_sheet' });
   expect(report.diagnostics.find(d => d.code === 'DQ-04')).toMatchObject({path:'/sections/property/content/total_units', params: {stage:'scope', one_of:['/sections/property/content/total_units','/sections/valuation/content/purchase_price','/frontmatter/quick_metrics/purchase_price']}});
   expect(report.diagnostics.find(d => d.code === 'DQ-06')?.params).toEqual({stage:'term_sheet'});
+});
+it('distinguishes dictionary percentage units from coverage multiples at intake', () => {
+  const path = '/frontmatter/quick_metrics/cap_rate';
+  const input = source.replace('flags: []', '  cap_rate: 0.06\nflags: []');
+  const report = assessRecord(input, { intake: [{ path, unit: 'x' }] });
+  expect(report.diagnostics.find(d => d.code === 'UNIT-01')).toMatchObject({
+    path, params: { expected_unit: '%', actual_unit: 'x' },
+  });
 });
 it('does not choose a unit registry from conflicting classes', () => {
   const input = source.replace('"total_units"', '"asset_class":"office","total_units"');
@@ -176,7 +184,7 @@ it('detects active allocations and loan intensities', () => {
   expect(assessRecord(source.replace('flags: []', 'distribution_scope: single_owner\nflags: []') + block('ownership', {partner_allocations:[{gp_share:0.2}]})).arithmetic).toBe('failed');
 });
 it('keeps the period on requested diagnostics', () => {
-  expect(assessRecord(source, {requests:[{check:'dscr',period:'Y2'}]}).checks[0]?.diagnostics[0]?.period).toBe('Y2');
+  expect(assessRecord(source, {requests:[{check:'dscr_noi',period:'Y2'}]}).checks[0]?.diagnostics[0]?.period).toBe('Y2');
 });
 
 it('keeps parse evidence on scope and variant errors', () => {
@@ -185,10 +193,25 @@ it('keeps parse evidence on scope and variant errors', () => {
 });
 
 it('deduplicates reworded messages only within their period', () => {
-  const d = assessRecord(source, { requests: [{check: 'dscr'}] }).checks[0]!.diagnostics[0]!;
+  const d = assessRecord(source, { requests: [{check: 'dscr_noi'}] }).checks[0]!.diagnostics[0]!;
   expect(ordered([{...d, period:'Y2'}, {...d, period:'Y1'}, {...d, period:'Y2', message:'other'}]).map(i => i.period)).toEqual(['Y1','Y2']);
 });
 it('takes registered quick metric units from the selected class dictionary', () => {
-  const path = '/frontmatter/quick_metrics/dscr';
+  const path = '/frontmatter/quick_metrics/dscr_noi';
   expect(assessRecord(source, {intake:[{path, unit:'%'}]}).diagnostics).toMatchObject([{ code:'UNIT-01', path, params:{expected_unit:'x', actual_unit:'%'} }]);
+});
+
+it('retains native evidence when L1 relationships collide on the exit value', () => {
+  const target = { section: 'dcf', variant: null, pointer: '/exit_analysis/exit_value_gross' };
+  const relationships = ['forward-12', 'trailing-12'].map(exit_noi_basis => ({
+    id: 'exit', target, identity: 'exit', procedure_version: '1', inputs: [], conventions: { exit_noi_basis },
+  }));
+  const input = source.replace('flags: []', 'currency_code: USD\nconventions:\n  exit_noi_basis: forward-12\nflags: []') +
+    block('dcf', {
+      exit_analysis: { exit_noi: 1500000, exit_cap_rate: 0.06, exit_value_gross: 25000000 },
+      pro_forma: { profile: 'pro-forma', level: 'L1', convention_registry: 'uwmd.pro-forma.l1.1', rows: [], relationships },
+    });
+  const claims = assessRecord(input).checks.filter(c => c.path.endsWith('/exit_value_gross'));
+  expect(claims).toMatchObject([{ check: 'exit_value_gross', computed: 25000000, state: 'unverifiable',
+    diagnostics: [{ params: { rule: 'relationship_collision' } }] }]);
 });

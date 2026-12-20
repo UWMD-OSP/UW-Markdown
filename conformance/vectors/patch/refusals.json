@@ -40,8 +40,8 @@
     "currency_code: USD\n\"currency_code\": GBP"
   ],
   [
-    "  dscr: 1.25",
-    "  dscr: 1.25\n  \"dscr\": 2"
+    "  dscr_noi: 1.25",
+    "  dscr_noi: 1.25\n  \"dscr_noi\": 2"
   ],
   [
     "flags: []",
@@ -56,7 +56,7 @@
     "prototype: xyz"
   ],
   [
-    "  dscr: 1.25",
+    "  dscr_noi: 1.25",
     "  constructor: xyz"
   ],
   [

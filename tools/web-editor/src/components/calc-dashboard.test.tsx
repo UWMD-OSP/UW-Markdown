@@ -109,7 +109,10 @@ describe('CalcDashboard — the strip follows the asset class', () => {
     const { container } = render(<CalcDashboard parsed={example(MULTIFAMILY)} />);
 
     expect(cardValue(container, /cap rate/i)).not.toBeNull();
-    expect(cardValue(container, /dscr/i)).not.toBeNull();
+    expect(cardValue(container, /DSCR \(NOI\)/i)).not.toBeNull();
+    expect(cardValue(container, /Debt Yield \(NCF\)/i)).not.toBeNull();
+    expect(container.textContent).toContain('amortizing-constant');
+    expect(container.textContent).toContain('loan-at-close');
     expect(cardValue(container, /cap rate/i)).not.toBe('—');
   });
 

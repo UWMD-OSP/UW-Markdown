@@ -6,20 +6,44 @@ of any starter engine, defaults, underwriting workflow, or Excel layout.
 
 | Dictionary | Contents | Schema |
 |---|---|---|
-| [builtin.json](builtin.json) | 173 class-scoped calculations and eleven primary-size selectors | [metric-dictionary.schema.json](../schemas/metric-dictionary.schema.json) |
+| [builtin.json](builtin.json) | 195 class-scoped calculations and eleven primary-size selectors | [metric-dictionary.schema.json](../schemas/metric-dictionary.schema.json) |
 
 ## Statement bindings (RFC 0099)
 
 `statement_bindings` is the closed registry of where a document states each
-metric, beyond frontmatter `quick_metrics.<id>`. A metric's own id at each
+metric, beyond frontmatter `quick_metrics.<id>`. Except for array entries below, a metric's own id at each
 `output_sections` root is a statement of it, and so is each `section.path` in
-`aliases[<id>]` (for example `valuation.going_in_cap_rate` for `cap_rate` and
-`debt_structure.sizing_metrics.dscr_underwritten` for `dscr`). An alias applies
+`aliases[<id>]` (for example `valuation.going_in_cap_rate` for `cap_rate`). An alias applies
 to every class whose entries carry that id. A Verifier checks every statement at
 every bound address, each counted separately, so agreeing and disagreeing
 copies both stay visible
 ([Protocol §II.2](../UW_PROTOCOL.md#ii-2-verifier)). No binding is inferred from
 a field name; a new statement home is a dictionary change.
+
+### Coverage statements
+
+[RFC 0138](../../docs/rfcs/0138-coverage-conventions.md) defines four
+`decimal-core-1` cards for every income class. Each card cites Format §§4.5
+and 4.7, Protocol §§II.2 and VIII.5.1, RFC 0092 and the coverage vectors.
+
+| IDs | Sibling selector | Denominator |
+|---|---|---|
+| `dscr_noi`, `dscr_ncf` | `dscr_debt_service` | `actual` uses annual debt service, `amortizing-constant` uses amortizing sizing service |
+| `debt_yield_noi`, `debt_yield_ncf` | `balance` | `loan-at-close` uses the loan amount, `balance-at-period` uses the opening balance |
+
+For IDs in `statement_bindings.array_entries`, ignore `output_sections`.
+Each alias names an array. Bind every indexed `value` to the selector in
+the same object. Bind each numeric `quick_metrics.<id>` to
+`quick_metrics.<id>_<selector>`. The selector supplies the formula's
+`conventions.dscr_debt_service` or `conventions.debt_yield_balance` input
+for that occurrence alone. A missing sibling cannot inherit a sizing choice.
+
+Require reserve placement and matching coverage context. The suffix fixes
+the numerator. Use reconstructed NOI or NCF and complete service schedules
+as specified in the Protocol. The card expression can also compare stated
+subtotals and quotes conditionally. Verification of that quotient alone
+does not establish the operands. In-place and shock statements take both
+operands from their own object.
 
 ## Calculation entries
 
@@ -61,7 +85,7 @@ No additional tolerance or double rounding is allowed.
 is normative. The reference API rejects unavailable/invalid source precision
 as a typed caller error; preserve it before numeric parsing.
 
-Minimums: `cap_rate`, `debt_yield` and `cash_on_cash` use 3 (0.1%); other `%`
+Minimums: `cap_rate`, `debt_yield_noi`, `debt_yield_ncf` and `cash_on_cash` use 3 (0.1%); other `%`
 entries and `x` entries use 2; dollar entries per SF/NRSF (ids containing `sqft`,
 `psf`, or `nrsf`) use 2; other dollar entries use 0. Raw sizes use 0 and exact
 finite-number equality. The RFC's Decisions table explains each group.

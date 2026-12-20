@@ -27,7 +27,7 @@
 // A model handed a bare .xlsx has to infer what the numbers mean. The metric
 // dictionary here states, for every derived metric, its id, label, unit, and
 // the *calc-engine source formula* — not the Excel translation. So an agent can
-// read what `debt_yield` is defined as without reverse-engineering a cell.
+// read what `debt_yield_noi` is defined as without reverse-engineering a cell.
 //
 // It also states the assurance boundary explicitly, because the most likely
 // agent error with a spreadsheet is to treat a cached cell as ground truth and

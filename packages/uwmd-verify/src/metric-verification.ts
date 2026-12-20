@@ -11,6 +11,8 @@
 // This promotes `conformance/metrics/verifier.mjs`, which now calls it; the
 // semantics are that fixture's, unchanged. Browser-safe; performs no I/O.
 
+import { reconstructedRatio } from './coverage-checks.js';
+import { daysInMonth, parseISODate } from './calc/day-count.js';
 import { evaluateExact } from './calc/exact-evaluator.js';
 import { ExactDecimal, minorUnits } from './calc/exact.js';
 import { parseExpression, type Expr } from './calc/parser.js';
@@ -83,6 +85,7 @@ export interface StatedMetricsReport {
 export interface StatedMetricBindings {
   /** Section roots at which a metric's canonical id is a statement of it. */
   output_sections: readonly string[];
+  array_entries?: Readonly<Record<string, { value: string; selector: string }>>;
   /** Further addresses (`section.path`) that state a metric, by metric id. */
   aliases?: Readonly<Record<string, readonly string[]>>;
 }
@@ -184,6 +187,7 @@ function checkStatement(
   statedDecimals: number | undefined,
   missingPrecision: 'caller_error' | 'unverifiable',
   token?: string,
+  binding?: SelectorBinding,
 ): StatedMetricOutcome {
   try {
     if (typeof stated !== 'number' || !Number.isFinite(stated)) {
@@ -208,9 +212,24 @@ function checkStatement(
         }
       }
     }
-    const value = evaluateExact(parseExpression(metric.formula), {
-      parsed, prior_results: {}, locale: 'en-US', ...(sectionVariants ? { sectionVariants } : {}),
-    }, metric.section_roles, metric.id);
+    let value: unknown;
+    if (binding) {
+      if (typeof binding.value !== 'string' || !binding.value) {
+        return { state: 'unverifiable', reason: 'REQ-01', computed: null };
+      }
+      const placement = get(parsed.frontmatter, 'conventions.reserves_placement');
+      if (placement !== 'above-noi' && placement !== 'below-noi') {
+        return { state: 'unverifiable', reason: 'REQ-01', computed: null };
+      }
+      const subject = coverageSubject(parsed, binding);
+      if (typeof subject === 'string') return { state: 'unverifiable', reason: subject, computed: null };
+      value = reconstructedRatio(subject, metric.id, binding.value, binding.local);
+      if (typeof value === 'string') return { state: 'unverifiable', reason: value, computed: null };
+    } else {
+      value = evaluateExact(parseExpression(metric.formula), {
+        parsed, prior_results: {}, locale: 'en-US', ...(sectionVariants ? { sectionVariants } : {}),
+      }, metric.section_roles, metric.id);
+    }
     if (value === null) return { state: 'unverifiable', reason: 'missing_or_null_input', computed: null };
     if (!(value instanceof ExactDecimal)) {
       return { state: 'unverifiable', reason: 'nonfinite_or_nonnumeric_result', computed: null };
@@ -256,16 +275,69 @@ export function verifyStatedMetrics(
   options: VerifyStatedMetricsOptions = {},
 ): StatedMetricsReport {
   const {ruleSet,asset_class,statements} = statedMetricSubjects(parsed, options);
-  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan, token }) => ({
+  const evidence: StatedMetricEvidence[] = statements.map(({ metric, path, stated, sectionVariants, statedDecimals, selectedLoan, token, binding }) => ({
     id: metric.id,
     path,
     stated,
     ...(statedDecimals !== undefined ? { stated_decimals: statedDecimals } : {}),
-    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable', token !== undefined && Number(token) === stated ? token : undefined),
+    ...checkStatement(metric, selectedLoan ? { ...parsed, sections: { ...parsed.sections, debt_structure: selectedLoan } } : parsed, stated, sectionVariants, statedDecimals, 'unverifiable', token !== undefined && Number(token) === stated ? token : undefined, binding),
   }));
   const counts = { verified: 0, failed: 0, unverifiable: 0 };
   for (const item of evidence) counts[item.state]++;
   return { rule_set: ruleSet.format_version, asset_class, counts, evidence };
+}
+
+interface SelectorBinding {
+  input: string;
+  value: unknown;
+  home: string[];
+  local?: string;
+  loan?: UWBlock;
+}
+
+function selectorBinding(selector: string, value: unknown, home: string[], local?: string, loan?: UWBlock): SelectorBinding {
+  return { input: selector === 'balance' ? 'conventions.debt_yield_balance' : 'conventions.dscr_debt_service',
+    value, home, local, loan };
+}
+
+// Resolve the pair before evaluating either operand. A physical sizing home
+// constrains the window but cannot select itself over another eligible senior.
+function coverageWindow(payload: unknown): string | undefined {
+  const period = get(payload, 'coverage_period');
+  const start = get(period, 'start');
+  const end = get(period, 'end_exclusive');
+  const point = get(period, 'point_in_time');
+  if (typeof start !== 'string' || typeof end !== 'string' || (point !== 'closing' && point !== 'stabilization')) return;
+  const a = parseISODate(start);
+  const b = parseISODate(end);
+  if (!a || !b || b.year !== a.year + 1 || b.month !== a.month || b.day !== Math.min(a.day, daysInMonth(b.year, b.month))) return;
+  return `${start}/${point}`;
+}
+
+function coverageSubject(parsed: ParsedUWFile, binding: SelectorBinding): ParsedUWFile | 'REQ-02' | 'REQ-04' {
+  const loans = blocks(parsed.sections.debt_structure).map(([, block]) => block);
+  const models = blocks(parsed.sections.noi_model).map(([, block]) => block);
+  const inplace = binding.local === 'sizing_metrics.inplace';
+  const anchor = binding.loan && (inplace ? get(binding.loan.content, binding.local!) : binding.loan.content);
+  const window = coverageWindow(anchor);
+  if (binding.loan && !window) return 'REQ-02';
+  const eligible = loans.filter(loan => {
+    const role = loan.content['_role'];
+    const period = inplace ? window : coverageWindow(loan.content);
+    const point = loan.content['point_in_time'];
+    return (role === undefined || role === 'senior' || role === 'primary') && period &&
+      (!window || period === window) && (point === undefined || point === period.split('/')[1]) &&
+      (binding.local || models.some(model => coverageWindow(model.content) === period));
+  });
+  const seniors = eligible.filter(loan => loan.content['_role'] === 'senior');
+  const candidates = seniors.length ? seniors : eligible;
+  if (candidates.length > 1) return 'REQ-04';
+  const loan = candidates[0];
+  if (!loan || binding.loan && loan !== binding.loan) return 'REQ-02';
+  if (binding.local) return { ...parsed, sections: { ...parsed.sections, debt_structure: loan } };
+  const matching = models.filter(model => coverageWindow(model.content) === coverageWindow(loan.content));
+  if (matching.length !== 1) return matching.length ? 'REQ-04' : 'REQ-02';
+  return { ...parsed, sections: { ...parsed.sections, debt_structure: loan, noi_model: matching[0]! } };
 }
 
 /** Shared statement discovery. Keep structured homes before rendering legacy labels. */
@@ -276,7 +348,7 @@ export function statedMetricSubjects(parsed:ParsedUWFile, options:VerifyStatedMe
   const dictionary = options.dictionary ?? ruleSet.metric_dictionary;
   // A dictionary carries its own registry (RFC 0099); a module dictionary without one
   // is checked at the homes of the record's rule-set dictionary.
-  const bindings = options.bindings ?? dictionary.statement_bindings ?? ruleSet.metric_dictionary.statement_bindings;
+  const bindings: StatedMetricBindings = options.bindings ?? dictionary.statement_bindings ?? ruleSet.metric_dictionary.statement_bindings;
   const precision = options.statedDecimals;
   const source = parsed.raw;
   // Each block's source JSON is tokenized once, however many statements it holds.
@@ -294,21 +366,47 @@ export function statedMetricSubjects(parsed:ParsedUWFile, options:VerifyStatedMe
     statedDecimals: number | undefined;
     sectionVariants?: Record<string, string>;
     selectedLoan?: UWBlock;
+    binding?: SelectorBinding;
     home?: string[];
     token?: string;
   }> = [];
 
   for (const metric of dictionary.calculations.filter((m) => (m.asset_classes as readonly string[]).includes(asset_class))) {
+    const entry = bindings.array_entries?.[metric.id];
     const quick = (parsed.frontmatter.quick_metrics as Record<string, unknown> | undefined)?.[metric.id];
     if (typeof quick === 'number') {
       const path = `quick_metrics.${metric.id}`;
-      statements.push({ metric, path, token: numericSource(parsed.frontmatter.quick_metrics!, metric.id, quick), stated: quick, statedDecimals: precision?.get(path) ?? quickMetricDecimals(source, metric.id, quick) });
+      const sibling = entry && `${metric.id}_${entry.selector}`;
+      const binding = entry && sibling ? selectorBinding(entry.selector, get(parsed.frontmatter.quick_metrics, sibling),
+        ['frontmatter', 'quick_metrics', sibling]) : undefined;
+      statements.push({ metric, path, binding, token: numericSource(parsed.frontmatter.quick_metrics!, metric.id, quick), stated: quick, statedDecimals: precision?.get(path) ?? quickMetricDecimals(source, metric.id, quick) });
     }
-    const paths = [...bindings.output_sections.map((s) => `${s}.${metric.id}`), ...(bindings.aliases?.[metric.id] ?? [])];
+    const paths = [...(entry ? [] : bindings.output_sections).map((s) => `${s}.${metric.id}`), ...(bindings.aliases?.[metric.id] ?? [])];
     for (const path of new Set(paths)) {
       const [section, ...tail] = path.split('.') as [string, ...string[]];
       for (const [variant, block] of blocks(parsed.sections[section])) {
-        const stated = get(blockPayload(block), tail.join('.'));
+        const payload = get(blockPayload(block), tail.join('.'));
+        if (entry) {
+          if (!Array.isArray(payload)) continue;
+          const root = ['sections', section, ...(variant === undefined ? [] : [variant]), 'content', ...tail];
+          const scope = tail.includes('inplace') || tail.includes('stress_dscr') ? tail.slice(0, -1).join('.') : undefined;
+          for (const [index, row] of payload.entries()) {
+            const stated = get(row, entry.value);
+            if (typeof stated !== 'number') continue;
+            const local = [...tail, String(index), entry.value];
+            const label = `${section}${variant ? `[${variant}]` : ''}.${tail.join('.')}[${index}].${entry.value}`;
+            const decimals = blockDecimals(block, local.join('.'), stated);
+            statements.push({
+              metric, stated, path: label, home: [...root, String(index), entry.value],
+              binding: selectorBinding(entry.selector, get(row, entry.selector), [...root, String(index), entry.selector], scope, block),
+              token: tokens.get(block)?.get(JSON.stringify(local)),
+              statedDecimals: precision?.get(label) ?? decimals,
+              ...(variant ? { sectionVariants: { [section]: variant } } : {}),
+            });
+          }
+          continue;
+        }
+        const stated = payload;
         if (typeof stated !== 'number') continue;
         statements.push({
           metric,
@@ -389,7 +487,7 @@ function readBlockTokens(block: Pick<UWBlock, 'rawJson'>): Map<string, string> |
 
 function decimalsAt(numbers: Map<string, string>, path: string, stated: number): number | undefined {
   // The bare block: the payload sits beside `_meta` (Format §2.4).
-  const token = numbers.get(JSON.stringify(path.split('.')));
+  const token = numbers.get(JSON.stringify(path.replace(/\[(\d+)\]/g, '.$1').split('.')));
   return token !== undefined && Number(token) === stated ? getStatedDecimals(token) : undefined;
 }
 

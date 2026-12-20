@@ -90,8 +90,6 @@ reader, while `property.total_units` is unstated to avoid a wrong denominator.
   "cap_rate": 0.06,
   "ltv": 0.6,
   "ltc": 0.6,
-  "dscr": 1.5,
-  "debt_yield": 0.1,
   "cash_on_cash": 0.05,
   "physical_occupancy": 0.9,
   "annual_pad_rent_potential": 1320000,
@@ -179,7 +177,11 @@ reader, while `property.total_units` is unstated to avoid a wrong denominator.
     }
   },
   "loan_amount": 7200000,
-  "annual_debt_service": 480000
+  "annual_debt_service": 480000,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.5, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1, "balance": "loan-at-close"}]
+  }
 }
 ```
 

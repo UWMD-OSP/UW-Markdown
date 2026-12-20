@@ -32,7 +32,9 @@ class ValidationCrossTests(unittest.TestCase):
                 (-272000, -271500, False), (-272000, -271499, True),
                 (0, 0, False), (0, 500, False), (0, 501, True), (0, -500, False), (0, -501, True)):
             with self.subTest(model=model, stated=stated):
-                raw = HEADER + block("noi_model", {"net_operating_income": model})
+                raw = HEADER[:-4] + b"conventions:\n  reserves_placement: below-noi\n---\n"
+                raw += block("noi_model", dict(net_operating_income=model, income=dict(effective_gross_income=model),
+                                              expenses=dict(operating_ex_reserves=0)))
                 raw += block("debt_structure", {"underwritten_noi": stated})
                 raw += block("dcf", {"annual_cash_flows": [{"noi": stated}]})
                 document = parse(raw); before = copy.deepcopy(document); result = validate(document)
@@ -44,7 +46,7 @@ class ValidationCrossTests(unittest.TestCase):
                         self.assertEqual((found[0]["severity"], found[0]["threshold"]), ("warning", {"max": 500}))
                 self.assertEqual(document, before)
 
-    def test_missing_noi_is_skipped_and_aliases_keep_the_absolute_rule(self):
+    def test_missing_noi_is_skipped_and_retired_debt_alias_is_ignored(self):
         for model, stated in ((None, 0), (0, None)):
             raw = HEADER + block("noi_model", {"net_operating_income": model})
             raw += block("debt_structure", {"underwritten_noi": stated})
@@ -57,7 +59,7 @@ class ValidationCrossTests(unittest.TestCase):
         raw += block("debt_structure", {"noi_used_for_dscr": 501})
         raw += block("dcf", {"annual_cash_flows": [{"net_operating_income": 501}]})
         self.assertEqual([i["code"] for i in validate(parse(raw))["issues"] if i["code"] in ("CC-05", "CC-06")],
-                         ["CC-05", "CC-06"])
+                         ["CC-06"])
 
     def test_canonical_interest_rate_wins_and_unknown_rate_pct_is_not_alias(self):
         for canonical, shortcut, mismatch in ((.0625, .9, False), (.07, .0625, True)):

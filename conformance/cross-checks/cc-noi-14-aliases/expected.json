@@ -2,10 +2,6 @@
   "overall_status": "warnings",
   "issues": [
     {
-      "code": "CC-05",
-      "severity": "warning"
-    },
-    {
       "code": "CC-06",
       "severity": "warning"
     }

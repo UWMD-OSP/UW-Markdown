@@ -1,3 +1,4 @@
+import { debtCoverage, quickCoverage } from './coverage.js';
 import { hasBlockShape } from './block-kind.js';
 // HTML report renderer — the "lender-ready package" rendering target.
 // Implements the starter renderer reference (docs/starter/rendering.md)
@@ -317,10 +318,9 @@ function executiveSummary(ctx: Ctx): string | null {
     ['Loan Amount', money(qm.loan_amount)],
     ['Equity Required', money(qm.equity_required)],
     ['NOI (Underwritten)', money(qm.noi_underwritten)],
-    ['DSCR', has(qm.dscr) ? ratio(qm.dscr, 3) : 'n/a'],
+    ...quickCoverage(qm),
     ['LTV', pct(qm.ltv)],
     ['Cap Rate', pct(qm.cap_rate)],
-    ['Debt Yield', pct(qm.debt_yield)],
     ['Levered IRR', pct(qm.irr_projected)],
   ];
   const grid = cards
@@ -550,7 +550,8 @@ function rentRollSummary(ctx: Ctx): string | null {
 function debtStructure(ctx: Ctx): string | null {
   const money = (v: unknown): string => formatCurrency(v, { currencyCode: ctx.currencyCode });
   const block = sectionBlock(ctx, 'debt_structure');
-  if (!block) return null;
+  const coverage = debtCoverage(ctx.parsed);
+  if (!block) return coverage.length ? section('debt_structure', 'Debt Structure', kvTable(coverage)) : null;
   const c = block.content;
   const prose = ctx.parsed.prose['debt_structure'];
 
@@ -564,14 +565,16 @@ function debtStructure(ctx: Ctx): string | null {
     ['Recourse', has(deepGet(c, 'recourse')) ? prettyToken(String(deepGet(c, 'recourse'))) : 'n/a'],
     ['Prepayment', has(deepGet(c, 'prepayment_schedule')) ? `${prettyToken(String(deepGet(c, 'prepayment_type') ?? ''))} ${val(deepGet(c, 'prepayment_schedule'))}`.trim() : has(deepGet(c, 'prepayment_type')) ? prettyToken(String(deepGet(c, 'prepayment_type'))) : 'n/a'],
     ['Origination fee', pct(deepGet(c, 'origination_fee_pct'))],
-    ['Annual debt service', money(deepGet(c, 'annual_debt_service'))],
+    ['Actual annual debt service', money(deepGet(c, 'annual_debt_service'))],
+    ['Amortizing sizing annual debt service', money(deepGet(c, 'amortizing_sizing_annual_debt_service'))],
+    ['Opening balance', money(deepGet(c, 'opening_balance'))],
   ]);
 
   const sizing = kvTable([
     ['LTV', pct(deepGet(c, 'sizing_metrics.ltv') ?? deepGet(c, 'ltv'))],
-    ['DSCR (underwritten)', has(deepGet(c, 'sizing_metrics.dscr_underwritten')) ? ratio(deepGet(c, 'sizing_metrics.dscr_underwritten'), 3) : has(deepGet(c, 'dscr')) ? ratio(deepGet(c, 'dscr'), 3) : 'n/a'],
-    ['DSCR (in place)', has(deepGet(c, 'sizing_metrics.dscr_inplace')) ? ratio(deepGet(c, 'sizing_metrics.dscr_inplace'), 3) : 'n/a'],
-    ['Debt yield', pct(deepGet(c, 'sizing_metrics.debt_yield') ?? deepGet(c, 'debt_yield'))],
+    ['LTC', pct(deepGet(c, 'sizing_metrics.ltc'))],
+    ...coverage,
+    ['Max loan @ LTC', money(deepGet(c, 'sizing_metrics.max_loan_at_ltc'))],
     ['Binding constraint', has(deepGet(c, 'sizing_metrics.binding_constraint')) ? prettyToken(String(deepGet(c, 'sizing_metrics.binding_constraint'))).toUpperCase() : 'n/a'],
     ['Max loan @ DSCR', money(deepGet(c, 'sizing_metrics.max_loan_at_dscr'))],
     ['Max loan @ debt yield', money(deepGet(c, 'sizing_metrics.max_loan_at_debt_yield'))],

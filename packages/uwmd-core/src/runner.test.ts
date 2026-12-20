@@ -25,9 +25,7 @@ quick_metrics:
   purchase_price: 5000000
   loan_amount: null
   noi_underwritten: null
-  dscr: null
   ltv: null
-  debt_yield: null
   cap_rate: null
   irr_projected: null
   equity_required: null
@@ -245,10 +243,12 @@ describe('writeAgentBlock', () => {
     };
 
     const result = writeAgentBlock(MINIMAL_FILE, parsed, { sectionId: 'noi_model', content: newContent }, {
-      updateQuickMetrics: { noi_underwritten: 385000 },
+      updateQuickMetrics: { noi_underwritten: 385000, dscr_ncf: 1.25, dscr_ncf_dscr_debt_service: 'actual' },
     });
 
-    // noi_underwritten should be updated in frontmatter
+    expect(parseUWFile(result.content).frontmatter.quick_metrics).toMatchObject({
+      dscr_ncf: 1.25, dscr_ncf_dscr_debt_service: 'actual',
+    });
     expect(result.content).toContain('noi_underwritten: 385000');
   });
 

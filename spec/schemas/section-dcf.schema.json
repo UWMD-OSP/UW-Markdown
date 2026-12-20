@@ -1,11 +1,34 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://uwmd.org/schemas/section-dcf.schema.json",
-  "title": "DCF profile extension",
+  "title": "DCF profile and gross exit statements",
   "type": "object",
   "properties": {
     "pro_forma": {
       "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json"
+    },
+    "exit_analysis": {
+      "type": "object",
+      "properties": {
+        "exit_noi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "exit_cap_rate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "exit_value_gross": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
     }
   },
   "required": [],

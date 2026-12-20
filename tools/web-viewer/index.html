@@ -208,6 +208,26 @@ function deepGet(obj, path) {
 }
 
 // ─── BUILTIN_VIEW_MODELS (a subset; see protocol.ts for the canonical list) ───
+function coverageRows(group, prefix = '', shock = false) {
+  const rows = [];
+  for (const basis of ['noi', 'ncf']) {
+    for (const family of shock ? ['dscr'] : ['dscr', 'debt_yield']) {
+      const id = family + '_' + basis;
+      const dscr = family === 'dscr';
+      const key = dscr ? 'dscr_debt_service' : 'balance';
+      const entries = prefix ? group?.[id] : [{value: group?.[id], [key]: group?.[id + '_' + key]}];
+      if (!Array.isArray(entries)) continue;
+      for (const entry of entries) {
+        if (typeof entry?.value !== 'number') continue;
+        const selector = typeof entry[key] === 'string' ? entry[key] : 'selector unavailable';
+        rows.push([`${prefix}${dscr ? 'DSCR' : 'Debt Yield'} (${basis.toUpperCase()}, ${selector})`,
+          dscr ? fmtRatio(entry.value, 4) : fmtPercent(entry.value, 6)]);
+      }
+    }
+  }
+  return rows;
+}
+
 const VIEW_MODELS = {
   property: { name: 'Property', order: 0, primary: [
     ['total_units', 'Units', 'count'], ['year_built', 'Built', 'count'],
@@ -223,10 +243,10 @@ const VIEW_MODELS = {
   ]},
   debt_structure: { name: 'Debt', order: 2, primary: [
     ['loan_amount', 'Loan', 'currency'], ['interest_rate', 'Rate', 'percent'],
-    ['dscr', 'DSCR', 'ratio'], ['ltv', 'LTV', 'percent'],
+    ['sizing_metrics.ltc', 'LTC', 'percent'], ['ltv', 'LTV', 'percent'],
   ], detail: [
     ['loan_term_years', 'Term (yrs)', 'count'], ['amortization_years', 'Amortization (yrs)', 'count'],
-    ['debt_yield', 'Debt Yield', 'percent'], ['annual_debt_service', 'Annual DS', 'currency'],
+    ['amortizing_sizing_annual_debt_service', 'Amortizing sizing DS', 'currency'], ['annual_debt_service', 'Annual DS', 'currency'],
   ]},
   valuation: { name: 'Valuation', order: 3, primary: [
     ['purchase_price', 'Purchase Price', 'currency'],
@@ -295,10 +315,9 @@ function renderDeal(parsed) {
       ['Purchase Price', fmtCurrency(qm.purchase_price)],
       ['Loan', fmtCurrency(qm.loan_amount)],
       ['NOI', fmtCurrency(qm.noi_underwritten)],
-      ['DSCR', fmtRatio(qm.dscr)],
+      ...coverageRows(qm),
       ['LTV', fmtPercent(qm.ltv)],
       ['Cap Rate', fmtPercent(qm.cap_rate)],
-      ['Debt Yield', fmtPercent(qm.debt_yield)],
       ['IRR', fmtPercent(qm.irr_projected)],
     ];
     const primary = el('div', { class: 'panel' }, [
@@ -331,6 +350,18 @@ function renderDeal(parsed) {
         el('span', { class: 'label' }, label),
         el('span', { class: 'value' }, fmtField(deepGet(content, path), kind, decimals)),
       ]));
+    }
+    if (id === 'debt_structure') {
+      const coverage = [
+        ...coverageRows(content.sizing_metrics, 'Underwritten '),
+        ...coverageRows(content.sizing_metrics?.inplace, 'In-place '),
+        ...[100, 200, 300].flatMap(bps => coverageRows(content.stress_dscr?.[`plus_${bps}bps`], `+${bps} bps `, true)),
+      ];
+      for (const [label, value] of coverage) {
+        primary.appendChild(el('div', { class: 'metric' }, [
+          el('span', { class: 'label' }, label), el('span', { class: 'value' }, value),
+        ]));
+      }
     }
     card.appendChild(primary);
     if (vm.detail) {

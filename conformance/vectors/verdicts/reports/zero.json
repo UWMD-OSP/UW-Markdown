@@ -5,11 +5,23 @@
   "diagnostics": [
     {
       "code": "NUM-01",
-      "path": "/sections/debt_structure/content/annual_debt_service",
+      "path": "/sections/debt_structure/base/content/annual_debt_service",
       "params": {
-        "denominator_path": "/sections/debt_structure/content/annual_debt_service"
+        "denominator_path": "/sections/debt_structure/base/content/annual_debt_service"
       },
       "action": "review_inputs"
+    },
+    {
+      "code": "NUM-01",
+      "path": "/sections/debt_structure/base/content/annual_debt_service",
+      "params": {"denominator_path": "/sections/debt_structure/base/content/annual_debt_service"},
+      "action": "review_inputs"
+    },
+    {
+      "code": "REQ-02",
+      "path": "/sections/debt_structure/base/content/scheduled_service",
+      "params": {"expected_type": "array"},
+      "action": "request_input"
     }
   ]
 }

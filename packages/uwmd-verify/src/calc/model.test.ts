@@ -68,9 +68,9 @@ test('exact numeric and boolean errors and dormant node limit', () => {
   expect(dormant(1021).error?.code).toBe('CALC-LIMIT-001');
 });
 
-test('coverage excludes negative service but preserves losses', () => {
+test.each(['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf'])('%s excludes negative denominators but preserves losses', (id) => {
   const parsed = parseUWFile('---\nuw_version: "3.0"\n---\n');
-  const decl = { id: 'dscr', label: 'DSCR', formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service', unit: 'x', deterministic: true, model: 'decimal-core-1' } as const;
+  const decl = { id, label: 'DSCR', formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service', unit: 'x', deterministic: true, model: 'decimal-core-1' } as const;
   const run = (service: number) => evaluateCalc(decl, {
     parsed, prior_results: {}, locale: 'en-US',
     overrides: { 'noi_model.net_operating_income': -1, 'debt_structure.annual_debt_service': service },

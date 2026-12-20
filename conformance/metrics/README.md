@@ -9,7 +9,7 @@ it passes the normative
 `@uwmd/verify`'s built package entry (and, for the single-metric comparison,
 the same build's `metric-verification.js`) and nothing of `@uwmd/core`: no
 defaults, cascade, display formatting or core barrel; there are no prior results,
-overrides, inferred financial inputs or underwriting workflow. The source-token
+caller overrides, inferred financial inputs or underwriting workflow. The source-token
 precision readers in `numeric-tokens.mjs` re-export the library's.
 
 It discovers every `.uw.md` / `.uwx.md` below `examples/` whose stated class has
@@ -25,8 +25,9 @@ so agreeing/disagreeing copies in frontmatter and sections remain visible.
 
 Where a document states each metric is the dictionary's normative
 `statement_bindings` (RFC 0099): canonical ids at the output section roots, plus
-aliases such as `valuation.going_in_cap_rate`, `valuation.price_per_sf` and
-`debt_structure.sizing_metrics.dscr_underwritten`. `verifyStatedMetrics` reads
+aliases such as `valuation.going_in_cap_rate` and `valuation.price_per_sf`.
+RFC 0138 coverage cards instead bind quick scalars and indexed values such as
+`debt_structure.sizing_metrics.dscr_noi[0].value` to their own selectors. `verifyStatedMetrics` reads
 it from the dictionary, so the fixture holds no copy. `statement-homes/cases.json`
 proves each alias: a +10% tamper at a section home fails at that address while
 its `quick_metrics` copy keeps its own outcome, and an unbound look-alike field
@@ -68,31 +69,32 @@ replace this baseline.
 ## Current example findings
 
 `expected.json` records 26 selected documents:
-**189 verified, 1 failed and 21 unverifiable** numeric statements.
+**138 verified, 1 failed and 74 unverifiable** numeric statements.
 The deliberately wrong-cap-rate fixture supplies the expected failure.
-Unavailable inputs or an absent explicit LTV basis remain unverifiable; a
-successful corpus run matches these stated outcomes, not an all-metrics-pass claim.
+Missing reserve placement leaves 48 coverage statements unverifiable.
+The two Parkview records each have two in-place statements without local
+operands. Other gaps include missing inputs and absent explicit LTV bases.
 Stated financial figures are unchanged; LTV expectations follow the explicitly authored loan bases.
 
 | Example (relative to examples/) | Verified | Failed | Unverifiable |
 |---|---|---|---|
-| `Agave-Court-Apts-Scottsdale-AZ.uwx.md` | 9 | 0 | 0 |
-| `Cactus-Crossing-Retail-Mesa-AZ.uwx.md` | 12 | 0 | 2 |
-| `Desert-Palms-MHC-Apache-Junction-AZ.uwx.md` | 13 | 0 | 1 |
-| `Ironwood-Logistics-Industrial-Tolleson-AZ.uwx.md` | 12 | 0 | 2 |
-| `Mesa-Gateway-Data-Center-Mesa-AZ.uwx.md` | 28 | 0 | 3 |
-| `Mill-Ave-Commons-Student-Tempe-AZ.uwx.md` | 12 | 0 | 2 |
-| `Ocotillo-Senior-Living-Chandler-AZ.uwx.md` | 13 | 0 | 2 |
+| `Agave-Court-Apts-Scottsdale-AZ.uwx.md` | 5 | 0 | 4 |
+| `Cactus-Crossing-Retail-Mesa-AZ.uwx.md` | 8 | 0 | 6 |
+| `Desert-Palms-MHC-Apache-Junction-AZ.uwx.md` | 11 | 0 | 3 |
+| `Ironwood-Logistics-Industrial-Tolleson-AZ.uwx.md` | 8 | 0 | 6 |
+| `Mesa-Gateway-Data-Center-Mesa-AZ.uwx.md` | 22 | 0 | 7 |
+| `Mill-Ave-Commons-Student-Tempe-AZ.uwx.md` | 8 | 0 | 6 |
+| `Ocotillo-Senior-Living-Chandler-AZ.uwx.md` | 9 | 0 | 6 |
 | `Parkview-Apts-Glendale-AZ.uw.md` | 2 | 0 | 0 |
-| `Parkview-Apts-Glendale-AZ.uwx.md` | 9 | 0 | 0 |
-| `Riverside-Office-Phoenix-AZ.uwx.md` | 12 | 0 | 2 |
-| `Roosevelt-Row-MixedUse-Phoenix-AZ.uwx.md` | 4 | 0 | 1 |
-| `Saguaro-Select-Hotel-Tempe-AZ.uwx.md` | 13 | 0 | 2 |
-| `Sonoran-Self-Storage-Peoria-AZ.uwx.md` | 11 | 0 | 2 |
+| `Parkview-Apts-Glendale-AZ.uwx.md` | 9 | 0 | 2 |
+| `Riverside-Office-Phoenix-AZ.uwx.md` | 8 | 0 | 6 |
+| `Roosevelt-Row-MixedUse-Phoenix-AZ.uwx.md` | 2 | 0 | 3 |
+| `Saguaro-Select-Hotel-Tempe-AZ.uwx.md` | 9 | 0 | 6 |
+| `Sonoran-Self-Storage-Peoria-AZ.uwx.md` | 6 | 0 | 7 |
 | `Sundance-Ranch-Land-Buckeye-AZ.uwx.md` | 6 | 0 | 2 |
 | `document-facts/target.uwx.md` | 0 | 0 | 0 |
 | `market-data/Phoenix-Multifamily-2026-Q2.uwx.md` | 0 | 0 | 0 |
-| `parkview-reviewed.uwx.md` | 9 | 0 | 0 |
+| `parkview-reviewed.uwx.md` | 9 | 0 | 2 |
 | `standalone/authored-2026-10-17/externalized-deal.uwx.md` | 1 | 0 | 0 |
 | `standalone/authored-2026-10-17/inline-deal.uwx.md` | 1 | 0 | 0 |
 | `standalone/authored-2026-10-17/package/records/externalized-deal.uwx.md` | 1 | 0 | 0 |
@@ -100,8 +102,8 @@ Stated financial figures are unchanged; LTV expectations follow the explicitly a
 | `standalone/externalized-deal.uwx.md` | 1 | 0 | 0 |
 | `standalone/inline-deal.uwx.md` | 1 | 0 | 0 |
 | `standalone/package/records/externalized-deal.uwx.md` | 1 | 0 | 0 |
-| `verification/deal.uwx.md` | 9 | 0 | 0 |
-| `verification/deal.wrong-cap-rate.uwx.md` | 8 | 1 | 0 |
+| `verification/deal.uwx.md` | 5 | 0 | 4 |
+| `verification/deal.wrong-cap-rate.uwx.md` | 4 | 1 | 4 |
 
 ## Controls
 

@@ -25,17 +25,17 @@ const COLLECTION: UWMDCollectionIndex = {
     {
       path: 'a-office.uw.md', deal_id: 'a', deal_name: 'A', asset_class: 'office', deal_stage: 'screening',
       semantic_digest: 'sha256:a', valid: true, error_count: 0, warning_count: 1,
-      flags: ['lease_roll'], blocking_flags: [], quick_metrics: { dscr: 1.3, ltv: 0.7 },
+      flags: ['lease_roll'], blocking_flags: [], quick_metrics: { dscr_noi_dscr_debt_service: 'actual', dscr_noi: 1.3, ltv: 0.7 },
     },
     {
       path: 'b-multifamily.uw.md', deal_id: 'b', deal_name: 'B', asset_class: 'multifamily', deal_stage: 'full_underwrite',
       semantic_digest: 'sha256:b', valid: true, error_count: 0, warning_count: 3,
-      flags: ['lease_roll'], blocking_flags: ['ofac_match'], quick_metrics: { dscr: 0.9, ltv: 0.8 },
+      flags: ['lease_roll'], blocking_flags: ['ofac_match'], quick_metrics: { dscr_noi_dscr_debt_service: 'actual', dscr_noi: 0.9, ltv: 0.8 },
     },
     {
       path: 'c-retail.uw.md', deal_id: 'c', deal_name: 'C', asset_class: 'retail', deal_stage: 'screening',
       semantic_digest: 'sha256:c', valid: true, error_count: 0, warning_count: 3,
-      flags: [], blocking_flags: [], quick_metrics: { dscr: 1.1, ltv: 0.75 },
+      flags: [], blocking_flags: [], quick_metrics: { dscr_noi_dscr_debt_service: 'actual', dscr_noi: 1.1, ltv: 0.75 },
     },
     {
       path: 'z-invalid.uw.md', deal_id: null, deal_name: null, asset_class: null, deal_stage: null,
@@ -103,7 +103,7 @@ describe('indexUWMDDirectory', () => {
       expect(index.invalid_deals).toBe(2);
       expect(index.deals.find(deal => deal.path === 'parkview.uw.md')?.error_count).toBeGreaterThan(0);
       expect(index.deals.find((deal) => deal.path === 'parkview.uw.md')?.semantic_digest).toMatch(/^sha256:/);
-      expect(index.deals.find((deal) => deal.path === 'parkview.uw.md')?.quick_metrics.dscr).toBe(1.109);
+      expect(index.deals.find((deal) => deal.path === 'parkview.uw.md')?.quick_metrics).toMatchObject({ dscr_noi: 1.109, dscr_noi_dscr_debt_service: 'amortizing-constant', debt_yield_noi_balance: 'loan-at-close' });
 
       const outputs = await writeUWMDCollectionIndex(index, join(root, 'out'));
       expect(JSON.parse(await readFile(outputs.json, 'utf8'))).toEqual(index);
@@ -120,8 +120,11 @@ describe('batch workflow projections', () => {
       .toEqual(['a-office.uw.md', 'c-retail.uw.md']);
     expect(filterUWMDCollection(COLLECTION, { flag: 'ofac_match' }).map((deal) => deal.path))
       .toEqual(['b-multifamily.uw.md']);
-    expect(filterUWMDCollection(COLLECTION, { metric: { metric: 'dscr', comparison: 'lt', value: 1 } }).map((deal) => deal.path))
+    expect(filterUWMDCollection(COLLECTION, { metric: { metric: 'dscr_noi', comparison: 'lt', value: 1 } }).map((deal) => deal.path))
       .toEqual(['b-multifamily.uw.md']);
+    for (const metric of ['dscr', 'dscr_noi_dscr_debt_service']) {
+      expect(filterUWMDCollection(COLLECTION, { metric: { metric, comparison: 'lt', value: 1 } })).toEqual([]);
+    }
     expect(filterUWMDCollection(COLLECTION, { metric: { metric: 'ltv', comparison: 'gte', value: 0.75 } }).map((deal) => deal.path))
       .toEqual(['b-multifamily.uw.md', 'c-retail.uw.md']);
   });

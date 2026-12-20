@@ -35,7 +35,8 @@
       "additionalProperties": false,
       "required": [
         "output_sections",
-        "aliases"
+        "aliases",
+        "array_entries"
       ],
       "properties": {
         "output_sections": {
@@ -63,6 +64,27 @@
               "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
             }
           }
+        },
+        "array_entries": {
+          "description": "RFC 0138. Alias paths identify arrays. Bind each indexed value to its sibling selector and each quick scalar to <id>_<selector>. Output roots do not apply.",
+          "const": {
+            "dscr_noi": {
+              "value": "value",
+              "selector": "dscr_debt_service"
+            },
+            "dscr_ncf": {
+              "value": "value",
+              "selector": "dscr_debt_service"
+            },
+            "debt_yield_noi": {
+              "value": "value",
+              "selector": "balance"
+            },
+            "debt_yield_ncf": {
+              "value": "value",
+              "selector": "balance"
+            }
+          }
         }
       }
     }
@@ -87,7 +109,14 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "not": {
+            "enum": [
+              "dscr",
+              "dscr_underwritten",
+              "debt_yield"
+            ]
+          }
         },
         "label": {
           "type": "string",
@@ -169,6 +198,15 @@
         },
         "model": {
           "const": "decimal-core-1"
+        },
+        "citations": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "allOf": [
@@ -430,6 +468,38 @@
               "minimum_stated_decimals": {
                 "maximum": 11,
                 "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "dscr_noi",
+                  "dscr_ncf",
+                  "debt_yield_noi",
+                  "debt_yield_ncf"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "citations"
+            ],
+            "properties": {
+              "citations": {
+                "const": [
+                  "Format §4.5",
+                  "Format §4.7",
+                  "Protocol §II.2",
+                  "Protocol §VIII.5.1",
+                  "RFC 0092",
+                  "RFC 0138",
+                  "conformance/vectors/coverage/"
+                ]
               }
             }
           }

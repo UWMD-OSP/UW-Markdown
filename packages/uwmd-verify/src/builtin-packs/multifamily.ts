@@ -1,6 +1,6 @@
 // Canonical multifamily calc pack.
 //
-// Single source of truth for the eight multifamily derived metrics. Consumed
+// Single source of truth for the multifamily derived metrics. Consumed
 // by the web editor (via @uwmd/core/browser), the @uwmd/excel converter (via
 // emitExcelFormula), conformance tests, and any future asset-class viewer.
 // Add a metric here once and every tool picks it up.
@@ -17,7 +17,7 @@ export const MULTIFAMILY_PACK: ModuleManifest = {
   name: 'Multifamily Starter Pack',
   version: '1.0.2',
   description:
-    'Eight derived metrics for multifamily underwriting: cap rate, LTV, DSCR, debt yield, $/unit, $/sqft, price/unit, cash-on-cash.',
+    'Derived metrics for multifamily underwriting: cap rate, LTV, DSCR and debt yield on NOI and NCF, $/unit, $/sqft, price/unit, cash-on-cash.',
   authors: ['UW Markdown Working Group'],
   license: 'MIT',
   requires_protocol: '^4.0.0',
@@ -43,18 +43,36 @@ export const MULTIFAMILY_PACK: ModuleManifest = {
       section_roles: { debt_structure: 'senior' },
     },
     {
-      id: 'dscr',
-      label: 'DSCR',
-      formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service',
+      id: 'dscr_noi',
+      label: 'DSCR (NOI)',
+      formula: "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       unit: 'x',
       model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
     {
-      id: 'debt_yield',
-      label: 'Debt Yield',
-      formula: 'noi_model.net_operating_income / debt_structure.loan_amount',
+      id: 'dscr_ncf',
+      label: 'DSCR (NCF)',
+      formula: "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      unit: 'x',
+      model: 'decimal-core-1',
+      deterministic: true,
+      section_roles: { debt_structure: 'senior' },
+    },
+    {
+      id: 'debt_yield_noi',
+      label: 'Debt Yield (NOI)',
+      formula: "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      unit: '%',
+      model: 'decimal-core-1',
+      deterministic: true,
+      section_roles: { debt_structure: 'senior' },
+    },
+    {
+      id: 'debt_yield_ncf',
+      label: 'Debt Yield (NCF)',
+      formula: "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       unit: '%',
       model: 'decimal-core-1',
       deterministic: true,

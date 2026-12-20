@@ -1,3 +1,4 @@
+import { coverageRanges, withCoverageInputs } from '../../test/coverage-inputs.js';
 // Industrial pack tests — pack integrity + AST→Excel emitter parity.
 //
 // Mirrors office.test.ts / retail.test.ts for the industrial asset class. The
@@ -22,7 +23,7 @@ import { emitExcelFormula } from './excel-emit.js';
 
 function excelValue(formula: string): number | null {
   const expression = formula.replaceAll('<>""', '!==null').replaceAll('=""', '===null').replaceAll('""', 'null').replace(/(?<![<>=!])=(?!=)/g, '===');
-  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
+  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replace(/"(actual|amortizing-constant|loan-at-close|balance-at-period)"/g, '0').replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
   // eslint-disable-next-line no-new-func
   return new Function('IF', `return (${expression});`)(
     (test: boolean, yes: number | null, no: number | null) => test ? yes : no,
@@ -47,6 +48,7 @@ const NAMED_RANGES = new Map<string, string>([
   ['sources_uses.total_project_cost', 'total_project_cost'],
   ['debt_structure.loan_amount', 'loan_amount'],
   ['debt_structure.annual_debt_service', 'annual_debt_service'],
+  ...coverageRanges,
   ['property.rentable_square_feet', 'rentable_square_feet'],
   ['sources_uses.equity_metrics.equity_total', 'equity_total'],
   ['dcf.annual_cash_flows.Y1.net_cash_flow_levered', 'levered_cash_flow_y1'],
@@ -61,8 +63,10 @@ describe('INDUSTRIAL_PACK', () => {
     expect(ids).toEqual([
       'cap_rate',
       'cash_on_cash',
-      'debt_yield',
-      'dscr',
+      'debt_yield_ncf',
+      'debt_yield_noi',
+      'dscr_ncf',
+      'dscr_noi',
       'expense_ratio',
       'expense_recovery_ratio',
       'loan_per_sqft',
@@ -87,6 +91,7 @@ describe('INDUSTRIAL_PACK', () => {
   it('every calc evaluates against the Ironwood fixture without error', async () => {
     const raw = await readFile(IRONWOOD, 'utf8');
     const parsed = parseUWFile(raw);
+    withCoverageInputs(parsed);
     const ctx: CalcEvaluationContext = { parsed, prior_results: {}, locale: 'en-US' };
 
     for (const c of INDUSTRIAL_PACK.calculations ?? []) {
@@ -127,6 +132,7 @@ describe('Industrial Excel emit ↔ evaluateCalc parity', () => {
     // This parity scenario explicitly authors purchase-price in its current model.
     (parsed.sections['debt_structure'] as { content: Record<string, unknown> }).content.ltv_basis = 'purchase-price';
     const values: Record<string, number | string | null> = {
+      ...withCoverageInputs(parsed),
       ltv_basis: '"purchase-price"', total_project_cost: null,
       noi: noi.content['net_operating_income'] as number,
       effective_gross_income: income['effective_gross_income']!,
@@ -153,7 +159,7 @@ describe('Industrial Excel emit ↔ evaluateCalc parity', () => {
         const re = new RegExp(`\\b${name}\\b`, 'g');
         formula = formula.replace(re, String(values[name] ?? 'null'));
       }
-      if (!['cash_on_cash', 'ltv'].includes(c.id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
+      if (!['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'cash_on_cash', 'ltv'].includes(c.id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
       // eslint-disable-next-line no-new-func
       const excelLike = excelValue(formula);
 

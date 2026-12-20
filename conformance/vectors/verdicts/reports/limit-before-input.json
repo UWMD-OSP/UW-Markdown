@@ -5,7 +5,7 @@
   "diagnostics": [
     {
       "code": "NUM-03",
-      "path": "/frontmatter/quick_metrics/dscr",
+      "path": "/frontmatter/quick_metrics/dscr_noi",
       "params": {
         "resource": "scale",
         "limit": 18

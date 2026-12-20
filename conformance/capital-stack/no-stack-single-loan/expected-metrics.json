@@ -7,8 +7,8 @@
   "metrics": {
     "cap_rate": 0.065,
     "ltv": null,
-    "dscr": 1.2871,
-    "debt_yield": 0.092857,
+    "dscr_noi": 1.2871,
+    "debt_yield_noi": 0.092857,
     "price_per_unit": 200000,
     "loan_per_unit": 140000,
     "loan_per_sqft": 155.56,

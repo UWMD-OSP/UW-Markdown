@@ -23,9 +23,7 @@ quick_metrics:
   purchase_price:    16560000
   loan_amount:       8280000
   noi_underwritten:  -272000
-  dscr:              null
   ltv:               0.5
-  debt_yield:        null
   cap_rate:          null
   irr_projected:     0.19
   equity_required:   9626200
@@ -143,7 +141,7 @@ finished-lot sellout.
   },
   "expenses": {
     "property_taxes": 148000,
-    "insurance": 12000,
+    "insurance": {"value": 12000},
     "cfd_assessments": 96000,
     "site_maintenance_security": 34000,
     "total_operating_expenses": null
@@ -227,9 +225,7 @@ finished-lot sellout.
   "amortization_years": null,
   "io_period_months": 36,
   "annual_debt_service": 765900,
-  "dscr": null,
   "ltv": 0.5,
-  "debt_yield": null,
   "release_price_per_lot": 18000,
   "recourse": "full_recourse"
 }

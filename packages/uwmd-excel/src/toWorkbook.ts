@@ -27,6 +27,8 @@ import {
 import type { ParsedUWFile, CalcEvaluationContext, ModuleCalcDecl, UWBlock } from '@uwmd/core';
 import {
   buildDerivedMetrics,
+  coverageInputs,
+  statementExpenses,
   excelFormatFor,
   SUBTOTAL_RANGES,
   SUBTOTAL_STATUS,
@@ -198,6 +200,10 @@ class SectionReader {
 
   /** A stated string at a path (an enum such as `dc_power.billing`); null when absent or not a string. */
   text(section: string, path: string): string | null | Refusal {
+    if (section === 'conventions') {
+      const value = (this.parsed.frontmatter.conventions as Record<string, unknown> | undefined)?.[path];
+      return typeof value === 'string' ? value : null;
+    }
     const read = this.read(section);
     if ('refused' in read) return read;
     const sectionVariants = read.block?.annotation.variant ? { [section]: read.block.annotation.variant } : {};
@@ -331,6 +337,7 @@ function writeDerivedMetricRow(
   metric: DerivedMetric,
   row: number,
   refusal: Refusal | null = null,
+  mixed = false,
 ): void {
   ws.getCell(`A${row}`).value = metric.label;
   const valueCell = ws.getCell(`B${row}`);
@@ -340,7 +347,14 @@ function writeDerivedMetricRow(
   } else {
     valueCell.value = { formula: metric.formula.replace(/^=/, ''), result: undefined };
   }
-  valueCell.numFmt = fmtFor(metric.format);
+  const selector = ['dscr_noi', 'dscr_ncf'].includes(metric.id) ? 'dscr_debt_service'
+    : ['debt_yield_noi', 'debt_yield_ncf'].includes(metric.id) ? 'debt_yield_balance' : undefined;
+  valueCell.numFmt = selector ? (metric.format === 'ratio' ? '0.0000"x"' : '0.000000%') : fmtFor(metric.format);
+  if (selector) {
+    const name = mixed ? mixedUseName(`conventions.${selector}`) : selector;
+    ws.getColumn(3).width = 26;
+    ws.getCell(`C${row}`).value = { formula: `IF(${name}="","selector unavailable",${name})` };
+  }
 }
 
 // ─── Sheet 2: Operating Statement ────────────────────────────────────────────
@@ -391,8 +405,10 @@ function writeOperatingStatementSheet(
   wb: ExcelJS.Workbook,
   reader: SectionReader,
   layout: WorkbookLayout,
+  placement?: string,
 ): void {
   const ws = wb.addWorksheet('Operating Statement');
+  const { operating, reserve } = statementExpenses(layout, placement);
   ws.columns = [{ width: 36 }, { width: 18 }];
 
   // A live subtotal must reproduce the source input read by the pack. When
@@ -422,7 +438,7 @@ function writeOperatingStatementSheet(
     return { value: stated, live: hasDetail && typeof stated === 'number' };
   };
   const egi = subtotal('income', 'income.effective_gross_income', layout.incomeLines);
-  const opex = subtotal('expenses', 'expenses.total_operating_expenses', layout.expenseLines);
+  const opex = subtotal('expenses', 'expenses.total_operating_expenses', operating);
   const statedNoi = reader.number('noi_model', 'net_operating_income');
   let liveNoi = typeof egi.value === 'number' && typeof opex.value === 'number' && typeof statedNoi === 'number';
   let noiNote: string | undefined;
@@ -474,7 +490,7 @@ function writeOperatingStatementSheet(
   row++;
 
   const opexFirst = row;
-  for (const line of layout.expenseLines) {
+  for (const line of operating) {
     ws.getCell(`A${row}`).value = line.label;
     const valueCell = ws.getCell(`B${row}`);
     writeInputValue(valueCell, reader.number('noi_model', `expenses.${line.path}`));
@@ -505,6 +521,12 @@ function writeOperatingStatementSheet(
   // The `noi` named range — referenced by every cap-rate / DSCR / debt-yield /
   // cash-on-cash formula on the Underwriting sheet.
   wb.definedNames.add(abs(ws.name, noiRow, 2), SUBTOTAL_RANGES.noi);
+  if (reserve) {
+    ws.getCell(`A${noiRow + 1}`).value = reserve.label;
+    const cell = ws.getCell(`B${noiRow + 1}`);
+    writeInputValue(cell, reader.number('noi_model', `expenses.${reserve.path}`));
+    cell.numFmt = fmtFor('currency');
+  }
 }
 
 // ─── Sheet 3: Pipeline Log ───────────────────────────────────────────────────
@@ -552,6 +574,7 @@ const MIXED_USE_PROPERTY_INPUTS: ReadonlyArray<{ label: string; path: string }> 
   { label: 'LTV Total Project Cost', path: 'sources_uses.total_project_cost' },
   { label: 'Loan Amount', path: 'debt_structure.loan_amount' },
   { label: 'Annual Debt Service', path: 'debt_structure.annual_debt_service' },
+  ...coverageInputs.map(({ label, source }) => ({ label, path: `${source.section}.${source.path}` })),
   { label: 'Total Invested Equity', path: 'sources_uses.equity_metrics.equity_total' },
   { label: 'Year 1 Levered Cash Flow', path: 'dcf.annual_cash_flows.Y1.net_cash_flow_levered' },
 ];
@@ -609,7 +632,7 @@ function writeMixedUseUnderwritingSheet(
     const { section, rest } = splitPath(input.path);
     ws.getCell(`A${row}`).value = input.label;
     const cell = ws.getCell(`B${row}`);
-    if (input.path === 'debt_structure.ltv_basis') {
+    if (section === 'conventions' || input.path === 'debt_structure.ltv_basis') {
       const text = reader.text(section, rest);
       cell.value = typeof text === 'object' && text !== null ? { error: '#VALUE!' } : text;
       cell.numFmt = '@';
@@ -626,7 +649,7 @@ function writeMixedUseUnderwritingSheet(
   row++;
 
   for (const metric of derivedMetrics) {
-    writeDerivedMetricRow(ws, metric, row);
+    writeDerivedMetricRow(ws, metric, row, null, true);
     row++;
   }
 }
@@ -794,7 +817,7 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
   wb.created = new Date();
 
   writeUnderwritingSheet(wb, parsed, reader, layout, derivedMetrics);
-  writeOperatingStatementSheet(wb, reader, layout);
+  writeOperatingStatementSheet(wb, reader, layout, parsed.frontmatter.conventions?.reserves_placement);
   // After the operating statement, so the NOI named range its inputs reference
   // exists. No-op for a document without a `capital_stack` section (RFC 0026).
   writeCapitalStackSheet(wb, parsed);

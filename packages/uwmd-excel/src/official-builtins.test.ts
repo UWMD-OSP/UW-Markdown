@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import ExcelJS from 'exceljs';
-import { parseUWFile, blockPayload, evaluateCalc, emitCalcExcelFormula } from '@uwmd/core';
+import { bindRecordDecimal, parseUWFile, blockPayload, evaluateCalc, emitCalcExcelFormula } from '@uwmd/core';
 import { toWorkbook } from './toWorkbook.js';
 import { getLayoutForAssetClass } from './layouts.js';
 import { buildNamedRangeMap } from './layout.js';
@@ -25,6 +25,9 @@ for (const [cls,file] of [['data_center','Mesa-Gateway-Data-Center-Mesa-AZ.uwx.m
       const parsed = parseUWFile(readFileSync(resolve(root,'examples',file),'utf8'));
       // This complete-workbook scenario explicitly authors its price basis.
       (parsed.sections.debt_structure as import('@uwmd/core').UWBlock).content.ltv_basis = 'purchase-price';
+      parsed.frontmatter.conventions = { dscr_debt_service: 'actual', debt_yield_income: 'noi', debt_yield_balance: 'loan-at-close' };
+      (parsed.sections.noi_model as import('@uwmd/core').UWBlock).content.net_cash_flow = 123_000;
+      bindRecordDecimal((parsed.sections.noi_model as import('@uwmd/core').UWBlock).content, 'net_cash_flow', '123000');
       const layout = getLayoutForAssetClass(cls)!;
       const workbook = await toWorkbook(parsed);
       const bytes = await workbook.xlsx.writeBuffer(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(bytes);
@@ -40,7 +43,11 @@ for (const [cls,file] of [['data_center','Mesa-Gateway-Data-Center-Mesa-AZ.uwx.m
         expect(runFormula(formula,values),calc.id).toBe(direct.value);
       }
       const income=layout.incomeLines.reduce((sum,line)=>sum+(noi.income[line.path]??0)*(line.sign??1),0);
-      const expenses=layout.expenseLines.reduce((sum,line)=>sum+(noi.expenses[line.path]??0),0);
+      const expenses = layout.expenseLines.reduce((sum, line) => {
+        const value = line.path.split('.').reduce((record, key) => record?.[key], noi.expenses);
+        expect(typeof value, line.path).toBe('number');
+        return sum + value;
+      }, 0);
       expect(income).toBe(noi.income.effective_gross_income); expect(expenses).toBe(noi.expenses.total_operating_expenses);
       expect(income-expenses).toBe(noi.net_operating_income);
     });

@@ -28,7 +28,8 @@ zip: "85001"
 asset_class: multifamily
 quick_metrics:
   purchase_price: 1000000
-  dscr: 1.25
+  dscr_ncf: 1.25
+  dscr_ncf_dscr_debt_service: actual
 ---
 
 \`\`\`json uw:section=property source=manual ts=2026-01-01T00:00:00Z v=1 confidence=high
@@ -38,6 +39,21 @@ quick_metrics:
 }
 
 describe('renderReportHtml', () => {
+  it('labels split coverage independently for each service and balance', () => {
+    const parsed = loadParkview();
+    const debt = parsed.sections.debt_structure as { content: Record<string, unknown> };
+    debt.content.sizing_metrics = {
+      dscr_ncf: [{ value: 1.35, dscr_debt_service: 'actual' }, { value: 1.125, dscr_debt_service: 'amortizing-constant' }],
+      inplace: { debt_yield_noi: [{ value: 0.14, balance: 'balance-at-period' }] },
+    };
+    debt.content.stress_dscr = { plus_100bps: { dscr_noi: [{ value: 1.2, dscr_debt_service: 'actual' }] } };
+    const { html } = renderReportHtml(parsed, { tier: 'screener' });
+    for (const text of ['Underwritten DSCR (NCF, actual)', '1.3500x', 'Underwritten DSCR (NCF, amortizing-constant)',
+      '1.1250x', 'In-place Debt Yield (NOI, balance-at-period)', '14.000000%', '+100 bps DSCR (NOI, actual)']) {
+      expect(html).toContain(text);
+    }
+  });
+
   it('renders a full standalone HTML document by default', () => {
     const result = renderReportHtml(loadParkview(), { tier: 'screener' });
 
@@ -99,7 +115,7 @@ describe('renderReportHtml', () => {
 
     expect(result.html).toContain('USD 7,200,000');   // purchase price
     expect(result.html).toContain('USD 396,635');     // underwritten NOI
-    expect(result.html).toContain('1.109x');       // DSCR
+    expect(result.html).toContain('1.1090x');       // DSCR
     expect(result.html).toContain('5.51%');        // cap rate
     expect(result.html).toContain('70.00%');       // LTV
     expect(result.html).toContain('USD 5,040,000');   // loan amount

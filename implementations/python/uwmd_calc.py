@@ -417,7 +417,7 @@ def evaluate_expression(formula, document, *, context=None, roles=None, prior_re
     if exact: check_exact(tree)
     try:
         execution = _Execution(_Inputs(document, context, roles or {}, prior_results or {}), exact, prior_decimals)
-        if exact and metric == 'dscr' and tree[:2] == ('binary', '/'):
+        if exact and metric in ('dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf') and tree[:2] == ('binary', '/'):
             income, service = execution.run(tree[2]), execution.run(tree[3])
             if isinstance(service, Fraction) and service < 0:
                 raise CalcError('NUM-02', 'positive_denominator')

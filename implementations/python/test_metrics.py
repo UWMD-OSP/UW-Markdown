@@ -11,6 +11,33 @@ from uwmd_reader import parse
 ROOT=Path(__file__).resolve().parents[2]
 
 class MetricTests(unittest.TestCase):
+    def test_coverage_selectors(self):
+        doc = parse(b'''---
+uw_version: "3.0"
+asset_class: multifamily
+conventions:
+  reserves_placement: below-noi
+  dscr_debt_service: actual
+quick_metrics:
+  dscr_ncf: 1.1250
+  dscr_ncf_dscr_debt_service: amortizing-constant
+---
+```json uw:section=noi_model
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"income":{"effective_gross_income":2000000},"expenses":{"operating_ex_reserves":600000,"replacement_reserves":{"value":50000},"ti_lc":{"value":0},"recurring_capital_expenditures":{"value":0}},"net_cash_flow":1350000}
+```
+```json uw:section=debt_structure
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"annual_debt_service":1000000,"amortizing_sizing_annual_debt_service":1200000,"opening_balance":-9000000,"sizing_metrics":{"dscr_ncf":[{"value":1.35},{"value":1.3500,"dscr_debt_service":"amortizing-constant"}],"debt_yield_ncf":[{"value":0.150,"balance":"balance-at-period"}]}}
+```
+''')
+        quick, missing, sizing, negative = verify_stated_metrics(doc)['evidence']
+        self.assertEqual((quick['state'], quick['stated_decimals']), ('verified', 4))
+        self.assertEqual(missing['reason'], 'REQ-01')
+        self.assertEqual(sizing['path'], 'debt_structure.sizing_metrics.dscr_ncf[1].value')
+        self.assertEqual((sizing['state'], sizing['computed']), ('failed', 1.125))
+        self.assertEqual(negative['reason'], 'NUM-02')
+        mismatch = parse(doc.source.raw.replace(b'2029-02-28', b'2029-03-01', 1))
+        self.assertEqual(verify_stated_metrics(mismatch)['evidence'][0]['state'], 'unverifiable')
+
     def test_physical_home_keeps_source_evidence(self):
         doc = parse(b'''---
 uw_version: "3.0"

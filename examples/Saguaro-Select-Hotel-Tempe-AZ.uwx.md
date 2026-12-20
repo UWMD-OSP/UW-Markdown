@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    23800000
   loan_amount:       14280000
   noi_underwritten:  1961600
-  dscr:              1.5287953137
+  dscr_noi: 1.5287953137
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.6
-  debt_yield:        0.1373669468
+  debt_yield_noi: 0.1373669468
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0824201681
   irr_projected:     0.132
   equity_required:   11370000
@@ -188,10 +190,10 @@ the sources & uses rather than out of operations.
     "sales_marketing": 428000,
     "franchise_fees": 486400,
     "property_operations_maintenance": 276000,
-    "utilities": 262000,
+    "utilities": {"value": 262000},
     "management_fee": 207000,
     "property_taxes": 310000,
-    "insurance": 128000,
+    "insurance": {"value": 128000},
     "ffe_reserve": 276000,
     "total_operating_expenses": 4938400
   },
@@ -271,9 +273,11 @@ the sources & uses rather than out of operations.
   "amortization_years": 25,
   "io_period_months": 0,
   "annual_debt_service": 1283101.79,
-  "dscr": 1.5287953137,
   "ltv": 0.6,
-  "debt_yield": 0.1373669468,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.5287953137, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1373669468, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse"
 }
 ```

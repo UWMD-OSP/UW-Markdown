@@ -13,7 +13,7 @@
 // carries what the verdict does and does not mean.
 
 import { readFile } from 'node:fs/promises';
-import { assertUWReceipt, verifyReceipt } from '@uwmd/verify';
+import { assertUWReceipt, parseUWFile, resolvePointer, verifyReceipt } from '@uwmd/verify';
 import type { UWReceipt, UWReceiptVerdict, UWReceiptVerification } from '@uwmd/verify';
 
 /** Conventional sidecar location (UW_RECEIPT §2). */
@@ -30,6 +30,7 @@ export type ReceiptCheck =
       verdict: UWReceiptVerdict;
       verification: UWReceiptVerification;
       receipt: UWReceipt;
+      selectors?: Map<string, string>;
     };
 
 export type ReadTextFile = (path: string) => Promise<string>;
@@ -65,7 +66,23 @@ export async function checkReceipt(
 
   try {
     const verification = await verifyReceipt(receipt, dealText, { filename: dealPath });
-    return { kind: 'checked', path: receiptPath, verdict: verification.verdict, verification, receipt };
+    // Only a verified receipt can take labels from the open document.
+    const selectors = new Map<string, string>();
+    if (verification.verdict === 'verified') {
+      const doc = parseUWFile(dealText);
+      for (const { calc_id } of receipt.computation.results) {
+        const match = /^(dscr|debt_yield)_(noi|ncf)@(\/.*)$/.exec(calc_id);
+        if (!match) continue;
+        const key = match[1] === 'dscr' ? 'dscr_debt_service' : 'balance';
+        const path = match[3]!;
+        const sibling = path.endsWith('/value') ? path.slice(0, -5) + key : `${path}_${key}`;
+        try {
+          const value = resolvePointer(doc, sibling);
+          if (typeof value === 'string' && /^[a-z-]+$/.test(value)) selectors.set(calc_id, value);
+        } catch { /* An uncomputed claim can lack its selector. */ }
+      }
+    }
+    return { kind: 'checked', path: receiptPath, verdict: verification.verdict, verification, receipt, selectors };
   } catch (error) {
     return { kind: 'unreadable', path: receiptPath, message: describe(error) };
   }
@@ -159,10 +176,12 @@ export function formatReport(check: ReceiptCheck, dealPath: string): string {
 
   lines.push('', 'Stated results:');
   for (const result of receipt.computation.results) {
+    const selector = check.selectors?.get(result.calc_id);
+    const label = (selector ? `${result.calc_id} (${selector})` : result.calc_id).padEnd(20);
     lines.push(
       result.computed
-        ? `  ${result.calc_id.padEnd(20)} ${String(result.value)}${result.unit ? ` ${result.unit}` : ''}`
-        : `  ${result.calc_id.padEnd(20)} not computed — the deal lacks the inputs`,
+        ? `  ${label} ${String(result.value)}${result.unit ? ` ${result.unit}` : ''}`
+        : `  ${label} not computed — the deal lacks the inputs`,
     );
   }
 

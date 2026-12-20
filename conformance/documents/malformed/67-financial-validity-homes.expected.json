@@ -7,13 +7,13 @@
       "code": "FV-04",
       "band": "error",
       "section": "frontmatter",
-      "field": "quick_metrics.dscr"
+      "field": "quick_metrics.dscr_noi"
     },
     {
       "code": "FV-04",
       "band": "warning",
       "section": "debt_structure",
-      "field": "sizing_metrics.dscr_underwritten"
+      "field": "sizing_metrics.dscr_noi[0].value"
     },
     {
       "code": "FV-09",

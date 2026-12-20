@@ -15,7 +15,7 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDictionary>({
+const dictionary = {
   "$schema": "https://uwmd.org/schemas/metric-dictionary.schema.json",
   "calculations": [
     {
@@ -62,15 +62,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "multifamily"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -80,18 +82,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "multifamily"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "multifamily"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -101,7 +146,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "multifamily"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_unit",
@@ -247,15 +333,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "office"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -265,18 +353,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "office"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "office"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -286,7 +417,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "office"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_sqft",
@@ -468,15 +640,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "retail"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -486,18 +660,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "retail"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "retail"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -507,7 +724,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "retail"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_sqft",
@@ -708,15 +966,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "industrial"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -726,18 +986,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "industrial"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "industrial"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -747,7 +1050,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "industrial"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_sqft",
@@ -948,15 +1292,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "self_storage"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -966,18 +1312,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "self_storage"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "self_storage"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -987,7 +1376,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "self_storage"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_nrsf",
@@ -1188,15 +1618,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "hospitality"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -1206,18 +1638,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "hospitality"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "hospitality"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -1227,7 +1702,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "hospitality"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_key",
@@ -1517,15 +2033,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "mixed_use"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -1535,18 +2053,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "mixed_use"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "mixed_use"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -1556,7 +2117,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "mixed_use"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "cash_on_cash",
@@ -2020,15 +2622,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "senior_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -2038,18 +2642,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "senior_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "senior_housing"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -2059,7 +2706,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "senior_housing"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_unit",
@@ -2297,15 +2985,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "student_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -2315,18 +3005,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "student_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "student_housing"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -2336,7 +3069,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "student_housing"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "price_per_bed",
@@ -2840,15 +3614,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "data_center"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -2858,18 +3634,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "data_center"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "data_center"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -2879,7 +3698,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "data_center"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "cash_on_cash",
@@ -3243,15 +4103,17 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "model": "decimal-core-1"
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
       "asset_classes": [
         "manufactured_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.annual_debt_service"
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
       ],
       "unit": "x",
       "round_to": 4,
@@ -3261,18 +4123,61 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
       "asset_classes": [
         "manufactured_housing"
       ],
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.dscr_debt_service",
+        "debt_structure.annual_debt_service",
+        "debt_structure.amortizing_sizing_annual_debt_service"
+      ],
+      "unit": "x",
+      "round_to": 4,
+      "minimum_stated_decimals": 2,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "asset_classes": [
+        "manufactured_housing"
+      ],
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "input_paths": [
         "noi_model.net_operating_income",
-        "debt_structure.loan_amount"
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
       ],
       "unit": "%",
       "round_to": 6,
@@ -3282,7 +4187,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       },
       "null_semantics": "expression",
       "deterministic": true,
-      "model": "decimal-core-1"
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "asset_classes": [
+        "manufactured_housing"
+      ],
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "input_paths": [
+        "noi_model.net_cash_flow",
+        "conventions.debt_yield_balance",
+        "debt_structure.loan_amount",
+        "debt_structure.opening_balance"
+      ],
+      "unit": "%",
+      "round_to": 6,
+      "minimum_stated_decimals": 3,
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "null_semantics": "expression",
+      "deterministic": true,
+      "model": "decimal-core-1",
+      "citations": [
+        "Format §4.5",
+        "Format §4.7",
+        "Protocol §II.2",
+        "Protocol §VIII.5.1",
+        "RFC 0092",
+        "RFC 0138",
+        "conformance/vectors/coverage/"
+      ]
     },
     {
       "id": "cash_on_cash",
@@ -3685,14 +4631,8 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       "revpor": [
         "noi_model.revpor_monthly"
       ],
-      "dscr": [
-        "debt_structure.sizing_metrics.dscr_underwritten"
-      ],
       "ltv": [
         "debt_structure.sizing_metrics.ltv"
-      ],
-      "debt_yield": [
-        "debt_structure.sizing_metrics.debt_yield"
       ],
       "hospitality_gross_operating_profit": [
         "components.hospitality.gross_operating_profit"
@@ -3705,7 +4645,48 @@ export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze<MetricDict
       ],
       "economic_occupancy": [
         "rent_roll.economic_occupancy_pct"
+      ],
+      "dscr_noi": [
+        "debt_structure.sizing_metrics.dscr_noi",
+        "debt_structure.sizing_metrics.inplace.dscr_noi",
+        "debt_structure.stress_dscr.plus_100bps.dscr_noi",
+        "debt_structure.stress_dscr.plus_200bps.dscr_noi",
+        "debt_structure.stress_dscr.plus_300bps.dscr_noi"
+      ],
+      "dscr_ncf": [
+        "debt_structure.sizing_metrics.dscr_ncf",
+        "debt_structure.sizing_metrics.inplace.dscr_ncf",
+        "debt_structure.stress_dscr.plus_100bps.dscr_ncf",
+        "debt_structure.stress_dscr.plus_200bps.dscr_ncf",
+        "debt_structure.stress_dscr.plus_300bps.dscr_ncf"
+      ],
+      "debt_yield_noi": [
+        "debt_structure.sizing_metrics.debt_yield_noi",
+        "debt_structure.sizing_metrics.inplace.debt_yield_noi"
+      ],
+      "debt_yield_ncf": [
+        "debt_structure.sizing_metrics.debt_yield_ncf",
+        "debt_structure.sizing_metrics.inplace.debt_yield_ncf"
       ]
+    },
+    "array_entries": {
+      "dscr_noi": {
+        "value": "value",
+        "selector": "dscr_debt_service"
+      },
+      "dscr_ncf": {
+        "value": "value",
+        "selector": "dscr_debt_service"
+      },
+      "debt_yield_noi": {
+        "value": "value",
+        "selector": "balance"
+      },
+      "debt_yield_ncf": {
+        "value": "value",
+        "selector": "balance"
+      }
     }
   }
-});
+} as const;
+export const BUILTIN_METRIC_DICTIONARY: MetricDictionary = deepFreeze(dictionary);

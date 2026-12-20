@@ -15,10 +15,12 @@ recommendation: pending
 quick_metrics:
   purchase_price: 10000000
   loan_amount: 7500000
-  dscr: 1.3
+  dscr_noi: 1.3
+  dscr_noi_dscr_debt_service: actual
   ltv: 0.7
   ltc: 0.95
-  debt_yield: 0.09
+  debt_yield_noi: 0.09
+  debt_yield_noi_balance: loan-at-close
   cap_rate: 0.06
 flags: []
 blocking_flags: []

@@ -97,8 +97,9 @@ import { InstitutionConfigError, loadInstitutionPolicy } from './institution-con
 import { diff } from './compactor.js';
 import { generateBlankUWFile, INIT_SCENARIOS, UWInitError } from './init.js';
 import { render, UnsupportedLocaleError } from './renderer.js';
+import { coverageSelector, debtCoverage, quickCoverage } from './coverage.js';
 import { resolveRenderMetrics } from './render-metrics.js';
-import { formatCurrency, formatPercent, formatRatio } from './format.js';
+import { formatCurrency, formatPercent } from './format.js';
 import { renderReportHtml } from './report.js';
 import { applyEdit, applyEditAsync } from './editor.js';
 import type { EditContext, EditResult } from './editor.js';
@@ -203,7 +204,7 @@ async function cmdParse(file: string, flags: Record<string, string | boolean>): 
   console.log(JSON.stringify(output, null, flags['compact'] ? 0 : 2));
 }
 
-function printAssessment(report: RecordAssessment): void {
+function printAssessment(report: RecordAssessment, parsed?: ParsedUWFile): void {
   console.log(`Structural validation: ${report.valid === null ? 'unknown' : report.valid ? 'valid' : 'invalid'}`);
   console.log(`Readiness: ${report.ready === null ? 'not assessed' : report.ready ? 'ready' : 'incomplete'}${report.stage ? ` (${report.stage})` : ''}`);
   console.log(`Arithmetic: ${report.arithmetic ?? 'not assessed'}`);
@@ -212,9 +213,10 @@ function printAssessment(report: RecordAssessment): void {
   }
   for (const flag of report.flags) console.log(`  [${flag.band.toUpperCase()} BAND] ${flag.path} ${flag.code}: ${flag.message}`);
   for (const check of report.checks) {
+    const selector = parsed && coverageSelector(parsed, check.check, check.path);
     const period = check.period === undefined ? '' : ` (${check.period})`;
     const computed = check.computed === undefined ? '' : ` computed ${check.computed}`;
-    console.log(`  [${check.state.toUpperCase()}] ${check.path} ${check.check}${period}${computed}`);
+    console.log(`  [${check.state.toUpperCase()}] ${check.path} ${check.check}${selector ? ` (${selector})` : ''}${period}${computed}`);
     for (const diagnostic of check.diagnostics) {
       console.log(`    ${diagnostic.code} ${diagnostic.path} ${diagnostic.action} ${JSON.stringify(diagnostic.params)}`);
     }
@@ -540,7 +542,7 @@ async function cmdVerify(file: string, flags: Record<string, string | boolean>):
     console.log(`\nVerification — ${basename(file)}\n`);
     if (configError) institutionFailure(configError, false);
     else if (assessment) {
-      printAssessment(assessment);
+      printAssessment(assessment, parsed);
       const validation = sections['validation'] as ReturnType<typeof validateUWFile> | undefined;
       if (validation) {
         console.log(`Source and institution validation: ${validation.overall_status}`);
@@ -688,7 +690,7 @@ async function cmdSummary(file: string): Promise<void> {
   const locale = fm.locale ?? 'en-US';
   const money = (value: unknown) => formatCurrency(value, { locale, currencyCode: fm.currency_code });
   const pctFmt = (value: unknown) => formatPercent(value, { locale });
-  const ratio = (value: unknown) => formatRatio(value, { locale });
+  const coverage = [...quickCoverage(qm, locale), ...debtCoverage(parsed, locale)];
   const cityState = [fm.city, fm.state].filter(Boolean).join(' ');
   const location = [fm.property_address, cityState].filter(Boolean).join(', ');
 
@@ -701,11 +703,9 @@ async function cmdSummary(file: string): Promise<void> {
   Loan Amount:      ${money(qm.loan_amount)}
   Equity Required:  ${money(qm.equity_required)}
   UW NOI:           ${money(qm.noi_underwritten)}
-  DSCR:             ${ratio(qm.dscr)}
   LTV:              ${pctFmt(qm.ltv)}
   Cap Rate:         ${pctFmt(qm.cap_rate)}
-  Debt Yield:       ${pctFmt(qm.debt_yield)}
-  Projected IRR:    ${pctFmt(qm.irr_projected)}
+${coverage.map(([label, value]) => `  ${label}: ${value}\n`).join('')}  Projected IRR:    ${pctFmt(qm.irr_projected)}
 ─────────────────────────────────────────────────
   Deal ID:    ${fm.deal_id ?? 'n/a'}
   Flags:      ${(fm.flags ?? []).length > 0 ? (fm.flags ?? []).join(', ') : 'none'}
@@ -1490,7 +1490,7 @@ switch (command) {
       intake: assessmentRows(flags['intake'], 'intake'),
     });
     if (flags['json']) console.log(JSON.stringify(report, null, 2));
-    else printAssessment(report);
+    else printAssessment(report, typeof source === 'string' ? undefined : source);
     process.exitCode = report.valid !== true || report.arithmetic === 'failed' ? 1 : 0;
     break;
   }
@@ -1969,7 +1969,7 @@ switch (command) {
     break;
 
   case 'refine':
-    if (!positional[0]) { console.error('Usage: uwmd refine <file> [--targets dscr,debt_yield] [--top 5] [--asset-class multifamily] [--market-data <file>] [--calc-context <file>] [--json]'); process.exit(1); }
+    if (!positional[0]) { console.error('Usage: uwmd refine <file> [--targets dscr_noi,debt_yield_noi] [--top 5] [--asset-class multifamily] [--market-data <file>] [--calc-context <file>] [--json]'); process.exit(1); }
     await cmdRefine(positional[0], flags);
     break;
 

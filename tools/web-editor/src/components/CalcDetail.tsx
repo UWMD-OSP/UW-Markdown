@@ -143,6 +143,10 @@ function splitFirstDot(path: string): [string, string] {
 
 function resolveInput(parsed: ParsedUWFile, path: string): { value: unknown; missing: boolean } {
   const [sectionId, fieldPath] = splitFirstDot(path);
+  if (sectionId === 'conventions') {
+    const value = deepGet(parsed.frontmatter, path);
+    return { value, missing: value == null };
+  }
   const block = getSection(parsed, sectionId);
   if (!block) return { value: null, missing: true };
   if (!fieldPath) return { value: block.content, missing: false };

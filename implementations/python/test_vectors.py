@@ -20,7 +20,42 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(ids)
         self.assertEqual(len(ids), len(set(ids)))
         verdicts = json.loads((ROOT / 'vectors/verdicts/cases.json').read_text(encoding='utf8'))
-        self.assertCountEqual(ids, [v['id'] for v in cases + verdicts])
+        coverage = json.loads((ROOT / 'vectors/coverage/cases.json').read_text(encoding='utf8'))
+        self.assertCountEqual(ids, [v['id'] for v in cases + verdicts + coverage])
+        from uwmd_reader import parse
+        from uwmd_assessment import assess_record
+        for item in coverage:
+            with self.subTest(case=item['id']):
+                source = (ROOT / 'vectors/coverage/office.uwx.md').read_text(encoding='utf8')
+                for old, new in item['replace']:
+                    self.assertEqual(source.count(old), 1)
+                    source = source.replace(old, new)
+                result = assess_record(parse(source.encode()))
+                self.assertEqual(result['valid'], not item.get('invalid'), result['diagnostics'])
+                if 'invalid' in item:
+                    self.assertIn(item['invalid'], [d['code'] for d in result['diagnostics']])
+                if 'flag' in item:
+                    self.assertIn(item['flag'], [f['code'] for f in result['flags']])
+                for path in item.get('absent', []):
+                    self.assertNotIn(path, [c['path'] for c in result['checks']])
+                if 'metrics' in item:
+                    from uwmd_metrics import verify_stated_metrics
+                    evidence = verify_stated_metrics(parse(source.encode()))['evidence']
+                    for path, pair in item['metrics'].items():
+                        self.assertEqual([[c['state'], c['computed']] for c in evidence if c['path'] == path], [pair])
+                if item.get('direct'):
+                    from uwmd_claims import claim_checks
+                    from uwmd_assessment import diagnostic
+                    result['checks'] = claim_checks(parse(source.encode()), [], diagnostic)
+                for path, expected in item['checks'].items():
+                    matches = [c for c in result['checks'] if c['path'] == path]
+                    self.assertEqual(len(matches), 1, path)
+                    check = matches[0]
+                    self.assertEqual(check['state'], expected[0], check)
+                    if len(expected) > 1 and expected[1] is not None:
+                        self.assertEqual(check.get('computed'), expected[1], path)
+                    if len(expected) > 2:
+                        self.assertIn(expected[2], [d['code'] for d in check['diagnostics']], check)
         from uwmd import main
         from uwmd_assessment import _sorted_diagnostics
         for v in verdicts:

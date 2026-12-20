@@ -50,8 +50,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -60,8 +60,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -70,8 +70,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",
@@ -80,8 +80,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",
@@ -105,9 +105,9 @@
     "rule_set": "3.0",
     "asset_class": "retail",
     "counts": {
-      "verified": 12,
+      "verified": 8,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -159,44 +159,40 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.451,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.451,
-        "comparison": 1.451,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.451,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.451,
-        "comparison": 1.451,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1129,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1129,
-        "comparison": 0.1129,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1129,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1129,
-        "comparison": 0.1129,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_sqft",
@@ -254,9 +250,9 @@
     "rule_set": "3.0",
     "asset_class": "manufactured_housing",
     "counts": {
-      "verified": 13,
+      "verified": 11,
       "failed": 0,
-      "unverifiable": 1
+      "unverifiable": 3
     },
     "evidence": [
       {
@@ -289,24 +285,22 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "valuation.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.5,
         "stated_decimals": 1,
-        "state": "verified",
-        "computed": 1.5,
-        "comparison": 1.5,
-        "comparison_decimals": 2
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "valuation.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1,
         "stated_decimals": 1,
-        "state": "verified",
-        "computed": 0.1,
-        "comparison": 0.1,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "cash_on_cash",
@@ -404,9 +398,9 @@
     "rule_set": "3.0",
     "asset_class": "industrial",
     "counts": {
-      "verified": 12,
+      "verified": 8,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -458,44 +452,40 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.458,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.458,
-        "comparison": 1.458,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.458,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.458,
-        "comparison": 1.458,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1078,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1078,
-        "comparison": 0.1078,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1078,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1078,
-        "comparison": 0.1078,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_sqft",
@@ -553,9 +543,9 @@
     "rule_set": "3.0",
     "asset_class": "data_center",
     "counts": {
-      "verified": 28,
+      "verified": 22,
       "failed": 0,
-      "unverifiable": 3
+      "unverifiable": 7
     },
     "evidence": [
       {
@@ -646,64 +636,40 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.579,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.579,
-        "comparison": 1.579,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "valuation.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.579,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.579,
-        "comparison": 1.579,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
-        "stated": 1.579,
-        "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.579,
-        "comparison": 1.579,
-        "comparison_decimals": 3
-      },
-      {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1167,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1167,
-        "comparison": 0.1167,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "valuation.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.116667,
         "stated_decimals": 6,
-        "state": "verified",
-        "computed": 0.116667,
-        "comparison": 0.116667,
-        "comparison_decimals": 6
-      },
-      {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
-        "stated": 0.1167,
-        "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.1167,
-        "comparison": 0.1167,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "cash_on_cash",
@@ -871,9 +837,9 @@
     "rule_set": "3.0",
     "asset_class": "student_housing",
     "counts": {
-      "verified": 12,
+      "verified": 8,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -915,44 +881,40 @@
         "reason": "missing_or_null_input"
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.2976998918,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.2977,
-        "comparison": 1.2977,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.2976998918,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.2977,
-        "comparison": 1.2977,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.0958819373,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.095882,
-        "comparison": 0.095882,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.0958819373,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.095882,
-        "comparison": 0.095882,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_bed",
@@ -1020,9 +982,9 @@
     "rule_set": "3.0",
     "asset_class": "senior_housing",
     "counts": {
-      "verified": 13,
+      "verified": 9,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -1064,44 +1026,40 @@
         "reason": "missing_or_null_input"
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.5030528173,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.5031,
-        "comparison": 1.5031,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.5030528173,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.5031,
-        "comparison": 1.5031,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1248820091,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.124882,
-        "comparison": 0.124882,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1248820091,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.124882,
-        "comparison": 0.124882,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_unit",
@@ -1212,7 +1170,7 @@
     "counts": {
       "verified": 9,
       "failed": 0,
-      "unverifiable": 0
+      "unverifiable": 2
     },
     "evidence": [
       {
@@ -1246,8 +1204,8 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.109,
         "stated_decimals": 3,
         "state": "verified",
@@ -1256,8 +1214,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.sizing_metrics.dscr_underwritten",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.109,
         "stated_decimals": 3,
         "state": "verified",
@@ -1266,8 +1224,17 @@
         "comparison_decimals": 3
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.inplace.dscr_noi[0].value",
+        "stated": 1.153,
+        "stated_decimals": 3,
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-02"
+      },
+      {
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.0787,
         "stated_decimals": 4,
         "state": "verified",
@@ -1276,14 +1243,23 @@
         "comparison_decimals": 4
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.sizing_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.0787,
         "stated_decimals": 4,
         "state": "verified",
         "computed": 0.0787,
         "comparison": 0.0787,
         "comparison_decimals": 4
+      },
+      {
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.inplace.debt_yield_noi[0].value",
+        "stated": 0.0818,
+        "stated_decimals": 4,
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-02"
       },
       {
         "id": "price_per_unit",
@@ -1311,9 +1287,9 @@
     "rule_set": "3.0",
     "asset_class": "office",
     "counts": {
-      "verified": 12,
+      "verified": 8,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -1365,44 +1341,40 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.026,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.026,
-        "comparison": 1.026,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.026,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.026,
-        "comparison": 1.026,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.0923,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.0923,
-        "comparison": 0.0923,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.0923,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.0923,
-        "comparison": 0.0923,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_sqft",
@@ -1460,9 +1432,9 @@
     "rule_set": "3.0",
     "asset_class": "mixed_use",
     "counts": {
-      "verified": 4,
+      "verified": 2,
       "failed": 0,
-      "unverifiable": 1
+      "unverifiable": 3
     },
     "evidence": [
       {
@@ -1485,24 +1457,22 @@
         "reason": "missing_or_null_input"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.354,
         "stated_decimals": 3,
-        "state": "verified",
-        "computed": 1.354,
-        "comparison": 1.354,
-        "comparison_decimals": 3
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.0989,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 0.0989,
-        "comparison": 0.0989,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "hospitality_gross_operating_profit",
@@ -1521,9 +1491,9 @@
     "rule_set": "3.0",
     "asset_class": "hospitality",
     "counts": {
-      "verified": 13,
+      "verified": 9,
       "failed": 0,
-      "unverifiable": 2
+      "unverifiable": 6
     },
     "evidence": [
       {
@@ -1565,44 +1535,40 @@
         "reason": "missing_or_null_input"
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.5287953137,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.5288,
-        "comparison": 1.5288,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.5287953137,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 1.5288,
-        "comparison": 1.5288,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1373669468,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.137367,
-        "comparison": 0.137367,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1373669468,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.137367,
-        "comparison": 0.137367,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_key",
@@ -1680,9 +1646,9 @@
     "rule_set": "3.0",
     "asset_class": "self_storage",
     "counts": {
-      "verified": 10,
+      "verified": 6,
       "failed": 0,
-      "unverifiable": 3
+      "unverifiable": 7
     },
     "evidence": [
       {
@@ -1724,44 +1690,40 @@
         "reason": "missing_or_null_input"
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.3161,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 1.3161,
-        "comparison": 1.3161,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.3161,
         "stated_decimals": 4,
-        "state": "verified",
-        "computed": 1.3161,
-        "comparison": 1.3161,
-        "comparison_decimals": 4
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1076923077,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.107692,
-        "comparison": 0.107692,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1076923077,
         "stated_decimals": 10,
-        "state": "verified",
-        "computed": 0.107692,
-        "comparison": 0.107692,
-        "comparison_decimals": 6
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-01"
       },
       {
         "id": "price_per_nrsf",
@@ -1931,7 +1893,7 @@
     "counts": {
       "verified": 9,
       "failed": 0,
-      "unverifiable": 0
+      "unverifiable": 2
     },
     "evidence": [
       {
@@ -1965,8 +1927,8 @@
         "comparison_decimals": 2
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.109,
         "stated_decimals": 3,
         "state": "verified",
@@ -1975,8 +1937,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.sizing_metrics.dscr_underwritten",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.109,
         "stated_decimals": 3,
         "state": "verified",
@@ -1985,8 +1947,17 @@
         "comparison_decimals": 3
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.inplace.dscr_noi[0].value",
+        "stated": 1.153,
+        "stated_decimals": 3,
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-02"
+      },
+      {
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.0787,
         "stated_decimals": 4,
         "state": "verified",
@@ -1995,14 +1966,23 @@
         "comparison_decimals": 4
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.sizing_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.0787,
         "stated_decimals": 4,
         "state": "verified",
         "computed": 0.0787,
         "comparison": 0.0787,
         "comparison_decimals": 4
+      },
+      {
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.inplace.debt_yield_noi[0].value",
+        "stated": 0.0818,
+        "stated_decimals": 4,
+        "state": "unverifiable",
+        "computed": null,
+        "reason": "REQ-02"
       },
       {
         "id": "price_per_unit",
@@ -2223,8 +2203,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -2233,8 +2213,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -2243,8 +2223,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",
@@ -2253,8 +2233,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",
@@ -2324,8 +2304,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "dscr",
-        "path": "quick_metrics.dscr",
+        "id": "dscr_noi",
+        "path": "quick_metrics.dscr_noi",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -2334,8 +2314,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "dscr",
-        "path": "debt_structure.dscr",
+        "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
         "stated": 1.514,
         "stated_decimals": 3,
         "state": "verified",
@@ -2344,8 +2324,8 @@
         "comparison_decimals": 3
       },
       {
-        "id": "debt_yield",
-        "path": "quick_metrics.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "quick_metrics.debt_yield_noi",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",
@@ -2354,8 +2334,8 @@
         "comparison_decimals": 4
       },
       {
-        "id": "debt_yield",
-        "path": "debt_structure.debt_yield",
+        "id": "debt_yield_noi",
+        "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
         "stated": 0.1083,
         "stated_decimals": 4,
         "state": "verified",

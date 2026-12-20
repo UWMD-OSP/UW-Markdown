@@ -28,16 +28,28 @@
         "computed": true
       },
       {
-        "calc_id": "debt_yield",
-        "value": 0.088462,
+        "calc_id": "debt_yield_ncf",
+        "value": null,
         "unit": "%",
-        "computed": true
+        "computed": false
       },
       {
-        "calc_id": "dscr",
-        "value": 1.2637,
+        "calc_id": "debt_yield_noi",
+        "value": null,
+        "unit": "%",
+        "computed": false
+      },
+      {
+        "calc_id": "dscr_ncf",
+        "value": null,
         "unit": "x",
-        "computed": true
+        "computed": false
+      },
+      {
+        "calc_id": "dscr_noi",
+        "value": null,
+        "unit": "x",
+        "computed": false
       },
       {
         "calc_id": "loan_per_sqft",
@@ -64,7 +76,7 @@
         "computed": true
       }
     ],
-    "results_digest": "sha256:51f16aa49fe722c4b0f092836b6fb11c1b85315a384933bd36f90042d7206bb2"
+    "results_digest": "sha256:059c0d4b575c4236cbca7748229c01ac1c86aa5838822bd4b035dd6c85ac8cf4"
   },
   "policy": {
     "policy_set": "builtin",

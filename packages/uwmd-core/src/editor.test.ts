@@ -32,9 +32,9 @@ quick_metrics:
   purchase_price: 5000000
   loan_amount: null
   noi_underwritten: null
-  dscr: null
+  dscr_noi: 1.25
+  dscr_noi_dscr_debt_service: actual
   ltv: null
-  debt_yield: null
   cap_rate: null
   irr_projected: null
   equity_required: null
@@ -271,14 +271,14 @@ describe('applyEdit — frontmatter_set', () => {
     expect(reparsed.frontmatter.last_modified).not.toBe('2026-01-01T00:00:00Z');
   });
 
-  it('updates a nested frontmatter field (quick_metrics.dscr)', () => {
+  it('updates a nested frontmatter field (quick_metrics.dscr_noi)', () => {
     const parsed = parseUWFile(FILE);
-    const op: EditOperation = { kind: 'frontmatter_set', path: 'quick_metrics.dscr', value: 1.35 };
+    const op: EditOperation = { kind: 'frontmatter_set', path: 'quick_metrics.dscr_noi', value: 1.35 };
     const result = applyEdit(FILE, parsed, op, MANUAL_CTX);
     expectOk(result);
 
     const reparsed = parseUWFile(result.content);
-    expect(reparsed.frontmatter.quick_metrics?.dscr).toBe(1.35);
+    expect(reparsed.frontmatter.quick_metrics?.dscr_noi).toBe(1.35);
   });
 
   it('rejects edits to immutable fields', () => {

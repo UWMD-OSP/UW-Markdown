@@ -1,3 +1,4 @@
+import type { FrontmatterConventions } from './pro-forma-types.js';
 import type { UWScenarioId } from './scenario.js';
 
 // .uwx.md format — TypeScript type definitions
@@ -425,18 +426,25 @@ export interface UWQuickMetrics {
   purchase_price?: number | null;
   loan_amount?: number | null;
   noi_underwritten?: number | null;
-  dscr?: number | null;
+  dscr_noi?: number;
+  dscr_ncf?: number;
+  dscr_noi_dscr_debt_service?: FrontmatterConventions['dscr_debt_service'];
+  dscr_ncf_dscr_debt_service?: FrontmatterConventions['dscr_debt_service'];
   ltv?: number | null;
   /** Loan-to-cost, a fraction (RFC 0107); a Format §5.2 `FV-15` home. */
   ltc?: number | null;
-  debt_yield?: number | null;
+  debt_yield_noi?: number;
+  debt_yield_ncf?: number;
+  debt_yield_noi_balance?: FrontmatterConventions['debt_yield_balance'];
+  debt_yield_ncf_balance?: FrontmatterConventions['debt_yield_balance'];
   cap_rate?: number | null;
   irr_projected?: number | null;
   equity_required?: number | null;
-  [key: string]: number | null | undefined;
+  [key: string]: number | null | undefined | FrontmatterConventions['dscr_debt_service' | 'debt_yield_balance'];
 }
 
 export interface UWFrontmatter {
+  conventions?: FrontmatterConventions;
   financing_scope?: 'all_equity' | 'financed';
   distribution_scope?: 'single_owner' | 'waterfall';
   uw_version: string;

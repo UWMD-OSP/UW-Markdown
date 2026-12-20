@@ -16,7 +16,7 @@ function block(section: string, content: Record<string, unknown>): UWBlock {
 
 function file(
   sections: ParsedUWFile['sections'],
-  quickMetrics: Record<string, number> = {},
+  quickMetrics: Record<string, number | string> = {},
 ): ParsedUWFile {
   return {
     frontmatter: {
@@ -51,9 +51,9 @@ describe('financial-validity checks', () => {
         }),
       },
       {
-        dscr: 0.9,
+        dscr_noi: 0.9, dscr_noi_dscr_debt_service: 'actual',
         ltv: 0.9,
-        debt_yield: 0.05,
+        debt_yield_noi: 0.05, debt_yield_noi_balance: 'loan-at-close',
         cap_rate: 0.02,
         irr_projected: 0.01,
       },

@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    9600000
   loan_amount:       6240000
   noi_underwritten:  672000
-  dscr:              1.3161
+  dscr_noi: 1.3161
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.65
-  debt_yield:        0.1076923077
+  debt_yield_noi: 0.1076923077
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.07
   irr_projected:     0.071
   equity_required:   3560000
@@ -185,9 +187,9 @@ growth and continued physical occupancy above 85%.
   "expenses": {
     "payroll": 105000,
     "property_taxes": 92000,
-    "insurance": 34000,
-    "utilities": 26000,
-    "repairs_maintenance": 24000,
+    "insurance": {"value": 34000},
+    "utilities": {"value": 26000},
+    "repairs_maintenance": {"value": 24000},
     "marketing": 18000,
     "management_fee": 52000,
     "general_admin": 30000,
@@ -267,9 +269,11 @@ growth and continued physical occupancy above 85%.
   "amortization_years": 30,
   "io_period_months": 0,
   "annual_debt_service": 510606,
-  "dscr": 1.3161,
   "ltv": 0.65,
-  "debt_yield": 0.1076923077,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.3161, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1076923077, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse"
 }
 ```

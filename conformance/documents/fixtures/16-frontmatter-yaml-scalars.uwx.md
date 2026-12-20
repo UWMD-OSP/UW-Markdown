@@ -16,9 +16,11 @@ quick_metrics:
   purchase_price: 10000000
   loan_amount: 7500000
   noi_underwritten: 600000
-  dscr: 1.25 # a nested value with a comment
+  dscr_noi: 1.25 # a nested value with a comment
+  dscr_noi_dscr_debt_service: actual
   ltv: 0.75
-  debt_yield: 0.08
+  debt_yield_noi: 0.08
+  debt_yield_noi_balance: loan-at-close
   cap_rate: 0.06
   equity_required: 2500000
 flags: []

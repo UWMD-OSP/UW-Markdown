@@ -31,7 +31,7 @@ const STANDARD_MODULES: readonly string[] = Object.freeze([
   'parser.ts', 'yaml-scalar.ts', 'types.ts', 'scenario.ts', 'metadata.ts', 'version.ts', 'build-info.ts', 'json-admission.ts',
   'block-roles.ts', 'block-kind.ts', 'section-resolution.ts', 'extension-entry.ts', 'portable-projection.ts',
   // Validation
-  'assessment.ts', 'claim-checks.ts', 'diagnostics.ts', 'pointers.ts',
+  'assessment.ts', 'claim-checks.ts', 'coverage-checks.ts', 'diagnostics.ts', 'pointers.ts',
   'validator.ts', 'gap-instant.ts', 'payload-admission.ts', 'builtin-class-content.ts', 'builtin-class-validation.ts', 'asset-class.ts',
   'period-path.ts', 'periods.ts', 'period-validation.ts', 'lease-up-structure.ts',
   'replacement-funding-structure.ts', 'reserve-accounts-structure.ts', 'gaps-content.ts', 'size-contract.ts',

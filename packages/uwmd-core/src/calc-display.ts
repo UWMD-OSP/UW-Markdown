@@ -18,6 +18,7 @@ import {
   type ModuleCalcDecl,
   type ParsedUWFile,
 } from '@uwmd/verify';
+import { coverageFields } from './coverage.js';
 import { formatCurrency, formatPercent, formatRatio, formatValue } from './format.js';
 
 /**
@@ -55,7 +56,11 @@ export function evaluateModuleCalculations(
 function withDisplay(result: CalcResult, currencyCode?: string): CalcResult {
   if (!result.ok) return result;
   try {
-    return { ...result, display: formatForDisplay(result.value, result.unit, currencyCode) };
+    const field = coverageFields.find(({ id }) => id === result.calc_id);
+    const display = field && typeof result.value === 'number'
+      ? field.selector === 'balance' ? formatPercent(result.value, { decimals: 6 }) : formatRatio(result.value, { decimals: 4 })
+      : formatForDisplay(result.value, result.unit, currencyCode);
+    return { ...result, display };
   } catch (e) {
     return {
       calc_id: result.calc_id,

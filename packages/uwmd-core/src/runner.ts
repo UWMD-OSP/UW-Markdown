@@ -13,6 +13,7 @@
 //
 // Spec: UW_FORMAT_SPEC.md §2.7 (update semantics), §3.6 (producer obligations)
 
+import { coverageFields } from './coverage.js';
 import {
   stampMetaIntoBlockContent,
   bumpRawMetaVersion,
@@ -52,7 +53,7 @@ export interface RunOptions {
   flagsRaised?: string[];
   flagsCleared?: string[];
   notes?: string;
-  updateQuickMetrics?: Partial<Record<string, number | null>>;
+  updateQuickMetrics?: UWFrontmatter['quick_metrics'];
   /**
    * Freeze the wall-clock stamp on the block and its log entry. Defaults to
    * now. Supplying it is what lets a caller reproduce a document
@@ -171,7 +172,7 @@ export function writeAgentBlock(
   if (opts.updateQuickMetrics) {
     for (const [metric, value] of Object.entries(opts.updateQuickMetrics)) {
       if (value !== undefined) {
-        result = updateNestedFrontmatterField(result, 'quick_metrics', metric, value === null ? 'null' : String(value));
+        result = updateNestedFrontmatterField(result, 'quick_metrics', metric, typeof value === 'string' ? JSON.stringify(value) : String(value));
       }
     }
   }
@@ -356,11 +357,17 @@ function updateNestedFrontmatterField(
 
   // Match "  childKey: anything" that appears after "parentKey:" in the frontmatter
   const parentIdx = fm.indexOf(`\n${parentKey}:`);
-  if (parentIdx === -1) return content;
+  const coverage = coverageFields.some(({ id, selector }) => childKey === id || childKey === `${id}_${selector}`);
+  const line = `\n  ${childKey}: ${newValue}`;
+  if (parentIdx === -1) return coverage ? `${fm}\nquick_metrics:${line}${rest}` : content;
 
   const pattern = new RegExp(`(\\n${escapeRegex(parentKey)}:[^\\n]*(?:\\n  [^\\n]+)*\\n  ${escapeRegex(childKey)}:\\s*)([^\\n]+)`);
   if (pattern.test(fm)) {
-    return fm.replace(pattern, `$1${newValue}`) + rest;
+    return fm.replace(pattern, (_, prefix: string) => prefix + newValue) + rest;
+  }
+  if (coverage) {
+    const end = fm.indexOf('\n', parentIdx + 1);
+    return end < 0 ? fm + line + rest : fm.slice(0, end) + line + fm.slice(end) + rest;
   }
   return content;
 }

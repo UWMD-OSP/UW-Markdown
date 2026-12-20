@@ -162,11 +162,11 @@ test('D5 signed pack-less dictionary recomputation is decisive after real authen
   const source = dictionarySource();
   const receipt = signedReceipt(await candidate.receipts.issueReceipt(source, { issued_at: options.issued_at, issuer: 'synthetic-key' }));
   let result = await receiptObservation('pack-less-dictionary', receipt, source, []);
-  assert.equal(result.calls, 1); assert.equal(result.result.recomputed.length, 8); assert.deepEqual(codes(result.result), ['RCP-05']);
+  assert.equal(result.calls, 1); assert.equal(result.result.recomputed.length, 12); assert.deepEqual(codes(result.result), ['RCP-05']);
   const changed = clone(receipt); changed.computation.results.find(value => value.calc_id === 'cap_rate').value = 123;
   changed.computation.results_digest = await candidate.receipts.computeResultsDigest(changed.computation.results); signedReceipt(changed);
   result = await receiptObservation('pack-less-decisive-dictionary-disagreement', changed, source, []);
-  assert.equal(result.calls, 1); assert.equal(result.result.recomputed.length, 8); assert.ok(codes(result.result).includes('RCP-03')); assert.equal(result.result.verdict, 'failed');
+  assert.equal(result.calls, 1); assert.equal(result.result.recomputed.length, 12); assert.ok(codes(result.result).includes('RCP-03')); assert.equal(result.result.verdict, 'failed');
 });
 
 test('D5 authentication precedes typed financial refusal across engine identities', async () => {

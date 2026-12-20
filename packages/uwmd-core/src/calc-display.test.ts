@@ -36,7 +36,7 @@ function decl(id: string, formula: string, unit?: string): ModuleCalcDecl {
 
 const DECLS: ModuleCalcDecl[] = [
   decl('price', 'quick_metrics.purchase_price', '$'),
-  decl('dscr', 'quick_metrics.noi_underwritten / quick_metrics.annual_debt_service', 'x'),
+  decl('dscr_noi', 'quick_metrics.noi_underwritten / quick_metrics.annual_debt_service', 'x'),
   decl('cap', 'quick_metrics.noi_underwritten / quick_metrics.purchase_price', '%'),
   decl('plain', 'quick_metrics.noi_underwritten / 7'),
   decl('flag', 'quick_metrics.purchase_price > 1'),
@@ -61,7 +61,7 @@ describe('evaluateCalc (starter wrapper)', () => {
 
   it('formats ratios with an x suffix', () => {
     const r = evaluateCalc(DECLS[1]!, ctx());
-    expect(r.display).toMatch(/x$/);
+    expect(r.display).toMatch(/\.\d{4}x$/);
   });
 
   it('is the standard result plus `display` as its last member, byte for byte', () => {

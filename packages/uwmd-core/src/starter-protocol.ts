@@ -151,14 +151,14 @@ export const BUILTIN_VIEW_MODELS: ViewModelRegistry = Object.freeze({
     primary_fields: [
       { path: 'loan_amount',     label: 'Loan',     kind: 'currency', primary: true },
       { path: 'interest_rate',   label: 'Rate',     kind: 'percent',  primary: true },
-      { path: 'dscr',            label: 'DSCR',     kind: 'ratio',    primary: true },
+      { path: 'sizing_metrics.ltc', label: 'LTC', kind: 'percent', primary: true },
       { path: 'ltv',             label: 'LTV',      kind: 'percent',  primary: true },
     ],
     detail_fields: [
       { path: 'loan_term_years',     label: 'Term',         kind: 'count', unit: 'yrs' },
       { path: 'amortization_years',  label: 'Amortization', kind: 'count', unit: 'yrs' },
       { path: 'io_period_months',    label: 'IO Period',    kind: 'count', unit: 'mo' },
-      { path: 'debt_yield',          label: 'Debt Yield',   kind: 'percent' },
+      { path: 'amortizing_sizing_annual_debt_service', label: 'Amortizing sizing DS', kind: 'currency' },
       { path: 'annual_debt_service', label: 'Annual DS',    kind: 'currency' },
       { path: 'recourse',            label: 'Recourse',     kind: 'string' },
     ],

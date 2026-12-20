@@ -12,9 +12,14 @@ asset_class: multifamily
 deal_stage: screening
 status: in_progress
 recommendation: pending
+currency_code: USD
+conventions:
+  reserves_placement: below-noi
+  interest_accrual: 30/360us
 quick_metrics:
+  dscr_noi_dscr_debt_service: actual
   purchase_price: 10000000
-  dscr: 1.40
+  dscr_noi: 1.40
 financing_scope: all_equity
 flags: []
 ---

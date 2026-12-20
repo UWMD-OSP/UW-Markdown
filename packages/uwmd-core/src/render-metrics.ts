@@ -1,3 +1,4 @@
+import { coverageFields } from './coverage.js';
 import { evaluateCalc, getPackForAssetClass, type ParsedUWFile, type CalcEvaluationContext } from '@uwmd/verify';
 
 /** Display missing summaries through existing deterministic packs; never write facts. */
@@ -18,7 +19,15 @@ export function resolveRenderMetrics(parsed: ParsedUWFile): Record<string, unkno
   for (const calculation of pack?.calculations ?? []) {
     const result = evaluateCalc(calculation, context);
     prior[calculation.id] = result.ok ? result.value : null;
-    if (!Object.hasOwn(metrics, calculation.id) && result.ok) metrics[calculation.id] = result.value;
+    if (Object.hasOwn(metrics, calculation.id) || !result.ok) continue;
+    const field = coverageFields.find(({ id }) => id === calculation.id);
+    if (field) {
+      const key = `${field.id}_${field.selector}`;
+      if (Object.hasOwn(metrics, key)) continue;
+      const conventions = parsed.frontmatter.conventions as Record<string, unknown> | undefined;
+      metrics[key] = conventions?.[field.convention];
+    }
+    metrics[calculation.id] = result.value;
   }
   return metrics;
 }

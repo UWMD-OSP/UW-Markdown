@@ -1,3 +1,4 @@
+import { evaluateExcelFormula, isXlError } from '../../../test/excel-formula.mjs';
 import { bindRecordDecimal } from '@uwmd/verify';
 // Workbook conversion + calc-integrity tests across all supported asset classes.
 //
@@ -57,7 +58,7 @@ const UNREGISTERED_CLASS = '__unregistered_test_class__';
 // A blank named cell is represented by null; Excel distinguishes blank from 0.
 function excelValue(formula: string): number | null {
   const expression = formula.replaceAll('<>""', '!==null').replaceAll('=""', '===null').replaceAll('""', 'null').replace(/(?<![<>=!])=(?!=)/g, '===');
-  expect(/^[\d. +\-*/(),!=>nullIFORROUND]+$/.test(expression.replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
+  expect(/^[\d. +\-*/(),!=>nullIFORROUND]+$/.test(expression.replace(/"(actual|amortizing-constant|loan-at-close|balance-at-period)"/g, '0').replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
   // eslint-disable-next-line no-new-func
   return new Function('IF', 'OR', 'ROUND', `return (${expression});`)(
     (test: boolean, yes: number | null, no: number | null) => test ? yes : no,
@@ -112,6 +113,16 @@ function namedScalar(wb: ExcelJS.Workbook, name: string): number | string | null
   const cell = cellAt(wb, ranges.ranges[0]);
   const v = cell?.value;
   return typeof v === 'number' || typeof v === 'string' ? v : null;
+}
+
+function checkCoverageFormula(wb: ExcelJS.Workbook, decl: { id: string; label: string },
+  values: Record<string, number | string | null>, expected: unknown): boolean {
+  if (!['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf'].includes(decl.id)) return false;
+  const sheet = wb.getWorksheet('Underwriting')!;
+  const formula = sheet.getCell(`B${rowByLabel(sheet).get(decl.label)}`).formula;
+  const value = evaluateExcelFormula(formula, values);
+  expect(isXlError(value) && value.error === '#N/A' ? null : value, decl.id).toBe(expected);
+  return true;
 }
 
 function namedNumber(wb: ExcelJS.Workbook, name: string): number | null {
@@ -175,7 +186,7 @@ for (const { file, layout } of CASES) {
 
       for (const input of layout.namedInputs) {
         const sec = parsed.sections[input.source.section] as { content: Record<string, unknown> };
-        let cur: unknown = sec?.content;
+        let cur: unknown = input.source.section === 'conventions' ? parsed.frontmatter.conventions : sec?.content;
         for (const p of input.source.path.split('.')) {
           cur = cur && typeof cur === 'object' ? (cur as Record<string, unknown>)[p] : undefined;
         }
@@ -186,8 +197,8 @@ for (const { file, layout } of CASES) {
           const flows = sec?.content['annual_cash_flows'] as Record<string, unknown>[] | undefined;
           cur = flows?.find((row) => row['year'] === 1)?.['net_cash_flow_levered'];
         }
-        const expected = typeof cur === 'number' ? cur : null;
-        expect(namedNumber(wb, input.name), `${input.name}`).toBe(expected);
+        const expected = typeof cur === 'number' || typeof cur === 'string' ? cur : null;
+        expect(namedScalar(wb, input.name), `${input.name}`).toBe(expected);
       }
     });
 
@@ -242,9 +253,9 @@ for (const { file, layout } of CASES) {
       // subtotals from the (footing) stored values.
       const values: Record<string, number | string | null> = {};
       for (const input of layout.namedInputs) {
-        const n = input.name === 'ltv_basis' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
+        const n = input.format === 'text' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
         if (input.name === 'hotel_metrics_market_revpar' || input.name.startsWith('hotel_brand_') || input.name.startsWith('hotel_food_beverage_')) expect(n, `${input.name} absent in this example`).toBeNull();
-        else if (!['levered_cash_flow_y1', 'equity_total', 'underwritten_value', 'ltv_basis', 'ltv_total_project_cost', 'rent_collected', 'economic_potential'].includes(input.name)) expect(n, `${input.name} resolved`).not.toBeNull();
+        else if (input.source.section !== 'conventions' && !['net_cash_flow', 'opening_balance', 'amortizing_sizing_annual_debt_service', 'levered_cash_flow_y1', 'equity_total', 'underwritten_value', 'ltv_basis', 'ltv_total_project_cost', 'rent_collected', 'economic_potential'].includes(input.name)) expect(n, `${input.name} resolved`).not.toBeNull();
         values[input.name] = n;
       }
       for (const line of layout.incomeLines) {
@@ -269,18 +280,12 @@ for (const { file, layout } of CASES) {
           continue;
         }
 
+        if (checkCoverageFormula(wb, decl, values, direct.value)) continue;
         let formula = emitExcelFormula(decl.formula, { namedRanges: map });
         for (const name of Object.keys(values)) {
           formula = formula.replace(new RegExp(`\\b${name}\\b`, 'g'), JSON.stringify(values[name]));
         }
-        let excelLike: number | null;
-        if (['cash_on_cash', 'ltv', 'total_room_revenue', 'room_revenue_per_key', 'revpar_index', 'fb_gross_margin', 'economic_occupancy'].includes(decl.id)) {
-          excelLike = excelValue(formula);
-        } else {
-          if (!['cash_on_cash', 'ltv', 'total_room_revenue', 'room_revenue_per_key', 'revpar_index', 'fb_gross_margin', 'economic_occupancy'].includes(decl.id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `${decl.id} sanitized: ${formula}`).toBe(true);
-          // eslint-disable-next-line no-new-func
-          excelLike = new Function(`return (${formula});`)() as number;
-        }
+        const excelLike = excelValue(formula);
         // Excel's cell holds ROUND(expr, round_to) because the emitter wraps it
         // (§VIII.5), so the simulated result is quantized the same way. Parity is
         // then *exact* rather than approximate: one identical rounding rule on
@@ -482,7 +487,10 @@ describe(`toWorkbook — mixed_use (${MIXED_USE_FILE})`, () => {
     // stored document, exactly as the single-statement parity test does.
     const values: Record<string, number | string | null> = {};
     for (const [path, name] of map) {
-      const v =
+      const v = path.startsWith('conventions.') ? namedScalar(wb, name) :
+        path === 'noi_model.net_cash_flow' ||
+        path === 'debt_structure.opening_balance' ||
+        path === 'debt_structure.amortizing_sizing_annual_debt_service' ||
         path === 'valuation.purchase_price' ||
         path === 'valuation.underwritten_value' ||
         path === 'debt_structure.loan_amount' ||
@@ -510,6 +518,7 @@ describe(`toWorkbook — mixed_use (${MIXED_USE_FILE})`, () => {
 
       // present metric → the workbook has its row, and its formula parities
       expect(labelToRow.has(decl.label), `${decl.id} should be emitted`).toBe(true);
+      if (checkCoverageFormula(wb, decl, values, direct.value)) continue;
       let formula = emitExcelFormula(decl.formula, { namedRanges: map });
       for (const name of Object.keys(values)) {
         formula = formula.replace(new RegExp(`\\b${name}\\b`, 'g'), JSON.stringify(values[name]));
@@ -563,6 +572,21 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
       });
     },
   );
+
+  it.each(['above-noi', 'below-noi'])('places reserves once: %s', async placement => {
+    let source = await readFile(resolve(EXAMPLES, 'Parkview-Apts-Glendale-AZ.uwx.md'), 'utf8');
+    if (placement === 'below-noi') source = source.replace('above-noi', placement)
+      .replace('"total_operating_expenses": 234301', '"total_operating_expenses": 219901')
+      .replace('"net_operating_income": 396635', '"net_operating_income": 411035');
+    const sheet = (await toWorkbook(parseUWFile(source))).getWorksheet('Operating Statement')!;
+    const rows = rowByLabel(sheet);
+    const reserve = rows.get('Replacement Reserves')!;
+    const total = rows.get('Total Operating Expenses')!;
+    expect(sheet.getCell(`B${reserve}`).value).toBe(14400);
+    expect(reserve > rows.get('Net Operating Income')!).toBe(placement === 'below-noi');
+    expect(sheet.getCell(`B${total}`).formula).toContain(`:B${total - 1})`);
+    expect(reserve < total).toBe(placement === 'above-noi');
+  });
 
   it('refuses missing expense detail when the stored totals still include it', async () => {
     const parsed = parseUWFile(await readFile(resolve(EXAMPLES, 'Parkview-Apts-Glendale-AZ.uwx.md'), 'utf8'));
@@ -645,8 +669,8 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
     const wb = await toWorkbook(parsed);
     const values: Record<string, number | string | null> = {};
     for (const input of MULTIFAMILY_LAYOUT.namedInputs) {
-      const n = input.name === 'ltv_basis' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
-      if (input.name === 'underwritten_value') {
+      const n = input.format === 'text' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
+      if (['underwritten_value', 'opening_balance', 'net_cash_flow'].includes(input.name)) {
         // Parkview states purchase-price basis and leaves underwritten value blank.
         // explicit-basis contract remains unavailable.
         expect(n, input.name).toBeNull();
@@ -665,6 +689,7 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
       const direct = evaluateCalc(decl, ctx);
       expect(direct.ok, decl.id).toBe(true);
       if (decl.id === 'ltv') expect(direct.value).toBe(0.7);
+      if (checkCoverageFormula(wb, decl, values, direct.value)) continue;
       let formula = emitExcelFormula(decl.formula, { namedRanges: map });
       for (const name of Object.keys(values)) formula = formula.replace(new RegExp(`\\b${name}\\b`, 'g'), JSON.stringify(values[name]));
       // eslint-disable-next-line no-new-func
@@ -697,6 +722,7 @@ async function splitDebt(
     .replace(open, `\`\`\`json uw:section=debt_structure variant=${key} source=manual`)
     .replace('{\n', `{\n  "_role": "${role}",\n`)
     .replace('"loan_amount": 5040000', `"loan_amount": ${loan}`)
+    .replace('"amortizing_sizing_annual_debt_service": 357612', `"amortizing_sizing_annual_debt_service": ${ads}`)
     .replace('"annual_debt_service": 357612', `"annual_debt_service": ${ads}`);
   const tranches = [
     tranche(keys.senior, seniorRole, 5_040_000, 357_612),
@@ -719,7 +745,7 @@ async function metricParity(parsed: ReturnType<typeof parseUWFile>) {
     [SUBTOTAL_RANGES.noi]: noi['net_operating_income'] as number,
   };
   for (const input of MULTIFAMILY_LAYOUT.namedInputs) {
-    const n = input.name === 'ltv_basis' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
+    const n = input.format === 'text' ? namedScalar(wb, input.name) : namedNumber(wb, input.name);
     values[input.name] = n;
   }
   const ctx: CalcEvaluationContext = { parsed, prior_results: {}, locale: 'en-US' };
@@ -753,7 +779,11 @@ describe('toWorkbook — variant-map sections (RFC 0066)', () => {
     const { wb, out } = await metricParity(await splitDebt('senior', 'junior'));
     expect(namedNumber(wb, 'loan_amount')).toBe(5_040_000);
     expect(namedNumber(wb, 'annual_debt_service')).toBe(357_612);
-    for (const id of ['ltv', 'dscr', 'debt_yield', 'loan_per_unit', 'loan_per_sqft']) {
+    expect(namedScalar(wb, 'dscr_debt_service')).toBe('amortizing-constant');
+    const sheet = wb.getWorksheet('Underwriting')!;
+    const row = rowByLabel(sheet).get('DSCR (NOI)');
+    expect(sheet.getCell(`C${row}`).formula).toContain('dscr_debt_service');
+    for (const id of ['ltv', 'dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'loan_per_unit', 'loan_per_sqft']) {
       expect(out[id]?.cell, id).toBe('formula');
     }
     expect(out['cash_on_cash']).toMatchObject({ calc: 'CALC-RESOLVE-002', cell: { error: '#VALUE!' } });
@@ -770,7 +800,7 @@ describe('toWorkbook — variant-map sections (RFC 0066)', () => {
     const { wb, out } = await metricParity(await splitDebt('senior', 'senior'));
     const ranges = wb.definedNames.getRanges('loan_amount').ranges;
     expect(cellAt(wb, ranges[0]!)?.value).toEqual({ error: '#VALUE!' });
-    for (const id of ['ltv', 'dscr', 'debt_yield', 'loan_per_unit', 'loan_per_sqft', 'cash_on_cash']) {
+    for (const id of ['ltv', 'dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'loan_per_unit', 'loan_per_sqft', 'cash_on_cash']) {
       expect(out[id], id).toMatchObject({ calc: 'CALC-RESOLVE-002', cell: { error: '#VALUE!' } });
     }
     expect(out['cap_rate']?.cell).toBe('formula');

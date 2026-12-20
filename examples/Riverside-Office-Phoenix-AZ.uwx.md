@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    5000000
   loan_amount:       3250000
   noi_underwritten:  300000
-  dscr:              1.026
+  dscr_noi: 1.026
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.65
-  debt_yield:        0.0923
+  debt_yield_noi: 0.0923
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.06
   irr_projected:     0.142
   equity_required:   2150000
@@ -284,9 +286,9 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
   },
   "expenses": {
     "property_taxes": 142000,
-    "insurance": 38000,
-    "utilities": 86550,
-    "repairs_maintenance": 62000,
+    "insurance": {"value": 38000},
+    "utilities": {"value": 86550},
+    "repairs_maintenance": {"value": 62000},
     "management_fee": 36000,
     "general_admin": 18000,
     "total_operating_expenses": 382550
@@ -341,8 +343,10 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
   "interest_reserve_months": 18,
   "annual_debt_service": 292500,
   "underwritten_noi": 300000,
-  "dscr": 1.026,
-  "debt_yield": 0.0923,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.026, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.0923, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse_with_carve_outs",
   "exit_test_dscr": 1.3
 }
@@ -695,7 +699,7 @@ Financial-validity engine run over the sections above.
         "max": null
       },
       "band": "warning",
-      "message": "DSCR 1.026 at quick_metrics.dscr is below the warning threshold of 1.2",
+      "message": "DSCR 1.026 at quick_metrics.dscr_noi is below the warning threshold of 1.2",
       "suppressed": false,
       "suppress_reason": null
     }

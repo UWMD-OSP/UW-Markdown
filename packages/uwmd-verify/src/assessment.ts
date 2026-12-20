@@ -3,10 +3,12 @@ import { resolveRoleBlock } from './block-roles.js';
 import { ruleSetFor } from './rule-sets.js';
 import { hasBlockShape } from './block-kind.js';
 import { claimChecks, type AssessmentCheck, type AssessmentRequest } from './claim-checks.js';
+import { isCoverage, retired, splitIds } from './coverage-checks.js';
 import { diagnostic, lookupDiagnostic, type Diagnostic } from './diagnostics.js';
 import { canonicalize } from './integrity-canonical.js';
 import { assertFrontmatterScopes, blockPayload, parseUWFile, UWMDParseError } from './parser.js';
 import { finite, pointerOf, proFormaAddressResolver, record } from './pro-forma-address.js';
+import { verifyProForma } from './pro-forma.js';
 import { resolvePointer } from './pointers.js';
 import { STANDARD_SECTION_IDS, STAGE_REQUIREMENTS } from './protocol.js';
 import type {
@@ -135,10 +137,8 @@ function admission(doc: ParsedUWFile): Diagnostic[] {
           'loan_amount',
           'annual_debt_service',
           'monthly_debt_service',
-          'dscr',
-          'dscr_ncf',
+          ...splitIds,
           'ltv',
-          'debt_yield',
           'ltc',
         ].includes(key)
       )
@@ -152,9 +152,29 @@ function admission(doc: ParsedUWFile): Diagnostic[] {
       if (constraint) issues.push(diagnostic('NUM-02', `${base}/${key}`, { constraint }, 'validate'));
     }
   };
+  function rejectRetired(body: unknown, base: string) {
+    if (!record(body)) return;
+    for (const key of Object.keys(body)) {
+      const metric = key === 'binding_constraint' ? body[key] : key;
+      if (typeof metric === 'string' && retired.has(metric))
+        issues.push(diagnostic('CHK-03', `${base}/${key}`, { metric }));
+    }
+  }
+  rejectRetired(fm.quick_metrics, '/frontmatter/quick_metrics');
   numeric(fm.quick_metrics ?? {}, '/frontmatter/quick_metrics');
   for (const { section, block, path } of current(doc)) {
-    if (section === 'debt_structure' && block.content) numeric(block.content, `${path}/content`);
+    if (['valuation','debt_structure','noi_model','rent_roll','property','components','dc_capacity',
+      'dc_power','dc_revenue','mhc_sites','hotel_metrics','hotel_food_beverage'].includes(section))
+      rejectRetired(block.content, `${path}/content`);
+    if (section === 'debt_structure' && block.content) {
+      numeric(block.content, `${path}/content`);
+      const sizing = block.content.sizing_metrics;
+      rejectRetired(sizing, `${path}/content/sizing_metrics`);
+      if (record(sizing)) rejectRetired(sizing.inplace, `${path}/content/sizing_metrics/inplace`);
+      const stress = block.content.stress_dscr;
+      if (record(stress)) for (const key of ['plus_100bps', 'plus_200bps', 'plus_300bps'])
+        rejectRetired(stress[key], `${path}/content/stress_dscr/${key}`);
+    }
   }
   return issues;
 }
@@ -173,7 +193,11 @@ function units(doc: ParsedUWFile, intake: NonNullable<AssessmentOptions['intake'
     const currency = doc.frontmatter.currency_code || undefined;
     const period = ['base_rent_annual', 'annual_debt_service'].includes(field) ? 'year'
       : ['base_rent_monthly', 'monthly_debt_service'].includes(field) ? 'month' : undefined;
-    const registered = path === `/frontmatter/quick_metrics/${field}` ? metrics.find(m => m.id === field)?.unit : undefined;
+    const coverage = field === 'value' ? path.split('/').at(-3)! : field;
+    const registered = isCoverage(coverage) && (path.startsWith('/frontmatter/quick_metrics/') ||
+      /^\/sections\/debt_structure\/(?:[^/]+\/)?content\/(?:sizing_metrics\/(?:inplace\/)?|stress_dscr\/plus_[123]00bps\/)[^/]+\/\d+\/value$/.test(path))
+      ? (coverage.startsWith('dscr_') ? 'x' : '%')
+      : path === `/frontmatter/quick_metrics/${field}` ? metrics.find(m => m.id === field)?.unit : undefined;
     const money = registered === '$' || ['loan_amount', 'purchase_price', 'equity_required'].includes(field);
     const expected = (period ? currency && `${currency}/${period}` : money ? currency : registered) ?? declarations.get(path);
     if (expected && expected !== unit)
@@ -183,7 +207,7 @@ function units(doc: ParsedUWFile, intake: NonNullable<AssessmentOptions['intake'
   return issues;
 }
 
-const ratios = /^(?:coverage|dscr|ltv|ltc|debt_yield|loan_per)(?:_|$)/;
+const ratios = /^(?:dscr|ltv|ltc|debt_yield|loan_per)(?:_|$)/;
 function* debtEvidence(value: unknown, path: string): Generator<string> {
   if (!value || typeof value !== 'object') return;
   for (const [key, item] of Object.entries(value)) {
@@ -303,8 +327,27 @@ function profileInventory(doc: ParsedUWFile, checks: AssessmentCheck[]) {
             if (record(input)) bind(input.address, `${origin}/inputs/${j}`, false);
           });
       });
+    // Reuse L1's semantic collision detection. A conflicting relationship
+    // cannot turn a native failure into a pass or change its operands.
+    const conflicts = new Set<string>();
+    if (Array.isArray(claim.relationships) && claim.relationships.length &&
+        checks.some(c => targets.has(c.path))) {
+      try {
+        const profile = verifyProForma(doc, { claimVariant: block.annotation.variant ?? undefined });
+        for (const { target, reasons } of profile.assertions) {
+          if (target && Array.isArray(target.block_address) && reasons.includes('relationship_collision'))
+            conflicts.add(pointerOf(target.block_address) + target.target_pointer);
+        }
+      } catch {
+        // Malformed declarations retain their origins in the base inventory.
+      }
+    }
     for (const [target, item] of targets) {
       const existing = checks.find((c) => c.path === target);
+      if (existing && conflicts.has(target)) {
+        if (existing.state !== 'failed') existing.state = 'unverifiable';
+        existing.diagnostics.push(diagnostic('REQ-05', target, { rule: 'relationship_collision' }));
+      }
       if (existing)
         existing.origins = [...new Set([target, ...(existing.origins ?? []), ...item.origins])].sort(compare);
       else if (!item.asserted) inputs.add(target);
@@ -350,7 +393,9 @@ function inventory(doc: ParsedUWFile, checks: AssessmentCheck[], inputs: Set<str
   for (const [key, value] of Object.entries(doc.frontmatter.quick_metrics ?? {})) {
     const path = `/frontmatter/quick_metrics/${escapeKey(key)}`;
     if (entries.has(path)) continue;
-    if (!stated(value)) add(path, true, false);
+    if (splitIds.some(id => key === id + (id.startsWith('dscr_') ? '_dscr_debt_service' : '_balance')))
+      add(path, true, stated(value));
+    else if (!stated(value)) add(path, true, false);
     else entries.set(path, { path, state: 'present', stated: true,
       assessment: 'not_checkable', reason: 'no_applicable_formula' });
   }

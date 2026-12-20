@@ -45,7 +45,7 @@ describe('extractDependencyGraph — multifamily pack', () => {
   it('records every calc id', () => {
     expect(g.outputs.size).toBeGreaterThanOrEqual(8);
     expect([...g.outputs.keys()]).toEqual(
-      expect.arrayContaining(['cap_rate', 'ltv', 'dscr', 'debt_yield', 'price_per_unit']),
+      expect.arrayContaining(['cap_rate', 'ltv', 'dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'price_per_unit']),
     );
   });
 
@@ -59,12 +59,12 @@ describe('extractDependencyGraph — multifamily pack', () => {
     const consumers = g.inputs.get('noi_model.net_operating_income');
     expect(consumers).toBeDefined();
     expect(consumers!.has('cap_rate')).toBe(true);
-    expect(consumers!.has('dscr')).toBe(true);
-    expect(consumers!.has('debt_yield')).toBe(true);
+    expect(consumers!.has('dscr_noi')).toBe(true);
+    expect(consumers!.has('debt_yield_noi')).toBe(true);
   });
 
   it('records the original formula text', () => {
-    expect(g.formulas.get('dscr')).toBe('noi_model.net_operating_income / debt_structure.annual_debt_service');
+    expect(g.formulas.get('dscr_noi')).toBe("noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))");
   });
 
   it('cash_on_cash requires aggregate equity rather than sponsor/LP allocation', () => {

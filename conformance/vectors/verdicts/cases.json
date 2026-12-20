@@ -166,7 +166,7 @@
       "options": {
         "requests": [
           {
-            "check": "dscr"
+            "check": "dscr_noi"
           }
         ]
       }
@@ -190,15 +190,15 @@
       "options": {
         "requests": [
           {
-            "check": "dscr",
+            "check": "dscr_noi",
             "period": "Y2"
           },
           {
-            "check": "dscr",
+            "check": "dscr_noi",
             "period": "Y1"
           },
           {
-            "check": "dscr",
+            "check": "dscr_noi",
             "period": "Y1"
           }
         ]
@@ -224,7 +224,7 @@
       "options": {
         "requests": [
           {
-            "check": "coverage"
+            "check": "dscr_noi"
           }
         ]
       }
@@ -304,18 +304,18 @@
       "options": {
         "requests": [
           {
-            "check": "dscr",
+            "check": "dscr_noi",
             "mode": "compute"
           }
         ]
       }
     },
     "expected": {
-      "state": "not_present",
+      "state": "verified",
       "codes": [],
       "report": "conformance/vectors/verdicts/reports/compute.json"
     },
-    "derivation": "135 / 100 is 1.35 but no statement was made."
+    "derivation": "135 / 100 is 1.35 without a ratio statement; stated expense, NOI and service totals independently verify."
   },
   {
     "schema": "uw-vector-1",
@@ -368,7 +368,9 @@
     "expected": {
       "state": "unverifiable",
       "codes": [
-        "NUM-01"
+        "NUM-01",
+        "NUM-01",
+        "REQ-02"
       ],
       "report": "conformance/vectors/verdicts/reports/zero.json"
     },
@@ -605,7 +607,7 @@
       "options": {
         "requests": [
           {
-            "check": "coverage"
+            "check": "dscr_noi"
           }
         ]
       }
@@ -627,7 +629,7 @@
       "options": {
         "requests": [
           {
-            "check": "coverage"
+            "check": "dscr_noi"
           },
           {
             "check": "waterfall"

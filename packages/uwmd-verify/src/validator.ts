@@ -1,3 +1,5 @@
+import { reconstructedIncome } from './coverage-checks.js';
+import { conventionChoice, COVERAGE_SELECTORS, invalidRecordChoices, validConventions } from './pro-forma-types.js';
 import { extensionBlocks } from './extension-entry.js';
 import { parseGapInstant, ValidationClockError } from './gap-instant.js';
 import { hasBlockShape } from './block-kind.js';
@@ -36,6 +38,7 @@ import { readGapsContent } from './gaps-content.js';
 import { LEASE_UP_STABILIZED_TOLERANCE } from './lease-up.js';
 import { checkLeaseUpContent } from './lease-up-structure.js';
 import { CASH_FLOW_KINDS, CASH_FLOW_VERIFY_DECIMALS, quantizeAtDecimals } from './cash-flow-series.js';
+import { monthlyBoundary } from './calc/accrual.js';
 import { dayOrdinal, isDayCountConvention, parseISODate } from './calc/day-count.js';
 import type { WaterfallTier } from './waterfall.js';
 import { parseAssetClass, declaredModuleDependencies, moduleListEntries } from './asset-class.js';
@@ -155,6 +158,7 @@ export function validateUWFile(
   checkCurrencyIdentity(parsed, issues);
   checkAssetClassIdentifier(parsed, issues);
   checkFrontmatterVocabularies(parsed, issues);
+  checkCoverageStructure(parsed, issues);
   if (!identity.classConflict) issues.push(...checkBuiltinClassContent(classified, ruleSet));
   checkScenarioIdentity(classified, issues, identity.classConflict);
   checkMetaIntegrity(parsed, issues);
@@ -260,13 +264,26 @@ interface FvBand { readonly metric: string; readonly homes: readonly FvHome[]; r
  * A home that is absent or not a finite number draws nothing; fields the Format
  * does not define are never read (D4).
  */
-function financialValidityBands(t: FinancialThresholds): readonly FvBand[] {
+function financialValidityBands(t: FinancialThresholds, parsed: ParsedUWFile): readonly FvBand[] {
+  const sizing = financialValidityBlock(parsed, 'debt_structure')?.content.sizing_metrics;
+  function splitHomes(family: string): FvHome[] {
+    const homes: FvHome[] = [];
+    for (const id of Object.keys(COVERAGE_SELECTORS)) {
+      if (!id.startsWith(family)) continue;
+      homes.push({ path: `quick_metrics.${id}` });
+      const rows = deepGet(sizing, id);
+      if (Array.isArray(rows)) rows.forEach((_, i) => homes.push({
+        section: 'debt_structure', path: `sizing_metrics.${id}[${i}].value`,
+      }));
+    }
+    return homes;
+  }
   return [
-    { metric: 'DSCR', homes: [{ path: 'quick_metrics.dscr' }, { section: 'debt_structure', path: 'sizing_metrics.dscr_underwritten' }],
+    { metric: 'DSCR', homes: splitHomes('dscr'),
       below: { code: 'FV-04', error: t.dscr.error_below, warning: t.dscr.warning_below } },
     { metric: 'LTV', homes: [{ path: 'quick_metrics.ltv' }, { section: 'debt_structure', path: 'sizing_metrics.ltv' }],
       above: { code: 'FV-09', error: t.ltv.error_above, warning: t.ltv.warning_above } },
-    { metric: 'Debt yield', homes: [{ path: 'quick_metrics.debt_yield' }, { section: 'debt_structure', path: 'sizing_metrics.debt_yield' }],
+    { metric: 'Debt yield', homes: splitHomes('debt_yield'),
       below: { code: 'FV-03', warning: t.debt_yield.warning_below } },
     { metric: 'Going-in cap rate', homes: [{ path: 'quick_metrics.cap_rate' }, { section: 'valuation', path: 'going_in_cap_rate' }],
       below: { code: 'FV-01', warning: t.cap_rate.warning_below }, above: { code: 'FV-02', warning: t.cap_rate.warning_above } },
@@ -281,7 +298,7 @@ function financialValidityBands(t: FinancialThresholds): readonly FvBand[] {
     { metric: 'Annual rent growth', homes: [{ section: 'dcf', path: 'assumptions.revenue_growth_rate' }],
       above: { code: 'FV-12', warning: t.annual_rent_growth.warning_above } },
     // RFC 0107: every stated LTC, whatever the loan purpose (D3).
-    { metric: 'LTC', homes: [{ path: 'quick_metrics.ltc' }, { section: 'sources_uses', path: 'equity_metrics.loan_to_cost' }],
+    { metric: 'LTC', homes: [{ path: 'quick_metrics.ltc' }, { section: 'debt_structure', path: 'sizing_metrics.ltc' }, { section: 'sources_uses', path: 'equity_metrics.loan_to_cost' }],
       above: { code: 'FV-15', error: t.ltc.error_above, warning: t.ltc.warning_above } },
   ];
 }
@@ -303,7 +320,7 @@ function checkFinancialValidity(
   issues: ValidationMessage[],
   flags: DealFlag[],
 ): void {
-  for (const band of financialValidityBands(t)) {
+  for (const band of financialValidityBands(t, parsed)) {
     for (const home of band.homes) {
       const root = home.section === undefined ? parsed.frontmatter : financialValidityBlock(parsed, home.section)?.content;
       if (root == null) continue;
@@ -609,30 +626,27 @@ function checkCrossSectionConsistency(
     }
   }
 
-  // CC-05: NOI used for DSCR must match noi_model.net_operating_income within 1%
+  // CC-05 covers either or both independently reconstructible numerators.
   {
     const got = requireSections(ledger, parsed, 'CC-05', [['noi_model'], ['debt_structure']]);
     if (got) {
-      const noiModel = got['noi_model']!.block;
-      const debtStructure = got['debt_structure']!.block;
-      const modelNOI = num(deepGet(noiModel.content, 'net_operating_income'));
-      const debtNOI = num(deepGet(debtStructure.content, 'underwritten_noi')) ?? num(deepGet(debtStructure.content, 'noi_used_for_dscr'));
-      if (modelNOI == null) markSkipped(ledger, 'CC-05', 'field_absent', 'noi_model.net_operating_income');
-      else if (debtNOI == null) markSkipped(ledger, 'CC-05', 'field_absent', 'debt_structure.underwritten_noi');
-      else {
-        markEvaluated(ledger, 'CC-05');
-        if (modelNOI <= 0) {
-          const difference = Math.abs(modelNOI - debtNOI);
-          if (difference > 500) {
-            issues.push({ code: 'CC-05', severity: 'warning', section: 'debt_structure', field: 'underwritten_noi', message: `CC-05: NOI used for DSCR ($${debtNOI.toLocaleString()}) differs from noi_model NOI ($${modelNOI.toLocaleString()}) by $${difference.toLocaleString()} (threshold: $500; RFC 0119)`, value: difference });
-          }
-        } else {
-          const pctDiff = Math.abs(modelNOI - debtNOI) / modelNOI;
-          if (pctDiff > 0.01) {
-            issues.push({ code: 'CC-05', severity: 'warning', section: 'debt_structure', field: 'underwritten_noi', message: `CC-05: NOI used for DSCR ($${debtNOI.toLocaleString()}) differs from noi_model NOI ($${modelNOI.toLocaleString()}) by ${(pctDiff * 100).toFixed(2)}% (threshold: 1%)`, value: pctDiff });
-          }
-        }
+      const income = reconstructedIncome(parsed);
+      let evaluated = false;
+      for (const basis of ['noi', 'ncf'] as const) {
+        const field = `underwritten_${basis}`;
+        const stated = num(got.debt_structure.block.content[field]);
+        const reference = num(income[basis]);
+        if (stated === undefined || reference === undefined) continue;
+        evaluated = true;
+        const difference = Math.abs(reference - stated);
+        const value = reference > 0 ? difference / reference : difference;
+        const max = reference > 0 ? 0.01 : 500;
+        if (value > max) issues.push({ code: 'CC-05', severity: 'warning', section: 'debt_structure', field,
+          message: `Underwritten ${basis.toUpperCase()} (${stated}) differs from reconstructed income (${reference}) (threshold: ${reference > 0 ? '1%' : '500 currency units'}).`,
+          value, threshold: { max } });
       }
+      if (evaluated) markEvaluated(ledger, 'CC-05');
+      else markSkipped(ledger, 'CC-05', 'field_absent', 'No matching reconstructed and underwritten income');
     }
   }
 
@@ -3896,5 +3910,175 @@ function checkInputHashes(parsed: ParsedUWFile, issues: ValidationMessage[]): vo
       code: 'INT-16', severity: 'error', section, field: '_meta.integrity.input_hash',
       message: `Malformed input hash in ${section}${block.annotation.variant === undefined ? '' : ` variant ${block.annotation.variant}`} at physical/model block ${index}.`,
     });
+  }
+}
+
+// RFC 0138 checks the shape of supplied evidence. The native checks own
+// reconstruction, missing operands, matching windows and denominator domains.
+function checkCoverageStructure(parsed: ParsedUWFile, issues: ValidationMessage[]): void {
+  type Payload = Record<string, unknown>;
+  type Reject = (field: string) => void;
+  const rejectAt = (section: string, variant: string | null = null): Reject => field => {
+    issues.push({ code: 'COVERAGE-001', severity: 'error', section, field,
+      message: `Invalid coverage declaration at ${field}${variant === null ? '' : ` in variant ${variant}`}.` });
+  };
+  const fm = parsed.frontmatter;
+  const rejectFront = rejectAt('frontmatter');
+  if (fm.conventions !== undefined) for (const key of invalidRecordChoices(fm.conventions)) {
+    rejectFront(key ? `conventions.${key}` : 'conventions');
+  }
+  const selectors = Object.entries(COVERAGE_SELECTORS);
+  const validSelector = (key: string, value: unknown) =>
+    conventionChoice(key === 'balance' ? 'debt_yield_balance' : key, value);
+  const quick = fm.quick_metrics;
+  if (quick != null && !metaObject(quick)) rejectFront('quick_metrics');
+  if (metaObject(quick)) for (const [id, selector] of selectors) {
+    const key = `${id}_${selector}`;
+    if (!Object.hasOwn(quick, id) && !Object.hasOwn(quick, key)) continue;
+    // Partial inputs are assessed per occurrence. Numeric domain errors use NUM-02.
+    if (Object.hasOwn(quick, key) && !validSelector(selector, quick[key])) rejectFront(`quick_metrics.${key}`);
+  }
+
+  for (const [variant, block] of currentPayloadBlocks(parsed, 'dcf')) {
+    const profile = block.content.pro_forma;
+    if (!metaObject(profile)) continue;
+    const reject = rejectAt('dcf', variant);
+    if ('conventions' in profile && !validConventions(profile.conventions)) reject('pro_forma.conventions');
+    if (Array.isArray(profile.relationships)) profile.relationships.forEach((rel, i) => {
+      if (metaObject(rel) && 'conventions' in rel && !validConventions(rel.conventions)) {
+        reject(`pro_forma.relationships[${i}].conventions`);
+      }
+    });
+  }
+
+  function numbers(obj: Payload, keys: string[], reject: Reject, prefix = '') {
+    for (const key of keys) if (obj[key] != null && num(obj[key]) === undefined) reject(prefix + key);
+  }
+  function closed(obj: Payload, keys: string[], path: string, reject: Reject) {
+    for (const key of Object.keys(obj)) if (!keys.includes(key)) reject(`${path}.${key}`);
+  }
+  function period(value: unknown, path: string, reject: Reject, availability?: unknown) {
+    if (!metaObject(value)) return reject(path);
+    closed(value, ['start', 'end_exclusive', 'point_in_time'], path, reject);
+    const { start, end_exclusive: end, point_in_time: point } = value;
+    if (!isDate(start)) reject(`${path}.start`);
+    if (!isDate(end) || (isDate(start) && (start.startsWith('9999') || monthlyBoundary(start, 12) !== end))) {
+      reject(`${path}.end_exclusive`);
+    }
+    if ((point !== 'closing' && point !== 'stabilization') || (availability !== undefined && point !== availability)) {
+      reject(`${path}.point_in_time`);
+    }
+  }
+  function modelEvidence(obj: Payload, reject: Reject) {
+    const expenses = obj.expenses;
+    numbers(obj, ['net_operating_income', 'net_cash_flow'], reject);
+    if ('income' in obj && !metaObject(obj.income)) reject('income');
+    if (metaObject(obj.income)) numbers(obj.income, ['effective_gross_income'], reject, 'income.');
+    if ('expenses' in obj && !metaObject(expenses)) reject('expenses');
+    if (!metaObject(expenses)) return;
+    for (const key of ['operating_ex_reserves', 'total_operating_expenses']) {
+      if (expenses[key] != null && (num(expenses[key]) ?? -1) < 0) reject(`expenses.${key}`);
+    }
+    for (const key of ['real_estate_taxes', 'insurance', 'management_fees', 'payroll_benefits', 'utilities',
+      'repairs_maintenance', 'contract_services', 'marketing_advertising', 'administrative', 'professional_fees',
+      'replacement_reserves', 'ti_lc', 'recurring_capital_expenditures']) {
+      const line = expenses[key];
+      if (!Object.hasOwn(expenses, key)) continue;
+      if (!metaObject(line)) reject(`expenses.${key}`);
+      else if (line.value != null && (num(line.value) ?? -1) < 0) reject(`expenses.${key}.value`);
+    }
+  }
+  function serviceEvidence(obj: Payload, reject: Reject) {
+    for (const prefix of ['scheduled', 'amortizing_sizing']) {
+      const basis = `${prefix}_posting_basis`;
+      if (basis in obj && obj[basis] !== 'per_payment' && obj[basis] !== 'period_total') reject(basis);
+      const key = `${prefix}_service`;
+      if (key in obj) schedule(obj[key], key, reject);
+    }
+  }
+  function statements(obj: unknown, path: string, kind: 'sizing' | 'inplace' | 'shock', reject: Reject) {
+    if (!metaObject(obj)) return reject(path);
+    const allowed = selectors.filter(([, key]) => kind !== 'shock' || key === 'dscr_debt_service');
+    if (kind !== 'sizing') {
+      const keys = allowed.map(([id]) => id);
+      if (!keys.some(id => Object.hasOwn(obj, id))) reject(path);
+      if (kind === 'inplace') keys.push('coverage_period', 'loan_amount', 'opening_balance');
+      keys.push('income', 'expenses', 'net_operating_income', 'net_cash_flow', 'annual_debt_service',
+        'amortizing_sizing_annual_debt_service', 'scheduled_posting_basis', 'amortizing_sizing_posting_basis',
+        'scheduled_service', 'amortizing_sizing_service');
+      closed(obj, keys, path, reject);
+      const local: Reject = key => reject(`${path}.${key}`);
+      modelEvidence(obj, local);
+      numbers(obj, ['loan_amount', 'opening_balance', 'annual_debt_service', 'amortizing_sizing_annual_debt_service'], local);
+      serviceEvidence(obj, local);
+    }
+    for (const [id, selector] of allowed) {
+      if (!Object.hasOwn(obj, id)) continue;
+      const rows = obj[id];
+      const home = `${path}.${id}`;
+      if (!Array.isArray(rows) || !rows.length) { reject(home); continue; }
+      const seen = new Set<string>();
+      rows.forEach((row, i) => {
+        const at = `${home}[${i}]`;
+        if (!metaObject(row)) return reject(at);
+        closed(row, ['value', selector], at, reject);
+        if (num(row.value) === undefined) reject(`${at}.value`);
+        if (!Object.hasOwn(row, selector)) return;
+        const choice = row[selector];
+        if (typeof choice !== 'string' || !validSelector(selector, choice) || seen.has(choice)) reject(`${at}.${selector}`);
+        else seen.add(choice);
+      });
+    }
+  }
+  function schedule(rows: unknown, path: string, reject: Reject, segment = false) {
+    if (!Array.isArray(rows) || rows.length === 0) return reject(path);
+    if (path === 'amortizing_sizing_service' && !rows.some(row => metaObject(row) && (num(row.scheduled_principal) ?? 0) > 0)) reject(path);
+    const principal = segment ? 'principal' : 'scheduled_principal';
+    const signed = segment ? 'annual_rate' : 'interest';
+    rows.forEach((row, i) => {
+      const at = `${path}[${i}]`;
+      if (!metaObject(row)) return reject(at);
+      closed(row, ['start', 'end_exclusive', principal, signed, ...(segment ? [] : ['segments'])], at, reject);
+      if (!isDate(row.start)) reject(`${at}.start`);
+      if (!isDate(row.end_exclusive) || (isDate(row.start) && row.start >= row.end_exclusive)) reject(`${at}.end_exclusive`);
+      if ((num(row[principal]) ?? -1) < 0) reject(`${at}.${principal}`);
+      if (num(row[signed]) === undefined) reject(`${at}.${signed}`);
+      if (!segment && 'segments' in row) schedule(row.segments, `${at}.segments`, reject, true);
+    });
+  }
+  for (const section of ['noi_model', 'debt_structure']) {
+    for (const [variant, { content: obj }] of currentPayloadBlocks(parsed, section)) {
+      const reject = rejectAt(section, variant);
+      if ('coverage_period' in obj) period(obj.coverage_period, 'coverage_period', reject,
+        section === 'debt_structure' ? obj.point_in_time : undefined);
+      if (section === 'noi_model') {
+        modelEvidence(obj, reject);
+        continue;
+      }
+      numbers(obj, ['underwritten_noi', 'underwritten_ncf', 'loan_amount', 'opening_balance',
+        'annual_debt_service', 'amortizing_sizing_annual_debt_service'], reject);
+      if (obj.ltv_basis != null && !conventionChoice('ltv_basis', obj.ltv_basis)) reject('ltv_basis');
+      serviceEvidence(obj, reject);
+      const sizing = obj.sizing_metrics;
+      if ('sizing_metrics' in obj) statements(sizing, 'sizing_metrics', 'sizing', reject);
+      if (metaObject(sizing)) {
+        if ('inplace' in sizing) {
+          statements(sizing.inplace, 'sizing_metrics.inplace', 'inplace', reject);
+          if (metaObject(sizing.inplace)) period(sizing.inplace.coverage_period, 'sizing_metrics.inplace.coverage_period', reject, obj.point_in_time);
+        }
+        const binding = sizing.binding_constraint;
+        if ('binding_constraint' in sizing && (typeof binding !== 'string' ||
+            !['ltv', 'ltc'].includes(binding) && !Object.hasOwn(COVERAGE_SELECTORS, binding))) reject('sizing_metrics.binding_constraint');
+        numbers(sizing, ['ltv', 'ltc', 'max_loan_at_ltv', 'max_loan_at_ltc', 'max_loan_at_dscr',
+          'max_loan_at_debt_yield', 'headroom_ltv_bps', 'headroom_dscr', 'headroom_debt_yield_bps'], reject, 'sizing_metrics.');
+      }
+      if ('stress_dscr' in obj) {
+        if (!metaObject(obj.stress_dscr)) reject('stress_dscr');
+        else for (const [key, shock] of Object.entries(obj.stress_dscr)) {
+          if (!['plus_100bps', 'plus_200bps', 'plus_300bps'].includes(key)) reject(`stress_dscr.${key}`);
+          else statements(shock, `stress_dscr.${key}`, 'shock', reject);
+        }
+      }
+    }
   }
 }

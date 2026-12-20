@@ -65,10 +65,10 @@
     },
     {
       "category": "validate",
-      "code": "CC-02",
-      "message": "DSCR mismatch: debt_structure.dscr=1.30 vs quick_metrics.dscr=1.25",
-      "pointer": "frontmatter.quick_metrics.dscr",
-      "remediation": "Recompute DSCR = NOI / annual_debt_service and update both surfaces."
+      "code": "CC-05",
+      "message": "Underwritten NCF differs from reconstructed NCF by more than the warning threshold.",
+      "pointer": "debt_structure.underwritten_ncf",
+      "remediation": "Check reserve placement, TI/LC and recurring capital expenditures for the same period."
     },
     {
       "category": "validate",

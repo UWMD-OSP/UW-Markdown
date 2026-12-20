@@ -16,9 +16,11 @@ quick_metrics:
   purchase_price: 10000000
   loan_amount: 7500000
   noi_underwritten: 600000
-  dscr: 0.95
+  dscr_noi: 0.95
+  dscr_noi_dscr_debt_service: actual
   ltv: 0.75
-  debt_yield: 0.08
+  debt_yield_noi: 0.08
+  debt_yield_noi_balance: loan-at-close
   cap_rate: 0.06
   equity_required: 2500000
 flags: []
@@ -94,9 +96,9 @@ property and quick_metrics only.
     }
   },
   "sizing_metrics": {
-    "dscr_underwritten": 1.1,
+    "dscr_noi": [{"value": 1.1, "dscr_debt_service": "actual"}],
     "ltv": 0.9,
-    "debt_yield": 0.08
+    "debt_yield_noi": [{"value": 0.08, "balance": "loan-at-close"}]
   }
 }
 ```

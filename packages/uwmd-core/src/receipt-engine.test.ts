@@ -20,12 +20,13 @@ const PARKVIEW = resolve(__dirname, '../../../examples/Parkview-Apts-Glendale-AZ
 const ISSUED_AT = '2026-08-09T00:00:00Z';
 const parkview = () => readFile(PARKVIEW, 'utf8');
 
-/** The same receipt with one stated result moved, so recomputation disagrees. */
+/** Parkview has malformed input hashes. Falsely mark its uncomputed NOI coverage as computed. */
 function tampered(receipt: UWReceipt): UWReceipt {
   const copy = JSON.parse(JSON.stringify(receipt)) as UWReceipt;
-  const ltv = copy.computation.results.find((r) => r.calc_id === 'dscr');
-  if (!ltv) throw new Error('fixture drift: no ltv result');
-  ltv.value = 0.42;
+  const coverage = copy.computation.results.find((r) => r.calc_id === 'dscr_noi');
+  if (!coverage) throw new Error('fixture drift: no dscr_noi result');
+  coverage.computed = true;
+  coverage.value = 0.42;
   return copy;
 }
 

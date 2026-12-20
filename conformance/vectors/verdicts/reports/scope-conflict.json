@@ -7,7 +7,7 @@
       "code": "CHK-02",
       "path": "/frontmatter/financing_scope",
       "params": {
-        "conflicting_path": "/frontmatter/quick_metrics/dscr"
+        "conflicting_path": "/frontmatter/quick_metrics/dscr_noi"
       },
       "action": "review_conflict"
     },
@@ -15,7 +15,7 @@
       "code": "CHK-02",
       "path": "/frontmatter/financing_scope",
       "params": {
-        "conflicting_path": "/frontmatter/quick_metrics/dscr"
+        "conflicting_path": "/frontmatter/quick_metrics/dscr_noi"
       },
       "action": "review_conflict"
     }

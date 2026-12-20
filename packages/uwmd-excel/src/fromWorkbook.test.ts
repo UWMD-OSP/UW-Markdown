@@ -60,6 +60,7 @@ function sectionFor(
 function expectedSections(parsed: ReturnType<typeof parseUWFile>, layout: WorkbookLayout): Record<string, Record<string, unknown>> {
   const sections: Record<string, Record<string, unknown>> = {};
   for (const input of layout.namedInputs) {
+    if (input.source.section === 'conventions') continue;
     const target = sectionFor(sections, input.source.section);
     const source = parsed.sections[input.source.section]?.content as Record<string, unknown>;
     // The corrected generic cash-on-cash input is selected by stated year,
@@ -99,6 +100,40 @@ async function workbookFor(file: string): Promise<{ wb: ExcelJS.Workbook; parsed
 }
 
 describe('fromWorkbook', () => {
+  for (const [file, path] of [
+    [CASES[0], 'replacement_reserves.value'],
+    [CASES[5], 'ffe_reserve'],
+    [CASES[6], 'replacement_reserve'],
+    [CASES[7], 'replacement_reserve'],
+  ] as const) {
+    it.each(['above-noi', 'below-noi'] as const)(`round-trips ${file} with reserves %s`, async placement => {
+      const parsed = parseUWFile(await readFile(resolve(EXAMPLES, file), 'utf8'));
+      const layout = getLayoutForAssetClass(String(parsed.frontmatter.asset_class))!;
+      const model = parsed.sections.noi_model!.content as Record<string, unknown>;
+      const reserve = valueAt(model, `expenses.${path}`) as number;
+      expect(reserve).toBeGreaterThan(0);
+      parsed.frontmatter.conventions = { ...parsed.frontmatter.conventions, reserves_placement: placement };
+      if (placement === 'below-noi') {
+        const expenses = model.expenses as Record<string, number>;
+        expenses.total_operating_expenses -= reserve;
+        model.net_operating_income = Number(model.net_operating_income) + reserve;
+      }
+      const generated = await toWorkbook(parsed);
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await generated.xlsx.writeBuffer() as ArrayBuffer);
+      const imported = fromWorkbook(wb);
+      expect(imported.sections).toEqual(expectedSections(parsed, layout));
+      expect(imported.asset_class).toBe(layout.assetClass);
+      expect(imported.conventions?.reserves_placement).toBe(placement);
+    });
+  }
+  it('keeps service and balance choices outside editable section fragments', async () => {
+    const { wb } = await workbookFor('Parkview-Apts-Glendale-AZ.uwx.md');
+    const result = fromWorkbook(wb);
+    expect(result.conventions).toEqual({ reserves_placement: 'above-noi', dscr_basis: 'noi', debt_yield_income: 'noi', dscr_debt_service: 'amortizing-constant', debt_yield_balance: 'loan-at-close' });
+    expect(result.sections).not.toHaveProperty('conventions');
+  });
+
   for (const file of CASES) {
     it(`round-trips editable section fragments for ${file}`, async () => {
       const { wb, parsed, layout } = await workbookFor(file);

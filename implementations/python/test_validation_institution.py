@@ -262,16 +262,16 @@ class DealFlagEscalationTests(unittest.TestCase):
                 self.assertEqual(status,0);self.assertEqual(value["overall_status"],"clean")
                 self.assertEqual(value["errors"],[])
                 self.assertEqual([(f["code"],f["band"],f["section"],f["field"]) for f in value["deal_flags"]],[
-                    ("FV-04","error","frontmatter","quick_metrics.dscr"),
+                    ("FV-04","error","frontmatter","quick_metrics.dscr_noi"),
                     ("FV-09","error","frontmatter","quick_metrics.ltv"),
-                    ("FV-04","warning","debt_structure","sizing_metrics.dscr_underwritten")])
+                    ("FV-04","warning","debt_structure","sizing_metrics.dscr_noi[0].value")])
                 self.assertTrue(all("severity" not in f for f in value["deal_flags"]))
 
     def test_listed_code_error_band_fails_validation(self):
         self.sidecar.write_text(json.dumps(dict(validation_overrides=dict(financial_validity_errors=["FV-04"]))),encoding="utf8")
         value,status=self.run_cli("--json")
         self.assertEqual(status,1);self.assertEqual(value["overall_status"],"errors")
-        self.assertEqual([(i["code"],i["field"]) for i in value["errors"]],[("FV-04","quick_metrics.dscr")])
+        self.assertEqual([(i["code"],i["field"]) for i in value["errors"]],[("FV-04","quick_metrics.dscr_noi")])
         self.assertEqual(value["errors"][0]["threshold"],{"min":1.0})
         self.assertEqual([(f["code"],f["band"]) for f in value["deal_flags"]],[("FV-09","error"),("FV-04","warning")])
         self.assertEqual(load_institution_policy(self.document),dict(thresholds={},financial_validity_errors=("FV-04",)))

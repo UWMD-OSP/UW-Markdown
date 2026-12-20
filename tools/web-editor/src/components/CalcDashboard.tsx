@@ -29,6 +29,9 @@ export function CalcDashboard({ parsed }: { parsed: ParsedUWFile }) {
       <div className="flex gap-px overflow-x-auto border-b border-rule bg-rule">
         {calcs.map((decl) => {
           const result = evaluateCalc(decl, ctx);
+          const conventions = parsed.frontmatter.conventions;
+          const selector = ['dscr_noi', 'dscr_ncf'].includes(decl.id) ? conventions?.dscr_debt_service ?? 'service unspecified'
+            : ['debt_yield_noi', 'debt_yield_ncf'].includes(decl.id) ? conventions?.debt_yield_balance ?? 'balance unspecified' : null;
           const ok = result.ok && result.value !== null && result.value !== undefined;
           const display = ok ? (result.display ?? String(result.value)) : '—';
           const errTitle = !ok && result.error ? `${result.error.code}: ${result.error.message}` : undefined;
@@ -46,6 +49,7 @@ export function CalcDashboard({ parsed }: { parsed: ParsedUWFile }) {
               <div className={`text-base font-semibold tabular-nums ${ok ? 'text-accent' : 'text-error'}`}>
                 {display}
               </div>
+              {selector && <small className="block whitespace-nowrap text-muted">{String(selector)}</small>}
             </button>
           );
         })}

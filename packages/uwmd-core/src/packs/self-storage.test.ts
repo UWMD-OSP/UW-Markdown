@@ -1,3 +1,4 @@
+import { coverageRanges, withCoverageInputs } from '../../test/coverage-inputs.js';
 // Self-storage pack tests - pack integrity + AST->Excel emitter parity.
 
 import { readFile } from 'node:fs/promises';
@@ -16,7 +17,7 @@ import { emitExcelFormula } from './excel-emit.js';
 
 function excelValue(formula: string): number | null {
   const expression = formula.replaceAll('<>""', '!==null').replaceAll('=""', '===null').replaceAll('""', 'null').replace(/(?<![<>=!])=(?!=)/g, '===');
-  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
+  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replace(/"(actual|amortizing-constant|loan-at-close|balance-at-period)"/g, '0').replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
   // eslint-disable-next-line no-new-func
   return new Function('IF', `return (${expression});`)(
     (test: boolean, yes: number | null, no: number | null) => test ? yes : no,
@@ -36,6 +37,7 @@ const NAMED_RANGES = new Map<string, string>([
   ['sources_uses.total_project_cost', 'total_project_cost'],
   ['debt_structure.loan_amount', 'loan_amount'],
   ['debt_structure.annual_debt_service', 'annual_debt_service'],
+  ...coverageRanges,
   ['property.net_rentable_square_feet', 'net_rentable_square_feet'],
   ['property.rentable_units', 'rentable_units'],
   ['sources_uses.equity_metrics.equity_total', 'equity_total'],
@@ -62,8 +64,10 @@ describe('SELF_STORAGE_PACK', () => {
     expect(ids).toEqual([
       'cap_rate',
       'cash_on_cash',
-      'debt_yield',
-      'dscr',
+      'debt_yield_ncf',
+      'debt_yield_noi',
+      'dscr_ncf',
+      'dscr_noi',
       'economic_occupancy',
       'expense_ratio',
       'loan_per_nrsf',
@@ -104,6 +108,7 @@ describe('SELF_STORAGE_PACK', () => {
     // This parity scenario explicitly authors purchase-price in its current model.
     (parsed.sections['debt_structure'] as { content: Record<string, unknown> }).content.ltv_basis = 'purchase-price';
     const values: Record<string, number | string | null> = {
+      ...withCoverageInputs(parsed),
       ltv_basis: '"purchase-price"', total_project_cost: null, economic_potential: null, rent_collected: null,
       noi: noi.content['net_operating_income'] as number,
       effective_gross_income: lineValue(income['effective_gross_income']),
@@ -129,7 +134,7 @@ describe('SELF_STORAGE_PACK', () => {
       for (const [, name] of NAMED_RANGES) {
         formula = formula.replace(new RegExp(`\\b${name}\\b`, 'g'), String(values[name] ?? 'null'));
       }
-      if (!['cash_on_cash', 'ltv', 'economic_occupancy'].includes(c.id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
+      if (!['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'cash_on_cash', 'ltv', 'economic_occupancy'].includes(c.id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
       // eslint-disable-next-line no-new-func
       const excelLike = excelValue(formula);
       // Excel's cell holds ROUND(expr, round_to) because the emitter wraps it

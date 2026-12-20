@@ -281,7 +281,7 @@ A Verifier MUST satisfy all Reader requirements, and additionally:
    A metric whose inputs are absent is `unverifiable`, not failed. The
    definitions are written in the expression notation of
    §VIII.1–VIII.3 and published in the normative [metric dictionary](metrics/README.md), including class-scoped formulas, input paths, minimum stated precision, round_to and null semantics.
-   **Where a document states a metric (RFC 0099).** A statement of metric
+   **Where a document states a metric (RFC 0099).** Except for the split IDs below, a statement of metric
    *m* is a finite JSON number at frontmatter `quick_metrics.m`, at `S.m`
    for each section `S` in the dictionary's
    `statement_bindings.output_sections`, or at each path in
@@ -321,6 +321,100 @@ A Verifier MUST satisfy all Reader requirements, and additionally:
 A Verifier checks numbers. It never produces, defaults or projects one:
 a value a document does not state is never filled in to make a check
 pass (§I).
+
+#### II.2.1 Income, coverage and exit (RFC 0138)
+
+A Verifier MUST check the annual income reconciliation in Format §4.5,
+loan statements in §4.7 and scalar exit in §4.9 independently. Apply
+`decimal-core-1` to source tokens, keeping intermediates exact and applying
+resource limits per claim (`NUM-03`). Use §VIII.5.1 for ratios and §VIII.5
+for monetary posting, which requires known currency (`REQ-02` if missing,
+`REQ-05` if unsupported). Dimensionless division requires no currency
+posting. Deal flags and CC-05 tolerances never alter a comparison.
+
+**Statement grammar.** For all eleven builtin income classes, excluding
+land, the following paths replace generic output-section and alias lookup
+for these four IDs. Paths start at frontmatter or the content of each
+current `debt_structure` variant. Here `index` is a zero-based decimal array
+index without leading zeros except 0. Match literal keys case-sensitively.
+
+```text
+dscr-id   ::= "dscr_noi" | "dscr_ncf"
+yield-id  ::= "debt_yield_noi" | "debt_yield_ncf"
+split-id  ::= dscr-id | yield-id
+shock     ::= "plus_100bps" | "plus_200bps" | "plus_300bps"
+quick     ::= "/quick_metrics/" split-id
+selector  ::= "/quick_metrics/" dscr-id "_dscr_debt_service"
+            | "/quick_metrics/" yield-id "_balance"
+entry     ::= ("/sizing_metrics/" | "/sizing_metrics/inplace/") split-id "/" index
+            | "/stress_dscr/" shock "/" dscr-id "/" index
+statement ::= quick | entry "/value"
+```
+
+Bind each quick scalar to the selector with the same full ID. For each ID,
+`statement_bindings.array_entries` specifies `value: "value"` and
+`selector: "dscr_debt_service"` for DSCR or `selector: "balance"` for yield.
+Read both leaves from the same indexed object. Apply Format §4.7 enums,
+shape and uniqueness before selection. Check every occurrence separately,
+never an array as a whole. Missing evidence at one address cannot suppress
+another. Reject retired canonical `dscr`, `debt_yield`, `dscr_underwritten`,
+`dscr_inplace` and `debt_yield_inplace` statements (`CHK-03`). Descriptive
+families, scores and covenant names do not assert these dictionary IDs.
+
+| ID | Exact quotient | Unit | Report / minimum decimals |
+|---|---|---|---|
+| `dscr_noi` | NOI / S | x | 4 / 2 |
+| `dscr_ncf` | NCF / S | x | 4 / 2 |
+| `debt_yield_noi` | NOI / L | fraction displayed as % | 6 / 3 |
+| `debt_yield_ncf` | NCF / L | fraction displayed as % | 6 / 3 |
+
+**Operands.** Require `reserves_placement` even for zero reserves, the
+matching period and facility context of Format §4.7 and the statement's
+own selector. Two eligible seniors give `REQ-04`. Use the reconstructed
+numerator indicated by the suffix, preserving negative income. If only the
+matching §4.5 subtotal is available, compare conditionally on that amount.
+Report missing reconstruction evidence separately. Standalone dictionary
+reports that cannot present supporting checks MUST return unverifiable
+rather than rely on a quoted numerator alone. A matching quotient
+cannot verify a subtotal, payment or sizing choice.
+
+- For S sum signed interest plus scheduled principal across the corresponding
+  complete §4.7 schedule. Use that sum even if the independently checked
+  annual total disagrees. With incomplete rows identify missing intervals
+  and allow conditional division on a positive quote of the same basis.
+  Never cross service bases. Independently reconstruct interest from
+  segments under §VIII.9.1, comparing each payment for `per_payment`
+  and only aggregate interest for `period_total`. Missing segments, day
+  count or posting basis cannot prevent addition of supplied payments.
+- For L use only the selected closing amount or window opening balance.
+  Net funding and appraised value are inadmissible substitutes.
+- For gross exit divide stated exit NOI by its fractional exit cap, recording
+  the required window choice per Format §4.9. No forecast generation follows.
+
+For S, L and exit cap, zero gives `NUM-01`, a negative supplied or derived
+denominator gives `NUM-02` with constraint `positive_denominator`. Missing
+required conventions give `unverifiable` with `REQ-01`, path and allowed
+values. Missing and nullable null operands give `REQ-02` and `REQ-03`
+respectively, never an implicit zero. Use Envelope 3.0 RFC 6901 pointers
+with `/content` for block data, a variant segment only for variant maps
+and the nearest absent ancestor for missing evidence.
+
+**Sizing selection.** Only sizing-driver and binding checks require the
+relevant record elections. Select `dscr_<dscr_basis>` with the matching
+`dscr_debt_service` for `max_loan_at_dscr` and `headroom_dscr`. Select
+`debt_yield_<income>` with matching `balance` from `debt_yield_basis` for
+`max_loan_at_debt_yield` and `headroom_debt_yield_bps`. Use the underwritten
+entries. Without an independent threshold and formula the amount or headroom
+is unverifiable (`REQ-05`), even when selection succeeds. Check sizing LTC
+as loan amount over total uses for every income class. Land and custom
+classes do not acquire native coverage checks; their explicit split claims
+are unverifiable (`REQ-05`). `binding_constraint` names `ltv`, `ltc` or a split ID. A contradictory
+suffix fails even on ties (`CHK-01`, expected and actual ID strings, omit
+unit). Compare the named maximum with the minimum of all declared applicable
+maxima, including `max_loan_at_ltv` and `max_loan_at_ltc` when applicable.
+Accept equal minima. A missing applicable maximum makes the minimum
+unverifiable. This checks constraint selection only, without asserting
+origination or deriving lender terms.
 
 ### II.3 Verification profiles
 
@@ -794,7 +888,7 @@ to receipt `policy.validation.warnings`, excluding REQ, NUM, flags and edits.
 All new params objects are closed. Required by code in table order (unmarked fields nonempty strings, `[]` nonempty string arrays; paths RFC 6901):
 
 - REQ: `{allowed[]}`, `{expected_type,unit?}`, `{expected_type}`, `{candidate_paths[]}`, `{rule}`, `{precision_source}`. Return rule references only; never auto-fetch.
-- CHK: `{expected,actual,unit?}` (exact numeric strings; omit unit for labels), `{conflicting_path}`, `{metric}`.
+- CHK: `{expected,actual,unit?}` (exact strings for numbers or selector IDs, omit unit for labels), `{conflicting_path}`, `{metric}`.
 - UNIT: `{expected_unit,actual_unit}`. Compare registered target unit with `assessRecord` option `intake[]` entries `{path,unit}` or RFC 0137 `ops[].unit` at the target path. Reject conflicting declarations. Quick metrics use the class dictionary's units, resolving monetary `$` from `currency_code`. Annual and monthly rent and debt service use the declared currency per year and month respectively; never infer a currency. No actual unit can be read from a bare rent number. Require a carrier before claiming unit verification.
 - NUM: `{denominator_path}`, `{constraint}`, `{resource,limit}`. Constraint enum: `decimal_grammar | calendar_date | interval_order | end_of_month_anchor | round_scale | nonnegative | positive_denominator`. `interval_order` includes overlapping accruals. Negative denominators, supplied or derived, use `positive_denominator`, not CHK-01. Resource: `token_bytes | exponent_magnitude | coefficient_digits | scale | intermediate_digits | output_digits`; limit positive integer per RFC 0135.
 - PATCH: `{base,current}`, `{candidate_paths}` (array of pointers, possibly empty), `{constraint}` from `policy | precondition | mapping | overlap | validation | unsupported_target`.
@@ -816,6 +910,7 @@ capability is unconditional: every implementation owes it.
 
 | Prefix | Family | Owning capability | Default severity |
 |---|---|---|---|
+| `COVERAGE-NNN` | Invalid coverage declaration (RFC 0138). | `validate` | error |
 | `CC-NN` | Cross-section consistency — two or more sections disagree about the same fact. NN is a two-digit integer registered in this spec. | `validate` | `warning` or `error` per check |
 | `FV-NN` | Single-section financial validity — a value falls outside a registered plausibility threshold. Reported in `ValidationResult.deal_flags` with a `band`, never in `issues`, unless the selected institution configuration escalates the code (Format §5.2, RFC 0109). | `validate` | none (a deal flag); `error` when escalated |
 | `DQ-NN` | Data quality — a required value is missing, provisional, or below a stage threshold. | `validate` | `warning` or `error` |
@@ -873,7 +968,7 @@ capability is unconditional: every implementation owes it.
    `section` it starts at the block payload root, the whole fenced object
    (`_meta.provenance.source`, `units[3].sqft`). A frontmatter issue has
    `section` `"frontmatter"`, and its `field` starts at the frontmatter root
-   (`asset_class`, `quick_metrics.dscr`). Each
+   (`asset_class`, `quick_metrics.dscr_noi`). Each
    step is a member name, and an array element is its index in brackets
    (`tranches[2].position`), never an element's `id`. An issue about a missing
    object names that object (`META_MISSING` → `_meta`). An issue about a whole
@@ -1227,10 +1322,13 @@ selected findings, and do not expand REC-05–08 arithmetic or unrelated LSE che
 Newly issued receipt policy counts use actual findings under existing issuance
 rules; no subject, digest, signature, result-state or verdict-precedence change.
 
-RFC 0119: Format §5.3 CC-05 and CC-06 evaluate stated model NOI <= 0 using
-an absolute $500 tolerance (zero included); a larger difference is a warning.
-Positive model NOI retains the 1%/2% rules. Coverage is evaluated for both
-stated amounts, and field_absent is reserved for absent comparison facts.
+Format §5.3 CC-05 compares each loan's stated `underwritten_noi` and
+`underwritten_ncf` independently against matching reconstructed NOI and
+NCF respectively. CC-06 uses stated model NOI. Warn only above 1% (CC-05)
+or 2% (CC-06) of a positive reference, or above 500 currency units absolute
+for a zero or negative reference (RFCs 0119, 0138). Reserve `field_absent`
+for absent comparison facts.
+
 
 Retired agreement/transition codes are not emitted: HDG-04/05, ESC-03, CAPX-05, REC-10, TAX-04, CLS-01/02/03/05, PROTO-MOD-055/056/057/058/059/060, META-V2-IN-V1 and META-V1-IN-V2. A retired code stays reserved and is never reused; PROTO-MOD-055 to PROTO-MOD-060 validated the module `agent_layers` declarations that RFC 0112 removed. SRC-01/02 are errors, and SRC-03 refuses any resolution outside the closed vocabulary.
 
@@ -2181,6 +2279,9 @@ numbers when present; null, booleans and strings are invalid, with no coercion:
 | ltv_warning_above | ltv.warning_above |
 | debt_yield_warning_below | debt_yield.warning_below |
 
+The DSCR and yield thresholds apply to both income suffixes independently
+at each quick and underwritten home (Format §5.2).
+
 A fourth recognized optional own member, `financial_validity_errors` (RFC 0109),
 MUST be an array whose every element is a string equal to a registered `FV-NN`
 code (Format §5.2); empty and repeated entries are admitted. It maps to the
@@ -2527,6 +2628,11 @@ from amounts, producer key names or labels. A role preference reaches
 resolution only from the evaluated declaration. A calculation never
 inherits a validator check's preference (RFC 0041), and the calculation
 context carries none.
+
+For §II.2.1 first restrict candidates to the matching window, context
+and available facility. A variant preference cannot resolve multiple
+matching seniors or redirect a statement to a different loan. Return
+`REQ-04` with candidate paths for an ambiguous assessment binding.
 
 Every consumer that reads a section for a calculation's inputs MUST select
 by this rule, so no two consumers read different blocks of one map. That
@@ -2894,7 +3000,7 @@ The reference comparison API requires source decimal places as an input and
 rejects absent/invalid precision arguments as typed caller errors; do not
 reconstruct precision by stringifying a parsed number.
 
-`cap_rate`, `debt_yield` and `cash_on_cash` have a three-fractional-decimal
+`cap_rate`, `debt_yield_noi`, `debt_yield_ncf` and `cash_on_cash` have a three-fractional-decimal
 minimum (0.1%). Other percentage entries have a two-decimal minimum (1%);
 ratios have a two-decimal minimum (0.01x). The dictionary records the monetary
 minimums and the RFC's Decisions table justifies each group.
@@ -4842,6 +4948,15 @@ validations:
 
 The optional pro-forma L1 registry is uwmd.pro-forma.l1.1. Its complete executable vocabulary is total_net, moic, xnpv, xirr, coverage, blended_coverage, debt_yield_through, ltc_through, ltv_through, weighted_cost, net_cash_flow, final_occupied_sf, final_occupancy_rate, ltv, and non-arithmetic declared_ledger_membership. No sixteenth land, periodic-return, mortgage-schedule, NOI/NCF or CoC procedure is admitted. Registered convention vocabulary does not expand this list.
 
+Apply Format §2.2 convention inheritance before comparing effective
+declarations. Validate each layer against the same registry. Profile and
+relationship `debt_yield_basis` each require the entire closed pair
+`{income,balance}`. No override changes a native statement. Inventory split
+quick scalars and each indexed `/value` with its local selector under
+Protocol §II.2. These siblings do not extend authored relationship
+`selectors`. Account for shared targets and conflicts under RFC 0092
+through `assessRecord` (RFC 0136), preserving every origin.
+
 An authored address is {section,variant,pointer}: variant is explicitly null or a string; frontmatter requires null; pointer is RFC6901. Resolve against the one current snapshot before keys, typed array indexes, context or deduplication; never select history or another peer. Source block addresses are zero-based retained physical ordinals; model block addresses are full typed document paths. Frontmatter uses its typed root path even in a source operation. These report identities are not cryptographic subjects.
 
 A dcf.pro_forma claim requires profile="pro-forma", level="L1", convention_registry, rows and relationships; conventions, timeline and ledger are optional. Empty arrays are valid. Rows contain address and optional family/kind (computed,input,assumption). Inventory numeric dcf leaves outside pro_forma/reserved metadata, all explicit rows, relationship targets and direct numeric inputs; a helper-object binding does not claim every leaf recursively. Apply RFC0092's section 6a single home/target classification before counts; input labels cannot override it. Closed descriptive families: growth, revenue, expenses, noi, ncf, debt_service, interest_principal, balance_balloon, dscr, debt_yield, ltv, exit, equity_sale_proceeds, cash_flows, irr, equity_multiple, cash_on_cash, npv, unclassified. Unknown/absent/conflicting families count once as unclassified; family never selects behavior.
@@ -4861,7 +4976,7 @@ Per-loan ltv_basis is purchase-price, underwritten-value or total-project-cost, 
 The public reference manifest MUST keep pro-forma and pro-forma-verify unclaimed until independent full-profile agreement (#551) and actual declared-runtime CLI proof (#552) are complete. Implementation tests and registry/schema availability do not establish support.
 
 
-RFC0128 clarifies this current bounded contract. An unsupported string convention_registry is an error-severity unsupported_registry profile-claim finding and completed exit1, including for zero rows/relationships. A supplied effective ltv_basis convention (global then relationship override) must equal the selected loan's own explicit basis; contradiction makes the relationship locally unverifiable with computed=null and never replaces or fills the loan's basis. When stabilized-summary occupied_sf is actually the native occupancy numerator fallback, it is a computed prerequisite that must be inventoried, claimed and verified; stated final-row occupied_sf does not acquire an unused summary prerequisite.
+RFC0128 clarifies this current bounded contract. An unsupported string convention_registry is an error-severity unsupported_registry profile-claim finding and completed exit1, including for zero rows/relationships. A supplied effective ltv_basis convention (record, then profile, then relationship override) must equal the selected loan's own explicit basis; contradiction makes the relationship locally unverifiable with computed=null and never replaces or fills the loan's basis. When stabilized-summary occupied_sf is actually the native occupancy numerator fallback, it is a computed prerequisite that must be inventoried, claimed and verified; stated final-row occupied_sf does not acquire an unused summary prerequisite.
 
 An otherwise admissible claim with unknown claim members or unsupported global convention values completes with error-severity profile-claim findings and exit1 rather than whole-operation request refusal. An excluded optional member without an admitted binding stays in exclusions and as a non-required gap without its own exit effect. A valid required-member exclusion stays in exclusions and as an unmet required gap causing exit1. In the existing MOIC/XIRR dated-return admission, supplied currency unequal to document currency yields local unverifiable currency_mismatch with ordinary assertion precedence. Within each assertion/input collection unresolved targets follow resolved targets in stable inventory-declaration order. A numeric declared_ledger_membership relationship yields local unverifiable identity_not_defined. Per-loan LTV computed is the existing comparator's already quantized comparison result, with fractional-token m2/r6 unchanged.
 

@@ -6,7 +6,7 @@
 // the property turns nearly its entire rent roll on one August date.
 
 import { STUDENT_HOUSING_PACK } from '@uwmd/core';
-import { sizeNamedInputs } from './layout.js';
+import { coverageInputs, sizeNamedInputs } from './layout.js';
 import type { WorkbookLayout, IncomeLine, ExpenseLine, NamedInput } from './layout.js';
 
 const incomeLines: readonly IncomeLine[] = [
@@ -21,9 +21,9 @@ const incomeLines: readonly IncomeLine[] = [
 const expenseLines: readonly ExpenseLine[] = [
   { label: 'Payroll', path: 'payroll' },
   { label: 'Property Taxes', path: 'property_taxes' },
-  { label: 'Insurance', path: 'insurance' },
-  { label: 'Utilities', path: 'utilities' },
-  { label: 'Repairs & Maintenance', path: 'repairs_maintenance' },
+  { label: 'Insurance', path: 'insurance.value' },
+  { label: 'Utilities', path: 'utilities.value' },
+  { label: 'Repairs & Maintenance', path: 'repairs_maintenance.value' },
   { label: 'Turnover & Make-Ready', path: 'turnover_make_ready' },
   { label: 'Marketing & Leasing', path: 'marketing_leasing' },
   { label: 'Management Fee', path: 'management_fee' },
@@ -39,6 +39,7 @@ const namedInputs: readonly NamedInput[] = [
   { name: 'ltv_total_project_cost', label: 'LTV Total Project Cost', source: { section: 'sources_uses', path: 'total_project_cost' }, format: 'currency' },
   { name: 'loan_amount',         label: 'Loan Amount',         source: { section: 'debt_structure', path: 'loan_amount' },            format: 'currency' },
   { name: 'annual_debt_service', label: 'Annual Debt Service', source: { section: 'debt_structure', path: 'annual_debt_service' },    format: 'currency' },
+  ...coverageInputs,
   ...sizeNamedInputs('student_housing', { total_beds: 'Total Beds' }),
   { name: 'equity_total', label: 'Total Invested Equity', source: { section: 'sources_uses', path: 'equity_metrics.equity_total' }, format: 'currency' },
   { name: 'levered_cash_flow_y1', label: 'Year 1 Levered Cash Flow', source: { section: 'dcf', path: 'annual_cash_flows.Y1.net_cash_flow_levered' }, format: 'currency' },

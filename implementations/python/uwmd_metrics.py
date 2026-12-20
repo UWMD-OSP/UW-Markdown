@@ -3,7 +3,9 @@
 The dictionary is normative data, not a copied starter pack. Every current bound
 home is inspected; raw expressions quantize once at authored comparison precision.
 """
+from calendar import monthrange
 from dataclasses import replace
+from datetime import date
 import re
 from uwmd_binding_sources import finite
 from uwmd_calc import evaluate_expression
@@ -56,6 +58,60 @@ def metric_value(document,entry,context=None):
         return None,str(error)
 
 
+def _window(payload):
+    period = field(payload, 'coverage_period')
+    start, end, point = (field(period, k) for k in ('start', 'end_exclusive', 'point_in_time'))
+    if point not in ('closing', 'stabilization') or not isinstance(start, str) or not isinstance(end, str):
+        return None
+    try:
+        first = date.fromisoformat(start)
+        day = min(first.day, monthrange(first.year + 1, first.month)[1])
+        if first.isoformat() == start and first.replace(year=first.year + 1, day=day).isoformat() == end:
+            return start, point
+    except ValueError:
+        pass
+    return None
+
+
+def _coverage_value(document, entry, binding, selector, home, local):
+    if not isinstance(selector, str) or not selector or field(
+            document.frontmatter.value, 'conventions.reserves_placement') not in ('above-noi', 'below-noi'):
+        return None, 'REQ-01'
+    scope = local.rsplit('.', 3)[0] if local.startswith(('stress_dscr.', 'sizing_metrics.inplace.')) else None
+    inplace = scope == 'sizing_metrics.inplace'
+    anchor = home[0].parsed.value if home else None
+    window = _window(field(anchor, scope) if inplace else anchor)
+    if home and not window:
+        return None, 'REQ-02'
+    models = current_blocks(document, 'noi_model')
+    eligible = []
+    for loan in current_blocks(document, 'debt_structure'):
+        payload = loan.parsed.value
+        period = window if inplace else _window(payload)
+        if not period or window and window != period:
+            continue
+        if payload.get('_role', 'senior') not in ('senior', 'primary') or payload.get('point_in_time', period[1]) != period[1]:
+            continue
+        if scope or any(_window(m.parsed.value) == period for m in models):
+            eligible.append(loan)
+    candidates = [loan for loan in eligible if loan.parsed.value.get('_role') == 'senior'] or eligible
+    if len(candidates) > 1:
+        return None, 'REQ-04'
+    if not candidates or home and home[0] is not candidates[0]:
+        return None, 'REQ-02'
+    model_block = None
+    if not scope:
+        matching = [m for m in models if _window(m.parsed.value) == _window(candidates[0].parsed.value)]
+        if len(matching) != 1:
+            return None, 'REQ-04' if matching else 'REQ-02'
+        model_block = matching[0]
+    from uwmd_coverage import reconstructed_ratio
+    try:
+        return reconstructed_ratio(document, candidates[0], model_block, scope, entry['id'], selector)
+    except CalcError as error:
+        return None, error.code
+
+
 def verify_stated_metrics(document):
     asset_class=document.frontmatter.value.get('asset_class')
     dictionary=metric_dictionary()
@@ -64,8 +120,12 @@ def verify_stated_metrics(document):
     counts=dict(verified=0,failed=0,unverifiable=0)
     for entry in dictionary_entries(asset_class):
         identifier=entry['id']
-        homes=[('quick_metrics.'+identifier,document.frontmatter.value,document.frontmatter.numbers,None)]
-        paths=[section+'.'+identifier for section in bindings['output_sections']]
+        entry_binding = bindings.get('array_entries', {}).get(identifier)
+        quick = 'quick_metrics.' + identifier
+        front = document.frontmatter
+        selector = field(front.value, quick + '_' + entry_binding['selector']) if entry_binding else None
+        homes = [(quick, field(front.value, quick), front.numbers, None, selector)]
+        paths=[] if entry_binding else [section+'.'+identifier for section in bindings['output_sections']]
         paths.extend(bindings['aliases'].get(identifier,()))
         seen=set()
         for path in paths:
@@ -75,7 +135,14 @@ def verify_stated_metrics(document):
             for block in current_blocks(document,section):
                 variant=dict(block.attributes).get('variant')
                 label=section+('['+variant+']' if variant is not None else '')+'.'+tail
-                homes.append((label,block.parsed.value,block.parsed.numbers,(block,tail)))
+                payload = field(block.parsed.value, tail)
+                if not entry_binding:
+                    homes.append((label, payload, block.parsed.numbers, (block, tail), None))
+                elif isinstance(payload, list):
+                    for index, row in enumerate(payload):
+                        suffix = f".{index}.{entry_binding['value']}"
+                        homes.append((f"{label}[{index}].{entry_binding['value']}", field(row, entry_binding['value']), block.parsed.numbers,
+                                      (block, tail + suffix), field(row, entry_binding['selector'])))
         if entry['null_semantics']=='finite_stated_number':
             # XIII raw-size selectors have their own registered property home,
             # not calculation output aliases or frontmatter quick_metrics.
@@ -83,10 +150,9 @@ def verify_stated_metrics(document):
             for block in current_blocks(document,'property'):
                 variant=dict(block.attributes).get('variant')
                 path='property'+('['+variant+']' if variant is not None else '')+'.'+entry['path']
-                homes.append((path,block.parsed.value,block.parsed.numbers,(block,entry['path'])))
-        for path,payload,tokens,home in homes:
+                homes.append((path,field(block.parsed.value, entry['path']),block.parsed.numbers,(block,entry['path']),None))
+        for path,stated,tokens,home,selector in homes:
             local='quick_metrics.'+identifier if home is None else home[1]
-            stated=field(payload,local)
             if not finite(stated): continue
             token=next((token.lexeme for token in tokens if token.pointer==_pointer(local)),None)
             try:
@@ -109,7 +175,10 @@ def verify_stated_metrics(document):
                 variant = dict(block.attributes).get('variant')
                 if variant is not None:
                     context = {'sectionVariants': {block.section: variant}}
-            value,reason=metric_value(subject,entry,context)
+            if entry_binding:
+                value, reason = _coverage_value(document, entry, entry_binding, selector, home, local)
+            else:
+                value, reason = metric_value(subject, entry, context)
             item=dict(id=identifier,path=path,stated=stated,stated_decimals=s,state='unverifiable',computed=None)
             if value is None:
                 item['reason']=reason
