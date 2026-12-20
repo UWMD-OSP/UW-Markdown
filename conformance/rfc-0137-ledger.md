@@ -12,6 +12,8 @@ Model preimages use decimal token expansion and a UTF-16 sorted pointer index, i
 | 05-prose-and-normalization.uwx.md 0.055 | `0.055` | `0.0550` | Percent scale + 2 places by decimal point shift |
 | 08-frontmatter-yaml-scalars.uwx.md 0.055 | `0.055` | `0.0550` | Percent scale + 2 places by decimal point shift |
 | All signature derivatives (02–07, 09–15) and signing-input.json | `01-valid v2 with individual mutations` | `01-valid v3 with same mutations` | Retain original negative/control intent, including flip and padding |
+| CLI Lite 01 price | `12500000` | `"12500000" + /sections/valuation/content/purchase_price` | Scale-zero $12,500,000 is numeric in the logical model and indexed on the wire |
+| CLI receipt summary | `uw-envelope-semantic@2.0` | `uw-envelope-semantic@3.0` | Structured receipt subject; no changes to metrics |
 | CSV /superseded/property/0 document.csv | `sha256:054c7b6f98d2802bfa37e3d724ea5a4b56e4b7408d97b6dfaa159f846beb76d3` | `sha256:0cc63678bc5c76ddf890ca0a2c5c93c92675b4dae803bc89776dbf47499b1536` | RFC 4180 byte inventory for indexed values and decimal_paths_json |
 | CSV /superseded/proper~2ty document.csv | `sha256:02b692fe667e46769e3297eec9f6014999da77887b0171392d303880812a9ad0` | `sha256:e0be1c8535431397db58f48d11ec0db0e5ae63f9b5fdc5b53550313b7fd120ac` | RFC 4180 byte inventory for indexed values and decimal_paths_json |
 | CSV decoded-name-alias document.csv | `sha256:989f976d59ed50c678d5399afc3cb7f61b5874ed3ab67f27a47c8c6d58c24d5d` | `sha256:a422bdcb801383192c05ce063023a39e38e629525266b14ac0b4fbeda169d30e` | RFC 4180 byte inventory for indexed values and decimal_paths_json |

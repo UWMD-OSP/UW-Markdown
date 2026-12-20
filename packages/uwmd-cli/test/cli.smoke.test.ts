@@ -558,7 +558,7 @@ describe('uwmd CLI', () => {
     const r = await runCli(['export', CARRIER_FIXTURE, '--stdout']);
     expect(r.status).toBe(0);
     const exported = JSON.parse(r.stdout);
-    expect(exported.envelope_version).toBe('2.0');
+    expect(exported.envelope_version).toBe('3.0');
     expect(exported.semantic_digest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(exported).not.toHaveProperty('uwjson_version');
     expect(exported).not.toHaveProperty('prose');
@@ -569,7 +569,8 @@ describe('uwmd CLI', () => {
     expect(r.status).toBe(0);
     const exported = JSON.parse(r.stdout);
     expect(exported.semantic_digest).toMatch(/^sha256:[0-9a-f]{64}$/);
-    expect(exported.sections.valuation.content.purchase_price).toBe(12_500_000);
+    expect(exported.sections.valuation.content.purchase_price).toBe('12500000');
+    expect(exported.decimal_paths).toContain('/sections/valuation/content/purchase_price');
     expect(exported.extensions.x_uw_lite_source.block.content.markdown).toContain(
       '# Acquisition',
     );
@@ -579,9 +580,9 @@ describe('uwmd CLI', () => {
   it('converts Markdown to deterministic UW XML on stdout', async () => {
     const r = await runCli(['convert', CARRIER_FIXTURE, '--to', 'uw-xml', '--stdout']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('<uw:document xmlns:uw="https://uwmd.org/ns/document/2" envelope-version="2.0" format-version="3.0">');
+    expect(r.stdout).toContain('<uw:document xmlns:uw="https://uwmd.org/ns/document/3" envelope-version="3.0" format-version="3.0">');
     const decoded=await parseUWXml(r.stdout);
-    expect(decoded.envelope_version).toBe('2.0');
+    expect(decoded.envelope_version).toBe('3.0');
     expect(decoded.semantic_digest).toBe(await computeEnvelopeDigest(toUWEnvelope(parseUWFile(readFileSync(CARRIER_FIXTURE,'utf8')))));
   });
 
@@ -595,7 +596,7 @@ describe('uwmd CLI', () => {
       const json = await runCli(['convert', xmlPath, '--to', 'json', '--stdout']);
       expect(json.status).toBe(0);
       const envelope = JSON.parse(json.stdout);
-      expect(envelope.envelope_version).toBe('2.0');
+      expect(envelope.envelope_version).toBe('3.0');
       expect(envelope.semantic_digest).toMatch(/^sha256:[0-9a-f]{64}$/);
     } finally {
       rmSync(temp, { recursive: true, force: true });
