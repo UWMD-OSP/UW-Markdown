@@ -61,6 +61,16 @@ def declared_document(stage, asset, omitted=None):
 
 
 class ValidationReadinessTests(unittest.TestCase):
+    def test_property_class_drives_checks_unless_conflicted(self):
+        for front, expected in [(header().replace(b"asset_class: multifamily\n", b""), {"CC-13", "DQ-09"}), (header(), {"CHK-02"})]:
+            with self.subTest(front=front):
+                result = validate(parse(front + well_formed("property", asset_class="office", asset_subtype="build_to_rent")))
+                self.assertEqual({i["code"] for i in result["issues"]} & {"CC-13", "DQ-09", "CHK-02"}, expected)
+
+    def test_display_address(self):
+        result = validate(parse(header() + property_block(address="123 Main St, Phoenix AZ")))
+        self.assertNotIn("CHK-02", [i["code"] for i in result["issues"]])
+
     def test_all_seven_tables_all_twelve_classes_and_unknown_base_overlay(self):
         self.assertEqual(set(TABLE), set(STAGES))
         for asset in ASSETS:

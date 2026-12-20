@@ -47,6 +47,10 @@ CC_IDS = tuple("CC-" + str(i).zfill(2) for i in range(1, 16)) + ("CC-17",)
 class Ledger:
     def __init__(self, document):
         self.document = document
+        selected = select_section(document, "property")
+        prop = selected.block.parsed.value if selected.block else {}
+        self.identity, self.conflicts = _identity(prop, document.frontmatter.value)
+        self.asset = self.identity.get("asset_class")
         self.issues = []
         self.coverage = {}
         self._reads = {}
@@ -120,6 +124,9 @@ def _identity(prop, fm):
         local, summary = prop.get(key), fm.get(front)
         if key == "address" and isinstance(local, dict):
             local = local.get("street")
+        if key == "address" and isinstance(local, str) and isinstance(summary, str):
+            if ("," in local) != ("," in summary):
+                local, summary = (s.partition(",")[0].strip() for s in (local, summary))
         if not isinstance(local, str) or not local:
             resolved[key] = summary if isinstance(summary, str) and summary else None
         elif isinstance(summary, str) and summary and local != summary:
@@ -154,7 +161,7 @@ def stage_readiness(document, *, stage=None, ledger=None):
     horizon = max((STAGES.index(s) for s in (stage, fm.get("deal_stage")) if s in STAGES), default=-1)
     selected = select_section(document, "property")
     prop = selected.block.parsed.value if selected.block else {}
-    identity, conflicts = _identity(prop, fm)
+    identity, conflicts = (ledger.identity, ledger.conflicts) if ledger else _identity(prop, fm)
     asset = identity.get("asset_class")
     if ledger is not None:
         for key, front in conflicts.items():
@@ -293,7 +300,7 @@ def basic_rules(ledger, *, now=None, gap_staleness_days=14, incomplete_policies=
     if front_subtype == "build_to_rent" or prop_subtype == "build_to_rent":
         if front_subtype is not None and prop_subtype is not None and front_subtype != prop_subtype:
             ledger.issue("DQ-08", "warning", "property", "asset_subtype", "BTR subtype carriers disagree")
-        if asset != "multifamily":
+        if "asset_class" not in ledger.conflicts and ledger.asset != "multifamily":
             ledger.issue("DQ-09", "warning", "frontmatter", "asset_class", "BTR identity is scoped to multifamily")
     gap_selection = select_section(document, "gaps")
     gaps = field(gap_selection.block.parsed.value, "items") if gap_selection.block is not None else []

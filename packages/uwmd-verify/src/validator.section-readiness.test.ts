@@ -425,3 +425,11 @@ it('requires an unambiguous property even with complete frontmatter evidence', (
   expect(validateUWFile(parsed).stage_readiness.scope).toBe(false);
   expect(codes(parsed, 'DQ-04')).toEqual([]);
 });
+
+it('compares streets with streets and complete addresses with complete addresses', () => {
+  const check = (address: unknown, summary: string) => codes(file({ property: block('property', { address }) }, { property_address: summary }), 'CHK-02');
+  expect(check('A, Phoenix AZ', 'A')).toEqual([]);
+  expect(check({ street: 'A', city: 'Phoenix' }, 'A, Phoenix')).toEqual([]);
+  expect(check('A, Tucson', 'A, Phoenix')).toHaveLength(1);
+  expect(check('AB, Phoenix', 'A')).toHaveLength(1);
+});

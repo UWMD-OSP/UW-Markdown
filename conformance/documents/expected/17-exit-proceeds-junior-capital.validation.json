@@ -1,8 +1,8 @@
 {
   "overall_status": "errors",
   "stage_readiness": {
-    "scope": false,
-    "screening": false,
+    "scope": true,
+    "screening": true,
     "term_sheet": false,
     "full_underwrite": false,
     "credit_approval": false,
@@ -10,10 +10,6 @@
     "monitoring": false
   },
   "issues": [
-    {
-      "code": "CHK-02",
-      "severity": "error"
-    },
     {
       "code": "META-01",
       "severity": "error"

@@ -93,7 +93,7 @@ describe('RFC 0136 record admission', () => {
         check(doc, valid);
         for (const parse of [parseUWFile, parseUWLite]) {
           if (valid) expect(parse(raw).frontmatter[key]).toBe(value);
-          else expect(() => parse(raw)).toThrow(/ENVELOPE_INVALID_SCHEMA/);
+          else expect(() => parse(raw)).toThrow(/INVALID_FRONTMATTER_SCOPE/);
         }
       }
     }

@@ -179,39 +179,43 @@ def cross_checks(ledger, *, defer_summaries=False):
     v = read("CC-17", "valuation")
     compare("CC-17", number(fm, "quick_metrics.purchase_price"), number(v, "purchase_price"), 100,
             section="frontmatter", path="quick_metrics.purchase_price")
-    component_presence = bool(active_blocks(document, "components"))
-    ledger.cover("CC-11", component_presence, reason="section_absent" if not component_presence else None,
-                 detail="Components section is absent")
-    if component_presence and fm.get("asset_class") != "mixed_use":
-        ledger.issue("CC-11", "error", "components", "asset_class", "Components are only admitted for mixed-use records")
-    # CC-12 (Format §5.3) as the reference applies it: only under mixed use,
-    # over admissible components, every one stating a numeric NOI, within $1.
-    c, n = read("CC-12", "components"), read("CC-12", "noi_model")
-    admissible_classes = tuple(k for k in BUILTINS if k not in ("mixed_use", "land"))
-    if c is not None and fm.get("asset_class") != "mixed_use":
-        ledger.cover("CC-12", reason="not_applicable", detail="CC-11 fired")
-    elif c is None:
-        ledger.cover("CC-12")
-    elif n is None:
-        ledger.cover("CC-12", reason="section_absent", detail="noi_model")
+    if "asset_class" in ledger.conflicts:
+        for code in ("CC-11", "CC-12"):
+            ledger.cover(code, reason="not_applicable", detail="asset_class conflict")
     else:
-        admissible = [v for k, v in c.items() if not k.startswith("_") and k in admissible_classes]
-        nois = [v.get("net_operating_income") for v in admissible
-                if isinstance(v, dict) and finite(v.get("net_operating_income"))
-                and not isinstance(v.get("net_operating_income"), bool)]
-        property_noi = number(n, "net_operating_income")
-        if property_noi is None:
-            ledger.cover("CC-12", reason="field_absent", detail="noi_model.net_operating_income")
-        elif not admissible or len(nois) != len(admissible):
-            ledger.cover("CC-12", reason="field_absent", detail="components[*].net_operating_income")
+        component_presence = bool(active_blocks(document, "components"))
+        ledger.cover("CC-11", component_presence, reason="section_absent" if not component_presence else None,
+                     detail="Components section is absent")
+        if component_presence and ledger.asset != "mixed_use":
+            ledger.issue("CC-11", "error", "components", "asset_class", "Components are only admitted for mixed-use records")
+        # CC-12 (Format §5.3) as the reference applies it: only under mixed use,
+        # over admissible components, every one stating a numeric NOI, within $1.
+        c, n = read("CC-12", "components"), read("CC-12", "noi_model")
+        admissible_classes = tuple(k for k in BUILTINS if k not in ("mixed_use", "land"))
+        if c is not None and ledger.asset != "mixed_use":
+            ledger.cover("CC-12", reason="not_applicable", detail="CC-11 fired")
+        elif c is None:
+            ledger.cover("CC-12")
+        elif n is None:
+            ledger.cover("CC-12", reason="section_absent", detail="noi_model")
         else:
-            ledger.cover("CC-12", True)
-            total = 0.0
-            for value in nois:
-                total += value
-            if abs(total - property_noi) > 1:
-                ledger.issue("CC-12", "error", "noi_model", "net_operating_income",
-                             "Property NOI must equal the sum of component NOIs", value=abs(total - property_noi))
+            admissible = [v for k, v in c.items() if not k.startswith("_") and k in admissible_classes]
+            nois = [v.get("net_operating_income") for v in admissible
+                    if isinstance(v, dict) and finite(v.get("net_operating_income"))
+                    and not isinstance(v.get("net_operating_income"), bool)]
+            property_noi = number(n, "net_operating_income")
+            if property_noi is None:
+                ledger.cover("CC-12", reason="field_absent", detail="noi_model.net_operating_income")
+            elif not admissible or len(nois) != len(admissible):
+                ledger.cover("CC-12", reason="field_absent", detail="components[*].net_operating_income")
+            else:
+                ledger.cover("CC-12", True)
+                total = 0.0
+                for value in nois:
+                    total += value
+                if abs(total - property_noi) > 1:
+                    ledger.issue("CC-12", "error", "noi_model", "net_operating_income",
+                                 "Property NOI must equal the sum of component NOIs", value=abs(total - property_noi))
     profile = fm.get("document_profile")
     nondeal = profile is not None and profile != "deal-underwriting-v1"
     property_blocks = active_blocks(document, "property")
@@ -226,7 +230,9 @@ def cross_checks(ledger, *, defer_summaries=False):
         if not property_blocks:
             ledger.issue("CC-14", "warning", "property", "", "Deal record has no property section")
             ledger.cover("CC-13", reason="section_absent", detail="Property is absent; CC-14 owns this gap")
-        elif fm.get("asset_class") in (None, "mixed_use") or fm.get("asset_class") not in BUILTINS:
+        elif "asset_class" in ledger.conflicts:
+            ledger.cover("CC-13", reason="not_applicable", detail="asset_class conflict")
+        elif ledger.asset in (None, "mixed_use") or ledger.asset not in BUILTINS:
             ledger.cover("CC-13", reason="not_applicable", detail="No property-level primary size is registered")
         else:
             prop = read("CC-13", "property")
@@ -236,7 +242,7 @@ def cross_checks(ledger, *, defer_summaries=False):
                 ledger.cover("CC-13")
             else:
                 registry = metric_dictionary()
-                definition = next((r for r in registry["size_intensives"] if fm["asset_class"] in r["asset_classes"]), None)
+                definition = next((r for r in registry["size_intensives"] if ledger.asset in r["asset_classes"]), None)
                 if definition is None:
                     ledger.cover("CC-13", reason="not_applicable", detail="Class has no primary size entry")
                 else:

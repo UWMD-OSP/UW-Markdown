@@ -49,6 +49,6 @@ class RecordAdmissionTests(unittest.TestCase):
                     for read, source in ((parse, raw), (lite_subject, lite)):
                         with self.assertRaises(SourceError) as caught:
                             read(source)
-                        self.assertEqual(caught.exception.code, "ENVELOPE_INVALID_SCHEMA")
+                        self.assertEqual(caught.exception.code, "INVALID_FRONTMATTER_SCOPE")
                     with self.assertRaises(ValueError):
                         validate(doc, False)

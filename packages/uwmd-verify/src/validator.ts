@@ -3673,7 +3673,11 @@ function resolveStageIdentity(parsed: ParsedUWFile, issues: ValidationMessage[])
   const frontAddress = text(parsed.frontmatter.property_address);
   const frontClass = text(parsed.frontmatter.asset_class);
   const classConflict = !!blockClass && !!frontClass && blockClass !== frontClass;
-  const addressConflict = !!street && !!frontAddress && street !== frontAddress;
+  // A display line adds locality to the street. Compare the full text only
+  // when both carriers supply a display line, never a street prefix.
+  const addressConflict = !!street && !!frontAddress && (
+    street.includes(',') === frontAddress.includes(',') ? street !== frontAddress
+      : street.split(',')[0]!.trim() !== frontAddress.split(',')[0]!.trim());
   for (const [field, key, conflict] of [
     ['address', 'property_address', addressConflict], ['asset_class', 'asset_class', classConflict],
   ] as const) {

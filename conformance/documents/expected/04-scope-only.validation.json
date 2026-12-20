@@ -1,5 +1,5 @@
 {
-  "overall_status": "errors",
+  "overall_status": "warnings",
   "stage_readiness": {
     "scope": false,
     "screening": false,
@@ -13,10 +13,6 @@
     {
       "code": "CC-13",
       "severity": "warning"
-    },
-    {
-      "code": "CHK-02",
-      "severity": "error"
     },
     {
       "code": "DQ-04",

@@ -4468,6 +4468,9 @@ Scope requires an unambiguous, stated `property`, an address and an asset class.
 `frontmatter.asset_class` respectively when absent, null or empty. When
 both locations state a value, the strings MUST agree exactly. Disagreement
 is a structural `CHK-02` error with `valid:false` and `ready:null`.
+Compare two display lines in full. When only one address is a comma-separated
+line, compare its trimmed first component with the other street (including
+`address.street`), not the locality suffix.
 A conflicting class MUST NOT select class-dependent checks or overlays.
 
 Use the resolved class for the overlays below and require its primary size

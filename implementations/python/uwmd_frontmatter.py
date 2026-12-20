@@ -11,7 +11,7 @@ from uwmd_source import JSON_NUMBER, NumberToken, SourceError, Span
 
 
 class ScopeError(SourceError):
-    code = "ENVELOPE_INVALID_SCHEMA"
+    code = "INVALID_FRONTMATTER_SCOPE"
 
 
 def check_scopes(values):
