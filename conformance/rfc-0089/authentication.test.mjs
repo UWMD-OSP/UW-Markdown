@@ -1,4 +1,4 @@
-// Adapted from accepted candidate 2f23cd27 authentication controls: actual module imports, tagged public parsed entries, await native stamping. Expectations unchanged.
+// Adapted from accepted candidate 2f23cd27 authentication controls: actual module imports, tagged public parsed entries, await native stamping. Receipt subject precedence follows RFC 0137.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -108,9 +108,15 @@ test('D5 actual new-subject receipt issuance, source identity and current Receip
   assert.equal(observed.result.verdict, 'verified'); assert.equal(observed.calls, 1);
   const version = clone(original); version.subject.canonicalization_version = 'different';
   observed = await receiptObservation('equal-digest-changed-version-old-signature', version);
-  assert.deepEqual(codes(observed.result), ['RCP-01']); assert.equal(observed.calls, 1); assert.equal(observed.result.recomputed, undefined);
+  assert.deepEqual(codes(observed.result), ['RCP-10']); assert.equal(observed.calls, 0); assert.equal(observed.result.recomputed, undefined);
   observed = await receiptObservation('equal-digest-changed-version-resigned', signedReceipt(version));
-  assert.equal(observed.result.verdict, 'verified'); assert.equal(observed.calls, 1);
+  assert.deepEqual(codes(observed.result), ['RCP-10']); assert.equal(observed.calls, 0);
+  const label = clone(original); label.subject.canonicalization = 'uw-lite-financial';
+  observed = await receiptObservation('equal-digest-changed-name-resigned', signedReceipt(label));
+  assert.deepEqual(codes(observed.result), ['RCP-10']); assert.equal(observed.calls, 0);
+  const altered = clone(original); altered.issued_at = '2026-10-24T00:00:00Z';
+  observed = await receiptObservation('comparable-receipt-bad-signature', altered);
+  assert.deepEqual(codes(observed.result), ['RCP-01']); assert.equal(observed.calls, 1); assert.equal(observed.result.recomputed, undefined);
   const mismatch = clone(original); mismatch.subject.canonicalization_version = 'different'; mismatch.subject.digest = `sha256:${'0'.repeat(64)}`;
   observed = await receiptObservation('different-digest-and-version', mismatch);
   assert.deepEqual(codes(observed.result), ['RCP-10']); assert.equal(observed.calls, 0);
