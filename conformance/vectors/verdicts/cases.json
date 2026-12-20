@@ -1,0 +1,19 @@
+[
+  {"id":"escaped-profile", "profile":true, "expect":{"arithmetic":"unverifiable"}, "codes":["REQ-05"]},
+  {"id":"bad-loan", "quick":"  loan_amount: bad", "expect":{"valid":false,"ready":null,"arithmetic":null}, "codes":["NUM-02"]},
+  {"id":"bad-ratio", "quick":"  dscr: bad", "expect":{"valid":false,"ready":null,"arithmetic":null}, "codes":["NUM-02"]},
+  {"id":"screen", "expect":{"ready":true,"arithmetic":"not_present"}},
+  {"id":"term", "options":{"stage":"term_sheet"}, "expect":{"ready":false,"arithmetic":"not_present"}},
+  {"id":"comparison", "options":{"requests":[{"check":"dscr"}]}, "expect":{"arithmetic":"unverifiable"}, "codes":["REQ-02"]},
+  {"id":"exclude", "header":"financing_scope: all_equity", "quick":"  loan_amount: 0", "options":{"requests":[{"check":"coverage"}]}, "expect":{"arithmetic":"not_applicable"}},
+  {"id":"single", "header":"distribution_scope: single_owner", "options":{"requests":[{"check":"waterfall"}]}, "expect":{"arithmetic":"not_applicable"}},
+  {"id":"scope-conflict", "header":"financing_scope: all_equity", "quick":"  dscr: 1.40", "expect":{"valid":true,"arithmetic":"failed"}, "codes":["CHK-02"]},
+  {"id":"missing", "quick":"  dscr: 1.35", "expect":{"ready":true,"arithmetic":"unverifiable"}, "codes":["REQ-02"]},
+  {"id":"compute", "service":"100", "options":{"requests":[{"check":"dscr","mode":"compute"}]}, "expect":{"arithmetic":"not_present"}, "computed":"1.35"},
+  {"id":"match", "service":"100", "quick":"  dscr: 1.35", "expect":{"arithmetic":"verified"}, "computed":"1.35"},
+  {"id":"mixed", "service":"100", "quick":"  dscr: 1.40\n  x_unknown: 7", "expect":{"arithmetic":"failed"}, "codes":["CHK-01","REQ-05"]},
+  {"id":"zero", "service":"0", "quick":"  dscr: 1.35", "expect":{"arithmetic":"unverifiable"}, "codes":["NUM-01"]},
+  {"id":"nullable", "service":"null", "quick":"  dscr: 1.35", "expect":{"arithmetic":"unverifiable"}, "codes":["REQ-03"]},
+  {"id":"limit-before-input", "quick":"  dscr: 1e-19", "expect":{"valid":true,"arithmetic":"unverifiable"}, "codes":["NUM-03"]},
+  {"id":"intake", "options":{"intake":[{"path":"/sections/rent_roll/content/tenants/0/base_rent_annual","unit":"USD/month"}]}, "expect":{"valid":false,"ready":null,"arithmetic":null}, "codes":["UNIT-01"]}
+]

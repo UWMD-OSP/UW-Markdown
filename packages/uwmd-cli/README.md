@@ -25,8 +25,9 @@ uwmd <command> [args]
 |---|---|
 | `uwmd init [--output <file>]` | Scaffold a blank `.uwx.md` deal file (default `new-deal.uwx.md`); name it with `--output`, not a file argument; refuses to overwrite an existing file |
 | `uwmd parse <file>` | Parse and emit canonical JSON |
+| `uwmd assess <file> [--stage <stage>] [--requests <file.json>] [--intake <file.json>] [--json]` | Report validity, readiness, inventory and claim verdicts. Requests are a JSON array of objects naming a `check` with optional `mode` (`compare` or `compute`), `period` and `path`. Intake entries pair an Envelope JSON Pointer `path` with a `unit`. Invalid or unsupported records and failed arithmetic exit 1. Readiness gaps alone exit 0. |
 | `uwmd validate <file>` | Run the full Format validator and print issues |
-| `uwmd verify <file>` | Validate, recompute stated metrics (a disagreeing one exits 1; one with absent inputs is reported `unverifiable`), and verify integrity (hash chains) and provenance; `--signing --keystore=<store>` also checks block signatures, and `--document-signature=<artifact> --keystore=<store>` requires an authenticated document snapshot (RFC 0084). Both need the optional `@uwmd/signing` package |
+| `uwmd verify <file>` | Report `assessment`, recompute stated metrics (a disagreeing one exits 1; one with absent inputs is reported `unverifiable`), and verify integrity (hash chains) and provenance; `--signing --keystore=<store>` also checks block signatures, and `--document-signature=<artifact> --keystore=<store>` requires an authenticated document snapshot (RFC 0084). Both need the optional `@uwmd/signing` package |
 | `uwmd sign-document <file> --key=<signer.json> --out=<signature.json>` | Write a detached document snapshot signature (RFC 0084). The output must be a new file; `--signed-at=<ISO instant>` pins the signing time |
 | `uwmd receipt issue <file>` / `uwmd receipt verify <file> <receipt.json>` | Issue or verify a detached verification receipt (RFC 0016) |
 | `uwmd render <file>` | Render to `chat`, `summary`, or full markdown |

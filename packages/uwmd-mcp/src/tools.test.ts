@@ -11,10 +11,12 @@ const WRONG_CAP_RATE = repo('examples/verification/deal.wrong-cap-rate.uwx.md');
 describe('validateSource', () => {
   it('validates a clean record', () => {
     const result = validateSource(VALID);
-    expect(result.rule_set).toBe('3.0');
-    expect(result.error_count).toBe(0);
-    expect(typeof result.stage_readiness.screening).toBe('boolean');
-    for (const issue of result.issues) expect(Object.keys(issue).sort()).toEqual(expect.arrayContaining(['code', 'message', 'severity']));
+    expect(result.valid).toBe(true);
+    expect(typeof result.readiness?.screening).toBe('boolean');
+    for (const issue of result.diagnostics) {
+      expect(issue).toMatchObject({ code: expect.any(String), path: expect.any(String), severity: expect.any(String) });
+      expect(issue).not.toHaveProperty('field');
+    }
   });
 
   it('reports a parse refusal as a ConnectorError carrying the standard code', () => {
@@ -31,16 +33,22 @@ describe('validateSource', () => {
 describe('verifySource', () => {
   it('verifies a record whose stated metrics all recompute', async () => {
     const result = await verifySource(VALID);
-    expect(result.ok).toBe(true);
-    expect([result.validation.rule_set, result.stated_metrics.rule_set]).toEqual(['3.0', '3.0']);
-    expect(result.stated_metrics.counts.failed).toBe(0);
-    expect(result.stated_metrics.counts.verified).toBeGreaterThan(0);
+    expect(result.assessment).toEqual(validateSource(VALID));
+    expect(result.assessment).toMatchObject({ valid: true, arithmetic: 'verified' });
+    expect(result.integrity.ok).toBe(true);
+    expect(result.provenance.ok).toBe(true);
+    expect(result).not.toHaveProperty('ok');
   });
 
   it('fails the record with a wrong stated cap rate, naming what was stated and recomputed', async () => {
     const result = await verifySource(WRONG_CAP_RATE);
-    expect(result.ok).toBe(false);
-    expect(result.stated_metrics.failed).toEqual([{ id: 'cap_rate', path: 'quick_metrics.cap_rate', stated: 0.06, computed: 0.0542 }]);
+    expect(result.assessment).toMatchObject({ valid: true, arithmetic: 'failed' });
+    expect(result.assessment.checks).toContainEqual(expect.objectContaining({
+      path: '/frontmatter/quick_metrics/cap_rate', state: 'failed',
+      diagnostics: expect.arrayContaining([expect.objectContaining({
+        code: 'CHK-01', params: expect.objectContaining({ actual: '0.0600', expected: '0.0542' }),
+      })]),
+    }));
   });
 });
 
@@ -49,7 +57,11 @@ describe('explainCode', () => {
     const entry = explainCode('size-01');
     expect(entry.code).toBe('SIZE-01');
     expect(entry.severity).toBe('error');
-    expect(entry.remediation.length).toBeGreaterThan(0);
+    expect(entry.remediation?.length).toBeGreaterThan(0);
+  });
+
+  it('explains a blocked check without reading its message', () => {
+    expect(explainCode('req-02')).toMatchObject({ code: 'REQ-02', reason: 'missing_input', action: 'request_input' });
   });
 
   it('refuses an unknown or missing code', () => {

@@ -1,0 +1,420 @@
+"""RFC 0136 record admission, inventory, readiness and independent claim verdicts."""
+import asyncio
+from functools import lru_cache
+import re
+
+from uwmd_binding_sources import finite
+from uwmd_capital_stack import DEBT
+from uwmd_envelope import esc, parts
+from uwmd_jcs import canonicalize
+from uwmd_pointers import resolve_pointer
+from uwmd_reader import ReaderError
+from uwmd_spec_data import spec_dir, spec_json
+from uwmd_validation import validate_document
+from uwmd_validation_core import STAGES, _stated
+from uwmd_validation_optional_shapes import _violations
+from uwmd_validation_selection import current_blocks, select_section
+
+STANDARD_SECTION_IDS = (
+    "deal_context", "property", "ownership", "rent_roll", "operating_statement",
+    "noi_model", "valuation", "debt_structure", "sources_uses", "dcf", "stress_tests",
+    "market_analysis", "borrower_sponsor", "due_diligence", "risk_assessment",
+    "compliance", "assumptions", "validation", "pipeline_log", "custom_calculations",
+    "custom_scenarios", "gaps", "components", "capital_stack", "lease_up_schedule",
+    "cash_flow_series", "distribution_waterfall", "reserve_accounts", "dc_capacity",
+    "dc_power", "dc_revenue", "mhc_sites", "hotel_metrics", "hotel_brand", "hotel_food_beverage",
+)
+
+
+@lru_cache(maxsize=None)
+def _registry(_directory):
+    """Cache the index separately for each UWMD_SPEC_DIR."""
+    registry = spec_json("diagnostics/registry.json")
+    entries = {}
+    for entry in registry["entries"]:
+        key = entry["code"], entry["capability"]
+        if key in entries:
+            raise ValueError(f"Duplicate diagnostic entry {key}")
+        entries[key] = entry
+        entries.setdefault((entry["code"], None), entry)
+    return registry["registry_version"], entries
+
+
+def diagnostic(code, path, params=None, capability=None, message=None):
+    _, entries = _registry(spec_dir())
+    entry = entries.get((code, capability))
+    if entry is None or "retired_in" in entry:
+        raise ValueError(f"Unknown or retired diagnostic {code}")
+    if not isinstance(path, str):
+        raise ValueError("Invalid diagnostic path")
+    parts(path)
+    params = {} if params is None else params
+    schema = entry["params_schema"]
+    if _violations(params, schema, schema):
+        raise ValueError(f"Invalid diagnostic parameters for {code}")
+    result = {key: entry[key] for key in ("code", "domain", "capability", "severity", "reason", "action")}
+    result.update(path=path, params=params)
+    if message is not None:
+        result["message"] = message
+    return result
+
+
+def _sorted_diagnostics(items):
+    unique = {}
+    for item in items:
+        key = item["path"], item["code"], item["capability"], item.get("period", ""), canonicalize(item["params"])
+        unique[key] = item
+    return [unique[key] for key in sorted(unique)]
+
+
+def _blocks(model, section):
+    entry = model["sections"].get(section)
+    if entry is None:
+        return
+    path = "/sections/" + esc(section)
+    if "content" in entry:
+        yield path, entry["content"]
+    else:
+        for variant, block in entry.items():
+            yield path + "/" + esc(variant), block["content"]
+
+
+_RATIO = re.compile(r"^(?:coverage|dscr|ltv|ltc|debt_yield)(?:_|$)")
+
+
+def _debt_evidence(value, path):
+    if not isinstance(value, (list, dict)):
+        return
+    for key, child in (value.items() if isinstance(value, dict) else enumerate(value)):
+        key = str(key)
+        if key.startswith("_"):
+            continue
+        pointer = path + "/" + esc(key)
+        if finite(child) and (
+            _RATIO.match(key)
+            or key in ("loan_amount", "debt_proceeds", "loan_balance") and child > 0
+            or key in ("annual_debt_service", "monthly_debt_service", "debt_service", "debt_payment")
+            and child != 0
+        ):
+            yield pointer
+        else:
+            yield from _debt_evidence(child, pointer)
+
+
+def _exclude(checks, scope, conflicts, applies):
+    predicate = "/frontmatter/" + scope
+    affected = [check for check in checks if applies(check["check"])]
+    conflicts.extend(check["path"] for check in affected if check.get("stated") is not None)
+    issues = _sorted_diagnostics(diagnostic("CHK-02", predicate, dict(conflicting_path=path))
+                                 for path in conflicts)
+    if issues:
+        checks.append(dict(check=scope, path=predicate, state="failed", diagnostics=issues))
+    for check in affected:
+        check.pop("computed", None)
+        check.update(predicate=predicate, diagnostics=issues,
+                     state="failed" if issues else "not_applicable")
+
+
+def _loan_issues(model):
+    homes = [("/frontmatter/quick_metrics", model["frontmatter"].get("quick_metrics"))]
+    homes.extend((path + "/content", body) for path, body in _blocks(model, "debt_structure"))
+    deal_id = model["frontmatter"].get("deal_id")
+    if not isinstance(deal_id, str) or not deal_id.strip():
+        yield diagnostic("ENVELOPE_INVALID_SCHEMA", "/frontmatter/deal_id")
+    for base, body in homes:
+        if not isinstance(body, dict):
+            continue
+        for key in ("loan_amount", "annual_debt_service", "monthly_debt_service", "dscr", "dscr_ncf", "ltv", "debt_yield", "ltc"):
+            amount = body.get(key)
+            if amount is not None and (not finite(amount) or key == "loan_amount" and amount < 0):
+                constraint = "nonnegative" if finite(amount) else "decimal_grammar"
+                yield diagnostic("NUM-02", base + "/" + key, {"constraint": constraint}, "validate")
+
+
+def _scope_checks(model, checks):
+    fm = model["frontmatter"]
+    if fm.get("financing_scope") == "all_equity":
+        debt = list(_debt_evidence(fm.get("quick_metrics"), "/frontmatter/quick_metrics"))
+        for section in ("debt_structure", "sources_uses", "cash_flow_series", "capital_stack"):
+            for path, body in _blocks(model, section):
+                debt.extend(_debt_evidence(body, path + "/content"))
+        for path, body in _blocks(model, "capital_stack"):
+            tranches = body.get("tranches")
+            if isinstance(tranches, list):
+                for index, row in enumerate(tranches):
+                    if (isinstance(row, dict) and row.get("class") in DEBT
+                            and finite(row.get("amount")) and row["amount"] > 0):
+                        debt.append(f"{path}/content/tranches/{index}/amount")
+        _exclude(checks, "financing_scope", debt, _RATIO.match)
+    if fm.get("distribution_scope") == "single_owner":
+        partners = [path for path, body in _blocks(model, "distribution_waterfall") if _stated(body)]
+        _exclude(checks, "distribution_scope", partners,
+                 lambda name: name in ("waterfall", "distribution_waterfall"))
+
+
+def _profile_inventory(document, model, checks):
+    """Account for physical L1 targets without claiming an optional procedure."""
+    inputs = set()
+    for path, body in _blocks(model, "dcf"):
+        claim = body.get("pro_forma")
+        if not isinstance(claim, dict):
+            continue
+        base = path + "/content"
+        targets = {}
+
+        def add(target, value, origin, asserted, period=None):
+            item = targets.setdefault(target, dict(value=value, origins=set(), asserted=False, period=period))
+            item["origins"].add(origin)
+            item["asserted"] |= asserted
+
+        def walk(value, at, period=None):
+            if finite(value):
+                add(at, value, at, True, period)
+            elif isinstance(value, (list, dict)):
+                for key, child in (value.items() if isinstance(value, dict) else enumerate(value)):
+                    if str(key).startswith("_") or at == base and key == "pro_forma":
+                        continue
+                    row = child if isinstance(value, list) and isinstance(child, dict) else {}
+                    label = row.get("period")
+                    if not isinstance(label, str):
+                        label = f'Y{row["year"]}' if type(row.get("year")) is int else period
+                    walk(child, at + "/" + esc(str(key)), label)
+
+        def bind(address, origin, asserted):
+            try:
+                if not isinstance(address, dict) or set(address) != {"section", "variant", "pointer"}:
+                    raise ValueError
+                section, variant = address["section"], address["variant"]
+                if section == "frontmatter" and variant is None:
+                    prefix = "/frontmatter"
+                else:
+                    peers = current_blocks(document, section, include_external=True)
+                    variants = [dict(peer.attributes).get("variant") for peer in peers]
+                    variants_for_path = {"/sections/" + esc(section) + "/" + esc(v or "default"): v for v in variants}
+                    paths = [p for p, _ in _blocks(model, section) if variants and
+                             variants_for_path.get(p, variants[-1]) == variant]
+                    if section in model["extensions"]:
+                        ext = model["extensions"][section]
+                        parent = "/extensions/" + esc(section)
+                        if ext["mode"] == "single" and variants and variants[-1] == variant:
+                            paths.append(parent + "/block")
+                        for i, part in enumerate(ext.get("blocks", [])):
+                            if part["variant"] == variant:
+                                paths.append(f"{parent}/blocks/{i}/block")
+                    peer, = paths
+                    prefix = peer + "/content"
+                parts(address["pointer"])
+                target = prefix + address["pointer"]
+                value = resolve_pointer(model, target)
+                if asserted or finite(value):
+                    add(target, value, origin, asserted)
+            except (KeyError, ValueError, TypeError):
+                add(origin, None, origin, True)
+
+        walk(body, base)
+        rows = claim.get("rows")
+        for i, row in enumerate(rows if isinstance(rows, list) else []):
+            if isinstance(row, dict):
+                bind(row.get("address"), f"{base}/pro_forma/rows/{i}", row.get("kind") not in ("input", "assumption"))
+        rels = claim.get("relationships")
+        for i, rel in enumerate(rels if isinstance(rels, list) else []):
+            if not isinstance(rel, dict):
+                continue
+            origin = f"{base}/pro_forma/relationships/{i}"
+            bind(rel.get("target"), origin, True)
+            args = rel.get("inputs")
+            for j, arg in enumerate(args if isinstance(args, list) else []):
+                if isinstance(arg, dict):
+                    bind(arg.get("address"), f"{origin}/inputs/{j}", False)
+        for target, item in targets.items():
+            existing = next((c for c in checks if c["path"] == target), None)
+            if existing:
+                existing["origins"] = sorted({target, *existing.get("origins", []), *item["origins"]})
+            elif not item["asserted"]:
+                inputs.add(target)
+            else:
+                check = dict(check="pro-forma", path=target, state="unverifiable", origins=sorted(item["origins"]),
+                             diagnostics=[diagnostic("REQ-05", target, {"rule": "pro-forma/L1"})])
+                if item["period"]:
+                    check["period"] = item["period"]
+                if finite(item["value"]):
+                    check["stated"] = item["value"]
+                checks.append(check)
+    return inputs
+
+
+def _inventory(model, checks, inputs):
+    entries = {}
+
+    def add(path, present, value):
+        entries[path] = dict(path=path, state="present" if present else "not_present",
+                             stated=present and _stated(value))
+
+    for section in set(STANDARD_SECTION_IDS).union(model["sections"]):
+        if section not in model["sections"]:
+            add("/sections/" + esc(section), False, None)
+        for path, body in _blocks(model, section):
+            add(path, True, body)
+    for path in inputs:
+        add(path, True, True)
+    for check in checks:
+        path = check["path"]
+        if path not in entries:
+            try:
+                value = resolve_pointer(model, path)
+            except ValueError:
+                add(path, False, None)
+            else:
+                add(path, True, value)
+    return [entries[path] for path in sorted(entries)]
+
+
+def _aggregate(checks):
+    states = {check["state"] for check in checks}
+    for verdict in ("failed", "unverifiable", "verified"):
+        if verdict in states:
+            return verdict
+    return "not_applicable" if states == {"not_applicable"} else "not_present"
+
+
+def _issue_path(model, issue):
+    section, field = issue.get("section"), issue.get("field") or ""
+    tokens = [part for part in re.sub(r"\[([^\]]+)\]", r".\1", field).split(".") if part]
+    if tokens and tokens[0] == section:
+        tokens.pop(0)
+    if not section:
+        return ""
+    if section == "frontmatter":
+        base = "/frontmatter"
+    else:
+        base = "/sections/" + esc(section)
+        entry = model["sections"].get(section)
+        if not entry or not tokens:
+            return base
+        if "content" not in entry:
+            if tokens[0] in entry:
+                variant = tokens.pop(0)
+            elif len(entry) == 1:
+                variant = next(iter(entry))
+            else:
+                return base
+            base += "/" + esc(variant)
+        base += "/content"
+    return base + "".join("/" + esc(token) for token in tokens)
+
+
+def _validation_diagnostic(model, issue):
+    code = issue["code"]
+    capability = "identity" if code == "CHK-02" else None
+    item = diagnostic(code, _issue_path(model, issue), issue.get("params"), capability, issue.get("message"))
+    item["severity"] = issue["severity"]
+    return item
+
+
+def _requests(options):
+    requests = options.get("requests", [])
+    if not isinstance(requests, list):
+        raise ValueError("Assessment requests must be an array")
+    for request in requests:
+        if (not isinstance(request, dict) or not isinstance(request.get("check"), str)
+                or not request["check"] or request.get("mode", "compare") not in ("compare", "compute")
+                or not isinstance(request.get("period", ""), str) or request.get("period") == ""
+                or not isinstance(request.get("path", ""), str)):
+            raise ValueError("Invalid assessment request")
+        if "path" in request:
+            parts(request["path"])
+    return requests
+
+
+def _intake_issues(intake):
+    if not isinstance(intake, list):
+        raise ValueError("Assessment intake must be an array")
+    declared = {}
+    for item in intake:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid intake declaration")
+        path, unit = item.get("path"), item.get("unit")
+        if not isinstance(path, str) or not path or not isinstance(unit, str) or not unit:
+            raise ValueError("Invalid intake path or unit")
+        tokens = parts(path)
+        expected = "USD/year" if tokens and tokens[-1] == "base_rent_annual" else declared.get(path)
+        if expected is not None and expected != unit:
+            yield diagnostic("UNIT-01", path, dict(expected_unit=expected, actual_unit=unit))
+        declared[path] = unit
+
+
+def _skipped(document, model, coverage):
+    skipped = {key: dict(entry) for key, entry in coverage.items() if entry["status"] == "skipped"}
+    # In the assessment, these comparisons apply only to records with the
+    # optional section. Keep the validator's detail and resolution evidence.
+    for code, section in (("CC-11", "components"), ("CC-12", "components"),
+                          ("CC-15", "lease_up_schedule")):
+        entry = skipped.get(code)
+        if section not in model["sections"] and entry and entry["reason"] == "section_absent":
+            entry["reason"] = "not_applicable"
+    # CC-02 needs the selected loan's explicit basis before a denominator
+    # section can be required (RFC 0092).
+    if skipped.get("CC-02", {}).get("reason") == "section_absent":
+        debt = select_section(document, "debt_structure", preferred_role="senior").block
+        if debt and debt.parsed.value.get("ltv_basis") not in (
+                "purchase-price", "underwritten-value", "total-project-cost"):
+            skipped["CC-02"].update(reason="field_absent", detail="debt_structure.ltv_basis")
+    return skipped
+
+
+def _report(valid, diagnostics, stage=None, origin=None):
+    version, _ = _registry(spec_dir())
+    return dict(registry_version=version, valid=valid, ready=None, stage=stage, origin=origin,
+                readiness=None, inventory=[], checks=[], diagnostics=_sorted_diagnostics(diagnostics),
+                flags=[], skipped={}, arithmetic=None)
+
+
+def admission_failure(error, stage=None, origin=None):
+    code = getattr(error, "code", "SOURCE_BLOCK_MALFORMED")
+    if code == "UNSUPPORTED_FORMAT_VERSION":
+        issue = diagnostic("REQ-05", "/frontmatter/uw_version", {"rule": "uw_version"})
+        return _report(None, [issue], stage, origin)
+    return _report(False, [diagnostic(code, "")], stage, origin)
+
+
+def assess_record(document, options=None):
+    """Assess a parsed Reader document without editing the document or its source."""
+    options = {} if options is None else options
+    if not isinstance(options, dict):
+        raise ValueError("Assessment options must be an object")
+    fm = document.frontmatter.value
+    stage = options.get("stage", fm.get("deal_stage"))
+    if stage not in STAGES:
+        if "stage" in options:
+            raise ValueError("Unknown assessment stage")
+        stage = None
+    origin = "requested" if "stage" in options else "declared" if stage is not None else None
+    try:
+        validation = asyncio.run(validate_document(document, stage=stage))
+    except ReaderError as error:
+        return admission_failure(error, stage, origin)
+    model = document.projection()
+    issues = [_validation_diagnostic(model, item) for item in validation["issues"]]
+    issues.extend(_loan_issues(model))
+    issues.extend(_intake_issues(options.get("intake", [])))
+    valid = not validation["errors"] and not any(d["severity"] == "error" for d in issues)
+    result = _report(valid, issues, stage, origin)
+    for flag in validation["deal_flags"]:
+        item = {key: value for key, value in flag.items() if key not in ("field", "section")}
+        item["path"] = _issue_path(model, flag)
+        result["flags"].append(item)
+    result["skipped"] = _skipped(document, model, validation["coverage"])
+    if not valid:
+        return result
+
+    from uwmd_claims import claim_checks
+    checks = claim_checks(document, _requests(options), diagnostic)
+    inputs = _profile_inventory(document, model, checks)
+    _scope_checks(model, checks)
+    for check in checks:
+        check["diagnostics"] = _sorted_diagnostics(check["diagnostics"])
+    checks.sort(key=lambda c: (c["path"], c["check"], c.get("period", "")))
+    readiness = validation["stage_readiness"]
+    result.update(ready=readiness.get(stage), readiness=readiness, checks=checks,
+                  inventory=_inventory(model, checks, inputs), arithmetic=_aggregate(checks))
+    return result

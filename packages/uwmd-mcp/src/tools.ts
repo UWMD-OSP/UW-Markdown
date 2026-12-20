@@ -1,4 +1,4 @@
-// The connector's three read-only operations, independent of any MCP SDK so
+// The connector's read-only operations, independent of any MCP SDK so
 // they can be tested directly. Each takes a record's source text, never a path:
 // the connector reads no files and opens no network connections.
 //
@@ -9,15 +9,15 @@
 import {
   BUILTIN_REMEDIATIONS,
   isDocumentFactsProfile,
+  lookupDiagnostic,
   parseUWFile,
-  validateUWFile,
+  assessRecord,
   verifyChain,
   verifyProvenance,
   verifyReplacementFundingBindings,
-  verifyStatedMetrics,
+  type AssessmentOptions,
   type ParsedUWFile,
-  type DealFlag,
-  type ValidationMessage,
+  type RecordAssessment,
 } from '@uwmd/verify';
 
 /** The largest record the connector reads, in UTF-8 bytes. */
@@ -31,49 +31,11 @@ export class ConnectorError extends Error {
   }
 }
 
-/** A validation issue without the remediation prose, which `uwmd_explain_code` returns on request. */
-export interface CompactIssue {
-  code: string;
-  severity: string;
-  section?: string;
-  field?: string;
-  message: string;
-}
-
-/** A Format §5.2 deal flag (RFC 0109): the deal crosses a band; not a record defect. */
-export interface CompactDealFlag {
-  code: string;
-  band: 'error' | 'warning';
-  section: string;
-  field: string;
-  message: string;
-}
-
-export interface ValidateResult {
-  /** The rule set applied: the record's declared Format version (RFC 0111 D5). */
-  rule_set: string;
-  overall_status: string;
-  error_count: number;
-  warning_count: number;
-  stage_readiness: Record<string, boolean>;
-  issues: CompactIssue[];
-  /** Financial-validity findings, apart from `issues` and never counted in them (RFC 0109). */
-  deal_flags: CompactDealFlag[];
-}
+export type CompactIssue = RecordAssessment['diagnostics'][number];
+export type ValidateResult = RecordAssessment;
 
 export interface VerifyResult {
-  /** True when nothing failed: no validation error, no failed metric, and integrity and provenance held. */
-  ok: boolean;
-  validation: Omit<ValidateResult, 'stage_readiness'>;
-  stated_metrics: {
-    /** The rule set the statements were checked under (RFC 0111 D5). */
-    rule_set: string;
-    counts: { verified: number; failed: number; unverifiable: number };
-    /** Every failed statement, with what was stated and what the standard recomputes. */
-    failed: Array<{ id: string; path: string; stated: number; computed: number | null }>;
-    /** Statements that could not be checked, with the reason. */
-    unverifiable: Array<{ id: string; path: string; reason?: string }>;
-  };
+  assessment: RecordAssessment;
   integrity: { ok: boolean; chains_verified: number; signatures_present: number; issues: unknown[] };
   provenance: { ok: boolean; issues: unknown[] };
   replacement_funding: { state: string; reason?: string };
@@ -100,34 +62,23 @@ function parse(source: string): ParsedUWFile {
   }
 }
 
-function compactFlag(flag: DealFlag): CompactDealFlag {
-  return { code: flag.code, band: flag.band, section: flag.section, field: flag.field, message: flag.message };
+/** Preserve source order and report admission failures in the assessment. */
+export function assessSource(source: unknown, options?: AssessmentOptions): RecordAssessment {
+  const text = admit(source);
+  try { parse(text); }
+  catch (error) {
+    // A profile outside this connector remains a refusal. The assessor owns
+    // syntax and unsupported-rule diagnostics for ordinary records.
+    if (!(error instanceof ConnectorError) || error.code === 'UWMD-MCP-DOCUMENT-PROFILE-UNSUPPORTED') throw error;
+  }
+  return assessRecord(text, options);
 }
 
-function compact(issue: ValidationMessage): CompactIssue {
-  return {
-    code: issue.code,
-    severity: issue.severity,
-    ...(issue.section !== undefined ? { section: issue.section } : {}),
-    ...(issue.field !== undefined ? { field: issue.field } : {}),
-    message: issue.message,
-  };
-}
-
-/** Validate a record against the Format's rules (`uwmd validate`). */
+/** Validation keeps the connector's explicit parse refusal contract. */
 export function validateSource(source: unknown): ValidateResult {
   const text = admit(source);
-  parse(text); // a parse refusal is a tool error, not a validation result
-  const result = validateUWFile(text);
-  return {
-    rule_set: result.rule_set,
-    overall_status: result.overall_status,
-    error_count: result.errors.length,
-    warning_count: result.warnings.length,
-    stage_readiness: { ...result.stage_readiness } as unknown as Record<string, boolean>,
-    issues: result.issues.map(compact),
-    deal_flags: result.deal_flags.map(compactFlag),
-  };
+  parse(text);
+  return assessRecord(text);
 }
 
 /**
@@ -139,31 +90,13 @@ export function validateSource(source: unknown): ValidateResult {
 export async function verifySource(source: unknown): Promise<VerifyResult> {
   const text = admit(source);
   const parsed = parse(text);
-  const validation = validateUWFile(text);
+  const assessment = assessRecord(text);
   const funding = await verifyReplacementFundingBindings(parsed);
-  const metrics = verifyStatedMetrics(parsed);
   const chain = await verifyChain(parsed);
   const provenance = verifyProvenance(parsed);
   const fundingReason = 'reason' in funding ? (funding.reason as string) : undefined;
-  const fundingOk = funding.state === 'verified' || (funding.state === 'not_checked' && fundingReason === 'not_applicable');
   return {
-    ok: validation.errors.length === 0 && fundingOk && metrics.counts.failed === 0 && chain.ok && provenance.ok,
-    validation: {
-      rule_set: validation.rule_set,
-      overall_status: validation.overall_status,
-      error_count: validation.errors.length,
-      warning_count: validation.warnings.length,
-      issues: validation.issues.map(compact),
-      deal_flags: validation.deal_flags.map(compactFlag),
-    },
-    stated_metrics: {
-      rule_set: metrics.rule_set,
-      counts: metrics.counts,
-      failed: metrics.evidence.filter((e) => e.state === 'failed')
-        .map(({ id, path, stated, computed }) => ({ id, path, stated, computed })),
-      unverifiable: metrics.evidence.filter((e) => e.state === 'unverifiable')
-        .map(({ id, path, reason }) => ({ id, path, ...(reason !== undefined ? { reason } : {}) })),
-    },
+    assessment,
     integrity: { ok: chain.ok, chains_verified: chain.chains_verified, signatures_present: chain.signatures_present, issues: chain.issues },
     provenance: { ok: provenance.ok, issues: provenance.issues ?? [] },
     replacement_funding: { state: funding.state, ...(fundingReason !== undefined ? { reason: fundingReason } : {}) },
@@ -171,18 +104,23 @@ export async function verifySource(source: unknown): Promise<VerifyResult> {
 }
 
 /** What a validation code means and how to fix it, from the standard's registry. */
-export function explainCode(code: unknown): { code: string; severity: string; title: string; description: string; remediation: string; spec_ref?: string } {
+export function explainCode(code: unknown, capability?: string): NonNullable<ReturnType<typeof lookupDiagnostic>> & {
+  title?: string; description?: string; remediation?: string; spec_ref?: string;
+} {
   if (typeof code !== 'string' || code.length === 0) {
-    throw new ConnectorError('UWMD-MCP-NO-CODE', 'Pass a validation code such as `CC-03`.');
+    throw new ConnectorError('UWMD-MCP-NO-CODE', 'Pass a diagnostic code such as `CC-03`.');
   }
-  const entry = BUILTIN_REMEDIATIONS.find((r) => r.code === code.trim().toUpperCase());
-  if (!entry) throw new ConnectorError('UWMD-MCP-UNKNOWN-CODE', `${code} is not in the standard's code registry.`);
+  const id = code.trim().toUpperCase();
+  const diagnostic = lookupDiagnostic(id, capability);
+  if (!diagnostic) throw new ConnectorError('UWMD-MCP-UNKNOWN-CODE', `${code} is not registered for this capability.`);
+  const entry = BUILTIN_REMEDIATIONS.find(r => r.code === id);
   return {
-    code: entry.code,
-    severity: entry.severity,
-    title: entry.title,
-    description: entry.description,
-    remediation: entry.remediation,
-    ...(entry.spec_ref !== undefined ? { spec_ref: entry.spec_ref } : {}),
+    ...diagnostic,
+    ...(entry && {
+      title: entry.title,
+      description: entry.description,
+      remediation: entry.remediation,
+      ...(entry.spec_ref !== undefined ? { spec_ref: entry.spec_ref } : {}),
+    }),
   };
 }

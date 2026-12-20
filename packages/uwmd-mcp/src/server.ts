@@ -1,11 +1,12 @@
-// The MCP server: three read-only tools over the functions in tools.ts.
+// The MCP server: four read-only tools over the functions in tools.ts.
 // Results follow the UW MCP binding's result rule (spec/bindings/UW_MCP_BINDING_v1.md
 // §3): structured content plus the same value as one compact JSON text block;
 // errors are `isError: true` with a structured code and no stack trace.
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { ConnectorError, explainCode, validateSource, verifySource } from './tools.js';
+import { STAGE_REQUIREMENTS, type DealStage } from '@uwmd/verify';
+import { assessSource, ConnectorError, explainCode, validateSource, verifySource } from './tools.js';
 import { CONNECTOR_VERSION } from './version.js';
 
 type ToolResult = {
@@ -26,14 +27,32 @@ function refused(error: unknown): ToolResult {
 
 const READ_ONLY = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false } as const;
 
+const POINTER = z.string().regex(/^(?:\/(?:[^~/]|~[01])*)+$/);
 const SOURCE = z.string().describe('The complete text of a .uwx.md record, frontmatter included.');
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'uwmd', version: CONNECTOR_VERSION });
 
+  server.registerTool('uwmd_assess', {
+    title: 'Assess a UW Markdown record',
+    description: 'Report record validity, stage readiness, inventory, check results and diagnostics. Supply a target stage, requested checks or intake units when known.',
+    inputSchema: z.strictObject({
+      source: SOURCE,
+      stage: z.enum(Object.keys(STAGE_REQUIREMENTS) as DealStage[]).optional(),
+      requests: z.array(z.strictObject({
+        check: z.string().min(1), path: POINTER.optional(),
+        mode: z.enum(['compare', 'compute']).optional(), period: z.string().min(1).optional(),
+      })).optional(),
+      intake: z.array(z.strictObject({ path: POINTER, unit: z.string().min(1) })).optional(),
+    }),
+    annotations: READ_ONLY,
+  }, async ({ source, ...options }) => {
+    try { return ok(assessSource(source, options)); } catch (error) { return refused(error); }
+  });
+
   server.registerTool('uwmd_validate', {
     title: 'Validate a UW Markdown record',
-    description: 'Check a .uwx.md underwriting record against the UW Markdown Format rules. Returns the overall status, stage readiness, every issue (code, severity, section, field, message) and, separately, deal flags: Format §5.2 financial-validity bands the deal crosses (code, band, section, field, message), which describe the deal, not a defect in the record. Use uwmd_explain_code for what a code means.',
+    description: 'Validate a parsed record and return its assessment, including stage readiness, claim verdicts, pointer diagnostics and separate deal flags.',
     inputSchema: z.strictObject({ source: SOURCE }),
     annotations: READ_ONLY,
   }, async ({ source }) => {
@@ -42,7 +61,7 @@ export function createServer(): McpServer {
 
   server.registerTool('uwmd_verify', {
     title: 'Verify a UW Markdown record',
-    description: 'Verify a .uwx.md record: validation, every stated metric recomputed from the record\'s own inputs (failed and unverifiable statements are listed), the hash chain and provenance. The figures are computed by the standard\'s reference implementation; do not recompute them yourself.',
+    description: 'Return the record assessment alongside independent hash-chain, provenance and replacement funding checks. Use the reported arithmetic without recomputing it.',
     inputSchema: z.strictObject({ source: SOURCE }),
     annotations: READ_ONLY,
   }, async ({ source }) => {
@@ -50,12 +69,12 @@ export function createServer(): McpServer {
   });
 
   server.registerTool('uwmd_explain_code', {
-    title: 'Explain a UW Markdown validation code',
-    description: 'What a validation code (for example CC-03 or SIZE-01) means, its severity, how to fix it, and where the spec defines it.',
-    inputSchema: z.strictObject({ code: z.string().describe('A validation code, for example CC-03.') }),
+    title: 'Explain a UW Markdown diagnostic',
+    description: 'Look up a diagnostic by code and optional capability. Returns its reason, action, parameter schema and available remediation.',
+    inputSchema: z.strictObject({ code: z.string(), capability: z.string().min(1).optional() }),
     annotations: READ_ONLY,
-  }, async ({ code }) => {
-    try { return ok(explainCode(code)); } catch (error) { return refused(error); }
+  }, async ({ code, capability }) => {
+    try { return ok(explainCode(code, capability)); } catch (error) { return refused(error); }
   });
 
   return server;

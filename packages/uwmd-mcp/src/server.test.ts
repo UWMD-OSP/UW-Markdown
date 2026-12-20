@@ -16,15 +16,37 @@ describe('the MCP server', () => {
   });
   afterAll(async () => { await client.close(); });
 
-  it('lists exactly three read-only tools', async () => {
+  it('lists exactly four read-only tools', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['uwmd_explain_code', 'uwmd_validate', 'uwmd_verify']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['uwmd_assess', 'uwmd_explain_code', 'uwmd_validate', 'uwmd_verify']);
     for (const tool of tools) {
       expect(tool.inputSchema.additionalProperties, tool.name).toBe(false);
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
       expect(tool.annotations?.destructiveHint, tool.name).toBe(false);
       expect(tool.annotations?.openWorldHint, tool.name).toBe(false);
     }
+  });
+
+  it('assesses screening independently of later stage gaps', async () => {
+    const source = readFileSync(resolve(__dirname, '../../../conformance/documents/fixtures/01-minimal-screening.uwx.md'), 'utf8');
+    const result = await client.callTool({ name: 'uwmd_assess', arguments: { source, stage: 'term_sheet' } });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toMatchObject({
+      valid: true, ready: false, stage: 'term_sheet', readiness: { scope: true, screening: true, term_sheet: false },
+    });
+    const [text] = result.content as Array<{ text: string }>;
+    expect(JSON.parse(text!.text)).toEqual(result.structuredContent);
+  });
+
+  it('forwards requested periods and distinguishes unsupported rules from failed validation', async () => {
+    const requests = [{ check: 'coverage', mode: 'compute', period: 'Y1' }];
+    const result = await client.callTool({ name: 'uwmd_assess', arguments: { source: WRONG_CAP_RATE, requests } });
+    expect(result.structuredContent).toMatchObject({
+      checks: expect.arrayContaining([expect.objectContaining({ check: 'coverage', period: 'Y1' })]),
+    });
+    const source = '---\nuw_version: "9.9"\n---\n';
+    const unknown = await client.callTool({ name: 'uwmd_assess', arguments: { source } });
+    expect(unknown.structuredContent).toMatchObject({ valid: null, ready: null, checks: [], inventory: [] });
   });
 
   it('refuses arguments outside the advertised closed tool schema', async () => {
@@ -39,8 +61,8 @@ describe('the MCP server', () => {
   it('returns structured content and the same value as JSON text', async () => {
     const result = await client.callTool({ name: 'uwmd_verify', arguments: { source: WRONG_CAP_RATE } });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as { ok: boolean };
-    expect(structured.ok).toBe(false);
+    const structured = result.structuredContent;
+    expect(structured).toMatchObject({ assessment: { valid: true, arithmetic: 'failed' } });
     const [text] = result.content as Array<{ type: string; text: string }>;
     expect(JSON.parse(text!.text)).toEqual(structured);
   });

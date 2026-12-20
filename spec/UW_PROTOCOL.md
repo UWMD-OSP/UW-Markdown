@@ -737,7 +737,10 @@ both declared and requested gaps once at their first required stage (Format
 
 Inventory names each current section or variant and each comparison target.
 `present` describes syntax, not evidence: metadata-only scaffolds and null
-placeholders have `stated:false`. History does not count. A request names a
+placeholders have `stated:false`. History does not count. The base assessment inventories bounded L1 declarations by resolved target,
+retains origin pointers and does not infer an optional profile pass. For a
+profile-only target report REQ-05 (`pro-forma/L1`); use the separate profile
+procedure for its complete relationship and dependency verdicts. A request names a
 `check` (dictionary identifier, `coverage` or `waterfall`), optionally a subject
 `path` (default `/frontmatter/quick_metrics/` followed by the escaped check),
 `period`, and `mode` (`compare` by default or `compute`). Identify a comparison
