@@ -17,6 +17,7 @@
 // Browser-safe; performs no I/O.
 
 import { pinnedPow } from './calc/pinned-numerics.js';
+import { quantizeDecimal } from './calc/quantize.js';
 import {
   type CashFlowSeries,
   datedFlowsOf,
@@ -207,12 +208,6 @@ export const WATERFALL_VERIFY_DECIMALS = Object.freeze({
   rate: 6,
   ratio: 4,
 } as const);
-
-function roundTo(value: number, decimals: number): number {
-  const f = pinnedPow(10, decimals);
-  const scaled = value * f;
-  return (scaled < 0 ? -Math.round(-scaled) : Math.round(scaled)) / f;
-}
 
 function isNum(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -558,8 +553,8 @@ export function verifyWaterfall(
   const dp = WATERFALL_VERIFY_DECIMALS;
   const checkCurrency = (field: string, claim: unknown, actual: number) => {
     if (!isNum(claim)) return;
-    const want = roundTo(claim, dp.currency);
-    const got = roundTo(actual, dp.currency);
+    const want = quantizeDecimal(claim, dp.currency);
+    const got = quantizeDecimal(actual, dp.currency);
     if (want !== got) {
       issues.push({
         code: 'WF-OUTCOME-DISAGREES',
@@ -587,8 +582,8 @@ export function verifyWaterfall(
           message: `stated_outcomes.${party}.moic is stated but ${party} has no contributions, so the multiple is undefined and cannot be verified.`,
         });
       } else {
-        const want = roundTo(claim.moic, dp.ratio);
-        const got = roundTo(actual.moic, dp.ratio);
+        const want = quantizeDecimal(claim.moic, dp.ratio);
+        const got = quantizeDecimal(actual.moic, dp.ratio);
         if (want !== got) {
           issues.push({
             code: 'WF-OUTCOME-DISAGREES',
@@ -610,8 +605,8 @@ export function verifyWaterfall(
           message: `stated_outcomes.${party}.xirr states a value but the §VIII.9.3 procedure refuses ${party}'s recomputed flows (no sign change or no bracketed root) — the document asserts a number the procedure cannot produce.`,
         });
       } else {
-        const want = roundTo(claim.xirr, dp.rate);
-        const got = roundTo(actual.xirr, dp.rate);
+        const want = quantizeDecimal(claim.xirr, dp.rate);
+        const got = quantizeDecimal(actual.xirr, dp.rate);
         if (want !== got) {
           issues.push({
             code: 'WF-OUTCOME-DISAGREES',
@@ -669,8 +664,8 @@ export function verifyWaterfall(
         const want = statedCells.get(ti) ?? { lp: 0, gp: 0 };
         const got = actualCells.get(ti) ?? { lp: 0, gp: 0 };
         for (const party of ['lp', 'gp'] as const) {
-          const w = roundTo(want[party], dp.currency);
-          const g = roundTo(got[party], dp.currency);
+          const w = quantizeDecimal(want[party], dp.currency);
+          const g = quantizeDecimal(got[party], dp.currency);
           if (w !== g) {
             issues.push({
               code: 'WF-SCHEDULE-DISAGREES',
