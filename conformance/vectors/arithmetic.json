@@ -1,0 +1,902 @@
+[
+  {
+    "schema": "uw-vector-1",
+    "id": "negative-tie",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "-1.005"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "-1.01",
+      "codes": []
+    },
+    "derivation": "Half a cent moves away from zero."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "fraction-tie",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "0.0500005"
+    },
+    "unit": "fraction",
+    "scale": 6,
+    "expected": {
+      "state": "verified",
+      "value": "0.050001",
+      "codes": []
+    },
+    "derivation": "50000.5 millionths becomes 50001."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "tens",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "-125"
+    },
+    "unit": "fraction",
+    "scale": -1,
+    "expected": {
+      "state": "verified",
+      "value": "-130",
+      "codes": []
+    },
+    "derivation": "Negative twelve and a half tens becomes negative thirteen tens."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "single",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1.34495"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "1.34",
+      "codes": []
+    },
+    "derivation": "Less than 1.345, without intermediate rounding."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "wide",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "9007199254740993.005"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "9007199254740993.01",
+      "codes": []
+    },
+    "derivation": "Odd integer beyond binary precision plus half a cent."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "exponent",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1.400e1"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "14.00",
+      "codes": []
+    },
+    "derivation": "Shift once; two places remain."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "negative-zero",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "-0e-2"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.00",
+      "codes": []
+    },
+    "derivation": "Normalize the sign only."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "invalid",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "+3"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/value",
+      "constraint": "decimal_grammar"
+    },
+    "derivation": "Leading plus is not a number token."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "scale-limit",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1e-19"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "path": "/inputs/value"
+    },
+    "derivation": "Nineteen fractional digits exceed eighteen."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "exponent-limit",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "0e129"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "path": "/inputs/value"
+    },
+    "derivation": "Even zero must obey the exponent bound."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "byte-limit",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "path": "/inputs/value"
+    },
+    "derivation": "129 bytes before any expansion."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "output-limit",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1e37"
+    },
+    "unit": "fraction",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-03"
+      ],
+      "path": "/scale"
+    },
+    "derivation": "38 integer digits leave no room for cents."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "bad-scale",
+    "model": "decimal-core-1",
+    "operation": "quantize",
+    "inputs": {
+      "value": "1"
+    },
+    "unit": "fraction",
+    "scale": -13,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/scale",
+      "constraint": "round_scale"
+    },
+    "derivation": "Below minus twelve."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "zero",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "20",
+      "income": "0"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "verified",
+      "value": "0.0000",
+      "codes": []
+    },
+    "derivation": "Zero over a positive denominator is zero."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "zero-zero",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "0",
+      "income": "0"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-01"
+      ],
+      "path": "/inputs/service"
+    },
+    "derivation": "Indeterminate ratio."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "loss",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "3",
+      "income": "-1"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "verified",
+      "value": "-0.3333",
+      "codes": []
+    },
+    "derivation": "Signed third rounds toward zero here."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "negative-service",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "-1",
+      "income": "1"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/service",
+      "constraint": "positive_denominator"
+    },
+    "derivation": "Negative service cannot support coverage."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "null",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "2",
+      "income": null
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-03"
+      ],
+      "path": "/inputs/income"
+    },
+    "derivation": "Explicitly unknown income."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "omitted",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "service": "2"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02"
+      ],
+      "path": "/inputs/income"
+    },
+    "derivation": "No income evidence."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "wrong-model",
+    "model": "binary64-fdlibm-1",
+    "operation": "coverage",
+    "inputs": {
+      "income": "1",
+      "service": "1"
+    },
+    "unit": "x",
+    "scale": 4,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "path": "/model"
+    },
+    "derivation": "Binary model not permitted for coverage."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "income-net",
+    "model": "decimal-core-1",
+    "operation": "income_identity",
+    "inputs": {
+      "amounts": [
+        "9007199254740993",
+        "-9007199254740992",
+        "0.005"
+      ]
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "1.01",
+      "codes": []
+    },
+    "derivation": "One dollar plus a half cent."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "income-null",
+    "model": "decimal-core-1",
+    "operation": "income_identity",
+    "inputs": {
+      "amounts": [
+        "1",
+        null
+      ]
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-03"
+      ],
+      "path": "/inputs/amounts/1"
+    },
+    "derivation": "A required summand is unknown."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "precision",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "income": "134495",
+      "service": "100000"
+    },
+    "unit": "x",
+    "scale": 4,
+    "statement": "1.34",
+    "minimum": 2,
+    "expected": {
+      "state": "verified",
+      "value": "1.3450",
+      "codes": []
+    },
+    "derivation": "Report at four places but verify the raw ratio at two."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "precision-missing",
+    "model": "decimal-core-1",
+    "operation": "coverage",
+    "inputs": {
+      "income": "1",
+      "service": "1"
+    },
+    "unit": "x",
+    "scale": 4,
+    "minimum": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-06"
+      ],
+      "path": "/statement"
+    },
+    "derivation": "A comparison needs scale evidence."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-leap-360",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "statement": "4833.33",
+    "expected": {
+      "state": "verified",
+      "value": "4833.33",
+      "codes": []
+    },
+    "derivation": "60000 times 29 over 360 = 1740000/360; round once to cents."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-leap-365",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/365f",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "4767.12",
+      "codes": []
+    },
+    "derivation": "1740000 divided by 365."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-leap-30",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "30/360us",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "5000.00",
+      "codes": []
+    },
+    "derivation": "One twelfth of 60000."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-zero-day",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-01-30",
+      "end_exclusive": "2028-01-31",
+      "interest_accrual": "30/360us",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.00",
+      "codes": []
+    },
+    "derivation": "Both adjusted days are 30."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-year-zero",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "30",
+      "annual_rate": "0.06",
+      "start": "0000-02-28",
+      "end_exclusive": "0000-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.01",
+      "codes": []
+    },
+    "derivation": "Year zero is leap; two days at half a cent."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-signed",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "30",
+      "annual_rate": "-0.06",
+      "start": "2028-01-01",
+      "end_exclusive": "2028-01-02",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "-0.01",
+      "codes": []
+    },
+    "derivation": "Negative half cent posts away from zero."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-principal",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "-1",
+      "annual_rate": "0.06",
+      "start": "2028-01-01",
+      "end_exclusive": "2028-01-02",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/principal",
+      "constraint": "nonnegative"
+    },
+    "derivation": "Negative principal is invalid."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-date",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2027-02-29",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/start",
+      "constraint": "calendar_date"
+    },
+    "derivation": "Not a leap year."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-anchor",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "end_of_month": true,
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/start",
+      "constraint": "end_of_month_anchor"
+    },
+    "derivation": "February 1 is not month end."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-overlap",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "payments": [
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-01",
+            "end_exclusive": "2028-01-02"
+          }
+        ],
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-01",
+            "end_exclusive": "2028-01-02"
+          }
+        ]
+      ],
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "NUM-02"
+      ],
+      "path": "/inputs/payments/1/0/start",
+      "constraint": "interval_order"
+    },
+    "derivation": "Duplicate day would be counted twice."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-per",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "payments": [
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-01",
+            "end_exclusive": "2028-01-02"
+          }
+        ],
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-02",
+            "end_exclusive": "2028-01-03"
+          }
+        ]
+      ],
+      "interest_accrual": "actual/360",
+      "posting_basis": "per_payment"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.02",
+      "codes": []
+    },
+    "derivation": "Two separate half cents post as two cents."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-total",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "payments": [
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-01",
+            "end_exclusive": "2028-01-02"
+          }
+        ],
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-02",
+            "end_exclusive": "2028-01-03"
+          }
+        ]
+      ],
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.01",
+      "codes": []
+    },
+    "derivation": "Two half cents in one period."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-split",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "payments": [
+        [
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-01",
+            "end_exclusive": "2028-01-02"
+          },
+          {
+            "principal": "30",
+            "annual_rate": "0.06",
+            "start": "2028-01-02",
+            "end_exclusive": "2028-01-03"
+          }
+        ]
+      ],
+      "interest_accrual": "actual/360",
+      "posting_basis": "per_payment"
+    },
+    "unit": "USD",
+    "scale": 2,
+    "expected": {
+      "state": "verified",
+      "value": "0.01",
+      "codes": []
+    },
+    "derivation": "Two segments but only one payment."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-yen",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "JPY",
+    "scale": 0,
+    "expected": {
+      "state": "verified",
+      "value": "4833",
+      "codes": []
+    },
+    "derivation": "Nearest whole yen."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-dinar",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "KWD",
+    "scale": 3,
+    "expected": {
+      "state": "verified",
+      "value": "4833.333",
+      "codes": []
+    },
+    "derivation": "Nearest thousandth."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-unsupported",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "unit": "XYZ",
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-05"
+      ],
+      "path": "/unit"
+    },
+    "derivation": "No minor-unit entry."
+  },
+  {
+    "schema": "uw-vector-1",
+    "id": "interest-missing",
+    "model": "decimal-core-1",
+    "operation": "simple_interest",
+    "inputs": {
+      "principal": "1000000.00",
+      "annual_rate": "0.06",
+      "start": "2028-02-01",
+      "end_exclusive": "2028-03-01",
+      "interest_accrual": "actual/360",
+      "posting_basis": "period_total"
+    },
+    "scale": 2,
+    "expected": {
+      "state": "unverifiable",
+      "codes": [
+        "REQ-02"
+      ],
+      "path": "/unit"
+    },
+    "derivation": "No monetary identity."
+  }
+]

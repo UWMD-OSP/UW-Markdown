@@ -7385,6 +7385,211 @@
       "suite": "documents",
       "scenario": "malformed/74-malformed-input-hash [validate]",
       "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "negative-tie",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "fraction-tie",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "tens",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "single",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "wide",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "exponent",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "negative-zero",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "invalid",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "scale-limit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "exponent-limit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "byte-limit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "output-limit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "bad-scale",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "zero",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "zero-zero",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "loss",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "negative-service",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "null",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "omitted",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "wrong-model",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "income-net",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "income-null",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "precision",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "precision-missing",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-leap-360",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-leap-365",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-leap-30",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-zero-day",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-year-zero",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-signed",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-principal",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-date",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-anchor",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-overlap",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-per",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-total",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-split",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-yen",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-dinar",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-unsupported",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "interest-missing",
+      "target": "verifier"
     }
   ]
 }

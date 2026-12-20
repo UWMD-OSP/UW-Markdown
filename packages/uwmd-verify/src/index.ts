@@ -181,6 +181,9 @@ export { parseExpression, evaluate, BUILTINS, CalcError, calcError } from './cal
 // The standard evaluator: its `CalcResult` carries no `display` string (RFC
 // 0083 §3). `@uwmd/core` exports a wrapper under the same name that adds it.
 export { evaluateCalc } from './calc/index.js';
+export { ExactDecimal, minorUnits } from './calc/exact.js';
+export { postedInterest, monthlyBoundary } from './calc/accrual.js';
+export { runVector } from './calc/vectors.js';
 // RFC 0088 selected raw primitive surface; no evaluator activation.
 export { pinnedPow, pinnedExp, pinnedLog } from './calc/pinned-numerics.js';
 
