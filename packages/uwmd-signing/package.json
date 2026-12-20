@@ -16,6 +16,10 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
     "./keystore-file": {
       "import": "./dist/keystore-file.js",
       "types": "./dist/keystore-file.d.ts"
@@ -31,7 +35,6 @@
     "typecheck:tests": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@uwmd/core": "4.4.0",
     "@uwmd/verify": "4.4.0"
   },
   "devDependencies": {

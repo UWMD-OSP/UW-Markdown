@@ -12,19 +12,58 @@
 // against the edit context it is handed. The static §V.3 policy check is the
 // editor's job and runs regardless — a token narrows authority, never widens.
 
-// The capability-token contract is a starter product (RFC 0078 D10), so its
-// types come from `@uwmd/core`; the actor grammar is the standard's (RFC 0083).
-import type {
-  CapabilityRejection,
-  CapabilityVerdict,
-  CapabilityVerifier,
-  CapabilityVerifyContext,
-} from '@uwmd/core';
 import { parseActorSource, type UWSignatureAlgorithm } from '@uwmd/verify';
 import { fromBase64Url, toBase64Url, utf8 } from './base64.js';
 import type { KeyStore, SigningKey } from './keys.js';
 import { signPayload } from './sign.js';
 import { verifyRawSignature } from './verify.js';
+
+// Structural mirror of core's starter-protocol.ts editor seam. Capability
+// tokens are a starter feature, not a dependency of the standard verifier.
+export type CapabilityRejection =
+  | 'expired'
+  | 'not_yet_valid'
+  | 'wrong_audience'
+  | 'wrong_deal'
+  | 'wrong_section'
+  | 'wrong_stage'
+  | 'wrong_op'
+  /** The token's `sub` is not the prospective block's `_meta.provenance.source`. */
+  | 'sub_mismatch'
+  | 'bad_signature'
+  | 'unknown_kid'
+  | 'malformed';
+
+/** The edit the verifier is asked to authorize, as the editor sees it. */
+export interface CapabilityVerifyContext {
+  /** The file's frontmatter `deal_id`. */
+  deal_id: string;
+  /**
+   * The target section id. Frontmatter ops use the reserved name
+   * `_frontmatter`; pipeline-log appends use `pipeline_log`.
+   */
+  section: string;
+  /** The file's declared `deal_stage`, or null when none is declared. */
+  stage: string | null;
+  /** The EditOperation kind. */
+  op: string;
+  /** The prospective block's `_meta.provenance.source` (the RFC 0031 actor). */
+  source: string;
+}
+
+export type CapabilityVerdict =
+  | { ok: true; sub: string; jti: string }
+  | { ok: false; reason: CapabilityRejection };
+
+/**
+ * Verifies a capability token against the edit it claims to authorize.
+ * Injected into `applyEditAsync` via `EditOptions.capabilityVerifier`; when
+ * one is configured, every write MUST present a token it accepts (POL-03
+ * otherwise). Async because verification is Web Crypto.
+ */
+export interface CapabilityVerifier {
+  verify(token: string, ctx: CapabilityVerifyContext): Promise<CapabilityVerdict>;
+}
 
 /** The claims a capability token carries (starter guide §XIV.2). */
 export interface CapabilityTokenClaims {

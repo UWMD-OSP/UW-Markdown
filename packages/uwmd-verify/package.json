@@ -11,6 +11,13 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#sha256": {
+      "browser": "./dist/sha256-web.js",
+      "node": "./dist/sha256-node.js",
+      "default": "./dist/sha256-web.js"
+    }
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",

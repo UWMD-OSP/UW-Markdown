@@ -2,7 +2,7 @@
 // (starter guide §XIV, RFC 0011).
 
 import { describe, expect, it, beforeAll } from 'vitest';
-import type { CapabilityVerifyContext } from '@uwmd/core';
+import type { CapabilityVerifyContext } from './capability.js';
 import {
   CAPABILITY_AUDIENCE,
   createCapabilityVerifier,

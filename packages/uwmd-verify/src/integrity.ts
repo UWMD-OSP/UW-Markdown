@@ -7,11 +7,9 @@ import { hasBlockShape } from './block-kind.js';
 //     `ok: true, chains_with_hashes: 0`.
 //   - The chain walk is per-section: each section's supersede sequence is its
 //     own chain. Cross-section chains are intentionally not modeled in v1.
-//   - SHA-256 implementation is split between Node (`createHash`) and Web
-//     Crypto (`crypto.subtle`), chosen at run time: `node:crypto` is loaded by
-//     a dynamic import only when Node is detected, so the browser entries
-//     (`@uwmd/verify/browser`, `@uwmd/core/browser`) never evaluate it.
+//   - Resolve SHA-256 at bundle time so browsers never load the Node adapter.
 
+import { digestHex } from '#sha256';
 import { verifyDocumentSignature, type DocumentSignatureResult, type DocumentSignatureVerifier } from './document-signatures.js';
 import { computeEnvelopeDigest, toUWEnvelope } from './envelope.js';
 import { canonicalize, InvalidUnicodeError } from './integrity-canonical.js';
@@ -44,31 +42,7 @@ export async function sha256TextHex(text: string): Promise<string> {
  * disk.
  */
 export async function sha256BytesHex(bytes: Uint8Array): Promise<string> {
-  // Prefer Node's synchronous crypto when available; falls back to Web Crypto.
-  // Both produce identical output for identical input bytes.
-  type NodeCrypto = { createHash(alg: string): { update(buf: Uint8Array): { digest(enc: string): string } } };
-  const g = globalThis as unknown as {
-    process?: { versions?: { node?: string } };
-    crypto?: { subtle?: SubtleCrypto };
-  };
-  const isNode = !!g.process?.versions?.node;
-  if (isNode) {
-    const mod = (await import('node:crypto')) as unknown as NodeCrypto;
-    return mod.createHash('sha256').update(bytes).digest('hex');
-  }
-  const subtle = g.crypto?.subtle;
-  if (!subtle) throw new Error('integrity.sha256BytesHex: no crypto provider available.');
-  const digest = await subtle.digest('SHA-256', bytes as unknown as BufferSource);
-  return bytesToHex(new Uint8Array(digest));
-}
-
-function bytesToHex(bytes: Uint8Array): string {
-  let out = '';
-  for (let i = 0; i < bytes.length; i++) {
-    const b = bytes[i] ?? 0;
-    out += b.toString(16).padStart(2, '0');
-  }
-  return out;
+  return digestHex(bytes);
 }
 
 /**
