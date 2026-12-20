@@ -27,6 +27,24 @@ class WaterfallTests(unittest.TestCase):
         self.assertEqual(report['verdict'],'failed')
         self.assertEqual({i['code'] for i in report['issues']},{'WF-UNEVALUABLE','WF-PROCEDURE-REFUSES'})
 
+    def test_half_away_outcome_comparisons(self):
+        # Same hand-computed cases as waterfall.test.ts: $50 profit, 50% one-year LP return.
+        waterfall,series=self.sample()
+        waterfall['equity_split']=dict(lp=1,gp=0)
+        waterfall['tiers']=[dict(type='return_of_capital'),dict(type='split',lp_share=1,gp_share=0)]
+        for stated,expected,actual in [
+            (dict(profit_total=1.005),1.01,50),
+            (dict(profit_total=-1.005),-1.01,50),
+            (dict(profit_total=1.004),1,50),
+            (dict(lp=dict(xirr=.0500005)),.050001,.5),
+        ]:
+            with self.subTest(stated=stated):
+                waterfall['stated_outcomes']=stated
+                issue,=verify_waterfall(waterfall,series)['issues']
+                assert isinstance(issue,dict)
+                self.assertEqual(issue['code'],'WF-OUTCOME-DISAGREES')
+                self.assertEqual((float(issue['expected']),float(issue['actual'])),(expected,actual))
+
     def test_invalid_terms_never_become_a_verified_allocation(self):
         waterfall,series=self.sample();waterfall['equity_split']['lp']=.99
         self.assertEqual(verify_waterfall(waterfall,series)['verdict'],'unverifiable')
