@@ -3046,7 +3046,7 @@ export interface ReserveAccountsVerificationIssue extends ValidationMessage {
 }
 export interface ReserveAccountsVerification {
   state: 'not_checked' | 'unverifiable' | 'verified' | 'failed';
-  reason?: 'not_applicable' | 'invalid_structure' | 'digest_unavailable' | 'nonfinite_arithmetic';
+  reason?: 'not_applicable' | 'invalid_structure' | 'digest_unavailable' | 'numeric_limit' | 'nonfinite_arithmetic';
   source_digest: string | null;
   evidence: ReservePeriodEvidence[];
   issues: ReserveAccountsVerificationIssue[];

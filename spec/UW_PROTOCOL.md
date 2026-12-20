@@ -3975,10 +3975,14 @@ movements, project draws, accrue interest or derive releases.
    empty evidence and issues. No synthetic account or balance is produced.
 2. Apply §4.28 structural checks in block/account/period/movement source order;
    refuse before arithmetic on any finding as `unverifiable / invalid_structure`.
-3. Compute `source_digest` using the existing complete Envelope 1.0 semantic
-   SHA-256 digest (RFC 0014), including source content, provenance and history,
-   excluding only the envelope's digest/generator/generated-at fields. A digest
-   failure returns `unverifiable / digest_unavailable`; never claim verified.
+3. Compute `source_digest` over the complete Envelope 3.0 semantic subject
+   (RFC 0137), including source content, provenance and history. If a reserve
+   balance or movement exceeds decimal-core-1 limits, return `unverifiable /
+   numeric_limit` with null digest and `NUM-03` for each affected field,
+   identifying variant, account, period and source. Omit dependent calculations,
+   but retain evidence and findings for independent periods and check continuity
+   whenever both stated boundary values are usable. Otherwise a digest failure
+   returns `unverifiable / digest_unavailable`; never claim verified.
 4. For each period, start at its stated opening balance. In authored movement
    order, add each contribution and subtract each internal draw or external
    release exactly once. Use IEEE-754 binary64 with no intermediate rounding.

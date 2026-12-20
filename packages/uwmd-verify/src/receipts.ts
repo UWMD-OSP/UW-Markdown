@@ -33,7 +33,7 @@ import { sha256TextHex } from './integrity.js';
 import { canonicalizeUWLiteFinancial, parseUWLite } from './lite.js';
 import { compileUWLite } from './lite-bridge.js';
 import { ruleSetFor, type UWRuleSet } from './rule-sets.js';
-import { parseUWFile } from './parser.js';
+import { parseExactRecord } from './exact-record.js';
 import { PROTOCOL_VERSION } from './protocol.js';
 import type { CalcEvaluationContext, ModuleManifest, ProtocolError } from './protocol.js';
 import {
@@ -267,7 +267,7 @@ export type UWReceiptIssueCode =
   | 'RCP-08'
   /** The document could not be canonicalized (parse or compile failure). */
   | 'RCP-09'
-  /** Digests disagree and the canonicalization version also differs. */
+  /** The declared canonicalization name or version differs. */
   | 'RCP-10'
   /** A referenced input is not available to this verifier. */
   | 'RCP-11'
@@ -381,7 +381,7 @@ export async function resolveReceiptSubject(
 
   let parsed: ParsedUWFile;
   try {
-    parsed = parseUWFile(content);
+    parsed = parseExactRecord(content).logical;
   } catch (e) {
     throw new ReceiptError(
       'RCP_PARSE_ERRORS',
@@ -675,11 +675,9 @@ export interface ReceiptVerificationOptions extends ReceiptSubjectOptions {
  * Reports exactly one of three verdicts and never collapses `unverifiable` into
  * either of the others. Precedence:
  *
- *   1. A digest mismatch is decisive — the record changed. `failed` — unless the
- *      receipt was canonicalized under different rules than this verifier
- *      applies, in which case the two digests were never comparable and the
- *      disagreement is attributable to the rules rather than to the record:
- *      `unverifiable` (RCP-10). This mirrors the engine-identity carve-out at
+ *   1. A different canonicalization name or version is `unverifiable` (RCP-10),
+ *      even with equal digests. Under identical rules a digest mismatch is
+ *      decisive (`failed`). This mirrors the engine-identity carve-out at
  *      step 3, and exists for the same reason RFC 0023 gave — a verifier must
  *      not report corruption when the only thing that changed is its own
  *      arithmetic. See RFC 0025.
@@ -746,25 +744,24 @@ export async function verifyReceipt(
     };
   }
 
-  // 1 — digest. Decisive on mismatch, but only between comparable digests: two
-  // canonicalization versions can disagree about a document neither side
-  // touched, so the version is checked before the mismatch is attributed.
+  // Equal bytes do not establish that the declared subject was verified.
+  if (resolved.subject.canonicalization !== receipt.subject.canonicalization ||
+      resolved.subject.canonicalization_version !== receipt.subject.canonicalization_version) {
+    return {
+      rule_set: ruleSet.format_version,
+      verdict: 'unverifiable',
+      issues: [
+        {
+          code: 'RCP-10',
+          severity: 'indeterminate',
+          message: `The receipt was canonicalized under '${receipt.subject.canonicalization}' version ${receipt.subject.canonicalization_version}; this verifier applies '${resolved.subject.canonicalization}' version ${resolved.subject.canonicalization_version}. The digests are not comparable, so this is not evidence the record changed.`,
+          expected: receipt.subject.digest,
+          actual: resolved.subject.digest,
+        },
+      ],
+    };
+  }
   if (resolved.subject.digest !== receipt.subject.digest) {
-    if (resolved.subject.canonicalization_version !== receipt.subject.canonicalization_version) {
-      return {
-        rule_set: ruleSet.format_version,
-        verdict: 'unverifiable',
-        issues: [
-          {
-            code: 'RCP-10',
-            severity: 'indeterminate',
-            message: `The receipt was canonicalized under '${receipt.subject.canonicalization}' version ${receipt.subject.canonicalization_version}; this verifier applies version ${resolved.subject.canonicalization_version}. The digests are not comparable, so this is not evidence the record changed.`,
-            expected: receipt.subject.digest,
-            actual: resolved.subject.digest,
-          },
-        ],
-      };
-    }
     return {
       rule_set: ruleSet.format_version,
       verdict: 'failed',

@@ -143,3 +143,8 @@ Protocol V.11 binds content, actor and time. The preview host cannot sign and
 has no authority to discard signed evidence. For a change to a block carrying
 `_meta.integrity.signature`, refuse with `PATCH-03` (`policy`) at that member;
 a signing host must supersede and re-sign. A no-op creates no successor.
+
+For receipts, check the resolved canonicalization name and version before
+comparing digests (`RCP-10`), including when bytes match. For reserve accounts,
+a null digest does not erase independent period findings: report `NUM-03`
+with field and source evidence, as specified in Protocol §VIII.11.

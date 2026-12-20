@@ -187,9 +187,9 @@ Verifiers **MUST** apply these in order:
 
 1. **Record not canonicalizable** (parse errors, undetectable representation) →
    `unverifiable` (`RCP-09`). There is nothing to compare against.
-2. **Digest mismatch** → `failed` (`RCP-01`), *unless* the receipt's
-   `canonicalization_version` also differs from the one this verifier applies,
-   in which case → `unverifiable` (`RCP-10`); see §5.5. Absent that, the
+2. **Subject comparison**. Check the canonicalization name and version first.
+   A mismatch → `unverifiable` (`RCP-10`), even for equal digests; see §5.5.
+   Otherwise a digest mismatch → `failed` (`RCP-01`). The
    mismatch is decisive: the record's financial content changed after issuance,
    and no later check can rehabilitate it.
 2a. **A referenced input resolved and its digest disagrees** → `failed`
@@ -330,7 +330,7 @@ would train users to ignore the state.
 | `RCP-07` | unverifiable | Results disagree and the engine identity also differs |
 | `RCP-08` | unverifiable | A signature is present and no backend is available |
 | `RCP-09` | unverifiable | The record could not be canonicalized for comparison |
-| `RCP-10` | unverifiable | Digests disagree and the canonicalization version also differs |
+| `RCP-10` | unverifiable | Canonicalization name or version differs |
 | `RCP-11` | unverifiable | A referenced input is not available to this verifier |
 | `RCP-12` | failed | A referenced input resolved, but its digest disagrees |
 | `RCP-13` | failed | The receipt names a rule set other than the one its record declares (§5.2.2) |
@@ -339,9 +339,9 @@ would train users to ignore the state.
 ### 5.5 Canonicalization-version mismatch
 
 *Added by RFC 0025.* A digest is only evidence about a record when both sides
-computed it under the same rules. If the subject digests disagree **and**
-`subject.canonicalization_version` differs from the version this verifier
-applies for that canonicalization, the verdict is `unverifiable` with `RCP-10`,
+computed it under the same rules. Under RFC 0137, if `subject.canonicalization`
+or `subject.canonicalization_version` differs from the rules applied to the
+record, the verdict is `unverifiable` with `RCP-10`,
 not `failed`.
 
 This is the same carve-out §5.3 makes for engine identity, one step earlier in
@@ -352,11 +352,8 @@ percent scaling (`UW_LITE_SPEC.md` §4.1) and so moved the digest of every
 Lite document containing a percent that does not divide exactly — while the
 documents themselves stayed byte-identical.
 
-Two limits keep the carve-out narrow. It applies **only** when the digests
-already disagree: a version difference with matching digests is not an issue at
-all, and verification proceeds normally, which is the common case since most
-documents are unaffected by any given rules change. And it is keyed on the
-version *differing*, not on it being older — a verifier cannot assume it holds
+Digest equality alone cannot establish which canonicalization was used.
+The test is for a version *differing*, not for it being older: a verifier cannot assume it holds
 the newer rules, and **MUST NOT** attempt to re-canonicalize under the
 receipt's version unless it actually implements it.
 

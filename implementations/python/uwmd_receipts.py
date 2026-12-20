@@ -52,9 +52,12 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
     except (ValueError,TypeError,UnicodeError,OverflowError) as error:
         return report('unverifiable',[issue('RCP-09','Record cannot canonicalize: '+str(error))])
     base=dict(rule_set=rule)
-    if digest!=receipt['subject']['digest']:
-        code='RCP-10' if version!=receipt['subject']['canonicalization_version'] else 'RCP-01'
-        return report('unverifiable' if code=='RCP-10' else 'failed',[issue(code,'Subject digest differs')],**base)
+    canonicalization = 'uw-lite-financial' if document is None else 'uw-envelope-semantic'
+    if (canonicalization != receipt['subject']['canonicalization'] or
+            version != receipt['subject']['canonicalization_version']):
+        return report('unverifiable', [issue('RCP-10', 'Canonicalization name or version differs')], **base)
+    if digest != receipt['subject']['digest']:
+        return report('failed', [issue('RCP-01', 'Subject digest differs')], **base)
     held=inputs or {};unavailable=[];mismatches=[]
     for item in receipt.get('inputs_provenance',[]):
         identifier=item['document_id']

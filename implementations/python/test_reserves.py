@@ -70,15 +70,34 @@ class ReserveTests(unittest.TestCase):
             encoded = block("x_opaque", payload).replace(b'"SURROGATE"', b'"\\ud800"')
             with self.assertRaises(BlockMalformedError):
                 parse(valid.source.raw + encoded)
-        document = fixture("overflow-then-finite-periods")
-        # Test defensive handling of an out-of-domain in-memory caller.
-        period = document.source.blocks[0].parsed.value['accounts'][0]['periods'][0]
-        period['opening_balance'] = period['movements'][0]['amount'] = 1e308
-        overflow = verify_reserve_accounts(document)
-        self.assertEqual((overflow["state"], overflow["reason"]), ("unverifiable", "digest_unavailable"))
-        self.assertEqual(overflow["issues"], [])
-        self.assertEqual(overflow["evidence"], [])
-        json.dumps(overflow, allow_nan=False)
+
+    def test_authored_scale_limit(self):
+        source = fixture('overflow-then-finite-periods').source.raw.replace(b'1e35', b'1.0000000000000000000', 1)
+        result = verify_reserve_accounts(parse(source))
+        self.assertEqual([i['code'] for i in result['issues']], ['NUM-03', 'RSV-06'])
+        self.assertEqual([e['period_id'] for e in result['evidence']], ['feb', 'mar'])
+
+    def test_numeric_limits(self):
+        probes = ROOT / 'conformance/vectors/patch/reserve-limits.json'
+        for probe in json.loads(probes.read_text(encoding='utf-8')):
+            with self.subTest(token=probe['token']):
+                document = fixture('overflow-then-finite-periods')
+                account = document.source.blocks[0].parsed.value['accounts'][0]
+                period = account['periods'][0]
+                value = float(probe['token'])
+                period['opening_balance'] = value
+                if 'ending_balance' in probe['fields']:
+                    account['periods'] = [dict(period, ending_balance=value, movements=[])]
+                else:
+                    period['movements'][0]['amount'] = value
+                result = verify_reserve_accounts(document)
+                self.assertEqual((result['state'], result['reason'], result['source_digest']), ('unverifiable', 'numeric_limit', None))
+                self.assertEqual([i['code'] for i in result['issues']], probe['codes'])
+                self.assertEqual([(i['field'], i['context']['period_id'], i['context']['source'])
+                                  for i in result['issues'] if i['code'] == 'NUM-03'],
+                                 [('accounts[0].periods[0].' + f, 'jan', period['source']) for f in probe['fields']])
+                self.assertEqual([e['period_id'] for e in result['evidence']], probe['evidence'])
+                json.dumps(result, allow_nan=False)
 
     def test_ecmascript_nonblank_schema_semantics(self):
         self.assertFalse(nonblank("\ufeff"))

@@ -24,6 +24,7 @@
         "not_applicable",
         "invalid_structure",
         "digest_unavailable",
+        "numeric_limit",
         "nonfinite_arithmetic"
       ]
     },
@@ -115,7 +116,8 @@
               "RSV-05",
               "RSV-06",
               "RSV-07",
-              "RSV-08"
+              "RSV-08",
+              "NUM-03"
             ]
           },
           "severity": {
