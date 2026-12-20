@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: "uw_SYNTHETIC_QUICKSTART"
 deal_name: "Synthetic Ten-Unit Example"
 created: "2026-11-01T19:24:44.704Z"
