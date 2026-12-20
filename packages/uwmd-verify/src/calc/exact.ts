@@ -28,7 +28,8 @@ export class ExactDecimal {
   readonly d: bigint;
   constructor(n: bigint, d = 1n, readonly canonical?: string) {
     if (!d) throw new CalcError('NUM-01', 'division_by_zero');
-    let a = abs(n), b = abs(d);
+    let a = abs(n);
+    let b = abs(d);
     while (b) [a, b] = [b, a % b];
     this.n = n / (d < 0n ? -a : a);
     this.d = abs(d) / a;

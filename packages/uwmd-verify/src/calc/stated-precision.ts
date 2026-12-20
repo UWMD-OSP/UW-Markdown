@@ -1,3 +1,4 @@
+import { ExactDecimal } from './exact.js';
 // RFC 0079: compare the unrounded dictionary result at source precision.
 import { MAX_ROUND_TO, quantizeDecimal } from './quantize.js';
 import { CalcError } from './errors.js';
@@ -15,10 +16,12 @@ export interface StatedMetricComparison {
  * Rates use their stored fractional token, not a formatted display string.
  */
 export function getStatedDecimals(token: string): number | undefined {
-  const match = /^[+-]?(?:\d+(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(token);
-  if (!match || !Number.isFinite(Number(token))) return undefined;
-  const decimals = Math.max(0, (match[1] ?? match[2] ?? '').length - Number(match[3] ?? 0));
-  return Number.isSafeInteger(decimals) ? decimals : undefined;
+  try {
+    return ExactDecimal.parse(token).canonical!.split('.')[1]?.length ?? 0;
+  } catch (error) {
+    if (error instanceof CalcError) return undefined;
+    throw error;
+  }
 }
 
 /** `unrounded` MUST come straight from expression evaluation, before round_to.

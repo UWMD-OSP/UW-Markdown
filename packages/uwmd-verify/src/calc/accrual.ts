@@ -13,7 +13,8 @@ export function monthlyBoundary(anchor: string, months: number, endOfMonth = fal
   const d = date(anchor, endOfMonth);
   const index = d.year * 12 + d.month - 1 + months;
   if (!Number.isInteger(index) || index < 0 || index >= 120000) throw new CalcError('NUM-02', 'calendar_date');
-  const year = Math.floor(index / 12), month = index % 12 + 1;
+  const year = Math.floor(index / 12);
+  const month = index % 12 + 1;
   const last = daysInMonth(year, month);
   return [year, month, endOfMonth ? last : Math.min(last, d.day)].map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
 }
@@ -32,7 +33,8 @@ export function postedInterest(schedule: Schedule, currency: string | undefined)
   const payments = 'payments' in schedule ? schedule.payments : [[schedule]];
   if (!payments.length) throw new CalcError('REQ-02', 'payments');
   const post = (x: Q) => Q.parse(x.fixed(scale));
-  let total = new Q(0n), previous = '';
+  let total = new Q(0n);
+  let previous = '';
   for (const [i, rows] of payments.entries()) {
     if (!rows.length) throw new CalcError('REQ-02', 'segments');
     let payment = new Q(0n);

@@ -8,8 +8,9 @@ uw_version: "3.0"
 ${currency ? `currency_code: ${currency}` : ''}
 x: 9007199254740993
 ---
-` +
-    '```json uw:section=valuation\n{"purchase_price":9007199254740993}\n```');
+\`\`\`json uw:section=valuation
+{"purchase_price":9007199254740993}
+\`\`\``);
   return evaluateCalc({ id: 'test', label: 'Test', formula, unit, deterministic: true, model: 'decimal-core-1' },
     { parsed, prior_results: {}, locale: 'en-US' });
 }

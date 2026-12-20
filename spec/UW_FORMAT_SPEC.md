@@ -103,6 +103,18 @@ Sections MUST appear in the canonical order defined in Part IV. Parsers MUST tol
 
 ### 2.2 Frontmatter
 
+**Source numbers (RFC 0135).** A numeric field in YAML or JSON requires the
+whole unquoted token `-?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?`.
+Strings stay strings. Neither a boolean nor a quoted numeral is a number.
+Before numeric conversion or expansion, limit the token to 128 UTF-8 bytes,
+absolute exponent to 128, and mantissa to 38 digits including zeros. Expand
+at scale `max(0, fractional digits − signed exponent)` (at most 18); the
+plain result has at most 38 digits including zeros. Normalize negative zero,
+not scale: `1.400e1` becomes `14.00`, `-0e-2` becomes `0.00`. Refuse syntax
+as `NUM-02/decimal_grammar` and limit violations as `NUM-03` inside the
+applicable structural diagnostic. Rates are fractions. For monetary reporting
+resolve `currency_code` from frontmatter, never from locale or the `$` glyph.
+
 RFC 0124 requires the uw_version declaration in UW Lite as well as structured
 and envelope representations. uw_lite_version is a representation label, not
 a financial rule-set selector; absent/null/unsupported declarations never default.
@@ -383,9 +395,8 @@ exactly one JSON value (RFC 8259) that is an object and is I-JSON (RFC 7493 §2)
 - member names are unique within each object, compared after escape decoding
   (`"a"` and `"\u0061"` are the same name), at every depth;
 - no string and no member name contains an unpaired surrogate, escaped or not;
-- every number, read as an IEEE 754 binary64 value, is finite. A number that
-  rounds to a finite value (a long integer, for example) is admitted; its
-  authored lexeme is what §VIII.5.1 precision reads.
+- every number meets the source grammar and limits of §2.2. A host MUST
+  retain the numeric token for Protocol §VIII.5, including trailing zeros.
 
 An empty body, a syntax error, trailing content, or a `null`, scalar or array
 root is malformed. A Reader MUST refuse a document that contains such a block,
@@ -1899,7 +1910,7 @@ Only `trigger` is required. `assessed_value`, `millage_rate` and `indicated_tax`
   Stating one of that pair without the other is refused.
 - `TAX-02` — `indicated_tax` MUST equal `assessed_value × millage_rate`.
 - `TAX-03` — `value` MUST equal `indicated_tax` quantized at
-  `round_to_decimals`, which MUST be an integer and MAY be negative to round to
+  `round_to_decimals`, which MUST be an integer in −12…12 and MAY be negative to round to
   a magnitude. Omitting it means the §VIII.9.4 currency quantum, so an unrounded
   value MUST foot exactly.
 
@@ -1990,6 +2001,10 @@ dictionary price_per_sqft against explicit property.rentable_square_feet
 ---
 
 ### § 4.7 — Debt Structure
+
+For reconstruction use Protocol §VIII.9.1 and state the posting basis.
+Addition of already posted service does not require reconstructing a payment.
+An annual display is not an input to a monthly calculation.
 
 **ID:** `debt_structure`  
 **Header:** `## Debt Structure {#debt_structure}`  
@@ -3979,6 +3994,9 @@ added to these monthly/quarterly identities.
 
 ### § 4.26 — Cash Flow Series
 
+Preserve equal-date rows in source order even if they cancel. Equal dates
+have zero elapsed time; they do not define a positive accrual interval.
+
 **ID:** `cash_flow_series`  
 **Header:** `## Cash Flow Series {#cash_flow_series}`  
 **Purpose:** A **dated, irregular** cash-flow series — ISO-8601 calendar dates and signed amounts — for hold-period modeling on real calendars: mid-month closings, irregular draws, anniversary exits. `lease_up_schedule` (§ 4.25) carries *period-cadence* rows on a uniform monthly/quarterly axis; this section carries flows anchored to *calendar dates*, which is a different contract (cadence vs. calendar) and deliberately a different section. The section is **asset-class independent** and **multi-variant**: base / upside / downside scenarios coexist under `variant=` exactly as `stress_tests` variants do.  
@@ -4880,6 +4898,9 @@ Promoted sections are assigned a section number in the next minor version of the
 ---
 
 ## Appendix D — YAML Subset (Frontmatter)
+
+Numeric scalars follow §2.2, not YAML implicit octal, hexadecimal, leading
+plus, leading zero or nonfinite conversions. Quoting preserves text.
 
 The `.uwx.md` frontmatter (between the opening and closing `---` markers) is parsed against a strict YAML **subset**, not full YAML 1.2. Conforming readers MUST reject frontmatter that uses any feature outside this subset with the validator code `UNSUPPORTED_YAML_FEATURE`.
 

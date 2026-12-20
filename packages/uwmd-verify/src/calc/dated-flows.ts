@@ -177,7 +177,9 @@ export function evaluateCashFlowMetric(
     switch (decl.metric) {
       case 'total_net':
       case 'moic': {
-        let total = new Q(0n), inflows = total, outflows = total;
+        let total = new Q(0n);
+        let inflows = total;
+        let outflows = total;
         for (const [i, f] of flows.entries()) {
           const amount = Q.parse(numericSource(series.series[i]!, 'amount', f.amount) ?? String(f.amount));
           if (decl.metric === 'total_net') total = total.add(amount);

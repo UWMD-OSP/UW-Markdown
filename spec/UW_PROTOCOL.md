@@ -777,6 +777,8 @@ capability is unconditional: every implementation owes it.
 | `POL-NN` | Edit policy (§V.3; `POL-03` is the capability-token refusal, [starter guide §XIV](../docs/starter/capability-tokens.md#xiv-capability-tokens-optional-rfc-0011)). | `edit-replace` or `edit-supersede` | `error` |
 | `MOD-*` | Module runtime (§X). | `module-load` | `info` to `error` |
 | `CALC-*` | Calc engine (§VIII). | `calc-evaluate` | `error` |
+| `NUM-*` | Arithmetic domain, syntax and limits (§VIII.5). | `calc-evaluate` | `error` |
+| `REQ-*` | Missing evidence, precision or unsupported model (§VIII.5). | `calc-evaluate` | `error` |
 | `UNSUPPORTED_YAML_FEATURE` | Frontmatter YAML subset violation (format Appendix D). | `parse` | `error` |
 | `SOURCE_BLOCK_MALFORMED` | A structured block body is not one I-JSON object (format §2.4, RFC 0106). | `parse` | `error` |
 | `UNSUPPORTED_FORMAT_VERSION` | Absent or non-3.0 document version (RFC 0081). | `parse` | `error` |
@@ -2363,7 +2365,7 @@ calendar_month ::= [0-9]{4} "-" [0-9]{2}
 calendar_date ::= [0-9]{4} "-" [0-9]{2} "-" [0-9]{2}
 arglist     ::= expr ( "," expr )*
 identifier  ::= [A-Za-z_][A-Za-z0-9_]*
-number      ::= [0-9]+ ( "." [0-9]+ )?
+number      ::= ( "0" | [1-9] [0-9]* ) ( "." [0-9]+ )? ( [eE] [+-]? [0-9]+ )?
 string      ::= "'" [^']* "'"
 bool        ::= "true" | "false"
 null        ::= "null"
@@ -2381,6 +2383,14 @@ Notably absent: assignment, function definitions, arrow functions,
 assignment.
 
 ### VIII.2 Variable resolution
+
+For required `decimal-core-1` operands distinguish missing evidence (`REQ-02`),
+explicit nullable null (`REQ-03`) and numeric zero. Null propagates through a
+required sum; no implicit zero. A nonnullable null or empty numeric string is
+structurally invalid. A zero divisor, including 0/0, gives `NUM-01`, never
+infinity. For coverage, a negative denominator gives `NUM-02/positive_denominator`;
+signed income is allowed. Explicit null tests and conditionals retain their
+selection semantics.
 
 Identifiers and dot-paths resolve against the
 `CalcEvaluationContext` via `parser.deepGet` semantics:
@@ -2687,9 +2697,28 @@ place — which is invisible to a tolerant comparison and fatal to a
 digest. UW Receipts (`UW_RECEIPT.md`) hash calc outputs, so an
 unstated precision is an unstated interoperability contract.
 
-**Evaluation.** A host MUST evaluate expressions in IEEE 754 binary64
-and MUST NOT round intermediate values. Rounding inside an expression
-happens only where the author asked for it with `round(num, dec)`.
+**Evaluation (RFC 0135).** Dispatch by `model`, not by whether evaluation
+succeeds. `decimal-core-1` uses the source tokens of Format §2.2 (including
+numeric literals). Represent each signed coefficient over ten to its scale.
+Evaluate the expression tree as written, sums left to right; reduce each node
+to a positive denominator before testing the 4096-decimal-digit magnitude
+limit for numerator and denominator. Compare by cross multiplication. Refuse
+an over-limit operation or a report exceeding 38 digits with `NUM-03` on the
+affected check. No intermediate quantization except explicit `round(x,d)`
+(−12…12) and contractual postings. Invalid scales give `NUM-02/round_scale`.
+For scale d multiply the absolute numerator by 10^d (if d is negative multiply
+the divisor by 10^(−d) instead). Divide, increment the quotient when twice the
+remainder reaches the divisor, restore sign except on zero, and report in units
+of 10^(−d). `decimal` holds the authoritative fixed-scale string on an exact
+numeric CalcResult. Do not certify a lossy projection.
+
+`binary64-fdlibm-1` evaluates in IEEE 754 binary64 per §VIII.5.2. Powers,
+iterative financial functions, XIRR, XNPV, stochastic and mixed expressions
+use this model throughout. A custom declaration without an explicit model uses
+the binary expression language. An exact declaration cannot call these
+functions, even in a dormant branch, or consume their unreported results.
+Refuse model conflicts and unsupported models with `REQ-05`; never retry in a
+different model.
 
 **Reporting.** The `value` a host reports for a calculation MUST be
 quantized to that calculation's *effective decimal places*, using
@@ -2702,7 +2731,7 @@ states one; otherwise the default for its `unit`:
 
 | `unit` | Default `round_to` | Rationale |
 |---|---|---|
-| `$` | 2 | Money is quantized to cents. |
+| `$` | currency minor units for exact cards | JPY 0; USD, EUR, GBP 2; KWD, BHD 3. No identity: `REQ-02`; unsupported: `REQ-05`. Binary expression default: 2. |
 | `%` | 6 | Rates are fractions (`0.0551`), so six places on the fraction is four on the percentage a reader sees. |
 | `x` | 4 | Ratio reporting precision; document statements may be coarser under §VIII.5.1. |
 | absent, or any other value | 6 | Residual case; matches the rate default rather than introducing a second convention. |
@@ -3141,7 +3170,21 @@ calendar dates `d1 ≤ d2` (proleptic Gregorian):
   the divergence from "full NASD" is documented here rather than
   discovered in a receipt mismatch.
 
-`yearfrac` MUST be evaluated in binary64 with the division performed
+For `decimal-core-1`, take the integer days over the stated denominator
+exactly. Use Gregorian YYYY-MM-DD (0000–9999), never timestamps or month keys
+(`NUM-02/calendar_date`). Generate each month from the original anchor day,
+clamped independently. `end_of_month:true` requires a month-end anchor
+(`NUM-02/end_of_month_anchor`). Identify stubs by actual bounds. Use positive,
+nonoverlapping `[start,end_exclusive)` intervals (`NUM-02/interval_order`),
+including positive civil intervals with zero adjusted days (January 30 to 31
+under 30/360us). Split on each effective date before applying that day's
+rate and principal. Multiply nonnegative principal (`NUM-02/nonnegative`)
+by signed annual rate and day fraction; no floor or implied compounding.
+With `posting_basis: per_payment`, sum segments per payment and post each
+once to currency minor units before totaling. With `period_total`, post the
+unrounded period sum once. Missing basis prevents reconstruction only.
+
+For `binary64-fdlibm-1`, `yearfrac` MUST be evaluated with the division performed
 last (`days` is an exact integer in every convention). An unknown
 convention MUST be refused, never defaulted.
 

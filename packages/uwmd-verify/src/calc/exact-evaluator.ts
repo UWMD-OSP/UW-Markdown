@@ -82,7 +82,8 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
         return x === null ? null : node.op === '-' ? numeric(x).neg() : !logical(x);
       }
       case 'binary': {
-        const a = visit(node.left), op = node.op;
+        const a = visit(node.left);
+        const op = node.op;
         if (op === '&&' || op === '||') {
           if (a === null || logical(a) === (op === '||')) return a;
           const b = visit(node.right);
@@ -99,7 +100,8 @@ export function evaluateExact(root: Expr, ctx: CalcEvaluationContext, roles?: Mo
           const c = typeof a === 'string' && typeof b === 'string' ? (a === b ? 0n : a < b ? -1n : 1n) : numeric(a).compare(numeric(b));
           return op === '<' ? c < 0n : op === '<=' ? c <= 0n : op === '>' ? c > 0n : c >= 0n;
         }
-        const x = numeric(a), y = numeric(b);
+        const x = numeric(a);
+        const y = numeric(b);
         if (op === '+') return x.add(y);
         if (op === '-') return x.add(y.neg());
         if (op === '*') return x.mul(y);

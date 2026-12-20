@@ -4,7 +4,6 @@ No YAML library, defaults, schema coercion, host date parser or underwriting
 selection is involved. Tokens retain their original UTF-8 spans and spelling.
 """
 from dataclasses import dataclass
-import math
 import re
 
 from uwmd_source import NumberToken, SourceError, Span
@@ -28,8 +27,7 @@ _ESCAPES = {
     "\\": "\\", "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029",
 }
 _DECIMAL = re.compile(r"[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?")
-# Appendix D retains YAML 1.2 scalar meaning. Its Core schema admits signs
-# on decimals, not on octal/hex prefixes (YAML 1.2.2 section 10.3.2).
+# Identify YAML numeric candidates; only the Format decimal subset is admitted.
 _INTEGER = re.compile(r"(?:0o[0-7]+|0x[0-9a-fA-F]+)")
 
 

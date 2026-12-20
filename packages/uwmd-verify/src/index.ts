@@ -591,6 +591,7 @@ export {
   evaluateCashFlowMetric,
   evaluateCashFlowMetrics,
   CASH_FLOW_METRICS,
+  CASH_FLOW_MODELS,
 } from './calc/dated-flows.js';
 export type { CashFlowMetric, CashFlowMetricDecl } from './calc/dated-flows.js';
 

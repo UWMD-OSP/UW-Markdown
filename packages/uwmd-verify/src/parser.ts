@@ -55,7 +55,10 @@ function firstJSONMember(json: string): string | undefined {
 const evidence = new WeakMap<object, Map<string, string>>();
 function remember(parent: object, key: string, raw: string) {
   let fields = evidence.get(parent);
-  if (!fields) evidence.set(parent, fields = new Map());
+  if (!fields) {
+    fields = new Map();
+    evidence.set(parent, fields);
+  }
   fields.set(key, raw);
 }
 

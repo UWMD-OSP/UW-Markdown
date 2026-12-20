@@ -32,8 +32,7 @@ test('case and ownership schemas mirror protocol closed vocabularies', () => {
   assert.equal(validate({ ...cases[0], target: 'unknown' }), false);
   assert.equal(validate({ ...cases[0], target: 'tier-1-reader' }), false);
 });
-test('vector updates fail before any write', async () => {
-  const { spawnSync } = await import('node:child_process');
+test('vector updates fail before any write', () => {
   const path = new URL('../conformance/vectors/arithmetic.json', import.meta.url);
   const before = readFileSync(path);
   const result = spawnSync(process.execPath, ['scripts/run-conformance.mjs', '--suite=vectors', '--update']);

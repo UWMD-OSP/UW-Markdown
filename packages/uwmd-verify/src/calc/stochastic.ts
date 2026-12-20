@@ -165,6 +165,7 @@ export function evaluateStochastic(
         id: decl.id,
         label: decl.label,
         formula: decl.base_formula,
+        model: 'binary64-fdlibm-1',
         deterministic: true,
         ...(decl.unit !== undefined ? { unit: decl.unit } : {}),
         round_to: roundTo,
