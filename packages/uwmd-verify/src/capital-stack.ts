@@ -158,12 +158,22 @@ export function trancheAnnualDebtService(t: Tranche): number | null {
   if (t.rate === null || t.rate === undefined) return null;
   if (t.class === 'preferred_equity') return t.amount * t.rate;
 
-  const amort = t.amortization_months ?? 0;
-  if (amort <= 0) return t.amount * t.rate; // interest-only / non-amortizing
-  const mr = t.rate / 12;
-  const monthly = mr === 0 ? t.amount / amort : (t.amount * mr) / (1 - pinnedPow(1 + mr, -amort));
-  return monthly * 12;
+  return debtPayments(t.amount, t.rate, t.amortization_months ?? 0).annual;
 }
+
+/** Raw stabilized debt payments. Coverage consumes the unrounded annual amount;
+ * currency outputs must quantize each period directly (Protocol §VIII.5). */
+function debtPayments(amount: number, rate: number, amortizationMonths: number) {
+  if (amortizationMonths <= 0) {
+    const annual = amount * rate;
+    return { monthly: annual / 12, annual };
+  }
+  const mr = rate / 12;
+  const monthly = mr === 0 ? amount / amortizationMonths : (amount * mr) / (1 - pinnedPow(1 + mr, -amortizationMonths));
+  return { monthly, annual: monthly * 12 };
+}
+
+trancheAnnualDebtService.payments = debtPayments;
 
 // ─── Sizing recomputation ────────────────────────────────────────────────────
 
