@@ -33,3 +33,17 @@ test('document source: supersede one occurrence, preserve sibling bytes', async 
   expect(result.content.match(/9007199254740993/g)).toHaveLength(2);
   expect(result.content.match(/120000\.00/g)).toHaveLength(3);
 });
+
+test('map shape, fallback tenant ID, scale change and two simultaneous replacements', async () => {
+  const raw = source.replace('"rent_roll_type":', '"_role":"primary", "rent_roll_type":').replace('"tenant_id":"A","lease_id":"L8"','"tenant_id":"B"');
+  const base = `sha256:${await sha256BytesHex(Buffer.from(raw))}`;
+  const op = request.ops[0];
+  const path = op.path.replace('/content','/commercial/content');
+  const ops = [{...op,path,value:'120000.0'},{...op,path:path.replace('/0/','/1/'),row:{tenant_id:'B'},value:'0'}];
+  const result = await api.previewInputPatch(raw,{...request,base,ops},host);
+  if (!result.ok) throw Error(JSON.stringify(result));
+  expect(result.content).toContain('"base_rent_annual":120000.0}');
+  expect(result.content).toContain('"base_rent_annual":0}');
+  expect(await api.previewInputPatch(raw,{...request,base},host)).toMatchObject({ok:false});
+  expect(await api.previewInputPatch(raw,{...request,base,ops:[ops[0],{...ops[1],revision:3}]},host)).toMatchObject({ok:false});
+});
