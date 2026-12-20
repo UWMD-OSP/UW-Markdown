@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@uwmd/core": "4.5.0",
-    "exceljs": "^4.5.0"
+    "exceljs": "^4.4.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
