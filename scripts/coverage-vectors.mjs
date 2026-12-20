@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Ajv2020} from 'ajv/dist/2020.js';
-import {assessRecord} from '../packages/uwmd-verify/dist/index.js';
+import addFormats from 'ajv-formats';
+import {claimChecks} from '../packages/uwmd-verify/dist/claim-checks.js';
+import {assessRecord, parseUWFile, verifyStatedMetrics} from '../packages/uwmd-verify/dist/index.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const base = read('conformance/vectors/coverage/office.uwx.md');
 const vectors = JSON.parse(read('conformance/vectors/coverage/cases.json'));
 const validate = new Ajv2020().compile(JSON.parse(read('spec/diagnostics/assessment.schema.json')));
 
+const schemas = addFormats(new Ajv2020({strict: false}));
+for (const name of ['section-noi-model', 'debt-structure-ltv', 'pro-forma-claim', 'section-debt-structure']) {
+  schemas.addSchema(JSON.parse(read(`spec/schemas/${name}.schema.json`)));
+}
+const validateLoan = schemas.getSchema('https://uwmd.org/schemas/section-debt-structure.schema.json');
+
 // Mutate the source, never a rounded JSON projection of it.
 export function coverageVectors(record, comparePeer) {
-  for (const {id, replace, checks} of vectors) {
+  for (const {id, replace, checks, invalid, direct, metrics, flag, absent = []} of vectors) {
     try {
       let source = base;
       for (const [from, to] of replace) {
@@ -18,10 +26,25 @@ export function coverageVectors(record, comparePeer) {
         source = source.replace(from, () => to);
       }
       const result = assessRecord(source);
+      const loan = parseUWFile(source).sections.debt_structure?.base?.content;
+      if (loan?.sizing_metrics?.inplace || loan?.stress_dscr) {
+        assert.equal(validateLoan(loan), !invalid, JSON.stringify(validateLoan.errors));
+      }
       assert(validate(result), JSON.stringify(validate.errors));
-      assert.equal(result.valid, true, JSON.stringify(result.diagnostics));
+      assert.equal(result.valid, !invalid, JSON.stringify(result.diagnostics));
+      if (invalid) assert(result.diagnostics.some(d => d.code === invalid), JSON.stringify(result.diagnostics));
+      if (flag) assert(result.flags.some(f => f.code === flag), JSON.stringify(result.flags));
+      for (const path of absent) assert(!result.checks.some(c => c.path === path), path);
+      if (metrics) {
+        const {evidence} = verifyStatedMetrics(parseUWFile(source));
+        for (const [path, [state, computed]] of Object.entries(metrics)) {
+          const item = evidence.find(c => c.path === path);
+          assert.deepEqual([item?.state, item?.computed], [state, computed], JSON.stringify(item));
+        }
+      }
+      const claims = direct ? claimChecks(parseUWFile(source), []) : result.checks;
       for (const [path, [state, computed, code]] of Object.entries(checks)) {
-        const matches = result.checks.filter(c => c.path === path);
+        const matches = claims.filter(c => c.path === path);
         assert.equal(matches.length, 1, path);
         const [check] = matches;
         assert.equal(check.state, state, JSON.stringify(check));

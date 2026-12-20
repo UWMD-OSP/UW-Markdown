@@ -298,7 +298,7 @@ function financialValidityBands(t: FinancialThresholds, parsed: ParsedUWFile): r
     { metric: 'Annual rent growth', homes: [{ section: 'dcf', path: 'assumptions.revenue_growth_rate' }],
       above: { code: 'FV-12', warning: t.annual_rent_growth.warning_above } },
     // RFC 0107: every stated LTC, whatever the loan purpose (D3).
-    { metric: 'LTC', homes: [{ path: 'quick_metrics.ltc' }, { section: 'sources_uses', path: 'equity_metrics.loan_to_cost' }],
+    { metric: 'LTC', homes: [{ path: 'quick_metrics.ltc' }, { section: 'debt_structure', path: 'sizing_metrics.ltc' }, { section: 'sources_uses', path: 'equity_metrics.loan_to_cost' }],
       above: { code: 'FV-15', error: t.ltc.error_above, warning: t.ltc.warning_above } },
   ];
 }
@@ -3969,14 +3969,48 @@ function checkCoverageStructure(parsed: ParsedUWFile, issues: ValidationMessage[
       reject(`${path}.point_in_time`);
     }
   }
+  function modelEvidence(obj: Payload, reject: Reject) {
+    const expenses = obj.expenses;
+    numbers(obj, ['net_operating_income', 'net_cash_flow'], reject);
+    if ('income' in obj && !metaObject(obj.income)) reject('income');
+    if (metaObject(obj.income)) numbers(obj.income, ['effective_gross_income'], reject, 'income.');
+    if ('expenses' in obj && !metaObject(expenses)) reject('expenses');
+    if (!metaObject(expenses)) return;
+    for (const key of ['operating_ex_reserves', 'total_operating_expenses']) {
+      if (expenses[key] != null && (num(expenses[key]) ?? -1) < 0) reject(`expenses.${key}`);
+    }
+    for (const key of ['real_estate_taxes', 'insurance', 'management_fees', 'payroll_benefits', 'utilities',
+      'repairs_maintenance', 'contract_services', 'marketing_advertising', 'administrative', 'professional_fees',
+      'replacement_reserves', 'ti_lc', 'recurring_capital_expenditures']) {
+      const line = expenses[key];
+      if (!Object.hasOwn(expenses, key)) continue;
+      if (!metaObject(line)) reject(`expenses.${key}`);
+      else if (line.value != null && (num(line.value) ?? -1) < 0) reject(`expenses.${key}.value`);
+    }
+  }
+  function serviceEvidence(obj: Payload, reject: Reject) {
+    for (const prefix of ['scheduled', 'amortizing_sizing']) {
+      const basis = `${prefix}_posting_basis`;
+      if (basis in obj && obj[basis] !== 'per_payment' && obj[basis] !== 'period_total') reject(basis);
+      const key = `${prefix}_service`;
+      if (key in obj) schedule(obj[key], key, reject);
+    }
+  }
   function statements(obj: unknown, path: string, kind: 'sizing' | 'inplace' | 'shock', reject: Reject) {
     if (!metaObject(obj)) return reject(path);
     const allowed = selectors.filter(([, key]) => kind !== 'shock' || key === 'dscr_debt_service');
     if (kind !== 'sizing') {
       const keys = allowed.map(([id]) => id);
       if (!keys.some(id => Object.hasOwn(obj, id))) reject(path);
-      if (kind === 'inplace') keys.push('coverage_period');
+      if (kind === 'inplace') keys.push('coverage_period', 'loan_amount', 'opening_balance');
+      keys.push('income', 'expenses', 'net_operating_income', 'net_cash_flow', 'annual_debt_service',
+        'amortizing_sizing_annual_debt_service', 'scheduled_posting_basis', 'amortizing_sizing_posting_basis',
+        'scheduled_service', 'amortizing_sizing_service');
       closed(obj, keys, path, reject);
+      const local: Reject = key => reject(`${path}.${key}`);
+      modelEvidence(obj, local);
+      numbers(obj, ['loan_amount', 'opening_balance', 'annual_debt_service', 'amortizing_sizing_annual_debt_service'], local);
+      serviceEvidence(obj, local);
     }
     for (const [id, selector] of allowed) {
       if (!Object.hasOwn(obj, id)) continue;
@@ -4018,34 +4052,13 @@ function checkCoverageStructure(parsed: ParsedUWFile, issues: ValidationMessage[
       if ('coverage_period' in obj) period(obj.coverage_period, 'coverage_period', reject,
         section === 'debt_structure' ? obj.point_in_time : undefined);
       if (section === 'noi_model') {
-        const expenses = obj.expenses;
-        numbers(obj, ['net_operating_income', 'net_cash_flow'], reject);
-        if ('income' in obj && !metaObject(obj.income)) reject('income');
-        if (metaObject(obj.income)) numbers(obj.income, ['effective_gross_income'], reject, 'income.');
-        if ('expenses' in obj && !metaObject(expenses)) reject('expenses');
-        if (!metaObject(expenses)) continue;
-        for (const key of ['operating_ex_reserves', 'total_operating_expenses']) {
-          if (expenses[key] != null && (num(expenses[key]) ?? -1) < 0) reject(`expenses.${key}`);
-        }
-        for (const key of ['real_estate_taxes', 'insurance', 'management_fees', 'payroll_benefits', 'utilities',
-          'repairs_maintenance', 'contract_services', 'marketing_advertising', 'administrative', 'professional_fees',
-          'replacement_reserves', 'ti_lc', 'recurring_capital_expenditures']) {
-          const line = expenses[key];
-          if (!Object.hasOwn(expenses, key)) continue;
-          if (!metaObject(line)) reject(`expenses.${key}`);
-          else if (line.value != null && (num(line.value) ?? -1) < 0) reject(`expenses.${key}.value`);
-        }
+        modelEvidence(obj, reject);
         continue;
       }
       numbers(obj, ['underwritten_noi', 'underwritten_ncf', 'loan_amount', 'opening_balance',
         'annual_debt_service', 'amortizing_sizing_annual_debt_service'], reject);
       if (obj.ltv_basis != null && !conventionChoice('ltv_basis', obj.ltv_basis)) reject('ltv_basis');
-      for (const prefix of ['scheduled', 'amortizing_sizing']) {
-        const basis = `${prefix}_posting_basis`;
-        if (basis in obj && obj[basis] !== 'per_payment' && obj[basis] !== 'period_total') reject(basis);
-        const key = `${prefix}_service`;
-        if (key in obj) schedule(obj[key], key, reject);
-      }
+      serviceEvidence(obj, reject);
       const sizing = obj.sizing_metrics;
       if ('sizing_metrics' in obj) statements(sizing, 'sizing_metrics', 'sizing', reject);
       if (metaObject(sizing)) {

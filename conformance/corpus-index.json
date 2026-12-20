@@ -7393,6 +7393,146 @@
     },
     {
       "suite": "vectors",
+      "scenario": "coverage-stated-cost-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-stated-cost-mixed_use",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-local-quote",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-local-bad-amount",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-profile-dscr",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-above-double-stated",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-fabricated-drivers",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-minimum-cap",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-local-correct",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-local-wrong",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-external-inplace",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-retired-inplace",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-retired-shock",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-bad-point",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-varying-sizing",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-sizing-principal",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-segment-posting",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-negative-income",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltv-conflict",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltc-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltc-mixed_use",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltc-office",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltc-land",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-ltc-custom",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-profile-conflict",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-double-stated",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-subtotal-alone",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-hotel-composition",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "coverage-reserves-only",
       "target": "verifier"
     },

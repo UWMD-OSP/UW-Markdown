@@ -23,7 +23,7 @@ quick_metrics:
   dscr_ncf_dscr_debt_service: amortizing-constant
 ---
 ```json uw:section=noi_model
-{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"net_cash_flow":1350000}
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"income":{"effective_gross_income":2000000},"expenses":{"operating_ex_reserves":600000,"replacement_reserves":{"value":50000},"ti_lc":{"value":0},"recurring_capital_expenditures":{"value":0}},"net_cash_flow":1350000}
 ```
 ```json uw:section=debt_structure
 {"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"annual_debt_service":1000000,"amortizing_sizing_annual_debt_service":1200000,"opening_balance":-9000000,"sizing_metrics":{"dscr_ncf":[{"value":1.35},{"value":1.3500,"dscr_debt_service":"amortizing-constant"}],"debt_yield_ncf":[{"value":0.150,"balance":"balance-at-period"}]}}

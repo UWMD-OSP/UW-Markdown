@@ -207,7 +207,7 @@ function operations(doc: ParsedUWFile, base: string, checks: AssessmentCheck[]) 
     else if (e.issues.length)
       checks.push({ path, check: path.split('/').at(-1)!, state: 'unverifiable', diagnostics: e.issues });
   }
-  if (detail.value(b) != null || !complete) report(detail, b, complete ? sum : undefined);
+  if (complete || doc.frontmatter.asset_class === 'multifamily') report(detail, b, complete ? sum : undefined);
   const placement = operating.choice(`${conventions}/reserves_placement`, placements);
   const reserve = `${expenses}/replacement_reserves/value`;
   const above = placement === 'above-noi';
@@ -223,6 +223,28 @@ function operations(doc: ParsedUWFile, base: string, checks: AssessmentCheck[]) 
   const capex = cash.number(`${expenses}/recurring_capital_expenditures/value`, true);
   const ncf = noi && below && ti && capex && noi.add(below.neg()).add(ti.neg()).add(capex.neg());
   return { noi, ncf, errors: { noi: operating.issues, ncf: cash.issues }, report };
+}
+
+// Standalone dictionary reports have no supporting subtotal checks. Never
+// substitute a quoted numerator there. Share the exact, unposted arithmetic.
+export function reconstructedRatio(doc: ParsedUWFile, id: string, selector: string, local?: string) {
+  const loan = '/sections/debt_structure/content';
+  const source = local ? `${loan}/${local.replaceAll('.', '/')}` : loan;
+  const model = local ? source : '/sections/noi_model/content';
+  const basis = id.endsWith('_noi') ? 'noi' : 'ncf';
+  const income = operations(doc, model, []);
+  const numerator = income[basis];
+  const e = new Evidence(doc);
+  let denominator: Amount;
+  if (id.startsWith('dscr_') && services.includes(selector)) {
+    const period = local?.startsWith('stress_dscr.') ? loan : source;
+    const rows = schedule(doc, source, selector === 'amortizing-constant', [], period);
+    denominator = rows.sum ? e.positive(rows.path, rows.sum) : e.positive(rows.totalPath);
+  } else if (id.startsWith('debt_yield_') && balances.includes(selector)) {
+    denominator = e.positive(source + (selector === 'loan-at-close' ? '/loan_amount' : '/opening_balance'));
+  } else return 'REQ-01';
+  return numerator && denominator ? numerator.div(denominator)
+    : (income.errors[basis][0]?.code ?? e.issues[0]?.code ?? 'REQ-02');
 }
 
 export function reconstructedIncome(parsed: ParsedUWFile): { noi?: number; ncf?: number } {
@@ -358,7 +380,8 @@ function schedule(
     }
     if (posting === 'period_total')
       checks.push(aggregate.compare(path, accrued, 'interest', '$', false, stated));
-    if (sizing && principal.n === 0n && !e.issues.length) e.issues.push(issue(path, 'positive_denominator'));
+    if (sizing && principal.n === 0n && !e.issues.length)
+      e.issues.push(diagnostic('REQ-05', path, { rule: 'positive_aggregate_principal' }));
     total = stated.add(principal);
   }
   const complete = !e.issues.length;

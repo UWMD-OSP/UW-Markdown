@@ -1991,7 +1991,11 @@ independently under Protocol §II.2 in this order.
    `expenses.operating_ex_reserves` (B). Exclude reassessment detail, per-unit
    values and subtotals. Use the complete sum even if B disagrees. With
    incomplete detail list gaps, mark composition unverifiable and use stated
-   B conditionally when available.
+   B conditionally when available. Non-multifamily producers with other
+   class breakdowns may state B directly without a §4.5 composition claim.
+   Do not pad missing lines. Exclude class reserves (`ffe_reserve` or
+   `replacement_reserve`) from B and report them once in R. A complete
+   standard breakdown still takes precedence.
 2. Compare `expenses.total_operating_expenses` to B plus
    `expenses.replacement_reserves.value` (R) for `above-noi`, B alone for
    `below-noi`. Subtract reconstructed expenses from
@@ -2331,13 +2335,18 @@ Each selector value occurs at most once per array.
 Optional `sizing_metrics.inplace` requires its own `coverage_period` and at
 least one split array. Each supplied `stress_dscr` shock (`plus_100bps`,
 `plus_200bps`, `plus_300bps`) uses the loan period and contains one or both
-DSCR arrays only. Each needs distinct matching evidence for that case.
+DSCR arrays (no yield arrays). Each needs distinct matching evidence:
+put optional §4.5 `income`, `expenses`, `net_operating_income`, `net_cash_flow`
+and §4.7 service totals, schedules and posting bases beside the arrays in
+that exact object. In-place may also state `loan_amount` and `opening_balance`.
+Never resolve local income from an external `noi_model`.
 Never substitute underwritten operands. Protocol §II.2 governs all homes,
 including retired statements, and the separate sizing election.
 
 **Service evidence.** `scheduled_service` includes contractual interest-only
 phases. `amortizing_sizing_service` illustrates level amortizing payments
-from inception and requires positive aggregate scheduled principal. Exclude
+from inception and requires positive aggregate scheduled principal. Individual
+payments may differ and a row may have zero principal. Exclude
 payoff, balloon, fees and voluntary prepayments from both. Each schedule is
 an ordered partition of the coverage window into contiguous, nonoverlapping
 payments with `start`, `end_exclusive`, signed `interest` and nonnegative

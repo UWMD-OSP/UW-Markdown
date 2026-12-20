@@ -56,14 +56,14 @@ class Coverage(unittest.TestCase):
                          debt_yield_ncf=[dict(value=.15, balance='balance-at-period')])
         self.quick.update(dscr_noi=1.4, dscr_noi_dscr_debt_service='actual',
                           debt_yield_noi=.14, debt_yield_noi_balance='loan-at-close')
-        for asset in ('multifamily industrial office retail mixed-use self-storage hospitality manufactured-housing '
-                      'student-housing senior-housing data-center').split():
+        for asset in ('multifamily industrial office retail mixed_use self_storage hospitality manufactured_housing '
+                      'student_housing senior_housing data_center').split():
             rows = self.rows(asset=asset)
             for name, path in [('dscr_ncf', Q+'dscr_ncf'), ('dscr_noi', Q+'dscr_noi'),
                                ('debt_yield_noi', Q+'debt_yield_noi'), ('dscr_ncf', S+'dscr_ncf/0/value'),
                                ('dscr_ncf', S+'dscr_ncf/1/value'), ('debt_yield_ncf', S+'debt_yield_ncf/0/value')]:
                 self.assertEqual((rows[path]['check'], rows[path]['state']), (name, 'verified'))
-        self.assertNotIn(Q+'dscr_ncf', self.rows(asset='land'))
+        self.assertEqual(self.rows(asset='land')[Q+'dscr_ncf']['state'], 'unverifiable')
 
     def test_operating_chain(self):
         from uwmd_coverage import reconstructed_income
@@ -81,7 +81,7 @@ class Coverage(unittest.TestCase):
     def test_conditional(self):
         del self.exp['insurance']
         self.exp['ti_lc'] = None
-        rows = self.rows()
+        rows = self.rows(asset='multifamily')
         self.assertEqual(rows[Q+'dscr_ncf']['state'], 'verified')
         for path, code in [(N+'expenses/operating_ex_reserves','REQ-02'), (N+'net_cash_flow','REQ-03'),
                            (D+'annual_debt_service','REQ-02')]:
@@ -237,7 +237,7 @@ class Coverage(unittest.TestCase):
                    conventions=dict(dscr_basis='noi'))
         self.blocks['dcf'] = dict(pro_forma=dict(relationships=[rel]))
         rows = {r['path']:r for r in assess_record(self.doc())['checks']}
-        self.assertEqual(rows[Q+'dscr_ncf']['state'], 'failed')
+        self.assertEqual(rows[Q+'dscr_ncf']['state'], 'unverifiable')
         self.assertEqual(rows[Q+'dscr_ncf']['computed'], 1.35)
 
     def test_available_senior(self):
@@ -252,7 +252,7 @@ class Coverage(unittest.TestCase):
         self.loan.update(scheduled_service=rows, amortizing_sizing_service=rows)
         checks = self.rows()
         self.assertEqual(checks[D+'annual_debt_service']['state'], 'verified')
-        self.assertEqual(checks[D+'amortizing_sizing_annual_debt_service']['state'], 'unverifiable')
+        self.assertEqual(checks[D+'amortizing_sizing_annual_debt_service']['state'], 'failed')
         self.assertEqual(checks[Q+'dscr_ncf']['state'], 'verified')
         self.assertEqual(checks[D+'scheduled_service/0/interest']['state'], 'unverifiable')
 

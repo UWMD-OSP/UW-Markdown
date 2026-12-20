@@ -120,6 +120,42 @@
             },
             "debt_yield_ncf": {
               "$ref": "#/$defs/debt_yield"
+            },
+            "annual_debt_service": {
+              "$ref": "#/properties/annual_debt_service"
+            },
+            "amortizing_sizing_annual_debt_service": {
+              "$ref": "#/properties/amortizing_sizing_annual_debt_service"
+            },
+            "scheduled_service": {
+              "$ref": "#/properties/scheduled_service"
+            },
+            "amortizing_sizing_service": {
+              "$ref": "#/properties/amortizing_sizing_service"
+            },
+            "scheduled_posting_basis": {
+              "$ref": "#/properties/scheduled_posting_basis"
+            },
+            "amortizing_sizing_posting_basis": {
+              "$ref": "#/properties/amortizing_sizing_posting_basis"
+            },
+            "loan_amount": {
+              "$ref": "#/properties/loan_amount"
+            },
+            "opening_balance": {
+              "$ref": "#/properties/opening_balance"
+            },
+            "income": {
+              "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/income"
+            },
+            "expenses": {
+              "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/expenses"
+            },
+            "net_cash_flow": {
+              "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/net_cash_flow"
+            },
+            "net_operating_income": {
+              "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/net_operating_income"
             }
           },
           "required": [
@@ -427,6 +463,36 @@
         },
         "dscr_ncf": {
           "$ref": "#/$defs/dscr"
+        },
+        "annual_debt_service": {
+          "$ref": "#/properties/annual_debt_service"
+        },
+        "amortizing_sizing_annual_debt_service": {
+          "$ref": "#/properties/amortizing_sizing_annual_debt_service"
+        },
+        "scheduled_service": {
+          "$ref": "#/properties/scheduled_service"
+        },
+        "amortizing_sizing_service": {
+          "$ref": "#/properties/amortizing_sizing_service"
+        },
+        "scheduled_posting_basis": {
+          "$ref": "#/properties/scheduled_posting_basis"
+        },
+        "amortizing_sizing_posting_basis": {
+          "$ref": "#/properties/amortizing_sizing_posting_basis"
+        },
+        "income": {
+          "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/income"
+        },
+        "expenses": {
+          "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/expenses"
+        },
+        "net_cash_flow": {
+          "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/net_cash_flow"
+        },
+        "net_operating_income": {
+          "$ref": "https://uwmd.org/schemas/section-noi-model.schema.json#/properties/net_operating_income"
         }
       },
       "additionalProperties": false,

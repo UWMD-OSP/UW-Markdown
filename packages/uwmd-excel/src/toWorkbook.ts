@@ -404,8 +404,11 @@ function writeOperatingStatementSheet(
   wb: ExcelJS.Workbook,
   reader: SectionReader,
   layout: WorkbookLayout,
+  belowNoi: boolean,
 ): void {
   const ws = wb.addWorksheet('Operating Statement');
+  const reserve = belowNoi ? layout.expenseLines.find(line => line.path === 'replacement_reserves.value') : undefined;
+  const operating = layout.expenseLines.filter(line => line !== reserve);
   ws.columns = [{ width: 36 }, { width: 18 }];
 
   // A live subtotal must reproduce the source input read by the pack. When
@@ -435,7 +438,7 @@ function writeOperatingStatementSheet(
     return { value: stated, live: hasDetail && typeof stated === 'number' };
   };
   const egi = subtotal('income', 'income.effective_gross_income', layout.incomeLines);
-  const opex = subtotal('expenses', 'expenses.total_operating_expenses', layout.expenseLines);
+  const opex = subtotal('expenses', 'expenses.total_operating_expenses', operating);
   const statedNoi = reader.number('noi_model', 'net_operating_income');
   let liveNoi = typeof egi.value === 'number' && typeof opex.value === 'number' && typeof statedNoi === 'number';
   let noiNote: string | undefined;
@@ -487,7 +490,7 @@ function writeOperatingStatementSheet(
   row++;
 
   const opexFirst = row;
-  for (const line of layout.expenseLines) {
+  for (const line of operating) {
     ws.getCell(`A${row}`).value = line.label;
     const valueCell = ws.getCell(`B${row}`);
     writeInputValue(valueCell, reader.number('noi_model', `expenses.${line.path}`));
@@ -518,6 +521,12 @@ function writeOperatingStatementSheet(
   // The `noi` named range — referenced by every cap-rate / DSCR / debt-yield /
   // cash-on-cash formula on the Underwriting sheet.
   wb.definedNames.add(abs(ws.name, noiRow, 2), SUBTOTAL_RANGES.noi);
+  if (reserve) {
+    ws.getCell(`A${noiRow + 1}`).value = reserve.label;
+    const cell = ws.getCell(`B${noiRow + 1}`);
+    writeInputValue(cell, reader.number('noi_model', `expenses.${reserve.path}`));
+    cell.numFmt = fmtFor('currency');
+  }
 }
 
 // ─── Sheet 3: Pipeline Log ───────────────────────────────────────────────────
@@ -808,7 +817,7 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
   wb.created = new Date();
 
   writeUnderwritingSheet(wb, parsed, reader, layout, derivedMetrics);
-  writeOperatingStatementSheet(wb, reader, layout);
+  writeOperatingStatementSheet(wb, reader, layout, parsed.frontmatter.conventions?.reserves_placement === 'below-noi');
   // After the operating statement, so the NOI named range its inputs reference
   // exists. No-op for a document without a `capital_stack` section (RFC 0026).
   writeCapitalStackSheet(wb, parsed);

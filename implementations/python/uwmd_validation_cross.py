@@ -282,6 +282,7 @@ _THRESHOLD_SPECS = (
     # RFC 0107: every stated LTC, whatever the loan purpose.
     ("frontmatter", ("quick_metrics.ltc",), "ltc", None, .8, None, .9, None, "FV-15"),
     ("sources_uses", ("equity_metrics.loan_to_cost",), "ltc", None, .8, None, .9, None, "FV-15"),
+    ("debt_structure", ("sizing_metrics.ltc",), "ltc", None, .8, None, .9, None, "FV-15"),
 )
 
 

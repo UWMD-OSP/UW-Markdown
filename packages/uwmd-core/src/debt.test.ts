@@ -6,6 +6,12 @@ function field(d: ReturnType<typeof deriveDebt>, path: string): number | undefin
 }
 
 describe('deriveDebt — amortizing', () => {
+  it('also quotes actual service for explicitly immediate amortization', () => {
+    const terms = { loan_amount: 1_000_000, interest_rate: 0.06, amortization_years: 30 };
+    expect(field(deriveDebt({ ...terms, io_period_months: 0 }), 'annual_debt_service')).toBe(71946.06);
+    expect(field(deriveDebt({ ...terms, io_period_months: 12 }), 'annual_debt_service')).toBeUndefined();
+  });
+
   it('quantizes each output once, not the monthly input to annual service', () => {
     // 13,000,000 × (.065/12) / (1 − (1 + .065/12)^−360) = 82,168.843054…
     const d = deriveDebt({ loan_amount: 13_000_000, interest_rate: 0.065, amortization_years: 30 });

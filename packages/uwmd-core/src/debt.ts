@@ -67,7 +67,7 @@ export function deriveDebt(content: Row): DebtDerivation {
   }
   payment('monthly_debt_service', 'Monthly Debt Service', monthly);
   // A level mortgage payment cannot establish contractual service during IO.
-  if (interestOnly) payment('annual_debt_service', 'Annual Debt Service', annual);
-  else payment('amortizing_sizing_annual_debt_service', 'Amortizing Sizing Annual Debt Service', annual);
+  if (interestOnly || content.io_period_months === 0) payment('annual_debt_service', 'Annual Debt Service', annual);
+  if (!interestOnly) payment('amortizing_sizing_annual_debt_service', 'Amortizing Sizing Annual Debt Service', annual);
   return { fields, interestOnly };
 }

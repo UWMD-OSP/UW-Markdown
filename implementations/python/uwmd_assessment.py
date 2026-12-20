@@ -123,7 +123,14 @@ def _retired_issues(model):
         for path, body in _blocks(model, section):
             homes.append((path + "/content", body))
             if section == "debt_structure":
-                homes.append((path + "/content/sizing_metrics", body.get("sizing_metrics")))
+                sizing = body.get("sizing_metrics")
+                homes.append((path + "/content/sizing_metrics", sizing))
+                if isinstance(sizing, dict):
+                    homes.append((path + "/content/sizing_metrics/inplace", sizing.get("inplace")))
+                stress = body.get("stress_dscr")
+                if isinstance(stress, dict):
+                    for key in ("plus_100bps", "plus_200bps", "plus_300bps"):
+                        homes.append((path + "/content/stress_dscr/" + key, stress.get(key)))
     for base, body in homes:
         if isinstance(body, dict):
             for key in RETIRED:
@@ -180,6 +187,7 @@ def _relationship_conflicts(model, checks, relationships):
                                          balance=front.pop("debt_yield_balance"))
     by_path = {c["path"]: c for c in checks}
     groups = {}
+    collisions = set()
     for target, profile, rel in relationships:
         check = by_path.get(target)
         if not check:
@@ -216,18 +224,15 @@ def _relationship_conflicts(model, checks, relationships):
         for key, value in expected.items():
             if key not in effective or value == effective[key]:
                 continue
-            actual = effective[key]
-            params = dict(expected=value if isinstance(value, str) else canonicalize(value),
-                          actual=actual if isinstance(actual, str) and actual else canonicalize(actual))
-            check["diagnostics"].append(diagnostic("CHK-01", target, params))
-            check["state"] = "failed"
+            collisions.add(target)
     for variants in groups.values():
         if len(variants) > 1:
-            for target in set().union(*variants.values()):
-                check = by_path[target]
-                check["diagnostics"].append(diagnostic("REQ-05", target, dict(rule="relationship_collision")))
-                if check["state"] != "failed":
-                    check["state"] = "unverifiable"
+            collisions.update(*variants.values())
+    for target in collisions:
+        check = by_path[target]
+        check["diagnostics"].append(diagnostic("REQ-05", target, dict(rule="relationship_collision")))
+        if check["state"] != "failed":
+            check["state"] = "unverifiable"
 
 
 def _profile_inventory(document, model, checks):

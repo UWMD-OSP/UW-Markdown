@@ -24,6 +24,11 @@ SUBTOTAL = {'noi': 'net_operating_income', 'ncf': 'net_cash_flow'}
 SHOCKS = ('plus_100bps', 'plus_200bps', 'plus_300bps')
 
 
+def income_class(asset):
+    from uwmd_validation_core import BUILTINS
+    return not asset or (asset != 'land' and asset in BUILTINS)
+
+
 class _Evidence:
     """A single comparison's dependencies, separate from adjacent claims."""
     def __init__(self, engine):
@@ -106,7 +111,10 @@ class _Evidence:
             return None
         start = self.require(path+'/start', 'string')
         end = self.require(path+'/end_exclusive', 'string')
-        point = self.choice(path+'/point_in_time', ('closing', 'stabilization'))
+        point = self.engine.get(path+'/point_in_time')
+        if point not in ('closing', 'stabilization'):
+            self.issue('REQ-02', path+'/point_in_time', expected_type='string')
+            return None
         if None in (start, end, point):
             return None
         try:
@@ -188,9 +196,11 @@ class _Coverage:
     def __init__(self, model, tokens, homes, diagnostic, requests=()):
         self.model, self.tokens, self.diagnostic = model, tokens, diagnostic
         self.homes = {key: [base+'/content' for base, _ in sources] for key, sources in homes.items()}
+        self.supported = True
         self.requests = requests
         self.checks = {}
         self.incomes = {}
+        self.used_income = set()
         self.services = {}
         self.limits = {}
 
@@ -207,7 +217,8 @@ class _Coverage:
         subtotal = None if detail.issues else sum(lines, Fraction())
         operating = _Evidence(self)
         operating.inherit_limits(detail)
-        detail.compare(exp+'operating_ex_reserves', subtotal)
+        if subtotal is not None or self.get('/frontmatter/asset_class') == 'multifamily':
+            detail.compare(exp+'operating_ex_reserves', subtotal)
 
         if subtotal is None:
             subtotal = operating.number(exp+'operating_ex_reserves', True)
@@ -220,7 +231,8 @@ class _Coverage:
         total = None if operating.issues else subtotal
         noi = _Evidence(self)
         noi.issues.extend(operating.issues)
-        operating.compare(exp+'total_operating_expenses', total)
+        if self.get(exp+'total_operating_expenses') is not None:
+            operating.compare(exp+'total_operating_expenses', total)
         egi = noi.number(base+'/income/effective_gross_income')
         net = None if noi.issues else egi - total
         ncf = _Evidence(self)
@@ -278,7 +290,6 @@ class _Coverage:
         elif window:
             cursor, end = civil(window[0]), civil(window[1])
             principal = stated_interest = accrued = Fraction()
-            level = None
             rules = _Evidence(self)
             aggregate = _Evidence(self)
             basis = rules.choice(base+'/'+posting, ('per_payment', 'period_total'))
@@ -294,13 +305,6 @@ class _Coverage:
                     principal = bounded(principal + paid)
                     payment = bounded(interest + paid)
                     total = bounded(total + payment)
-                    if selector == 'amortizing-constant':
-                        if level is None:
-                            level = payment
-                            if paid == 0:
-                                addition.issue('REQ-05', row+'/scheduled_principal', rule='amortizing-constant')
-                        elif payment != level:
-                            addition.issue('REQ-05', row, rule='amortizing-constant')
                 evidence = _Evidence(self)
                 evidence.issues.extend(rules.issues)
                 value = self.accrual(evidence, row, interval, convention)
@@ -316,8 +320,7 @@ class _Coverage:
                 addition.issue('NUM-02', rows, constraint='interval_order')
             if basis == 'period_total':
                 aggregate.compare(rows, accrued, 'interest', aggregate=stated_interest)
-            if selector == 'amortizing-constant' and principal == 0 and not any(
-                    d['code'] in ('REQ-02', 'REQ-03', 'NUM-03') for d in addition.issues):
+            if selector == 'amortizing-constant' and principal == 0 and not addition.issues:
                 addition.issue('REQ-05', rows, rule='positive_aggregate_principal')
         value = None if addition.issues else total
         self.limits[path] = list(addition.issues)
@@ -354,6 +357,10 @@ class _Coverage:
 
     def ratio(self, name, path, selector_path, loan=None, local=None, shock=False):
         evidence = _Evidence(self)
+        if not self.supported:
+            evidence.issue('REQ-05', path, rule=name)
+            evidence.emit(path, name)
+            return
         target = self.get(path)
         if target is not None and evidence.number(path) is None:
             evidence.emit(path, name, **({'stated': target} if finite(target) else {}))
@@ -384,8 +391,7 @@ class _Coverage:
                 eligible = self.seniors(period)
             else:
                 eligible = [p for p in self.seniors(None)
-                            if self.get(p+'/sizing_metrics/inplace/coverage_period') == period
-                            and self.get(p+'/point_in_time') in (None, window[2])]
+                            if self.get(p+'/point_in_time') in (None, window[2])]
             if loan not in eligible:
                 evidence.issue('REQ-05', loan, rule='senior')
             elif len(eligible) != 1:
@@ -395,11 +401,6 @@ class _Coverage:
             # A different quote needs its own operands. A coincident window
             # alone never turns underwritten figures into stressed evidence.
             income = source
-            if (not shock and period != self.get(loan+'/coverage_period')
-                    and self.get(source+'/'+SUBTOTAL[basis]) is None and self.get(source+'/expenses') is None):
-                matching = [p for p in models if self.get(p+'/coverage_period') == period]
-                if matching:
-                    income = self.unique(evidence, 'noi_model', matching)
         else:
             matching = [p for p in models if self.get(p+'/coverage_period') == period]
             income = self.unique(evidence, 'noi_model', matching or models)
@@ -407,10 +408,13 @@ class _Coverage:
                 evidence.issue('NUM-02', (loan if quick else income)+'/coverage_period', constraint='interval_order')
         numerator = denominator = None
         if income:
-            if income != local or self.get(income+'/expenses') is not None:
-                numerator = self.income(income)[basis]
+            numerator = self.income(income)[basis]
+            subtotal = income+'/'+SUBTOTAL[basis]
+            self.used_income.add(subtotal)
             if numerator is None:
-                numerator = evidence.quote(income+'/'+SUBTOTAL[basis])
+                if self.get(subtotal) is None:
+                    evidence.issues.extend(self.limits.get(subtotal, ()))
+                numerator = evidence.quote(subtotal)
         if selector and dscr:
             field, schedule, _ = SERVICES[selector]
             denominator = self.service(source, selector, window)
@@ -473,9 +477,12 @@ class _Coverage:
             for key in ('max_loan_at_'+family, headroom):
                 if sizing.get(key) is not None:
                     evidence = _Evidence(self)
-                    selected = self.driver(evidence, base, family)
-                    evidence.number(base+'/'+key)
-                    evidence.emit(base+'/'+key, **({'origins': [selected]} if selected else {}))
+                    self.driver(evidence, base, family)
+                    path = base+'/'+key
+                    amount = evidence.number(path)
+                    if not evidence.issues:
+                        evidence.issue('REQ-05', path, rule=key)
+                    evidence.emit(path, **({'stated': sizing[key]} if amount is not None else {}))
         if binding is None:
             return
         path = base+'/binding_constraint'
@@ -499,7 +506,7 @@ class _Coverage:
             if maxima[chosen] != maxima[minimum]:
                 prefix = base+'/max_loan_at_'
                 evidence.issue('CHK-01', path, expected=_plain(self.tokens[prefix+minimum]),
-                               actual=_plain(self.tokens[prefix+chosen]), unit='$')
+                               actual=_plain(self.tokens[prefix+chosen]))
         evidence.emit(path)
 
     def exit(self, base):
@@ -517,11 +524,22 @@ class _Coverage:
         if basis:
             self.checks[path]['origins'] = [CONV+'/exit_noi_basis', path]
 
+    def loan_arrays(self, loan):
+        base = loan+'/sizing_metrics'
+        self.arrays(base, loan)
+        self.arrays(base+'/inplace', loan, local=True)
+        for shock in SHOCKS:
+            self.arrays(loan+'/stress_dscr/'+shock, loan, local=True, shock=True)
+
     def run(self):
-        for base in self.homes.get('noi_model', []):
+        native = self.homes if self.supported else {}
+        for base in native.get('noi_model', []):
             if any(self.get(base+'/'+key) is not None for key in ('expenses', 'net_operating_income', 'net_cash_flow')):
                 self.income(base)
         for loan in self.homes.get('debt_structure', []):
+            if not self.supported:
+                self.loan_arrays(loan)
+                continue
             for selector, (total, schedule, _) in SERVICES.items():
                 if any(self.get(loan+'/'+key) is not None for key in (total, schedule)):
                     self.service(loan, selector, None)
@@ -533,26 +551,68 @@ class _Coverage:
                 if actual and declared != actual:
                     evidence.issue('CHK-01', path, expected=declared, actual=actual)
                 evidence.emit(path)
-            base = loan+'/sizing_metrics'
-            self.arrays(base, loan)
-            self.sizing(base)
-            self.arrays(base+'/inplace', loan, local=True)
-            for shock in SHOCKS:
-                self.arrays(loan+'/stress_dscr/'+shock, loan, local=True, shock=True)
+            self.sizing(loan+'/sizing_metrics')
+            self.loan_arrays(loan)
         for name in SPLIT:
             path = QUICK+'/'+name
             if self.get(path) is not None or path in self.requests:
                 selector = '_dscr_debt_service' if name.startswith('dscr') else '_balance'
                 self.ratio(name, path, path+selector)
-        for base in self.homes.get('dcf', []):
+        for base in native.get('dcf', []):
             self.exit(base+'/exit_analysis')
+        # Missing reconstruction evidence belongs only to a requested or
+        # stated numerator, never to an unused sibling basis.
+        for path in self.limits:
+            if (path.endswith(('/net_cash_flow', '/net_operating_income')) and
+                    self.get(path) is None and path not in self.used_income):
+                self.checks.pop(path, None)
         return self.checks
+
+
+def reconstructed_ratio(document, loan, model_block, scope, name, selector):
+    """Use exact native operands, never a standalone quoted numerator."""
+    model = dict(frontmatter=document.frontmatter.value, sections={})
+    tokens = {}
+
+    def home(block):
+        base = '/sections/' + block.section + '/content'
+        model['sections'][block.section] = {'content': block.parsed.value}
+        tokens.update({base + t.pointer: t.lexeme for t in block.parsed.numbers})
+        return base
+
+    loan_base = home(loan)
+    source = loan_base + ('/' + scope.replace('.', '/') if scope else '')
+    base = source if scope else home(model_block)
+    engine = _Coverage(model, tokens, {}, lambda code, path, params: dict(code=code, path=path, params=params))
+    evidence = _Evidence(engine)
+    basis = name[-3:]
+    numerator = engine.income(base)[basis]
+    if name.startswith('dscr_') and selector in SERVICES:
+        period = loan_base if scope and scope.startswith('stress_dscr.') else source
+        total, schedule, _ = SERVICES[selector]
+        denominator = engine.service(source, selector, evidence.window(period))
+        path = source+'/'+schedule
+        if denominator is None:
+            path = source+'/'+total
+            denominator = evidence.number(path)
+    elif name.startswith('debt_yield_') and selector in BALANCES:
+        path = source+'/'+BALANCES[selector]
+        denominator = evidence.number(path)
+    else:
+        return None, 'REQ-01'
+    denominator = evidence.positive(denominator, path)
+    if numerator is None or denominator is None:
+        issues = engine.limits[base+'/'+SUBTOTAL[basis]] or evidence.issues
+        return None, issues[0]['code'] if issues else 'REQ-02'
+    return bounded(numerator / denominator), None
 
 
 def reconstructed_income(document):
     """Current §4.5 reconstruction for CC-05, without a stated NOI/NCF fallback."""
     selected = select_section(document, 'noi_model').block
-    if selected is None:
+    prop = select_section(document, 'property').block
+    asset = document.frontmatter.value.get('asset_class') or (prop and prop.parsed.value.get('asset_class'))
+    if selected is None or not income_class(asset):
         return dict(noi=None, ncf=None)
     model = document.projection()
     base = next(p for p, source in _homes(document, model, 'noi_model') if source is selected.parsed) + '/content'
@@ -561,5 +621,7 @@ def reconstructed_income(document):
     return {key: float(value) if value is not None else None for key, value in engine.income(base).items()}
 
 
-def coverage_checks(model, tokens, homes, diagnostic, requests):
-    return _Coverage(model, tokens, homes, diagnostic, requests).run()
+def coverage_checks(model, tokens, homes, diagnostic, requests, asset):
+    engine = _Coverage(model, tokens, homes, diagnostic, requests)
+    engine.supported = income_class(asset)
+    return engine.run()

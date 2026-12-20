@@ -77,8 +77,6 @@ def _coverage_value(document, entry, binding, selector, home, local):
     if not isinstance(selector, str) or not selector or field(
             document.frontmatter.value, 'conventions.reserves_placement') not in ('above-noi', 'below-noi'):
         return None, 'REQ-01'
-    key = 'debt_yield_balance' if binding['selector'] == 'balance' else 'dscr_debt_service'
-    context = {'overrides': {'conventions.' + key: selector}}
     scope = local.rsplit('.', 3)[0] if local.startswith(('stress_dscr.', 'sizing_metrics.inplace.')) else None
     inplace = scope == 'sizing_metrics.inplace'
     anchor = home[0].parsed.value if home else None
@@ -101,17 +99,17 @@ def _coverage_value(document, entry, binding, selector, home, local):
         return None, 'REQ-04'
     if not candidates or home and home[0] is not candidates[0]:
         return None, 'REQ-02'
-    if scope:
-        formula = re.sub(r'\b(?:noi_model|debt_structure)\.', 'debt_structure.' + scope + '.', entry['formula'])
-        entry = dict(entry, formula=formula)
-    else:
+    model_block = None
+    if not scope:
         matching = [m for m in models if _window(m.parsed.value) == _window(candidates[0].parsed.value)]
         if len(matching) != 1:
             return None, 'REQ-04' if matching else 'REQ-02'
-        candidates.extend(matching)
-    subject = replace(document, source=replace(document.source, blocks=tuple(candidates)))
-    value, reason = metric_value(subject, entry, context)
-    return value, 'REQ-02' if reason == 'missing_usable_inputs' else reason
+        model_block = matching[0]
+    from uwmd_coverage import reconstructed_ratio
+    try:
+        return reconstructed_ratio(document, candidates[0], model_block, scope, entry['id'], selector)
+    except CalcError as error:
+        return None, error.code
 
 
 def verify_stated_metrics(document):

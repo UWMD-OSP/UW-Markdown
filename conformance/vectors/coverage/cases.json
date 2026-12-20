@@ -759,5 +759,657 @@
         "REQ-04"
       ]
     }
+  },
+  {
+    "id": "coverage-fabricated-drivers",
+    "replace": [
+      [
+        "conventions:",
+        "conventions:\n  dscr_basis: ncf\n  dscr_debt_service: actual\n  debt_yield_income: noi\n  debt_yield_balance: loan-at-close"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"max_loan_at_dscr\":999999999,\"headroom_dscr\":99.9,\"max_loan_at_debt_yield\":999999999,\"headroom_debt_yield_bps\":99999,\"debt_yield_noi\":[{\"value\":0.14,\"balance\":\"loan-at-close\"}],"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/max_loan_at_dscr": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/headroom_dscr": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/max_loan_at_debt_yield": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/headroom_debt_yield_bps": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ]
+    }
+  },
+  {
+    "id": "coverage-minimum-cap",
+    "replace": [
+      [
+        "conventions:",
+        "conventions:\n  dscr_basis: ncf\n  dscr_debt_service: actual\n  debt_yield_income: noi\n  debt_yield_balance: loan-at-close"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"binding_constraint\":\"ltv\",\"max_loan_at_ltv\":9000000,\"max_loan_at_dscr\":8000000,"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/binding_constraint": [
+        "failed",
+        null,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-local-correct",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"dscr_ncf\":[{\"value\":1.1,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.12}]},"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "verified",
+        0.12
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/dscr_ncf/0/value": [
+        "verified",
+        1.1
+      ]
+    },
+    "metrics": {
+      "debt_structure[base].sizing_metrics.inplace.debt_yield_noi[0].value": [
+        "verified",
+        0.12
+      ],
+      "debt_structure[base].stress_dscr.plus_100bps.dscr_ncf[0].value": [
+        "verified",
+        1.1
+      ]
+    }
+  },
+  {
+    "id": "coverage-local-wrong",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.14}]},"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "failed",
+        0.12,
+        "CHK-01"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/dscr_ncf/0/value": [
+        "failed",
+        1.1,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "debt_structure[base].sizing_metrics.inplace.debt_yield_noi[0].value": [
+        "failed",
+        0.12
+      ],
+      "debt_structure[base].stress_dscr.plus_100bps.dscr_ncf[0].value": [
+        "failed",
+        1.1
+      ]
+    }
+  },
+  {
+    "id": "coverage-no-external-inplace",
+    "replace": [
+      [
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\"",
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"stabilization\"},\"annual_debt_service\""
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.14}]},"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    }
+  },
+  {
+    "id": "coverage-retired-inplace",
+    "replace": [
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"dscr_inplace\":2},"
+      ]
+    ],
+    "checks": {},
+    "invalid": "CHK-03"
+  },
+  {
+    "id": "coverage-retired-shock",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"dscr\":2}},\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {},
+    "invalid": "CHK-03"
+  },
+  {
+    "id": "coverage-bad-point",
+    "replace": [
+      [
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\"",
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"invalid\"},\"annual_debt_service\""
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    },
+    "invalid": "COVERAGE-001",
+    "direct": true
+  },
+  {
+    "id": "coverage-varying-sizing",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"amortizing_sizing_service\":[{\"start\":\"2028-01-01\",\"end_exclusive\":\"2028-07-01\",\"interest\":500000,\"scheduled_principal\":0},{\"start\":\"2028-07-01\",\"end_exclusive\":\"2029-01-01\",\"interest\":400000,\"scheduled_principal\":300000}],\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "verified",
+        1200000
+      ]
+    }
+  },
+  {
+    "id": "coverage-no-sizing-principal",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"amortizing_sizing_service\":[{\"start\":\"2028-01-01\",\"end_exclusive\":\"2028-07-01\",\"interest\":500000,\"scheduled_principal\":0},{\"start\":\"2028-07-01\",\"end_exclusive\":\"2029-01-01\",\"interest\":400000,\"scheduled_principal\":0}],\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ]
+    },
+    "invalid": "COVERAGE-001",
+    "direct": true
+  },
+  {
+    "id": "coverage-segment-posting",
+    "replace": [
+      [
+        "conventions:",
+        "conventions:\n  interest_accrual: 30/360us"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"scheduled_service\":[{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"interest\":600000,\"scheduled_principal\":400000,\"segments\":[{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"principal\":10000000,\"annual_rate\":0.06}]}],\"scheduled_posting_basis\":\"per_payment\",\"sizing_metrics\":"
+      ],
+      [
+        "\"annual_debt_service\":1000000",
+        "\"annual_debt_service\":900000"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/scheduled_service/0/interest": [
+        "verified",
+        600000
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "failed",
+        1000000,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "quick_metrics.dscr_ncf": [
+        "verified",
+        1.23
+      ]
+    }
+  },
+  {
+    "id": "coverage-negative-income",
+    "replace": [
+      [
+        "effective_gross_income\":2000000",
+        "effective_gross_income\":500000"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "failed",
+        -0.1,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "quick_metrics.dscr_noi": [
+        "failed",
+        -0.1
+      ]
+    }
+  },
+  {
+    "id": "coverage-ltv-conflict",
+    "replace": [
+      [
+        "conventions:",
+        "conventions:\n  ltv_basis: purchase-price"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"ltv_basis\":\"underwritten-value\",\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/ltv_basis": [
+        "failed",
+        null,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-ltc-multifamily",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.85,"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"underwritten_noi\":1000,\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/ltc": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    },
+    "flag": "FV-15"
+  },
+  {
+    "id": "coverage-ltc-mixed_use",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: mixed_use"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.85,"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"underwritten_noi\":1000,\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/ltc": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    },
+    "flag": "FV-15"
+  },
+  {
+    "id": "coverage-ltc-office",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: office"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.85,"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"underwritten_noi\":1000,\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/ltc": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    },
+    "flag": "FV-15"
+  },
+  {
+    "id": "coverage-ltc-land",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: land"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.85,"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"underwritten_noi\":1000,\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ]
+    },
+    "absent": [
+      "/sections/debt_structure/base/content/sizing_metrics/ltc",
+      "/sections/noi_model/content/net_cash_flow"
+    ],
+    "flag": "FV-15"
+  },
+  {
+    "id": "coverage-ltc-custom",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: org.example.custom"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.85,"
+      ],
+      [
+        "\"sizing_metrics\":",
+        "\"underwritten_noi\":1000,\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-05"
+      ]
+    },
+    "absent": [
+      "/sections/debt_structure/base/content/sizing_metrics/ltc",
+      "/sections/noi_model/content/net_cash_flow"
+    ],
+    "flag": "FV-15"
+  },
+  {
+    "id": "coverage-profile-conflict",
+    "replace": [
+      [
+        "\"exit_analysis\":",
+        "\"pro_forma\":{\"profile\":\"pro-forma\",\"level\":\"L1\",\"convention_registry\":\"uwmd.pro-forma.l1.1\",\"rows\":[],\"relationships\":[{\"id\":\"exit\",\"identity\":\"exit\",\"procedure_version\":\"1\",\"inputs\":[],\"target\":{\"section\":\"dcf\",\"variant\":null,\"pointer\":\"/exit_analysis/exit_value_gross\"},\"conventions\":{\"exit_noi_basis\":\"trailing-12\"},\"unit\":\"$\"}]},\"exit_analysis\":"
+      ]
+    ],
+    "checks": {
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "unverifiable",
+        25000000,
+        "REQ-05"
+      ]
+    }
+  },
+  {
+    "id": "coverage-double-stated",
+    "replace": [
+      [
+        "net_cash_flow\":1230000",
+        "net_cash_flow\":1180000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.18"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "failed",
+        1230000,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "quick_metrics.dscr_ncf": [
+        "failed",
+        1.23
+      ]
+    }
+  },
+  {
+    "id": "coverage-subtotal-alone",
+    "replace": [
+      [
+        "\"ti_lc\":{\"value\":120000}",
+        "\"ti_lc\":{}"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ]
+    },
+    "metrics": {
+      "quick_metrics.dscr_ncf": [
+        "unverifiable",
+        null
+      ]
+    }
+  },
+  {
+    "id": "coverage-hotel-composition",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: hospitality"
+      ],
+      [
+        "\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},",
+        "\"ffe_reserve\":50000,"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ]
+    },
+    "absent": [
+      "/sections/noi_model/content/expenses/operating_ex_reserves"
+    ]
+  },
+  {
+    "id": "coverage-local-quote",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"net_cash_flow\":1200000,\"annual_debt_service\":1000000,\"dscr_ncf\":[{\"value\":1.2,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/dscr_ncf/0/value": [
+        "verified",
+        1.2
+      ]
+    },
+    "metrics": {
+      "debt_structure[base].stress_dscr.plus_100bps.dscr_ncf[0].value": [
+        "unverifiable",
+        null
+      ]
+    }
+  },
+  {
+    "id": "coverage-local-bad-amount",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"net_cash_flow\":1200000,\"annual_debt_service\":\"bogus\",\"dscr_ncf\":[{\"value\":1.2,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ]
+    ],
+    "checks": {},
+    "invalid": "COVERAGE-001"
+  },
+  {
+    "id": "coverage-profile-dscr",
+    "replace": [
+      [
+        "\"exit_analysis\":",
+        "\"pro_forma\":{\"profile\":\"pro-forma\",\"level\":\"L1\",\"convention_registry\":\"uwmd.pro-forma.l1.1\",\"rows\":[],\"relationships\":[{\"id\":\"coverage\",\"identity\":\"coverage\",\"procedure_version\":\"1\",\"inputs\":[],\"target\":{\"section\":\"frontmatter\",\"variant\":null,\"pointer\":\"/quick_metrics/dscr_ncf\"},\"conventions\":{\"dscr_basis\":\"noi\"},\"unit\":\"x\"}]},\"exit_analysis\":"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        1.23,
+        "REQ-05"
+      ]
+    }
+  },
+  {
+    "id": "coverage-above-double-stated",
+    "replace": [
+      [
+        "below-noi",
+        "above-noi"
+      ],
+      [
+        "net_operating_income\":1400000",
+        "net_operating_income\":1350000"
+      ],
+      [
+        "net_cash_flow\":1230000",
+        "net_cash_flow\":1180000"
+      ],
+      [
+        "total_operating_expenses\":600000",
+        "total_operating_expenses\":650000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.18"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "failed",
+        1230000,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "quick_metrics.dscr_ncf": [
+        "failed",
+        1.23
+      ]
+    }
+  },
+  {
+    "id": "coverage-stated-cost-multifamily",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.5,"
+      ],
+      [
+        "```json uw:section=dcf",
+        "```json uw:section=sources_uses source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"sources_uses\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"uses\":{\"total\":20000000}}\n```\n```json uw:section=dcf"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/ltc": [
+        "verified",
+        0.5
+      ]
+    }
+  },
+  {
+    "id": "coverage-stated-cost-mixed_use",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: mixed_use"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"ltc\":0.5,"
+      ],
+      [
+        "```json uw:section=dcf",
+        "```json uw:section=sources_uses source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"sources_uses\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"uses\":{\"total\":20000000}}\n```\n```json uw:section=dcf"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/ltc": [
+        "verified",
+        0.5
+      ]
+    }
   }
 ]

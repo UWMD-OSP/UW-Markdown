@@ -373,7 +373,9 @@ matching period and facility context of Format §4.7 and the statement's
 own selector. Two eligible seniors give `REQ-04`. Use the reconstructed
 numerator indicated by the suffix, preserving negative income. If only the
 matching §4.5 subtotal is available, compare conditionally on that amount.
-Report missing reconstruction evidence separately. A matching quotient
+Report missing reconstruction evidence separately. Standalone dictionary
+reports that cannot present supporting checks MUST return unverifiable
+rather than rely on a quoted numerator alone. A matching quotient
 cannot verify a subtotal, payment or sizing choice.
 
 - For S sum signed interest plus scheduled principal across the corresponding
@@ -402,7 +404,11 @@ relevant record elections. Select `dscr_<dscr_basis>` with the matching
 `dscr_debt_service` for `max_loan_at_dscr` and `headroom_dscr`. Select
 `debt_yield_<income>` with matching `balance` from `debt_yield_basis` for
 `max_loan_at_debt_yield` and `headroom_debt_yield_bps`. Use the underwritten
-entries. `binding_constraint` names `ltv`, `ltc` or a split ID. A contradictory
+entries. Without an independent threshold and formula the amount or headroom
+is unverifiable (`REQ-05`), even when selection succeeds. Check sizing LTC
+as loan amount over total uses for every income class. Land and custom
+classes do not acquire native coverage checks; their explicit split claims
+are unverifiable (`REQ-05`). `binding_constraint` names `ltv`, `ltc` or a split ID. A contradictory
 suffix fails even on ties (`CHK-01`, expected and actual ID strings, omit
 unit). Compare the named maximum with the minimum of all declared applicable
 maxima, including `max_loan_at_ltv` and `max_loan_at_ltc` when applicable.

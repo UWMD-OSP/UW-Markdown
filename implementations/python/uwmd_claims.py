@@ -240,7 +240,7 @@ def _assess(document, model, tokens, request, metric, diagnostic):
 
 
 def claim_checks(document, requests, diagnostic):
-    from uwmd_coverage import RETIRED, SPLIT, coverage_checks
+    from uwmd_coverage import RETIRED, SPLIT, coverage_checks, income_class
     model = document.projection()
     front = model['frontmatter']
     prop = select_section(document, 'property').block
@@ -280,8 +280,6 @@ def claim_checks(document, requests, diagnostic):
             continue
         paths = [section + '.' + check for section in bindings['output_sections']]
         paths.extend(bindings['aliases'].get(check, ()))
-        if check == 'ltc':
-            paths.append('debt_structure.sizing_metrics.ltc')
         for home in paths:
             section, *tail = home.split('.')
             for base, _ in homes.get(section, ()):
@@ -295,8 +293,17 @@ def claim_checks(document, requests, diagnostic):
             add(dict(check=check))
     for request in requests:
         add(request)
-    native = {} if asset == 'land' else coverage_checks(
-        model, tokens, homes, diagnostic, {path for path, check, _ in subjects if check in SPLIT})
+    # The sizing home is native to every income class, even when the
+    # class has no separate quick LTC card. Reuse the common exact formula.
+    sizing_ltc = set()
+    if income_class(asset):
+        for base, _ in homes.get('debt_structure', ()):
+            path = base + '/content/sizing_metrics/ltc'
+            if finite(_read(model, path)[0]):
+                sizing_ltc.add(path)
+                add(dict(check='ltc', path=path))
+    native = coverage_checks(
+        model, tokens, homes, diagnostic, {path for path, check, _ in subjects if check in SPLIT}, asset)
     results = [item for path, item in native.items()
                if item['check'] not in SPLIT or finite(_read(model, path)[0])]
     for (path, check, period), request in subjects.items():
@@ -317,5 +324,7 @@ def claim_checks(document, requests, diagnostic):
             results.append(item)
             continue
         metric = None if check in SPLIT + RETIRED else metrics.get(check)
+        if check == 'ltc' and path in sizing_ltc and metric is None:
+            metric = next(m for m in metric_dictionary()['calculations'] if m['id'] == 'ltc')
         results.append(_assess(document, model, tokens, request, metric, diagnostic))
     return results

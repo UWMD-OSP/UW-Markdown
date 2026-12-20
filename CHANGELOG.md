@@ -11,6 +11,8 @@ protocol, and each package each carry an independent semver).
 - RFC 0138: distinguish NOI and NCF coverage and debt yield. State scheduled
   and amortizing service side by side, reconcile operating expenses and
   below-NOI provisions, and check sizing choices separately from ratios.
+  Verify in-place and stressed ratios from their own inputs, reconstruct
+  standalone numerators and place multifamily workbook reserves as declared.
 
 - RFC 0137: Envelope 3.0 replaces 2.0 for JSON, XML, CSV, document signatures and structured receipt subjects. Decimal scale is part of identity; Lite financial identity is unchanged.
 

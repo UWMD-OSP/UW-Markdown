@@ -45,7 +45,19 @@ def _statements(obj, path, kind, reject):
     if kind != "sizing":
         if not allowed.keys() & obj.keys():
             reject(path)
-        _closed(obj, set(allowed) | ({"coverage_period"} if kind == "inplace" else set()), path, reject)
+        keys = {"income", "expenses", "net_operating_income", "net_cash_flow", "annual_debt_service",
+                "amortizing_sizing_annual_debt_service", "scheduled_posting_basis", "amortizing_sizing_posting_basis",
+                "scheduled_service", "amortizing_sizing_service"}
+        if kind == "inplace":
+            keys.update(("coverage_period", "loan_amount", "opening_balance"))
+        _closed(obj, set(allowed) | keys, path, reject)
+
+        def local(key):
+            reject(path + "." + key)
+
+        _model(obj, local)
+        _numbers(obj, ("loan_amount", "opening_balance", "annual_debt_service", "amortizing_sizing_annual_debt_service"), local)
+        _service_evidence(obj, local)
     for key, selector in allowed.items():
         if key not in obj:
             continue
@@ -130,17 +142,21 @@ def _model(obj, reject):
             reject("expenses." + key + ".value")
 
 
-def _loan(obj, reject):
-    _numbers(obj, ("underwritten_noi", "underwritten_ncf", "loan_amount", "opening_balance", "annual_debt_service",
-                   "amortizing_sizing_annual_debt_service"), reject)
-    if obj.get("ltv_basis") is not None and not convention_choice("ltv_basis", obj["ltv_basis"]):
-        reject("ltv_basis")
+def _service_evidence(obj, reject):
     for prefix in ("scheduled", "amortizing_sizing"):
         basis, key = prefix + "_posting_basis", prefix + "_service"
         if basis in obj and obj[basis] not in ("per_payment", "period_total"):
             reject(basis)
         if key in obj:
             _schedule(obj[key], key, reject)
+
+
+def _loan(obj, reject):
+    _numbers(obj, ("underwritten_noi", "underwritten_ncf", "loan_amount", "opening_balance", "annual_debt_service",
+                   "amortizing_sizing_annual_debt_service"), reject)
+    if obj.get("ltv_basis") is not None and not convention_choice("ltv_basis", obj["ltv_basis"]):
+        reject("ltv_basis")
+    _service_evidence(obj, reject)
     sizing = obj.get("sizing_metrics")
     if "sizing_metrics" in obj:
         _statements(sizing, "sizing_metrics", "sizing", reject)

@@ -18,6 +18,7 @@ import {
   type StatedMetricEvidence,
 } from './metric-verification.js';
 import { parseUWFile } from './parser.js';
+import { bindRecordDecimal } from './record-wire.js';
 import type { ParsedUWFile, UWBlock } from './types.js';
 
 const repo = (path: string): string => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), 'utf8');
@@ -37,10 +38,19 @@ const block = (section: string, content: Record<string, unknown>): UWBlock =>
 const deal = (sections: Record<string, UWBlock>): ParsedUWFile =>
   ({ ...parseUWFile(['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'currency_code: USD', 'conventions:', '  dscr_debt_service: actual', '  reserves_placement: below-noi', '---', ''].join('\n')), sections });
 const coverage_period = { start: '2028-01-01', end_exclusive: '2029-01-01', point_in_time: 'closing' };
+function bindCoverageInputs(p: ParsedUWFile) {
+  const model = (p.sections.noi_model as UWBlock).content;
+  const debt = (p.sections.debt_structure as UWBlock).content;
+  bindRecordDecimal(model.income as object, 'effective_gross_income', '80000');
+  bindRecordDecimal(model.expenses as object, 'operating_ex_reserves', '30000');
+  bindRecordDecimal(debt, 'annual_debt_service', '25000');
+  bindRecordDecimal(debt, 'loan_amount', '75000');
+}
 const simple = (): ParsedUWFile => deal({
   property: block('property', { total_units: 1 }),
   valuation: block('valuation', { purchase_price: 100000.21 }),
-  noi_model: block('noi_model', { coverage_period, net_operating_income: 50000 }),
+  noi_model: block('noi_model', { coverage_period, income: { effective_gross_income: 80000 },
+    expenses: { operating_ex_reserves: 30000 }, net_operating_income: 50000 }),
   debt_structure: block('debt_structure', { coverage_period, annual_debt_service: 25000, loan_amount: 75000, ltv_basis: 'purchase-price' }),
 });
 
@@ -249,6 +259,7 @@ describe('verifyStatedMetrics — stated precision', () => {
     const debt = p.sections['debt_structure'] as UWBlock;
     debt.rawJson = '{"annual_debt_service":25000,"loan_amount":75000,"sizing_metrics":{"dscr_noi":[{"value":2.00,"dscr_debt_service":"actual"}],"debt_yield_noi":[{"value":0.6667,"balance":"loan-at-close"}]}}';
     debt.content = { coverage_period, ...JSON.parse(debt.rawJson) };
+    bindCoverageInputs(p);
     expect(jsonStatedDecimals(debt, 'sizing_metrics.dscr_noi[0].value', 2)).toBe(2);
     const evidence = verifyStatedMetrics(p).evidence.filter((e) => e.path.startsWith('debt_structure.'));
     expect(evidence.map((e) => [e.path, e.stated_decimals, e.state])).toEqual([
@@ -260,6 +271,7 @@ describe('verifyStatedMetrics — stated precision', () => {
   it('takes an explicit precision for an unvaried address over the source', () => {
     const p = simple();
     (p.sections['debt_structure'] as UWBlock).content['sizing_metrics'] = { dscr_noi: [{ value: 2, dscr_debt_service: 'actual' }] };
+    bindCoverageInputs(p);
     const [statement] = verifyStatedMetrics(p, { statedDecimals: new Map([['debt_structure.sizing_metrics.dscr_noi[0].value', 2]]) }).evidence;
     expect(statement).toMatchObject({ id: 'dscr_noi', path: 'debt_structure.sizing_metrics.dscr_noi[0].value', stated_decimals: 2, state: 'verified' });
   });
@@ -412,7 +424,7 @@ quick_metrics:
   dscr_ncf_dscr_debt_service: amortizing-constant
 ---
 \`\`\`json uw:section=noi_model
-{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"net_cash_flow":1350000}
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"income":{"effective_gross_income":2000000},"expenses":{"operating_ex_reserves":600000,"replacement_reserves":{"value":50000},"ti_lc":{"value":0},"recurring_capital_expenditures":{"value":0}},"net_cash_flow":1350000}
 \`\`\`
 \`\`\`json uw:section=debt_structure
 {"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"annual_debt_service":1000000,"amortizing_sizing_annual_debt_service":1200000,"opening_balance":9000000,"dscr_ncf":9,"sizing_metrics":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"},{"value":1.3500,"dscr_debt_service":"amortizing-constant"}],"debt_yield_ncf":[{"value":0.150,"balance":"balance-at-period"}],"inplace":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"}]}},"stress_dscr":{"plus_100bps":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"}]}}}
@@ -428,7 +440,7 @@ quick_metrics:
       ['debt_structure.sizing_metrics.debt_yield_ncf[0].value', 3, 'verified'],
     ]);
     const sizing = (p.sections.debt_structure as UWBlock).content['sizing_metrics'] as { dscr_ncf: Record<string, unknown>[] };
-    const shock = parseUWFile(p.raw.replace('"plus_100bps":{', '"plus_100bps":{"net_cash_flow":1350000,"annual_debt_service":1000000,'));
+    const shock = parseUWFile(p.raw.replace('"plus_100bps":{', '"plus_100bps":{"income":{"effective_gross_income":2000000},"expenses":{"operating_ex_reserves":600000,"replacement_reserves":{"value":50000},"ti_lc":{"value":0},"recurring_capital_expenditures":{"value":0}},"net_cash_flow":1350000,"annual_debt_service":1000000,'));
     expect(verifyStatedMetrics(shock).evidence[4]?.state).toBe('verified');
     const mismatch = parseUWFile(p.raw.replace('2029-02-28', '2029-03-01'));
     expect(verifyStatedMetrics(mismatch).evidence[0]?.state).toBe('unverifiable');

@@ -11,6 +11,7 @@
 // This promotes `conformance/metrics/verifier.mjs`, which now calls it; the
 // semantics are that fixture's, unchanged. Browser-safe; performs no I/O.
 
+import { reconstructedRatio } from './coverage-checks.js';
 import { daysInMonth, parseISODate } from './calc/day-count.js';
 import { evaluateExact } from './calc/exact-evaluator.js';
 import { ExactDecimal, minorUnits } from './calc/exact.js';
@@ -211,7 +212,7 @@ function checkStatement(
         }
       }
     }
-    const overrides: Record<string, string> = {};
+    let value: unknown;
     if (binding) {
       if (typeof binding.value !== 'string' || !binding.value) {
         return { state: 'unverifiable', reason: 'REQ-01', computed: null };
@@ -220,22 +221,16 @@ function checkStatement(
       if (placement !== 'above-noi' && placement !== 'below-noi') {
         return { state: 'unverifiable', reason: 'REQ-01', computed: null };
       }
-      overrides[binding.input] = binding.value;
       const subject = coverageSubject(parsed, binding);
       if (typeof subject === 'string') return { state: 'unverifiable', reason: subject, computed: null };
-      parsed = subject;
-      sectionVariants = undefined;
+      value = reconstructedRatio(subject, metric.id, binding.value, binding.local);
+      if (typeof value === 'string') return { state: 'unverifiable', reason: value, computed: null };
+    } else {
+      value = evaluateExact(parseExpression(metric.formula), {
+        parsed, prior_results: {}, locale: 'en-US', ...(sectionVariants ? { sectionVariants } : {}),
+      }, metric.section_roles, metric.id);
     }
-    // Re-root both operands together. Leave the numeric source tokens on their
-    // original block, including for in-place and shock evidence.
-    const formula = binding?.local
-      ? metric.formula.replace(/\b(?:noi_model|debt_structure)\./g, `debt_structure.${binding.local}.`)
-      : metric.formula;
-    const value = evaluateExact(parseExpression(formula), {
-      parsed, prior_results: {}, locale: 'en-US',
-      overrides, ...(sectionVariants ? { sectionVariants } : {}),
-    }, metric.section_roles, metric.id);
-    if (value === null) return { state: 'unverifiable', reason: binding ? 'REQ-02' : 'missing_or_null_input', computed: null };
+    if (value === null) return { state: 'unverifiable', reason: 'missing_or_null_input', computed: null };
     if (!(value instanceof ExactDecimal)) {
       return { state: 'unverifiable', reason: 'nonfinite_or_nonnumeric_result', computed: null };
     }

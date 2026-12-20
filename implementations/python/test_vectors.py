@@ -31,7 +31,22 @@ class Arithmetic(unittest.TestCase):
                     self.assertEqual(source.count(old), 1)
                     source = source.replace(old, new)
                 result = assess_record(parse(source.encode()))
-                self.assertTrue(result['valid'], result['diagnostics'])
+                self.assertEqual(result['valid'], not item.get('invalid'), result['diagnostics'])
+                if 'invalid' in item:
+                    self.assertIn(item['invalid'], [d['code'] for d in result['diagnostics']])
+                if 'flag' in item:
+                    self.assertIn(item['flag'], [f['code'] for f in result['flags']])
+                for path in item.get('absent', []):
+                    self.assertNotIn(path, [c['path'] for c in result['checks']])
+                if 'metrics' in item:
+                    from uwmd_metrics import verify_stated_metrics
+                    evidence = verify_stated_metrics(parse(source.encode()))['evidence']
+                    for path, pair in item['metrics'].items():
+                        self.assertEqual([[c['state'], c['computed']] for c in evidence if c['path'] == path], [pair])
+                if item.get('direct'):
+                    from uwmd_claims import claim_checks
+                    from uwmd_assessment import diagnostic
+                    result['checks'] = claim_checks(parse(source.encode()), [], diagnostic)
                 for path, expected in item['checks'].items():
                     matches = [c for c in result['checks'] if c['path'] == path]
                     self.assertEqual(len(matches), 1, path)

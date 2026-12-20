@@ -573,6 +573,21 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
     },
   );
 
+  it.each(['above-noi', 'below-noi'])('places reserves once: %s', async placement => {
+    let source = await readFile(resolve(EXAMPLES, 'Parkview-Apts-Glendale-AZ.uwx.md'), 'utf8');
+    if (placement === 'below-noi') source = source.replace('above-noi', placement)
+      .replace('"total_operating_expenses": 234301', '"total_operating_expenses": 219901')
+      .replace('"net_operating_income": 396635', '"net_operating_income": 411035');
+    const sheet = (await toWorkbook(parseUWFile(source))).getWorksheet('Operating Statement')!;
+    const rows = rowByLabel(sheet);
+    const reserve = rows.get('Replacement Reserves')!;
+    const total = rows.get('Total Operating Expenses')!;
+    expect(sheet.getCell(`B${reserve}`).value).toBe(14400);
+    expect(reserve > rows.get('Net Operating Income')!).toBe(placement === 'below-noi');
+    expect(sheet.getCell(`B${total}`).formula).toContain(`:B${total - 1})`);
+    expect(reserve < total).toBe(placement === 'above-noi');
+  });
+
   it('refuses missing expense detail when the stored totals still include it', async () => {
     const parsed = parseUWFile(await readFile(resolve(EXAMPLES, 'Parkview-Apts-Glendale-AZ.uwx.md'), 'utf8'));
     const payload = (parsed.sections['noi_model'] as UWBlock).content;
