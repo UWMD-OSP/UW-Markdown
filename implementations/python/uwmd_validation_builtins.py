@@ -10,6 +10,7 @@ from uwmd_builtin_field_homes import removed_hospitality_fields
 from uwmd_expressions import parse_expression
 from uwmd_numeric import quantize
 from uwmd_calc import _binary as _calc_binary, evaluate_calc
+from uwmd_calc_errors import CalcUnavailable
 from uwmd_spec_data import metric_dictionary, schema as spec_schema
 from uwmd_periods import select_period_row, PeriodError
 from uwmd_validation_selection import current_blocks, select_section, field
@@ -217,7 +218,13 @@ def builtin_rules(ledger):
     prior = {}
     for definition in dictionary["calculations"]:
         if asset not in definition["asset_classes"] or definition["id"] not in _CALCULATIONS[asset]:continue
-        result = evaluate_calc(definition, document)
+        try:
+            result = evaluate_calc(definition, document)
+        except CalcUnavailable:
+            # Composition owns unresolved inputs. Do not evaluate an absent
+            # payload as zero or turn its absence into a class-rule failure.
+            prior[definition["id"]] = None
+            continue
         prior[definition["id"]] = result["value"]
         if not result["ok"]:
             ledger.issue("MOD-CALC-ERROR", "error", "", "", "Builtin calculation cannot evaluate from the stated operands",
