@@ -1,0 +1,46 @@
+[
+  [
+    "currency_code: USD",
+    "currency_code: USD\n\"currency_code\": GBP"
+  ],
+  [
+    "  dscr: 1.25",
+    "  dscr: 1.25\n  \"dscr\": 2"
+  ],
+  [
+    "flags: []",
+    "__proto__: xyz"
+  ],
+  [
+    "flags: []",
+    "constructor: xyz"
+  ],
+  [
+    "flags: []",
+    "prototype: xyz"
+  ],
+  [
+    "  dscr: 1.25",
+    "  constructor: xyz"
+  ],
+  [
+    "v=1 confidence",
+    "v=1abc confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1.5 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=0 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=01 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 superseded=bogus confidence"
+  ]
+]

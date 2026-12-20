@@ -22,3 +22,11 @@ class ExactRecordTest(unittest.TestCase):
             self.assertEqual(token.extract(source), b'120000.00')
             updated = source[:token.start] + b'1260000.00' + source[token.end:]
             self.assertEqual(updated.count(b'120000.00'), 1)
+
+    def test_refusals(self):
+        raw = (ROOT / 'before.uwx.md').read_bytes()
+        for before, after in json.loads((ROOT / 'refusals.json').read_text(encoding='utf-8')):
+            with self.subTest(after=after):
+                self.assertIn(before.encode(), raw)
+                with self.assertRaises(ValueError):
+                    envelope.exact_record(raw.replace(before.encode(), after.encode(), 1))

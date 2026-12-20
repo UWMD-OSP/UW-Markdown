@@ -49,7 +49,7 @@ Require `format_version` to match the frontmatter declaration. Keep any Protocol
 
 Replace `uw-envelope-semantic` 2.0 outright with **`uw-envelope-semantic` 3.0**, Envelope version `3.0`. Serialize the complete admitted value as UTF-8, without a BOM, insignificant whitespace or final newline. Use RFC 8785 string escaping and recursive UTF-16 key order without Unicode normalization; preserve array order, booleans and null. Replace every numeric leaf, including annotation numbers, counts, extras and nested unknown fields, with its RFC 0135 canonical plain decimal **string**. `1.40` becomes `"1.40"`, `-0.00` becomes `"0.00"`. Add reserved root `decimal_paths`: sorted (UTF-16), unique RFC 0136 pointers to precisely these leaves. Thus a literal string `"1.40"` has no entry. Neither `decimal_paths` nor its children may be targeted. Reject unresolved, duplicate, noncanonical or nonstring entries/targets, unencoded JSON numbers and schema/type conflicts. Validate wire shape first, then restore typed decimals for logical validation. Require explicit token evidence or exact values with scales when constructing from objects (`REQ-06` on loss). Never guess from a native float.
 
-Preserve supplied `generated_at`, `generator`, `semantic_digest` in transport; never synthesize them in canonicalization. For the semantic subject omit only those top-level members before building the index. Hash canonical bytes with SHA-256; render lowercase `sha256:<hex>`. Use that identical subject and version for Envelope digest, Protocol V.13 model signatures and receipt record identity. Update `UW_ENVELOPE.md`, `UW_PROTOCOL.md`, `UW_RECEIPT.md`, schema constants, negotiation, Node and browser signing/verification and Python together. No parallel float digest. Block, signed-field, payment and result commitments retain their distinct scopes; do not claim whole-record authentication from a narrower signature. Receipt result decimal slots use RFC 0135 strings, not display text.
+Preserve supplied `generated_at`, `generator`, `semantic_digest` in transport; never synthesize them in canonicalization. For the semantic subject omit only those top-level members before building the index. Hash canonical bytes with SHA-256; render lowercase `sha256:<hex>`. Use that identical subject and version for Envelope digest, Protocol V.13 model signatures and receipt record identity. Update `UW_ENVELOPE.md`, `UW_PROTOCOL.md`, `UW_RECEIPT.md`, schema constants, negotiation, Node and browser signing/verification and Python together. No parallel float digest. Block, signed-field, payment and result commitments retain their distinct scopes; do not claim whole-record authentication from a narrower signature. This RFC changes receipt record identity only. Receipt result slots retain their schema-defined numeric representation and exact round-trip checks; decimal-string result transport is deferred.
 
 Bump `UW_CSV_BUNDLE.md` and `UW_XML_MAPPING.md` to 3.0 (representations `3.0.0`, Envelope and canonicalization `3.0`). Both carry numeric leaves as strings. Append required `decimal_paths_json` after `empty_collections_json` in `document.csv`: RFC 4180 cell containing the canonical JSON pointer array (`[]` if empty), never in `extra_json`. XML namespace `https://uwmd.org/ns/document/3` carries `decimal_paths` as an ordered string array in the model. Retire Format’s opaque overflow exception (lines 4850–4851): RFC 0135 bounds apply even to unknown numbers. On Markdown export, write indexed decimals as numeric literals, quote numeric-looking strings and omit the transport index. Reproject and compare the entire semantic subject. Refuse unrepresentable outer extras; never hide them in prose.
 
@@ -130,3 +130,16 @@ Adopt exact strings, one indexed commitment, raw-byte bases, optional lease iden
 ## Prior art
 
 RFC 0089 defines full occurrence accounting. IETF RFCs 6901 and 6902 provide addresses and conditional edits; neither promises source-byte preservation.
+
+## Post-review amendment
+
+Exact source admission rejects duplicate decoded frontmatter members, prototype
+segments, and malformed fence revisions or lifecycle flags. `v` is a positive
+base-ten integer without leading zeroes; `superseded` is `true` or `false`.
+A null lease identifier is absent. Host stamps may insert omitted optional
+provenance fields and the successor parent hash without rewriting siblings.
+
+Protocol V.11 binds content, actor and time. The preview host cannot sign and
+has no authority to discard signed evidence. For a change to a block carrying
+`_meta.integrity.signature`, refuse with `PATCH-03` (`policy`) at that member;
+a signing host must supersede and re-sign. A no-op creates no successor.

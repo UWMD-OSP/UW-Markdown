@@ -680,7 +680,7 @@ def semantic_envelope(document, *, exact=False):
         for key, value in block.attributes:
             key = 'section' if key == 'uw:section' else key
             if key == 'v':
-                if re.fullmatch(r'[0-9]+', value) is None:
+                if re.fullmatch(r'[1-9][0-9]*', value) is None:
                     raise EnvelopeError('invalid annotation revision')
                 value = float(value)
             elif key == 'superseded':
@@ -696,6 +696,11 @@ def semantic_envelope(document, *, exact=False):
             projected['prose'] = prose
         cursor = block.fence_span.end
         physical.append((block.section, source_superseded(block), projected))
+    if exact:
+        front = document.frontmatter.value
+        for mapping in [front, *(v for v in front.values() if isinstance(v, dict))]:
+            need(not any(segment in ('__proto__', 'constructor', 'prototype')
+                         for key in mapping for segment in key.split('.')), 'unsafe frontmatter member')
     model = dict(envelope_version=VERSION, format_version='3.0', frontmatter=attach_tokens(document.frontmatter) if exact else document.frontmatter.value, sections={}, pipeline_log=[], custom_calculations=[], custom_scenarios=[], extensions={}, superseded={})
     active = [(id, block) for id, history, block in physical if not history]
     role_sections = {id for id, block in active if '_role' in block['content']}

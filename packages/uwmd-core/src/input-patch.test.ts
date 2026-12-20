@@ -88,3 +88,53 @@ test('V.9 block hash is distinct from raw base, and the successor binds the reta
   expect(result.content).toContain(`"content_hash":"${prior}","parent_hash":null`);
   expect(await api.commitInputPatch(raw,result,result.approval)).toMatchObject({ok:true,content:result.content});
 });
+
+test('a V.11 signature cannot be carried onto a successor', async () => {
+  const signature = {alg:'ed25519',kid:'key',sig:'A'.repeat(86),signed_at:host.now};
+  const integrity = {content_hash:'61471e97eb2e60e20c8a753abf1616ed540e01c4d27aa68f54407eb1eafff96a',parent_hash:null,signature};
+  const raw = source.replace('"section": "rent_roll",',`"section": "rent_roll", "integrity":${JSON.stringify(integrity)},`);
+  expect(await previewRaw(raw)).toMatchObject({ok:false,diagnostic:{code:'PATCH-03',params:{constraint:'policy'},
+    path:'/sections/rent_roll/content/_meta/integrity/signature',message:expect.stringMatching(/signed.*re-sign/i)}});
+});
+
+test('human-authored provenance accepts host fields without placeholders', async () => {
+  const raw = source.replaceAll(/ {6}"agent_(id|version)": null,\n/g,'').replaceAll(/,\n {6}"notes": null/g,'');
+  const base = `sha256:${await sha256BytesHex(Buffer.from(raw))}`;
+  const result = await api.previewInputPatch(raw,{...request,base},{...host,source:'agent/reviewer',agentId:'reviewer',agentVersion:'1',notes:'checked'});
+  if (!result.ok) throw Error(JSON.stringify(result));
+  expect(parseUWFile(result.content).sections.rent_roll).toMatchObject({meta:{provenance:{agent_id:'reviewer',agent_version:'1',notes:'checked'}}});
+  expect(await api.commitInputPatch(raw,result,result.approval)).toMatchObject({ok:true});
+  expect(await api.previewInputPatch(raw,{...request,base},{...host,notes:'checked'})).toMatchObject({ok:true});
+});
+test('a missing revision-one parent hash is stamped only on the successor', async () => {
+  const prior = '61471e97eb2e60e20c8a753abf1616ed540e01c4d27aa68f54407eb1eafff96a';
+  const raw = source.replace('"section": "rent_roll",',`"section": "rent_roll", "integrity":{"content_hash":"${prior}"},`);
+  const result = await previewRaw(raw);
+  if (!result.ok) throw Error(JSON.stringify(result));
+  expect(parseUWFile(result.content).sections.rent_roll).toMatchObject({meta:{integrity:{parent_hash:prior}}});
+  expect(result.content.match(/parent_hash/g)).toHaveLength(1);
+});
+test('null lease uses a unique tenant identity', async () => {
+  const raw = source.replace('"lease_id":"L7"','"lease_id":null').replace('"tenant_id":"A","lease_id":"L8"','"tenant_id":"B","lease_id":"L8"');
+  const base = `sha256:${await sha256BytesHex(Buffer.from(raw))}`;
+  expect(await api.previewInputPatch(raw,{...request,base,ops:[{...request.ops[0],row:{tenant_id:'A'}}]},host)).toMatchObject({ok:true});
+});
+
+test.each(['abc','1e999','0.0000000000000000001'])('decimal precondition at target: %s', async value => {
+  const op = request.ops[0];
+  expect(await api.previewInputPatch(source,{...request,ops:[{...op,value}]},host)).toMatchObject({ok:false,
+    diagnostic:{code:'PATCH-03',path:op.path,params:{constraint:'precondition'},message:expect.stringMatching(/decimal/i)}});
+});
+test('duplicate selection exposes matching row pointers', async () => {
+  expect(await previewRaw(source.replace('"L8"','"L7"'))).toMatchObject({ok:false,diagnostic:{code:'PATCH-02',
+    params:{candidate_paths:['/sections/rent_roll/content/tenants/0','/sections/rent_roll/content/tenants/1']}}});
+});
+test('invalid currency is a localized precondition', async () => {
+  expect(await previewRaw(source.replace('USD','ZZZ'))).toMatchObject({diagnostic:{path:'/frontmatter/currency_code',params:{constraint:'precondition'}}});
+});
+test('invalid clock is host policy', async () => {
+  expect(await api.previewInputPatch(source,request,{...host,now:'bad'})).toMatchObject({diagnostic:{path:'/host/now',params:{constraint:'policy'}}});
+});
+test('unencodable source is a validation refusal', async () => {
+  expect(await previewRaw(`${source}\ud800`)).toMatchObject({diagnostic:{path:'/source',params:{constraint:'validation'}}});
+});

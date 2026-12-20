@@ -17,3 +17,9 @@ test('retains decimal evidence by occurrence, not rounded value or textual searc
     expect(Object.isFrozen(record.logical.sections)).toBe(true);
   }
 });
+
+const refusals: [string,string][] = JSON.parse(readFileSync(new URL('../../../conformance/vectors/patch/refusals.json',import.meta.url),'utf8'));
+test.each(refusals)('refuses ambiguous source %s → %s', (before,after) => {
+  expect(raw).toContain(before);
+  expect(() => api.parseExactRecord(raw.replace(before,after))).toThrow();
+});

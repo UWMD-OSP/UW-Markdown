@@ -1,4 +1,4 @@
-import { parseUWFile, parsedPhysicalBlocks } from './parser.js';
+import { isBlockedSegment, parseUWFile, parsedPhysicalBlocks } from './parser.js';
 import { assertSourceBlockAccounting, envelopeSemanticValue, toUWEnvelope } from './envelope.js';
 import { canonicalize } from './integrity-canonical.js';
 import { child, encodeRecord, type DecimalEvidence, type ScalarSpan } from './record-wire.js';
@@ -40,7 +40,13 @@ function mapJSON(text: string, offset: number, prefix: string, spans: Record<str
 export function projectWithSpans(source: string | Uint8Array) {
   const raw = typeof source === 'string' ? source : new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(source);
   canonicalize(raw);
-  const logical = parseUWFile(raw,{strict:true});
+  const members = new Set<string>();
+  const logical = parseUWFile(raw,{strict:true,onFrontmatterMember(path) {
+    const id = JSON.stringify(path);
+    if (path.some(key => key.split('.').some(isBlockedSegment))) throw new TypeError('Unsafe frontmatter member');
+    if (members.has(id)) throw new TypeError(`Duplicate frontmatter member ${id}`);
+    members.add(id);
+  }});
   assertSourceBlockAccounting(logical);
   const model = envelopeSemanticValue(toUWEnvelope(logical));
   const spans: Record<string,ScalarSpan> = Object.create(null);
@@ -57,6 +63,8 @@ export function projectWithSpans(source: string | Uint8Array) {
       const seen = new Set(['section']);
       for (const attr of attributes) {
         const name = attr.split('=')[0]!;
+        if ((name === 'v' && !/^v=[1-9]\d*$/.test(attr)) ||
+            (name === 'superseded' && !/^superseded=(true|false)$/.test(attr))) throw new TypeError('Malformed annotation');
         if (seen.has(name) || !Object.hasOwn(block.annotation,name)) throw new TypeError('Unaccounted annotation');
         seen.add(name);
       }
