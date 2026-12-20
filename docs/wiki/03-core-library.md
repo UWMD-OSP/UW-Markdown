@@ -664,8 +664,8 @@ standard set as file paths (every source file must be on the list or be one of
 the two entries) and parses each one (`import`/`export … from`, dynamic
 `import()` and `import('…')` types). It fails when a source file imports
 anything but another source file of the package, `fast-xml-parser`, `fflate`,
-or the one runtime-guarded `await import('node:crypto')` in `integrity.ts`
-(Web Crypto elsewhere); when it names `@anthropic-ai/sdk`; and when
+or the local `#sha256` adapter (`sha256-node.ts` alone may dynamically
+import `node:crypto`; browser builds use `sha256-web.ts`); when it names `@anthropic-ai/sdk`; and when
 package.json names any `@uwmd/*` package. A standard module needs a starter
 service only through injection, as `bindings.ts` takes its edit adapter; a new
 standard module goes on the list. Core imports standard code only through

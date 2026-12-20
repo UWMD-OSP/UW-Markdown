@@ -174,7 +174,7 @@ requireFiles('@uwmd/report', reportFiles, ['package.json', 'README.md', 'dist/in
 rejectSourceOrTests('@uwmd/report', reportFiles);
 
 const signingFiles = packedFiles('@uwmd/signing');
-requireFiles('@uwmd/signing', signingFiles, ['package.json', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/keystore-file.js']);
+requireFiles('@uwmd/signing', signingFiles, ['package.json', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/keystore-file.js', 'dist/browser.js', 'dist/browser.d.ts']);
 rejectSourceOrTests('@uwmd/signing', signingFiles);
 
 // Every package the release workflow publishes (eight from 4.1.0) must

@@ -1188,7 +1188,7 @@ describe('RFC 0088 production activation', () => {
       ['packages/uwmd-verify/src/calc/prng.ts', 2],
       ['packages/uwmd-verify/src/capital-stack.ts', 1],
       ['packages/uwmd-verify/src/cash-flow-series.ts', 2],
-      ['packages/uwmd-verify/src/waterfall.ts', 3],
+      ['packages/uwmd-verify/src/waterfall.ts', 2],
       ['packages/uwmd-verify/src/validator.ts', 1],
       ['packages/uwmd-core/src/debt.ts', 0], // Delegates to the capital-stack site above.
     ];

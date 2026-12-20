@@ -38,13 +38,30 @@ npm install @uwmd/signing
 
 Needs Web Crypto with Ed25519 as `globalThis.crypto`: Node 20 or later
 (`engines` from 0.6.0; Node 18 has no global Web Crypto by default and is not
-supported) or a modern browser. A
-browser bundler must treat `node:crypto` and `node:fs` as external; both are
-reached only by guarded dynamic imports that never run in a browser. `ed25519`,
-`es256`, and `es384` are the admitted algorithms. It depends on `@uwmd/verify`
-for the signing payloads and verifier seams, and on `@uwmd/core` for the
-capability-token types, a starter product (RFC 0083); the examples below import
-from `@uwmd/core`, which re-exports everything `@uwmd/verify` exports.
+supported) or a modern browser with Web Crypto support for the selected
+algorithm (`ed25519`, `es256`, or `es384`). Signing depends only on
+`@uwmd/verify`. The starter examples below also use `@uwmd/core`.
+
+## Browser verification
+
+Use `@uwmd/signing/browser` in a secure context. Supply trusted public keys
+independently of the document. No Node builtins or filesystem access are needed.
+
+```ts
+import { parseKeyStore, createDocumentSignatureVerifier, verifyDocumentSignature } from '@uwmd/signing/browser';
+
+const keys = await parseKeyStore(trustedKeyStoreJson);
+const result = await verifyDocumentSignature(source, signature, {
+  signatureVerifier: createDocumentSignatureVerifier(keys),
+});
+if (result.state !== 'verified') throw new Error('Document not authenticated');
+```
+
+For parsed JSON use `loadKeyStoreDocument`; for individual keys use
+`importPublicKey` and `InMemoryKeyStore`. The same entry exports
+`verifyBlockSignature`, `verifyChain` with `createBlockSignatureVerifier`,
+and `verifyReceipt` with `createReceiptSignatureVerifier`. `loadKeyStoreFile`
+remains on the main and `./keystore-file` entries.
 
 ## Signing a block
 

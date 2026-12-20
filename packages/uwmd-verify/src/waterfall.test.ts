@@ -376,6 +376,25 @@ describe('computeWaterfall — tier mechanics', () => {
 });
 
 describe('verifyWaterfall', () => {
+  // Mirror test_waterfall.py. Deliberately disagree to inspect both sides of the comparison.
+  it.each([
+    [{ profit_total: 1.005 }, '1.01', '50'],
+    [{ profit_total: -1.005 }, '-1.01', '50'],
+    [{ profit_total: 1.004 }, '1', '50'],
+    [{ lp: { xirr: 0.0500005 } }, '0.050001', '0.5'],
+  ] as const)('quantizes %j half away from zero (§VIII.5)', (stated_outcomes, expected, actual) => {
+    const report = verifyWaterfall({
+      cash_flow_ref: { variant: 'base' },
+      equity_split: { lp: 1, gp: 0 },
+      tiers: [{ type: 'return_of_capital' }, { type: 'split', lp_share: 1, gp_share: 0 }],
+      stated_outcomes,
+    }, {
+      day_count: 'actual/365f',
+      series: [{ date: '2025-01-01', amount: -100 }, { date: '2026-01-01', amount: 150 }],
+    });
+    expect(report.issues).toMatchObject([{ code: 'WF-OUTCOME-DISAGREES', expected, actual }]);
+  });
+
   const allocation = computeWaterfall(WATERFALL, SERIES)!;
   const STATED: DistributionWaterfall = {
     ...WATERFALL,

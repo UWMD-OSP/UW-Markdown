@@ -50,7 +50,7 @@ const STANDARD_MODULES: readonly string[] = Object.freeze([
   // Rule sets (RFC 0111)
   'rule-sets.ts',
   // Receipts, integrity, modules
-  'receipts.ts', 'integrity.ts', 'integrity-canonical.ts', 'module-signing.ts', 'modules.ts',
+  'receipts.ts', 'integrity.ts', 'sha256-node.ts', 'sha256-web.ts', 'integrity-canonical.ts', 'module-signing.ts', 'modules.ts',
   'module-runtime.ts', 'document-signatures.ts',
   // Builtin pack manifests (data; RFC 0083 decisions)
   'builtin-packs/index.ts', 'builtin-packs/data-center.ts', 'builtin-packs/hospitality.ts',
@@ -76,15 +76,10 @@ const VENDOR_SDK = '@anthropic-ai/sdk';
 /** Packages any standard module may import: the representation codecs' runtime dependencies. */
 const EXTERNAL_ALLOWED: ReadonlySet<string> = new Set(['fast-xml-parser', 'fflate']);
 
-/**
- * Single reviewed sites, by file. `integrity.ts` `sha256BytesHex` loads
- * `node:crypto` by a dynamic import guarded by a runtime check for Node
- * (`process.versions.node`) and uses Web Crypto everywhere else, so the
- * browser entry never evaluates it. Any other `node:` import, static or
- * dynamic, fails.
- */
+// Only the Node adapter may load a builtin. Pin both package-local targets below.
 const EXTERNAL_SITES: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  'integrity.ts': Object.freeze(['node:crypto']),
+  'integrity.ts': Object.freeze(['#sha256']),
+  'sha256-node.ts': Object.freeze(['node:crypto']),
 });
 
 /** The non-relative specifiers of a standard module that neither list allows. */
@@ -206,6 +201,12 @@ describe('standard module closure (RFC 0083)', () => {
     for (const path of sourceFiles()) moduleSpecifiers(resolve(SRC, path));
   }, 60_000);
 
+  it('resolves the hash adapter only inside the package', () => {
+    expect(PACKAGE_JSON.imports).toEqual({
+      '#sha256': { browser: './dist/sha256-web.js', node: './dist/sha256-node.js', default: './dist/sha256-web.js' },
+    });
+  });
+
   it('lists only modules that exist, once each', () => {
     expect(new Set(STANDARD_MODULES).size).toBe(STANDARD_MODULES.length);
     for (const path of [...STANDARD_MODULES, ...ENTRIES]) expect(existsSync(resolve(SRC, path)), path).toBe(true);
@@ -246,7 +247,7 @@ describe('standard module closure (RFC 0083)', () => {
     expect(externalViolations('calc/evaluator.ts', specifiersIn('calc/evaluator.ts', `const m = await import('node:crypto');`)))
       .toEqual(['calc/evaluator.ts -> node:crypto']);
     expect(externalViolations('receipts.ts', ['lodash', 'fflate'])).toEqual(['receipts.ts -> lodash']);
-    expect(externalViolations('integrity.ts', ['node:crypto', 'node:fs'])).toEqual(['integrity.ts -> node:fs']);
+    expect(externalViolations('integrity.ts', ['node:crypto'])).toEqual(['integrity.ts -> node:crypto']);
     // Any other package, including the starter toolkit itself.
     expect(externalViolations('receipts.ts', ['@uwmd/core', '@uwmd/core/browser']))
       .toEqual(['receipts.ts -> @uwmd/core', 'receipts.ts -> @uwmd/core/browser']);
@@ -303,7 +304,7 @@ describe('standard module closure (RFC 0083)', () => {
 
   it('parses every specifier form it relies on (negative control)', () => {
     expect(moduleSpecifiers(resolve(SRC, 'protocol.ts'))).toContain('./lease-up.js'); // import('...') type
-    expect(moduleSpecifiers(resolve(SRC, 'integrity.ts'))).toContain('node:crypto'); // dynamic import
+    expect(moduleSpecifiers(resolve(SRC, 'sha256-node.ts'))).toContain('node:crypto'); // dynamic import
     expect(moduleSpecifiers(resolve(SRC, 'browser.ts'))).toEqual(['./index.js']); // export * from
     expect(specifiersIn('x.ts', `const sdk = await import('${VENDOR_SDK}');`)).toEqual([VENDOR_SDK]);
     expect(specifiersIn('x.ts', `import '${VENDOR_SDK}/shims';`)).toEqual([`${VENDOR_SDK}/shims`]);
