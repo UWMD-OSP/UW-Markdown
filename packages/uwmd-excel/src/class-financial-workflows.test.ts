@@ -30,7 +30,11 @@ async function parity(asset: string, sections: Record<string, unknown>, expected
   }
   const noi = sections.noi_model as { income: Record<string, number>; expenses: Record<string, number>; net_operating_income: number };
   const egi = layout.incomeLines.reduce((sum, line) => sum + (noi.income[line.path] ?? 0) * (line.sign ?? 1), 0);
-  const opex = layout.expenseLines.reduce((sum, line) => sum + (noi.expenses[line.path] ?? 0), 0);
+  const opex = layout.expenseLines.reduce((sum, line) => {
+    const amount = line.path.split('.').reduce<unknown>((node, key) =>
+      node && typeof node === 'object' ? (node as Record<string, unknown>)[key] : undefined, noi.expenses);
+    return sum + (typeof amount === 'number' ? amount : 0);
+  }, 0);
   expect(egi).toBe(noi.income.effective_gross_income);
   expect(opex).toBe(noi.expenses.total_operating_expenses);
   expect(egi - opex).toBe(noi.net_operating_income);
@@ -137,7 +141,7 @@ describe('connected data-center workbook controls', () => {
       dc_capacity: { critical_it_load_kw: 2000, planned_it_load_kw: 2500, contracted_it_load_kw: 1000, design_pue: 1.25, ...(measured ? { measured_pue: measured } : {}) },
       dc_power: { utility_rate_per_kwh: 0.08, ...stated },
       dc_revenue: { rent_per_kw_month: 150, interconnection_revenue_annual: 100000, services_revenue_annual: 20000, market_rent_per_kw_month: 200 },
-      noi_model: { income: { base_rent: rent, expense_reimbursements: power, other_income: 120000, effective_gross_income: egi }, expenses: { utilities: power, cam: 300000, total_operating_expenses: expenses }, net_operating_income: noi },
+      noi_model: { income: { base_rent: rent, expense_reimbursements: power, other_income: 120000, effective_gross_income: egi }, expenses: { utilities: { value: power }, cam: 300000, total_operating_expenses: expenses }, net_operating_income: noi },
     }, {
       annual_rent_revenue: rent, annual_facility_kwh: kwh,
       annual_power_cost: cost, power_cost_per_kw_month: quantizeDecimal(cost / 12000, 2),

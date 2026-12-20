@@ -131,6 +131,14 @@ it('requires actionable stage and alternatives', () => {
   expect(report.diagnostics.find(d => d.code === 'DQ-04')).toMatchObject({path:'/sections/property/content/total_units', params: {stage:'scope', one_of:['/sections/property/content/total_units','/sections/valuation/content/purchase_price','/frontmatter/quick_metrics/purchase_price']}});
   expect(report.diagnostics.find(d => d.code === 'DQ-06')?.params).toEqual({stage:'term_sheet'});
 });
+it('distinguishes dictionary percentage units from coverage multiples at intake', () => {
+  const path = '/frontmatter/quick_metrics/cap_rate';
+  const input = source.replace('flags: []', '  cap_rate: 0.06\nflags: []');
+  const report = assessRecord(input, { intake: [{ path, unit: 'x' }] });
+  expect(report.diagnostics.find(d => d.code === 'UNIT-01')).toMatchObject({
+    path, params: { expected_unit: '%', actual_unit: 'x' },
+  });
+});
 it('does not choose a unit registry from conflicting classes', () => {
   const input = source.replace('"total_units"', '"asset_class":"office","total_units"');
   const intake = [{ path: '/frontmatter/quick_metrics/total_units', unit: 'wrong' }];

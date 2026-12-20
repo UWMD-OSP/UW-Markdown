@@ -190,6 +190,20 @@ it('compares every applicable maximum, accepts ties and requires missing amounts
   expect(binding({ max_loan_at_ltc: 90 })?.state).toBe('failed');
   expect(binding({})?.diagnostics[0]?.path).toBe(`${base}/sizing_metrics/max_loan_at_ltc`);
 });
+it('never chooses the cost variant that happens to support stated LTC', () => {
+  const document = doc(
+    { ...loan, sizing_metrics: { ...sizing, ltc: 0.5 } }, model, '',
+    block('sources_uses variant=z', { _role: 'primary', uses: { total: 20000000 } }) +
+    block('sources_uses variant=b', { _role: 'primary', uses: { total: 25000000 } }),
+  );
+  const path = `${base}/sizing_metrics/ltc`;
+  const checks = claimChecks(document, [{ check: 'ltc', path }]);
+  expect(checks.filter(c => c.check === 'ltc')).toMatchObject([{
+    path, state: 'unverifiable', diagnostics: [{ code: 'REQ-04', path: '/sections/sources_uses',
+      params: { candidate_paths: ['/sections/sources_uses/b', '/sections/sources_uses/z'] } }],
+  }]);
+  expect(checks.find(c => c.check === 'dscr_noi')?.state).toBe('verified');
+});
 it('compares sizing LTC and reports conflicts without filling LTV basis', () => {
   const checks = run(
     { ...loan, ltv_basis: 'purchase-price', sizing_metrics: { ltc: 0.5 } },
