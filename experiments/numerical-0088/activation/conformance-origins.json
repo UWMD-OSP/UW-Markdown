@@ -35,7 +35,8 @@
     },
     {
       "name": "rfc0088-negative-power-subnormal",
-      "formula": "pow(scalar0,-2)*scalar0*scalar0",
+      "formula": "pow(pow(scalar0,5),-2)*pow(scalar0,5)*pow(scalar0,5)",
+      "reference_formula": "pow(scalar0,-2)*scalar0*scalar0",
       "value": 1.0,
       "error": null,
       "origin": "python-fdlibm/kernel.py pow then ordered multiplications",
@@ -48,8 +49,8 @@
         "scalar0": "1e155"
       },
       "fixture_sha256": {
-        "deal.uwx.md": "664179a50970b9c36d019e0e67961899662e25c7898419f94f35154bc943264e",
-        "calc.json": "f0e8b14c5723e90749646f733c03b2434f0dd52c3e71c0520c8214e58dcbcb0d",
+        "deal.uwx.md": "be64d4ef8bf0adb17f0759e82e8d0cc9a5446bc4fb48742628d036581990c6d5",
+        "calc.json": "d9d692c4c1382eb1ffaae1d1b6324692e2013f72edd0cd437a99cd934cc3190e",
         "expected-result.json": "6cdc8d05ddd1450bfc8e9774a8e5286eb0224bf45ea95e38957896cef118db87"
       }
     },
@@ -85,7 +86,8 @@
     },
     {
       "name": "rfc0088-pow-overflow",
-      "formula": "pow(scalar0,2)",
+      "formula": "pow(pow(scalar0,5),2)",
+      "reference_formula": "pow(scalar0,2)",
       "value": null,
       "error": "CALC-TYPE-001",
       "origin": "Public builtin finite-result refusal; raw pinned pow overflows",
@@ -95,8 +97,8 @@
         "scalar0": "1e155"
       },
       "fixture_sha256": {
-        "deal.uwx.md": "664179a50970b9c36d019e0e67961899662e25c7898419f94f35154bc943264e",
-        "calc.json": "74046397d44b347f5f7d7458083729f6b5ede7b6152ee4475ef111e459b65840",
+        "deal.uwx.md": "be64d4ef8bf0adb17f0759e82e8d0cc9a5446bc4fb48742628d036581990c6d5",
+        "calc.json": "b9aec7572b65fffce0030d73650c442cb095ecf56e417eabab3951b017d76bc0",
         "expected-result.json": "2b382b0f4c3feb0e0e08010c90f620dbc0ce8a013b6cc5121be9eb9e1c5a47ff"
       }
     },
@@ -136,7 +138,8 @@
     },
     {
       "name": "rfc0088-irr-tiny-positive",
-      "formula": "irr(scalar0,scalar0)",
+      "formula": "irr(pow(scalar0,20),pow(scalar0,20))",
+      "reference_formula": "irr(scalar0,scalar0)",
       "value": 4.5005,
       "error": null,
       "origin": "financial-trajectories/evidence/python.json.gz:irr_tiny_positive",
@@ -154,8 +157,8 @@
         "scalar0": "1e-200"
       },
       "fixture_sha256": {
-        "deal.uwx.md": "b58ede66b8e920a51c5fd7c8ea9f56b9dfe311397c28363a5733a5cb48aeb32e",
-        "calc.json": "db1166b841072d4500d7fae4dfe92c9aced627959c1a1f4a5eb0f21d10ce1127",
+        "deal.uwx.md": "4c2f4003e384a3cc4bfb06b9fad25bb874b71472f8b339c18c658888b5dc9e81",
+        "calc.json": "af5877846fe63b966fd0d153d540ed90d60daf39d433defd8c5c206c8ca3da63",
         "expected-result.json": "4b56786fd67035ed48c0d704c8f76d69bb44a1e40a5eb4e949474706e2da392d"
       }
     },
@@ -248,7 +251,8 @@
     },
     {
       "name": "rfc0088-npv-internal-infinity",
-      "formula": "npv(scalar0,0.0,0.0,1.0)",
+      "formula": "npv(pow(scalar0,5),0.0,0.0,1.0)",
+      "reference_formula": "npv(scalar0,0.0,0.0,1.0)",
       "value": 0.0,
       "error": null,
       "origin": "financial-trajectories/evidence/python.json.gz:npv_internal_infinity",
@@ -268,8 +272,8 @@
         "scalar0": "1e+155"
       },
       "fixture_sha256": {
-        "deal.uwx.md": "c3fd450a3989126e9a9bd3095c02a90196cdc7e1b2ac583cbcee29dd2351a39a",
-        "calc.json": "3146a4da20a65d75fe8364843f557380486fdff50db3eabf4b0122f7b2f02fd8",
+        "deal.uwx.md": "be64d4ef8bf0adb17f0759e82e8d0cc9a5446bc4fb48742628d036581990c6d5",
+        "calc.json": "023e94ddf5fa57be639325aba98031d0a466528b6cd02dc413e886eecf179432",
         "expected-result.json": "8ca7ab06748662237f6cae428899e2f47872372ab531a48cf90532c5aa115195"
       }
     },
