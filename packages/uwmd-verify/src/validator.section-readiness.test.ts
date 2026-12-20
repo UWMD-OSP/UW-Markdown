@@ -5,6 +5,7 @@
 // diagnostic: CC-14 suppresses both CC-13 (its precondition 4) and DQ-06's
 // own property entry.
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_REMEDIATIONS,
@@ -428,6 +429,11 @@ it('requires an unambiguous property even with complete frontmatter evidence', (
 
 it('compares streets with streets and complete addresses with complete addresses', () => {
   const check = (address: unknown, summary: string) => codes(file({ property: block('property', { address }) }, { property_address: summary }), 'CHK-02');
+  const vectors: [string, string, boolean][] = JSON.parse(readFileSync(
+    new URL('../../../conformance/vectors/address-comparison.json', import.meta.url), 'utf8'));
+  for (const [local, summary, conflict] of vectors) {
+    expect(check(local, summary)).toHaveLength(conflict ? 1 : 0);
+  }
   expect(check('A, Phoenix AZ', 'A')).toEqual([]);
   expect(check({ street: 'A', city: 'Phoenix' }, 'A, Phoenix')).toEqual([]);
   expect(check('A, Tucson', 'A, Phoenix')).toHaveLength(1);
