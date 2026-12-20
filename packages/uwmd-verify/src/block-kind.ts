@@ -1,4 +1,4 @@
-// Internal block/map discriminator. No document-authored variant key is reserved.
+// Internal block/map discriminator. Admission enforces variant reservations separately.
 // Annotation values use the existing UWFenceAnnotation primitive domain. Checking
 // that domain also distinguishes maps named both annotation/content, even when a
 // lawful Envelope block carries extra members that resemble annotation fields.

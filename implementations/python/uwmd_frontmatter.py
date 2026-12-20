@@ -10,6 +10,17 @@ import re
 from uwmd_source import JSON_NUMBER, NumberToken, SourceError, Span
 
 
+class ScopeError(SourceError):
+    code = "ENVELOPE_INVALID_SCHEMA"
+
+
+def check_scopes(values):
+    for key, allowed in (("financing_scope", ("all_equity", "financed")),
+                         ("distribution_scope", ("single_owner", "waterfall"))):
+        if key in values and values[key] not in allowed:
+            raise ScopeError(f"Invalid frontmatter.{key}")
+
+
 class FrontmatterError(SourceError):
     """Existing Format Appendix D refusal, not a new validation family."""
 

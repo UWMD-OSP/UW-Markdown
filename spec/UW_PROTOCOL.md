@@ -722,6 +722,72 @@ additive money representation.
 
 
 
+### III.6 Record assessment (RFC 0136)
+
+`assessRecord(record, {stage, requests, intake})` returns the JSON object in
+`spec/diagnostics/assessment.schema.json`. All options are optional. A Reader
+MUST use the declared rule set. Unsupported versions return `valid:null` and
+REQ-05; malformed supplied content returns `valid:false`. In either case
+`ready`, `readiness` and `arithmetic` are null and inventory and checks are
+empty. Otherwise `valid:true` means structural admission only. `ready` selects
+one entry of `readiness` using `stage` (origin `requested`) or `deal_stage`
+(origin `declared`). With neither, stage, origin and ready are null. Report
+both declared and requested gaps once at their first required stage (Format
+§5.1). Preserve deal flags and skipped cross-check evidence separately.
+
+Inventory names each current section or variant and each comparison target.
+`present` describes syntax, not evidence: metadata-only scaffolds and null
+placeholders have `stated:false`. History does not count. A request names a
+`check` (dictionary identifier, `coverage` or `waterfall`), optionally a subject
+`path` (default `/frontmatter/quick_metrics/` followed by the escaped check),
+`period`, and `mode` (`compare` by default or `compute`). Identify a comparison
+by path, check and period. Preserve RFC 0092 target identity and origins; a
+request cannot silently override a conflicting native assertion.
+
+Evaluate each subject independently. A contradiction of explicit scope or a
+completed comparison that disagrees is `failed`. Only an explicit exclusion
+without contradiction is `not_applicable`; return its `predicate` pointer.
+No assertion is `not_present`, including successful computation alone (return
+`computed` separately). An attempted comparison with no target or insufficient
+evidence is `unverifiable`, with actionable diagnostics. Only a successful
+comparison of a statement is `verified`. Arithmetic aggregates in this order:
+failed, unverifiable, verified if at least one comparison passed, not_applicable
+if every subject was excluded and the set is nonempty, otherwise not_present.
+An arithmetic error does not invalidate the record. No verdict implies source
+confirmation, a verified signature or approval to lend.
+
+Diagnostic identity is `(capability, code)` in `spec/diagnostics/registry.json`
+version `1.0`. Emit only registered combinations and validate each `params`
+against its closed `params_schema`. Keep retired entries with `retired_in`;
+do not reuse a code. Unknown pairs MUST survive forwarding and stop automated
+disposition for their subject. Use `domain`, `severity`, `reason`, `action`,
+`path` and `params`, never `message`, to choose a remedy. Paths are Format
+§2.2d pointers. Report the nearest missing ancestor, not a fictional array
+position. A span is a half-open UTF-8 byte interval. Preserve distinct periods;
+sort subjects by pointer and check, diagnostics by pointer and code, then
+period and canonical parameters in UTF-8 order. Deduplicate identical tuples.
+Never copy source rows into diagnostics. Only validation warnings contribute
+to receipt `policy.validation.warnings`, excluding REQ, NUM, flags and edits.
+
+| Codes in order | Reasons in order | Action |
+|---|---|---|
+| `REQ-01`, `REQ-02`, `REQ-03` | missing_convention, missing_input, null_input | request_input |
+| `REQ-04`, `REQ-05`, `REQ-06` | ambiguous_binding, unsupported_rule, missing_precision | resolve_binding, install_rule, recover_source respectively |
+| `CHK-01`, `CHK-02`, `CHK-03` | mismatch, scope_conflict, retired_metric | review_conflict |
+| `UNIT-01` | wrong_unit | correct_unit |
+| `NUM-01`, `NUM-02`, `NUM-03` | zero_denominator, invalid_domain, resource_limit | review_inputs |
+| `PATCH-01`, `PATCH-02`, `PATCH-03` | stale_base, ambiguous_target, unsafe_edit | reload, resolve_binding, review_edit respectively |
+
+All new params objects are closed. Required by code in table order (unmarked fields nonempty strings, `[]` nonempty string arrays; paths RFC 6901):
+
+- REQ: `{allowed[]}`, `{expected_type,unit?}`, `{expected_type}`, `{candidate_paths[]}`, `{rule}`, `{precision_source}`. Return rule references only; never auto-fetch.
+- CHK: `{expected,actual,unit?}` (exact numeric strings; omit unit for labels), `{conflicting_path}`, `{metric}`.
+- UNIT: `{expected_unit,actual_unit}`. Compare registered target unit with `assessRecord` option `intake[]` entries `{path,unit}` or RFC 0137 `ops[].unit` at the target path. Reject conflicting declarations. No actual unit can be read from a bare rent number. Require a carrier before claiming unit verification.
+- NUM: `{denominator_path}`, `{constraint}`, `{resource,limit}`. Constraint enum: `decimal_grammar | calendar_date | interval_order | end_of_month_anchor | round_scale | nonnegative | positive_denominator`. `interval_order` includes overlapping accruals. Negative denominators, supplied or derived, use `positive_denominator`, not CHK-01. Resource: `token_bytes | exponent_magnitude | coefficient_digits | scale | intermediate_digits | output_digits`; limit positive integer per RFC 0135.
+- PATCH: `{base,current}`, `{candidate_paths}` (array of pointers, possibly empty), `{constraint}` from `policy | precondition | mapping | overlap | validation | unsupported_target`.
+
+REQ and NUM-01 are arithmetic info; NUM-03 arithmetic error (only independent structural admission failures prevent a valid record). CHK-01 is an arithmetic error. Register CHK-02 by capability: identity conflicts are structural errors; financing/distribution conflicts are arithmetic errors. CHK-03 and UNIT-01 are structural errors. NUM-02 is structural for invalid source fields and arithmetic for check-local domain errors; PATCH errors refuse the transaction. Unit mismatch on a proposed patch rejects the proposal, not the original. Receipt `policy.validation.warnings` counts validation warnings only, never REQ or NUM, deal flags or editor diagnostics. Unsupported asserted extensions produce `REQ-05`.
+
 ### III.6a Validator code taxonomy
 
 Every issue code emitted by a conforming validator MUST carry a
@@ -777,8 +843,11 @@ capability is unconditional: every implementation owes it.
 | `POL-NN` | Edit policy (§V.3; `POL-03` is the capability-token refusal, [starter guide §XIV](../docs/starter/capability-tokens.md#xiv-capability-tokens-optional-rfc-0011)). | `edit-replace` or `edit-supersede` | `error` |
 | `MOD-*` | Module runtime (§X). | `module-load` | `info` to `error` |
 | `CALC-*` | Calc engine (§VIII). | `calc-evaluate` | `error` |
-| `NUM-*` | Arithmetic domain, syntax and limits (§VIII.5). | `calc-evaluate` | `error` |
-| `REQ-*` | Missing evidence, precision or unsupported model (§VIII.5). | `calc-evaluate` | `error` |
+| `NUM-*` | Arithmetic domain, syntax and limits (§VIII.5). | `arithmetic` or `validate` | `info` for NUM-01, otherwise `error` |
+| `REQ-*` | Missing evidence, precision or unsupported model (§VIII.5). | `arithmetic` | `info` |
+| `CHK-*` | Comparison, scope or retired metric. | `arithmetic`, `identity` or `validate` | `error` |
+| `UNIT-*` | Explicit incoming unit conflicts with a registered unit. | `validate` | `error` |
+| `PATCH-*` | Transaction refusal, never a validation warning. | `patch` | `error` |
 | `UNSUPPORTED_YAML_FEATURE` | Frontmatter YAML subset violation (format Appendix D). | `parse` | `error` |
 | `SOURCE_BLOCK_MALFORMED` | A structured block body is not one I-JSON object (format §2.4, RFC 0106). | `parse` | `error` |
 | `UNSUPPORTED_FORMAT_VERSION` | Absent or non-3.0 document version (RFC 0081). | `parse` | `error` |
@@ -1050,7 +1119,7 @@ predicates; invalid agent_id does not suppress references. Later DQ checks must
 tolerate invalid optional shapes and apply their accepted literal boolean
 predicates. Existing completeness warnings and META-01–04 remain unchanged.
 
-DQ-06/info means declared-stage readiness only. Remove promoted-reference
+DQ-06/info means declared or requested stage readiness only. Remove promoted-reference
 DQ-06/error and duplicate emission; META-06 owns attribution under the rule
 above. Preserve readiness placement, CC-14 suppression and unrelated order.
 Issues keep exact field/section/severity and ordinary result partitions, status

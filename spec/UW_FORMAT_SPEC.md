@@ -214,11 +214,9 @@ names; an absent or unkept value is refused (Protocol §XII.3).
 the deal progresses. The `scope` stage indicates a back-of-napkin
 readiness level: a `scope`-stage file MAY consist almost entirely of
 provisional blocks (see Part III §3.4 `_meta.quality.provisional`) and
-represents triage rather than commitment. The minimum content for
-`scope` is a `property` section with at least an address, an asset
-class, and either the class's primary size (Protocol §XIII.1) or
-`valuation.purchase_price`; a mixed-use record may state any component's
-slot-specific size instead. Everything else MAY be
+represents triage rather than commitment. §5.1 defines the cumulative requirements,
+including the minimum property, identity and size or price evidence for
+`scope`. Everything else MAY be
 filled in from the fallback cascade (see the
 [starter guide](../docs/starter/defaults-and-cascade.md#v7-fallback-cascade)). Advancing
 past `scope` requires real documents, not better assumptions —
@@ -358,6 +356,30 @@ asset_class: multifamily
 asset_subtype: build_to_rent
 scenario: stabilized_acquisition
 ```
+
+### 2.2d Explicit scope and assessment pointers (RFC 0136)
+
+The optional `financing_scope` is `all_equity` or `financed`; optional
+`distribution_scope` is `single_owner` or `waterfall`. Omission, a zero loan
+amount, superseded evidence and empty scaffolds do not prove exclusion. Only
+`all_equity` excludes loan coverage, and only `single_owner` excludes a partner
+waterfall. Current positive debt, nonzero contractual payments or stated debt
+ratios conflict with all-equity. A partner allocation or stated partner
+waterfall conflicts with single ownership. Hard preferred equity alone is
+neither a loan nor a partner waterfall. Report these conflicts under Protocol
+§III.6, independently of readiness. An `intake` entry `{path,unit}` declares an
+incoming unit. Compare `base_rent_annual` with `USD/year`; conflicting explicit
+units are UNIT-01. Never infer units from magnitude or claim a bare number
+has a verified unit.
+
+Assessment paths use RFC 6901 on the logical Envelope. The empty string is
+root. Use `/frontmatter/<key>` and `/sections/<id>/content/<field>` for a
+direct block; use `/sections/<id>/<variant>/content/<field>` for a map, even
+with one entry. `annotation` and `prose` are siblings of `content`. These three
+decoded names are reserved as variants in every representation. Follow actual
+extension wrappers and history arrays. Escape `~` as `~0`, `/` as `~1` and
+decode once. Reject malformed escapes, implicit variants, append markers and
+out-of-range indexes. Array indexes match `0|[1-9][0-9]*`; object keys are literal.
 
 ### 2.3 Section Headers
 
@@ -883,7 +905,7 @@ No field is moved and no period is inferred from row position.
 **Header:** `## Deal Context {#deal_context}`  
 **Purpose:** The narrative layer. Describes the deal in plain language — what it is, why it's being considered, what the goal is, and any special circumstances that a structured underwriting model cannot capture. This section is the first thing an AI assistant reads to orient itself. It is the only section the user is always expected to write in their own voice.  
 **Source rules:** The narrative is user-authored. A non-user source appends a synthesized summary as a separate block and never replaces the user's narrative.  
-**Required for pipeline stage:** All stages (prose block optional; structured block required for screening+)  
+**Required for pipeline stage:** Optional at every stage\
 **Dependencies:** None
 
 The Deal Context section has two distinct layers:
@@ -1107,7 +1129,7 @@ Field notes:
 **ID:** `ownership`  
 **Header:** `## Ownership & Acquisition {#ownership}`  
 **Purpose:** Current ownership, acquisition terms, entity structure, existing debt.  
-**Required for pipeline stage:** Underwriting and beyond  
+**Required for pipeline stage:** Optional at every stage\
 **Dependencies:** None
 
 ```json
@@ -1162,7 +1184,7 @@ Field notes:
 **Header:** `## Rent Roll {#rent_roll}`  
 **Purpose:** Full unit-level or tenant-level schedule of leases, rents, occupancy, and concessions.  
 **Variants:** `multifamily` (default), `commercial`  
-**Required for pipeline stage:** Screening and beyond  
+**Required for pipeline stage:** Term sheet (subject to §5.1 class overlays)\
 **Dependencies:** `property`
 
 **Size contract (RFC 0100).** The roll's counts, areas and rents listed in the §5.5 size contract table MUST be finite numbers ≥ 0 when stated, and counts MUST also be integers (`SIZE-01`, error). Concessions, credits, loss-to-lease and cash-flow lines are signed and outside the table.
@@ -2022,7 +2044,7 @@ An annual display is not an input to a monthly calculation.
 **ID:** `debt_structure`  
 **Header:** `## Debt Structure {#debt_structure}`  
 **Purpose:** Complete loan terms, sizing metrics, covenants, and rate sensitivity.  
-**Required for pipeline stage:** Screening and beyond  
+**Required for pipeline stage:** Term sheet (except `all_equity`, including at closing)\
 **Dependencies:** `valuation`, `noi_model`
 
 ```json
@@ -2381,7 +2403,7 @@ occupancy carrying its own `ti_lc_capex`, which is what downtime is.
 **ID:** `dcf`  
 **Header:** `## DCF & Hold Period {#dcf}`  
 **Purpose:** Multi-year discounted cash flow model, exit analysis, and returns.  
-**Required for pipeline stage:** Full underwriting  
+**Required for pipeline stage:** Credit approval\
 **Dependencies:** `noi_model`, `debt_structure`
 
 ```json
@@ -2707,7 +2729,7 @@ block does not store — the same reason `deriveDCF` leaves it an input.
 **ID:** `borrower_sponsor`  
 **Header:** `## Borrower & Sponsor {#borrower_sponsor}`  
 **Purpose:** Borrowing entity, principals, financial strength, and CRE track record.  
-**Required for pipeline stage:** Full underwriting  
+**Required for pipeline stage:** Term sheet (principals)\
 **Dependencies:** `ownership`
 
 ```json
@@ -2788,7 +2810,7 @@ block does not store — the same reason `deriveDCF` leaves it an input.
 **ID:** `due_diligence`  
 **Header:** `## Due Diligence {#due_diligence}`  
 **Purpose:** Third-party report status, findings, and clearance for all DD items.  
-**Required for pipeline stage:** Credit approval and closing  
+**Required for pipeline stage:** Closing\
 **Dependencies:** `property`
 
 ```json
@@ -3120,7 +3142,7 @@ block does not store — the same reason `deriveDCF` leaves it an input.
 **ID:** `assumptions`  
 **Header:** `## Assumptions {#assumptions}`  
 **Purpose:** Complete audit trail of every assumption used in the underwriting, with source and provenance. This is the single source of truth for where every number came from.  
-**Required for pipeline stage:** Full underwriting  
+**Required for pipeline stage:** Credit approval\
 **Dependencies:** All financial sections
 
 ```json
@@ -3194,7 +3216,7 @@ vocabulary; the keys shown above are illustrative, not exhaustive.
 **ID:** `validation`  
 **Header:** `## Flags & Validation {#validation}`  
 **Purpose:** All warnings, errors, policy flags, and cross-section consistency checks. This section is the machine-readable deal health signal. Its `financial_validity[]` array records the §5.2 deal flags (RFC 0109); `overall_status` means what the validation result's status means, so it excludes them.  
-**Required for pipeline stage:** All stages  
+**Required for pipeline stage:** Optional at every stage\
 **Dependencies:** All sections (reads everything)
 
 ```json
@@ -3308,7 +3330,7 @@ implementation reads the section's contents).
 **Header:** `## Pipeline Log {#pipeline_log}`  
 **Purpose:** Immutable append-only execution history. Every agent run, user edit, render, and validation event is recorded. This is the audit trail.  
 **Source rules:** Every source appends; an entry is never superseded, only appended to.  
-**Required for pipeline stage:** All stages
+**Required for pipeline stage:** Optional at every stage
 
 ```json
 {
@@ -4425,20 +4447,45 @@ every earlier stage, including scope's field requirements, must also be ready.
 
 | Stage | Required Sections |
 |---|---|
-| **Scope** | `property` (see also the field-level scope requirements, Protocol §III.6a / `DQ-04`) |
-| **Screening** | + `debt_structure` (amounts only), `validation` |
-| **Term Sheet** | + `rent_roll`, `borrower_sponsor` (principals only), `preliminary_sizing` |
+| **Scope** | `property` with the field evidence below |
+| **Screening** | No additional base sections |
+| **Term Sheet** | + `rent_roll`, `borrower_sponsor` (principals), `debt_structure` unless all-equity |
 | **Full Underwrite** | + `operating_statement` (T-12), `noi_model`, `valuation`, `sources_uses`, `market_analysis` |
 | **Credit Approval** | + `dcf`, `stress_tests`, `risk_assessment`, `compliance`, `assumptions` |
-| **Closing** | + `due_diligence` (all items cleared), `debt_structure` (final terms) |
+| **Closing** | + `due_diligence` (all items cleared), final debt terms unless all-equity |
 | **Portfolio Monitoring** | Same section list as Closing |
 
-This table is machine-checked (RFC 0028): a validator MUST compute
-`stage_readiness` from it, and MUST report each section the *declared*
-`deal_stage` requires but the file lacks as a `DQ-06` **info** issue — a
-declared stage is where the deal is going, so the gap is reportable but not
-refusable. A missing `property` section is `CC-14` (§5.3) instead, at every
-stage. Freshness obligations that earlier revisions listed under Monitoring
+This table governs the stage headers in Part IV and cumulative
+`stage_readiness` (RFC 0136). No stage requires `validation` or
+`preliminary_sizing`. Only explicit `frontmatter.financing_scope: all_equity`
+exempts debt at every stage, including final terms. A stated
+`borrower_sponsor` MUST contain a stated leaf under `principals` from Term
+Sheet onward. Section presence alone does not certify final terms or clearance.
+
+Scope requires an unambiguous, stated `property`, an address and an asset class. Resolve
+`property.address` (the `street` member for a structured address) and
+`property.asset_class` from `frontmatter.property_address` and
+`frontmatter.asset_class` respectively when absent, null or empty. When
+both locations state a value, the strings MUST agree exactly. Disagreement
+is a structural `CHK-02` error with `valid:false` and `ready:null`.
+A conflicting class MUST NOT select class-dependent checks or overlays.
+
+Use the resolved class for the overlays below and require its primary size
+(Protocol §XIII.1), an applicable component size for mixed use, or
+`valuation.purchase_price`. When the valuation section is absent,
+`frontmatter.quick_metrics.purchase_price` also satisfies this scope check,
+including at Screening. It cannot replace valuation for reconciliation or
+satisfy a later valuation section requirement. Zero is stated evidence.
+
+Report the caller's target and origin when supplied, otherwise the declared
+stage and its origin. With neither stage, `ready` is null. Evaluate gaps for
+both the requested and declared stages, reporting each once at the earliest
+stage requiring it. Use informational `DQ-04` for missing scope fields or missing principals in a stated
+sponsor section and `DQ-06` for missing or unstated sections. An absent property
+reported by `CC-14` (§5.3) suppresses its duplicate `DQ-06`. Missing evidence
+makes the affected stage unready without invalidating the record.
+
+Freshness obligations that earlier revisions listed under Monitoring
 ("updated `operating_statement` annually", "re-run `validation`") are not
 expressible as section presence; staleness belongs to the `DQ-05` machinery
 (§4.22) and institution policy.

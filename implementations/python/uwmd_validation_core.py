@@ -16,16 +16,19 @@ from uwmd_validation_provenance import metadata_assessment, incomplete_policy
 from uwmd_validation_selection import active_blocks, current_blocks, select_section, field
 from uwmd_spec_data import metric_dictionary
 
-STAGES = ("scope", "screening", "term_sheet", "full_underwrite",
-          "credit_approval", "closing", "monitoring")
-_BASE = (
-    ("property",),
-    ("property", "debt_structure", "validation"),
-    ("property", "debt_structure", "validation", "rent_roll", "borrower_sponsor", "preliminary_sizing"),
-)
-_FULL = (*_BASE[2], "operating_statement", "noi_model", "valuation", "sources_uses", "market_analysis")
-_CREDIT = (*_FULL, "dcf", "stress_tests", "risk_assessment", "compliance", "assumptions")
-REQUIRED = dict(zip(STAGES, (*_BASE, _FULL, _CREDIT, (*_CREDIT, "due_diligence"), (*_CREDIT, "due_diligence"))))
+# Format §5.1, in cumulative order.
+_INCREMENTS = {
+    "scope": ("property",),
+    "screening": (),
+    "term_sheet": ("rent_roll", "borrower_sponsor", "debt_structure"),
+    "full_underwrite": ("operating_statement", "noi_model", "valuation", "sources_uses", "market_analysis"),
+    "credit_approval": ("dcf", "stress_tests", "risk_assessment", "compliance", "assumptions"),
+    "closing": ("due_diligence",),
+    "monitoring": (),
+}
+STAGES = tuple(_INCREMENTS)
+REQUIRED = {stage: tuple(section for prior in STAGES[:index+1] for section in _INCREMENTS[prior])
+            for index, stage in enumerate(STAGES)}
 BUILTINS = ("multifamily", "office", "retail", "industrial", "self_storage", "hospitality",
             "mixed_use", "senior_housing", "student_housing", "land", "data_center", "manufactured_housing")
 SCENARIOS = ("stabilized_acquisition", "ground_up_development", "value_add", "lease_up",
@@ -89,8 +92,10 @@ class Ledger:
             self.issue("CC-16", "info", section, "", "Property statement is unresolvable for " + ", ".join(sorted(checks)))
 
 
-def sections_required(stage, asset_class):
+def sections_required(stage, asset_class, financing_scope=None):
     source = REQUIRED[stage]
+    if financing_scope == "all_equity":
+        source = tuple(s for s in source if s != "debt_structure")
     if stage != "scope" and asset_class in ("data_center", "manufactured_housing"):
         source = (*source, "dc_capacity" if asset_class == "data_center" else "mhc_sites")
     if asset_class == "land":
@@ -100,25 +105,31 @@ def sections_required(stage, asset_class):
     return source
 
 
-def _section_presence(document):
-    """RFC 0116: a current section must state a non-null leaf."""
-    def stated(value):
-        if isinstance(value, dict):
-            return any(stated(v) for k, v in value.items() if k not in ("_meta", "_notes", "_role"))
-        if isinstance(value, list):
-            return any(stated(v) for v in value)
-        return value is not None
-    return {section for section in REQUIRED["monitoring"] + ("components", "dc_capacity", "mhc_sites")
-            if any(stated(b.parsed.value) for b in current_blocks(document, section, include_external=True))}
+def _stated(value):
+    """RFC 0116: a current section must state a non-null business leaf."""
+    if isinstance(value, dict):
+        return any(_stated(v) for k, v in value.items() if k not in ("_meta", "_notes", "_role"))
+    if isinstance(value, list):
+        return any(_stated(v) for v in value)
+    return value is not None
 
 
-def _scope_missing_fields(prop, document):
-    """Published scope presence: absent/null/exact empty string, no trimming."""
-    def missing(path):
-        value = field(prop, path)
-        return value is None or value == ""
-    paths = [path for path in ("address", "asset_class") if missing(path)]
-    asset = document.frontmatter.value.get("asset_class")
+def _identity(prop, fm):
+    resolved, conflicts = {}, {}
+    for key, front in (("address", "property_address"), ("asset_class", "asset_class")):
+        local, summary = prop.get(key), fm.get(front)
+        if key == "address" and isinstance(local, dict):
+            local = local.get("street")
+        if not isinstance(local, str) or not local:
+            resolved[key] = summary if isinstance(summary, str) and summary else None
+        elif isinstance(summary, str) and summary and local != summary:
+            conflicts[key] = front
+        else:
+            resolved[key] = local
+    return resolved, conflicts
+
+
+def _scope_alternatives(prop, document, asset):
     size = next((r["path"] for r in metric_dictionary()["size_intensives"]
                  if asset in r["asset_classes"]), None)
     valuation = select_section(document, "valuation")
@@ -131,22 +142,67 @@ def _scope_missing_fields(prop, document):
                  for name in ("total_units", "total_beds", "total_sites", "nra_sqft", "critical_it_load_kw"))
         alternatives = [("components." + p, field(body, p)) for p in slots]
     alternatives.append(("valuation.purchase_price", price))
-    if all(v is None or v == "" for _, v in alternatives):
-        paths.append("|".join(p for p, _ in alternatives))
-    return paths
+    quick = field(document.frontmatter.value, "quick_metrics.purchase_price")
+    alternatives.append(("frontmatter.quick_metrics.purchase_price",
+                         quick if valuation.reason == "section_absent" and finite(quick) else None))
+    return alternatives
 
 
-def stage_readiness(document):
-    present = _section_presence(document)
-    result = {s: set(sections_required(s, document.frontmatter.value.get("asset_class"))) <= present for s in STAGES}
+def stage_readiness(document, *, stage=None, ledger=None):
+    """Report each gap once through the later of the declared and requested stages."""
+    fm = document.frontmatter.value
+    horizon = max((STAGES.index(s) for s in (stage, fm.get("deal_stage")) if s in STAGES), default=-1)
     selected = select_section(document, "property")
-    prop = selected.block.parsed.value if selected.block is not None else {}
-    result["scope"] = (result["scope"] and selected.block is not None
-                       and not _scope_missing_fields(prop, document))
-    ready = True
-    for stage in STAGES:
-        ready = ready and result[stage]
-        result[stage] = ready
+    prop = selected.block.parsed.value if selected.block else {}
+    identity, conflicts = _identity(prop, fm)
+    asset = identity.get("asset_class")
+    if ledger is not None:
+        for key, front in conflicts.items():
+            ledger.issue("CHK-02", "error", "property", key,
+                         f"property.{key} conflicts with frontmatter.{front}",
+                         params={"conflicting_path": "/frontmatter/" + front})
+
+    ready = not conflicts and selected.block is not None and _stated(prop)
+    result, seen = {}, set()
+    for index, current in enumerate(STAGES):
+        fields = []
+        report = ledger is not None and index <= horizon
+        for section in sections_required(current, asset, fm.get("financing_scope")):
+            if section in seen:
+                continue
+            seen.add(section)
+            blocks = current_blocks(document, section, include_external=True)
+            if not any(_stated(b.parsed.value) for b in blocks):
+                ready = False
+                # CC-14 already reports an absent property on ordinary deals.
+                cc14 = (section == "property" and not blocks
+                        and fm.get("document_profile") in (None, "deal-underwriting-v1")
+                        and not current_blocks(document, "x_uw_lite_source"))
+                if report and not cc14:
+                    ledger.issue("DQ-06", "info", section, "", f"{current} requires {section}; section is missing.")
+            elif section == "due_diligence":
+                diligence = select_section(document, section)
+                checklist = field(diligence.block.parsed.value, "checklist") if diligence.block else None
+                if isinstance(checklist, dict) and (checklist.get("ready_to_close") is False or any(
+                        isinstance(checklist.get(key), list) and checklist[key] for key in ("items_outstanding", "blocking_items"))):
+                    fields.append((section, "checklist"))
+            elif section == "borrower_sponsor":
+                sponsor = select_section(document, section)
+                principals = field(sponsor.block.parsed.value, "principals") if sponsor.block else None
+                if principals == "" or not _stated(principals):
+                    fields.append((section, "principals"))
+        if current == "scope" and not selected.externalized:
+            fields.extend(("property", key) for key, value in identity.items() if value is None)
+            if "asset_class" not in conflicts:
+                alternatives = _scope_alternatives(prop, document, asset)
+                if not any(value != "" and _stated(value) for _, value in alternatives):
+                    fields.append(("", "|".join(path for path, _ in alternatives)))
+        if fields:
+            ready = False
+            if report:
+                for section, path in fields:
+                    ledger.issue("DQ-04", "info", section, path, f"{current} requires {path}; field is missing.")
+        result[current] = ready
     return result
 
 
@@ -310,16 +366,6 @@ def basic_rules(ledger, *, now=None, gap_staleness_days=14, incomplete_policies=
                 ledger.issue("DQ-02", "error", section, "_meta.quality.provisional",
                              "Declared stage requires observed rather than provisional data",
                              value={"policy_fields": sorted({p.get("field_path","") for p in halts})})
-    # RFC0095 moves attribution to the earlier physical META-06 pass.
-    # Readiness-only DQ-06/info retains its existing position below.
-    present = _section_presence(document)
-    if stage in STAGES:
-        for section in sections_required(stage, asset):
-            if section not in present and (section != "property" or current_blocks(document, "property", include_external=True)):
-                ledger.issue("DQ-06", "info", section, "", "Declared stage requires this section")
-        if stage == "scope" and not selected.externalized:
-            for path in _scope_missing_fields(prop, document):
-                ledger.issue("DQ-04", "error", "" if "|" in path else "property", path, "Scope-stage required field is absent")
     now_ms = validation_now_milliseconds(now)
     for index, gap in enumerate(gaps):
         # RFC 0122: strict, calendar-valid dates or explicitly offset instants.

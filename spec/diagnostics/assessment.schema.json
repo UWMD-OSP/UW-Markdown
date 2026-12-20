@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwmd.org/diagnostics/assessment.schema.json",
+  "title": "UWMD record assessment 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "registry_version": {
+      "const": "1.0"
+    },
+    "valid": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ready": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stage": {
+      "enum": [
+        "scope",
+        "screening",
+        "term_sheet",
+        "full_underwrite",
+        "credit_approval",
+        "closing",
+        "monitoring",
+        null
+      ]
+    },
+    "origin": {
+      "enum": [
+        "requested",
+        "declared",
+        null
+      ]
+    },
+    "readiness": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scope": {
+              "type": "boolean"
+            },
+            "screening": {
+              "type": "boolean"
+            },
+            "term_sheet": {
+              "type": "boolean"
+            },
+            "full_underwrite": {
+              "type": "boolean"
+            },
+            "credit_approval": {
+              "type": "boolean"
+            },
+            "closing": {
+              "type": "boolean"
+            },
+            "monitoring": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "scope",
+            "screening",
+            "term_sheet",
+            "full_underwrite",
+            "credit_approval",
+            "closing",
+            "monitoring"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/inventory"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/flag"
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/skip"
+      }
+    },
+    "arithmetic": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/verdict"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "registry_version",
+    "valid",
+    "ready",
+    "stage",
+    "origin",
+    "readiness",
+    "inventory",
+    "checks",
+    "diagnostics",
+    "flags",
+    "skipped",
+    "arithmetic"
+  ],
+  "$defs": {
+    "verdict": {
+      "enum": [
+        "failed",
+        "verified",
+        "unverifiable",
+        "not_present",
+        "not_applicable"
+      ]
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*(?![\\s\\S])"
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object",
+          "description": "Validate against the capability/code params_schema in registry.json."
+        },
+        "message": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actual": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "domain",
+        "capability",
+        "severity",
+        "reason",
+        "action",
+        "params"
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "state": {
+          "$ref": "#/$defs/verdict"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "computed": {
+          "type": "number"
+        },
+        "stated": {
+          "type": "number"
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predicate": {
+          "$ref": "#/$defs/pointer"
+        }
+      },
+      "required": [
+        "check",
+        "path",
+        "state",
+        "diagnostics"
+      ]
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "state": {
+          "enum": [
+            "present",
+            "not_present"
+          ]
+        },
+        "stated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "state",
+        "stated"
+      ]
+    },
+    "flag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": []
+        },
+        "band": {
+          "enum": [
+            "error",
+            "warning"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message",
+        "value",
+        "threshold",
+        "band"
+      ]
+    },
+    "skip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "skipped"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string"
+        },
+        "resolutions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "variant": {
+                "type": "string"
+              },
+              "via": {
+                "enum": [
+                  "preference",
+                  "role",
+                  "primary",
+                  "default",
+                  "base",
+                  "sole",
+                  "single"
+                ]
+              }
+            },
+            "required": [
+              "via"
+            ]
+          }
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ]
+    }
+  }
+}

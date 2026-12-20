@@ -6,7 +6,7 @@ character-offset scanner or model generation. Protocol II.1/II.6a.6, Format II.
 from dataclasses import dataclass
 import re
 
-from uwmd_frontmatter import FrontmatterSource, parse_frontmatter
+from uwmd_frontmatter import FrontmatterSource, check_scopes, parse_frontmatter
 from uwmd_source import ScannedSource, SourceError, StructuredBlock, scan_source
 from uwmd_source_lifecycle import source_superseded as _superseded
 
@@ -115,4 +115,5 @@ def parse(raw: bytes, *, filename: str | None = None, require_structured: bool =
         raise ReaderError("UNSUPPORTED_FORMAT_VERSION",
                           "declared uw_version is " + repr(frontmatter.value.get("uw_version"))
                           + "; supported value is '3.0'")
+    check_scopes(frontmatter.value)
     return Document(source, frontmatter)

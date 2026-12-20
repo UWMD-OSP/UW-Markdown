@@ -15,8 +15,12 @@
       "severity": "warning"
     },
     {
-      "code": "DQ-04",
+      "code": "CHK-02",
       "severity": "error"
+    },
+    {
+      "code": "DQ-04",
+      "severity": "info"
     },
     {
       "code": "DQ-05",

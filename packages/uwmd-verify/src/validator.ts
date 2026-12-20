@@ -75,16 +75,15 @@ function enrichWithRemediation(msg: ValidationMessage): ValidationMessage {
 /**
  * Resolve a dot-notated path of the form `<section>.<field>...` against
  * the parsed file's content blocks. Returns `undefined` when any segment
- * is missing. Variant maps are not traversed; multi-variant sections must
- * use a section-only check.
+ * is missing or a section has no unambiguous property-level block.
  */
 function resolveSectionFieldPath(parsed: ParsedUWFile, path: string): unknown {
   const dot = path.indexOf('.');
   const sectionId = dot === -1 ? path : path.slice(0, dot);
   const rest = dot === -1 ? '' : path.slice(dot + 1);
-  const block = parsed.sections[sectionId];
-  if (!block || isVariantMap(block)) return undefined;
-  const content = (block as UWBlock).content;
+  const block = resolveRoleBlock(parsed.sections[sectionId], sectionId).block;
+  if (!block) return undefined;
+  const content = block.content;
   if (rest === '') return content;
   return deepGet(content, rest);
 }
@@ -95,7 +94,7 @@ export function validateUWFile(
   input: ParsedUWFile | string,
   thresholdOverrides?: Partial<FinancialThresholds>,
   sourceOptions?: { parts: readonly string[] },
-  policy?: ValidationPolicy,
+  policy?: ValidationPolicy & { stage?: DealStage },
 ): ValidationResult {
   // String input is a fresh source operation. A supplied model stays a model,
   // even if it happens to retain parser evidence or stale raw source strings.
@@ -127,13 +126,23 @@ export function validateUWFile(
   const deal_flags: DealFlag[] = [];
   checkFinancialValidity(parsed, thresholds, new Set(policy?.financial_validity_errors ?? []), issues, deal_flags);
   checkCrossSectionConsistency(parsed, issues, ledger);
-  checkComponents(parsed, issues, ledger);
+  const identity = resolveStageIdentity(parsed, issues);
+  // Keep the original record and its source evidence intact.
+  const classified = identity.assetClass && identity.assetClass !== parsed.frontmatter.asset_class
+    ? { ...parsed, frontmatter: { ...parsed.frontmatter, asset_class: identity.assetClass } }
+    : parsed;
+  if (identity.classConflict) {
+    for (const code of ['CC-11', 'CC-12', 'CC-13'] as const) markSkipped(ledger, code, 'not_applicable', 'asset_class conflict');
+  } else {
+    checkComponents(classified, issues, ledger);
+  }
   checkCapitalStack(parsed, issues);
   checkLeaseUpSchedule(parsed, issues, ledger);
   checkCashFlowSeries(parsed, issues);
   checkWaterfall(parsed, issues);
-  checkSizeIntensive(parsed, issues, ledger);
-  checkSectionReadiness(parsed, issues, ledger);
+  if (!identity.classConflict) checkSizeIntensive(classified, issues, ledger);
+  const cc14Fired = checkPropertyPresence(parsed, issues, ledger);
+  const stage_readiness = computeStageReadiness(parsed, identity, issues, cc14Fired, policy?.stage);
   checkReturnsTaxBasis(parsed, issues);
   checkTaxBasis(parsed, issues);
   checkLeaseClauses(parsed, issues);
@@ -146,8 +155,8 @@ export function validateUWFile(
   checkCurrencyIdentity(parsed, issues);
   checkAssetClassIdentifier(parsed, issues);
   checkFrontmatterVocabularies(parsed, issues);
-  issues.push(...checkBuiltinClassContent(parsed, ruleSet));
-  checkScenarioIdentity(parsed, issues);
+  if (!identity.classConflict) issues.push(...checkBuiltinClassContent(classified, ruleSet));
+  checkScenarioIdentity(classified, issues, identity.classConflict);
   checkMetaIntegrity(parsed, issues);
   checkMetaShape(parsed, issues);
   checkMetadataAdmission(parsed, issues, sourceOperation);
@@ -160,7 +169,6 @@ export function validateUWFile(
   checkBlockRoles(parsed, issues);
   checkPeriodSeries(parsed, issues);
   checkSourceVocabulary(parsed, issues);
-  checkScopeReadiness(parsed, issues);
   checkDataQuality(parsed, issues);
   checkPayloadAdmission(parsed, issues, ADMISSIBLE_COMPONENT_CLASSES);
 
@@ -200,7 +208,7 @@ export function validateUWFile(
   return {
     rule_set: ruleSet.format_version,
     overall_status,
-    stage_readiness: computeStageReadiness(parsed),
+    stage_readiness,
     issues,
     errors,
     warnings,
@@ -211,7 +219,7 @@ export function validateUWFile(
 }
 
 // Format §2.2b/c and §5.4: descriptive identity, warnings only.
-function checkScenarioIdentity(parsed: ParsedUWFile, issues: ValidationMessage[]): void {
+function checkScenarioIdentity(parsed: ParsedUWFile, issues: ValidationMessage[], classConflict: boolean): void {
   const scenario: unknown = parsed.frontmatter.scenario;
   if (scenario != null && !isScenarioId(scenario)) {
     issues.push({
@@ -231,7 +239,7 @@ function checkScenarioIdentity(parsed: ParsedUWFile, issues: ValidationMessage[]
       value: propertySubtype,
     });
   }
-  if (parsed.frontmatter.asset_class !== 'multifamily') {
+  if (!classConflict && parsed.frontmatter.asset_class !== 'multifamily') {
     issues.push({
       code: 'DQ-09', severity: 'warning', section: 'frontmatter', field: 'asset_class',
       message: 'The defined build_to_rent subtype is scoped to asset_class multifamily.',
@@ -2520,22 +2528,8 @@ function checkSizeIntensive(parsed: ParsedUWFile, issues: ValidationMessage[], l
   });
 }
 
-// ─── §5.3 CC-14 / §III.6a DQ-06 — section-level readiness (RFC 0028) ─────────
-
-// CC-14 warns when a deal-record UWX document has no property section at all
-// — §4.1 requires it at every stage, and before this rule the only trace of
-// the gap was a stage_readiness boolean nothing downstream reads. Always a
-// warning, never an error: the RFC 0028 Appendix A scan found 28 corpus
-// documents a refusal would invalidate retroactively, and an institution
-// wanting a hard gate has INCOMPLETE_DATA_POLICIES.
-//
-// DQ-06 then names, at info severity, each section the declared deal_stage
-// requires but the file lacks — the sectional sibling of the field-level
-// DQ-04, and the issues-stream mirror of stage_readiness. Info because the
-// same scan shows deal_stage declarations state where a deal is going, not
-// what the file contains (all twelve worked examples fail their declared
-// stage's list); info reports the gap without refusing or nagging.
-function checkSectionReadiness(parsed: ParsedUWFile, issues: ValidationMessage[], ledger: CoverageLedger): void {
+// CC-14 owns an absent property on a deal record, suppressing duplicate DQ-06.
+function checkPropertyPresence(parsed: ParsedUWFile, issues: ValidationMessage[], ledger: CoverageLedger): boolean {
   // CC-14 preconditions mirror CC-13's 1 and 2 (RFC 0028 §1). Precondition 3
   // (not externalized) is satisfied structurally: an externalized-but-
   // unresolved section still parses as a block, so it is present here.
@@ -2557,19 +2551,7 @@ function checkSectionReadiness(parsed: ParsedUWFile, issues: ValidationMessage[]
     });
   }
 
-  // DQ-06: one issue per missing required section of the declared stage.
-  // No stage declared → no claim to check (same posture as DQ-04). The
-  // property entry is suppressed when CC-14 fired: one defect, one diagnostic.
-  const stage = parsed.frontmatter.deal_stage;
-  if (typeof stage !== 'string' || !Object.hasOwn(STAGE_REQUIREMENTS, stage)) return;
-  for (const sectionId of requiredSectionsFor(stage, parsed.frontmatter.asset_class)) {
-    if (sectionId === 'property' && cc14Fired) continue;
-    if (hasStageSection(parsed, sectionId)) continue;
-    issues.push({
-      code: 'DQ-06', severity: 'info', section: sectionId,
-      message: `DQ-06: ${stage} requires ${sectionId}; section is missing.`,
-    });
-  }
+  return cc14Fired;
 }
 
 // ─── Points in time of the capital stack and senior loans (RFC 0098) ─────────
@@ -3683,68 +3665,92 @@ function hasStatedLeaf(value: unknown): boolean {
   return true;
 }
 
-function computeStageReadiness(parsed: ParsedUWFile): StageReadiness {
-  const hasSection = (id: string): boolean => hasStageSection(parsed, id);
-
-  const hasFieldPath = (path: string): boolean => {
-    const v = resolveSectionFieldPath(parsed, path);
-    return v !== undefined && v !== null && v !== '';
+function resolveStageIdentity(parsed: ParsedUWFile, issues: ValidationMessage[]) {
+  const text = (value: unknown) => typeof value === 'string' && value !== '' ? value : undefined;
+  const property = resolveRoleBlock(parsed.sections.property, 'property').block;
+  const street = text(property?.content.address) ?? text(deepGet(property?.content, 'address.street'));
+  const blockClass = text(property?.content.asset_class);
+  const frontAddress = text(parsed.frontmatter.property_address);
+  const frontClass = text(parsed.frontmatter.asset_class);
+  const classConflict = !!blockClass && !!frontClass && blockClass !== frontClass;
+  const addressConflict = !!street && !!frontAddress && street !== frontAddress;
+  for (const [field, key, conflict] of [
+    ['address', 'property_address', addressConflict], ['asset_class', 'asset_class', classConflict],
+  ] as const) {
+    if (conflict) issues.push({
+      code: 'CHK-02', severity: 'error', section: 'property', field,
+      message: `property.${field} conflicts with frontmatter.${key}.`,
+    });
+  }
+  return {
+    property, address: street ?? frontAddress, assetClass: classConflict ? undefined : blockClass ?? frontClass,
+    classConflict, addressConflict,
   };
-
-  const stageReady = (stage: DealStage): boolean => {
-    const req = STAGE_REQUIREMENTS[stage];
-    // Class overlays (RFC 0029): resolve through the same function DQ-06
-    // uses, so readiness and the issues stream cannot disagree.
-    const requiredSections = requiredSectionsFor(stage, parsed.frontmatter.asset_class);
-    if (!requiredSections.every(s => hasSection(s))) return false;
-    if (req.required_field_paths && !req.required_field_paths.every(hasFieldPath)) return false;
-    if (!stageOneOfFor(stage, parsed.frontmatter.asset_class).every(group => group.some(hasFieldPath))) return false;
-    return true;
-  };
-
-  let ready = true;
-  return Object.fromEntries((Object.keys(STAGE_REQUIREMENTS) as DealStage[])
-    .map(stage => {
-      ready = ready && stageReady(stage);
-      return [stage, ready];
-    })) as unknown as StageReadiness;
 }
 
-// ─── DQ-04: scope-stage readiness ────────────────────────────────────────────
-//
-// Emitted when a file declares `deal_stage: scope` (or has no stage and is
-// being checked against scope-readiness) and one of the scope-required
-// fields is missing. Field-level rather than section-level so the message
-// can name the exact path. Sectional gaps are still reported via
-// stage_readiness.
-
-function checkScopeReadiness(parsed: ParsedUWFile, issues: ValidationMessage[]): void {
-  if (parsed.frontmatter.deal_stage !== 'scope') return;
-  const req = STAGE_REQUIREMENTS.scope;
-  const missing = (path: string): boolean => {
-    const v = resolveSectionFieldPath(parsed, path);
-    return v === undefined || v === null || v === '';
+function computeStageReadiness(
+  parsed: ParsedUWFile, identity: ReturnType<typeof resolveStageIdentity>, issues: ValidationMessage[],
+  cc14Fired: boolean, target?: DealStage,
+): StageReadiness {
+  const stages = Object.keys(STAGE_REQUIREMENTS) as DealStage[];
+  const declared = parsed.frontmatter.deal_stage;
+  const reportThrough = Math.max(declared ? stages.indexOf(declared) : -1, target ? stages.indexOf(target) : -1);
+  const checked = new Set<string>();
+  const readiness = {} as StageReadiness;
+  const property = identity.property;
+  const external = property && (Object.hasOwn(property.annotation, EXTERNAL_ANNOTATION_KEY) || Object.hasOwn(property.content ?? {}, EXTERNAL_ANNOTATION_KEY));
+  let ready = !!property && !external && hasStatedLeaf(blockPayload(property)) && !identity.classConflict && !identity.addressConflict;
+  const stated = (path: string) => {
+    if (path === 'property.address') return !!identity.address;
+    if (path === 'property.asset_class') return !!identity.assetClass || identity.classConflict;
+    if (path === 'frontmatter.quick_metrics.purchase_price') {
+      const price = parsed.frontmatter.quick_metrics?.purchase_price;
+      return !parsed.sections.valuation && typeof price === 'number';
+    }
+    const value = resolveSectionFieldPath(parsed, path);
+    return value !== '' && hasStatedLeaf(value);
   };
-  for (const path of req.required_field_paths ?? []) {
-    if (missing(path)) {
-      issues.push({
-        code: 'DQ-04',
-        severity: 'error',
-        field: path,
-        message: `Scope-stage readiness requires ${path}; field is missing.`,
+
+  for (const [index, stage] of stages.entries()) {
+    const report = index <= reportThrough;
+    const required = requiredSectionsFor(stage, identity.assetClass, parsed.frontmatter.financing_scope);
+    for (const section of required) {
+      if (checked.has(section)) continue;
+      checked.add(section);
+      if (hasStageSection(parsed, section)) continue;
+      ready = false;
+      if (report && !(section === 'property' && cc14Fired)) issues.push({
+        code: 'DQ-06', severity: 'info', section,
+        message: `DQ-06: ${stage} requires ${section}; section is missing.`,
       });
     }
-  }
-  for (const group of stageOneOfFor('scope', parsed.frontmatter.asset_class)) {
-    if (group.every(missing)) {
-      issues.push({
-        code: 'DQ-04',
-        severity: 'error',
-        field: group.join('|'),
-        message: `Scope-stage readiness requires at least one of: ${group.join(', ')}.`,
+    const fieldGap = (paths: string[]) => {
+      const [section, field] = paths[0]!.split('.');
+      ready = false;
+      if (report && !(stage === 'scope' && external)) issues.push({
+        code: 'DQ-04', severity: 'info', ...(paths.length === 1 ? { section, field } : { field: paths.join('|') }),
+        message: `DQ-04: ${stage} requires ${paths.join(' or ')}.`,
       });
+    };
+    for (const path of STAGE_REQUIREMENTS[stage].required_field_paths ?? []) {
+      if (stage !== 'scope' && !hasStageSection(parsed, path.split('.')[0]!)) continue;
+      if (!stated(path)) fieldGap([path]);
     }
+    if (!identity.classConflict) {
+      for (const group of stageOneOfFor(stage, identity.assetClass)) {
+        if (!group.some(stated)) fieldGap(group);
+      }
+    }
+    if (stage === 'closing' && hasStageSection(parsed,'due_diligence')) {
+      const checklist = resolveSectionFieldPath(parsed,'due_diligence.checklist') as Record<string,unknown> | undefined;
+      if (checklist && (checklist.ready_to_close === false ||
+          [checklist.items_outstanding,checklist.blocking_items].some(items=>Array.isArray(items) && items.length))) {
+        fieldGap(['due_diligence.checklist']);
+      }
+    }
+    readiness[stage] = ready;
   }
+  return readiness;
 }
 
 function isVariantMap(val: unknown): boolean {

@@ -249,7 +249,7 @@ class MetadataAdmissionTests(unittest.TestCase):
         self.assertEqual([i["context"]["block_index"] for i in actor], [4])
         self.assertEqual(document, before)
 
-    def test_registered_shape_actor_role_source_order_and_two_dq06_conditions_are_separate(self):
+    def test_registered_shape_actor_role_source_order_without_screening_section_gaps(self):
         authored = body(); authored["_meta"]["provenance"].update(actor=None, source="invalid",
                                                                               resolution="market_data_accepted")
         authored["_role"] = None
@@ -258,7 +258,7 @@ class MetadataAdmissionTests(unittest.TestCase):
         result = validate(document)
         self.assertEqual(result["issues"][:len(inventory["issues"])], inventory["issues"])
         dq = [(i["severity"], i["section"]) for i in result["issues"] if i["code"] == "DQ-06"]
-        self.assertEqual(dq, [("info", "debt_structure"), ("info", "validation")])
+        self.assertEqual(dq, [])
         self.assertIn(("META-06", "_meta.provenance.market_data_ref"), [(i["code"], i["field"]) for i in result["issues"]])
         self.assertEqual(result["overall_status"], "errors")
         malformed = body(); malformed["_meta"]["provenance"] = None

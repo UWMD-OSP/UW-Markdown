@@ -2,7 +2,7 @@
   "overall_status": "warnings",
   "stage_readiness": {
     "scope": true,
-    "screening": false,
+    "screening": true,
     "term_sheet": false,
     "full_underwrite": false,
     "credit_approval": false,

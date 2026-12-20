@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // RFC 0009 — the STAGE_CONTRACT merge. The registry is derived mechanically
 // from the compact authoring tables, so these tests are equivalence proofs:
 // the merged view must answer every question exactly as the three legacy
@@ -8,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_INCOMPLETE_DATA_POLICIES,
   STAGE_CONTRACT,
+  stageRequirementHeader,
   STAGE_REQUIREMENTS,
   STAGE_SECTION_OVERLAYS,
   lookupIncompleteDataPolicy,
@@ -65,7 +67,7 @@ describe('STAGE_CONTRACT — presence equivalence', () => {
       expect.arrayContaining(['property.address', 'property.asset_class']),
     );
     const oneOf = STAGE_CONTRACT.find((r) => r.stage === 'scope' && r.one_of !== undefined);
-    expect(oneOf?.one_of).toEqual(['valuation.purchase_price']);
+    expect(oneOf?.one_of).toEqual(['valuation.purchase_price', 'frontmatter.quick_metrics.purchase_price']);
   });
 });
 
@@ -119,4 +121,19 @@ describe('STAGE_CONTRACT — registry hygiene', () => {
       seen.add(key);
     }
   });
+});
+
+it('matches the generated Format §4 stage headers to the cumulative contract', () => {
+  const spec = readFileSync(new URL('../../../spec/UW_FORMAT_SPEC.md', import.meta.url), 'utf8');
+  const table = spec.slice(spec.indexOf('### 5.1 Pipeline Stage'), spec.indexOf('This table governs'));
+  const rows = table.split('\n').filter(line => line.startsWith('| **'));
+  expect(rows).toHaveLength(STAGES.length);
+  const cumulative = new Set<string>();
+  for (const [index, stage] of STAGES.entries()) {
+    for (const [, id] of rows[index]!.matchAll(/`(\w+)`/g)) cumulative.add(id!);
+    expect(STAGE_REQUIREMENTS[stage].required_sections, stage).toEqual([...cumulative]);
+  }
+  const headers = [...spec.matchAll(/\*\*Header:\*\* .*?\{#(\w+)\}.*?\n(?:.*?\n)*?\*\*Required for pipeline stage:\*\* (.*)/g)].slice(0, 19);
+  expect(headers).toHaveLength(19);
+  for (const [, section, label] of headers) expect(label!.trim().replace(/\\$/, ''), section).toBe(stageRequirementHeader(section!));
 });

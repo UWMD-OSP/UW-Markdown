@@ -163,6 +163,7 @@ and how it gets accepted.
 | [0132](./0132-physical-economic-occupancy.md) | Separate physical and economic occupancy | accepted |
 | [0133](./0133-malformed-input-hash-diagnostic.md) | Align malformed input-hash diagnostics | accepted |
 | [0135](./0135-exact-arithmetic-vectors.md) | Pin exact arithmetic and independent portable vectors | accepted | format, protocol, core, conformance, tooling |
+| [0136](./0136-partial-record-verdicts.md) | Separate screening readiness from claim verdicts | accepted | format, protocol, core, conformance, tooling |
 
 `0012` is an unused number, left as a gap so existing references keep their
 meaning. RFC 0017 is **retroactive**: it documents a change that shipped before

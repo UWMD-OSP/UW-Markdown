@@ -115,7 +115,12 @@ class ValidationTests(unittest.TestCase):
             raw = raw.replace(b"unknown_key: retained",b"deal_stage: full_underwrite")
             needed = sections_required("full_underwrite",asset)
             for section in needed:
-                raw += well_formed(section, **({"address":"A","asset_class":asset,"total_units":0,"gross_acres":0,"critical_it_load_kw":0} if section=="property" else {"purchase_price":0} if section=="valuation" else {"stated":True}))
+                payload = {
+                    "property": {"asset_class": asset, "total_units": 0, "gross_acres": 0, "critical_it_load_kw": 0},
+                    "valuation": {"purchase_price": 0},
+                    "borrower_sponsor": {"principals": [{"name": "A"}]},
+                }.get(section, {"stated": True})
+                raw += well_formed(section, **payload)
             document=parse(raw);readiness=stage_readiness(document)
             self.assertTrue(readiness["full_underwrite"],asset)
             self.assertTrue(readiness["scope"],asset)  # Explicit zero remains present.

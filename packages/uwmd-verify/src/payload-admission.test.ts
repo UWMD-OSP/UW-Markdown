@@ -137,7 +137,7 @@ describe('RFC0096 WF16 claims and selected-floor exclusions', () => {
 });
 
 describe('RFC0096 current SOURCE/MODEL scope and full pass ordering', () => {
-  it('distinguishes a legal annotation variant key from a block wrapper', () => {
+  it('distinguishes a raw annotation map key from a block wrapper', () => {
     const parsed = parseUWFile(doc('lease_up_schedule', lu()));
     const prototype = getSectionVariant(parsed, 'lease_up_schedule', 'default')!;
     const a = { ...prototype, content: lu({ model_type: false }) };

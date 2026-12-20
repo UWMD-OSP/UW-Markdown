@@ -623,8 +623,7 @@ export function lookupIncompleteDataPolicy(
 
 /**
  * What a pipeline stage requires of the document. `required_sections` is the
- * presence list; `required_field_paths` enforces field-level presence (used by
- * the `scope` stage); `required_one_of` enforces "at least one of these paths
+ * presence list; `required_field_paths` enforces field-level presence; `required_one_of` enforces "at least one of these paths
  * must resolve" (also `scope`-only today).
  *
  * Paths are dot-notated relative to a section's content root, prefixed with
@@ -636,23 +635,46 @@ export interface StageRequirement {
   required_one_of?: string[][];
 }
 
-export const STAGE_REQUIREMENTS: Record<DealStage, StageRequirement> = {
+// Format §5.1. Sections accumulate, field checks run once at their first stage.
+const STAGE_INCREMENTS: Record<DealStage, StageRequirement> = {
   scope: {
     required_sections: ['property'],
     required_field_paths: ['property.address', 'property.asset_class'],
-    required_one_of: [['valuation.purchase_price']],
+    required_one_of: [['valuation.purchase_price', 'frontmatter.quick_metrics.purchase_price']],
   },
-  screening:        { required_sections: ['property', 'debt_structure', 'validation'] },
-  term_sheet:       { required_sections: ['property', 'debt_structure', 'validation', 'rent_roll', 'borrower_sponsor', 'preliminary_sizing'] },
-  // `operating_statement` re-joined full_underwrite and above with RFC 0028
-  // (spec §5.1 always listed it; the variant-aware `hasSection` case in
-  // validator.ts was built for it but no stage list reached it — decision (a)
-  // in the RFC).
-  full_underwrite:  { required_sections: ['property', 'debt_structure', 'validation', 'rent_roll', 'borrower_sponsor', 'preliminary_sizing', 'operating_statement', 'noi_model', 'valuation', 'sources_uses', 'market_analysis'] },
-  credit_approval:  { required_sections: ['property', 'debt_structure', 'validation', 'rent_roll', 'borrower_sponsor', 'preliminary_sizing', 'operating_statement', 'noi_model', 'valuation', 'sources_uses', 'market_analysis', 'dcf', 'stress_tests', 'risk_assessment', 'compliance', 'assumptions'] },
-  closing:          { required_sections: ['property', 'debt_structure', 'validation', 'rent_roll', 'borrower_sponsor', 'preliminary_sizing', 'operating_statement', 'noi_model', 'valuation', 'sources_uses', 'market_analysis', 'dcf', 'stress_tests', 'risk_assessment', 'compliance', 'assumptions', 'due_diligence'] },
-  monitoring:       { required_sections: ['property', 'debt_structure', 'validation', 'rent_roll', 'borrower_sponsor', 'preliminary_sizing', 'operating_statement', 'noi_model', 'valuation', 'sources_uses', 'market_analysis', 'dcf', 'stress_tests', 'risk_assessment', 'compliance', 'assumptions', 'due_diligence'] },
+  screening: { required_sections: [] },
+  term_sheet: {
+    required_sections: ['rent_roll', 'borrower_sponsor', 'debt_structure'],
+    required_field_paths: ['borrower_sponsor.principals'],
+  },
+  full_underwrite: { required_sections: ['operating_statement', 'noi_model', 'valuation', 'sources_uses', 'market_analysis'] },
+  credit_approval: { required_sections: ['dcf', 'stress_tests', 'risk_assessment', 'compliance', 'assumptions'] },
+  closing: { required_sections: ['due_diligence'] },
+  monitoring: { required_sections: [] },
 };
+
+function buildStageRequirements(): Record<DealStage, StageRequirement> {
+  const sections: string[] = [];
+  return Object.fromEntries(Object.entries(STAGE_INCREMENTS).map(([stage, increment]) => {
+    sections.push(...increment.required_sections);
+    return [stage, { ...increment, required_sections: [...sections] }];
+  })) as Record<DealStage, StageRequirement>;
+}
+
+export const STAGE_REQUIREMENTS = buildStageRequirements();
+
+/** Generate the base section headers in Format §§4.0–4.18 from §5.1. */
+export function stageRequirementHeader(section: string): string {
+  const first = Object.entries(STAGE_INCREMENTS).find(([, row]) => row.required_sections.includes(section));
+  if (!first) return 'Optional at every stage';
+  const [stage] = first;
+  const label = stage === 'scope' ? 'All stages' : stage === 'full_underwrite' ? 'Full underwriting'
+    : stage[0]!.toUpperCase() + stage.slice(1).replace('_', ' ');
+  if (section === 'rent_roll') return `${label} (subject to §5.1 class overlays)`;
+  if (section === 'borrower_sponsor') return `${label} (principals)`;
+  if (section === 'debt_structure') return `${label} (except \`all_equity\`, including at closing)`;
+  return label;
+}
 
 /** RFC 0118: stated non-null frontmatter values use these closed vocabularies. */
 export const FRONTMATTER_VOCABULARIES: Readonly<Record<'deal_stage' | 'tier' | 'status' | 'recommendation', readonly string[]>> = Object.freeze({
@@ -822,7 +844,7 @@ function buildStageContract(): readonly StageContractEntry[] {
  * resolve through this one function, so the booleans and the issues stream
  * can never disagree about what a stage requires.
  */
-export function requiredSectionsFor(stage: DealStage, assetClass?: string): readonly string[] {
+export function requiredSectionsFor(stage: DealStage, assetClass?: string, financingScope?: unknown): readonly string[] {
   if (assetClass) assetClass = toBuiltinAssetClass(assetClass) ?? assetClass;
   const out: string[] = [];
   const qualified = new Map<string, boolean>();
@@ -837,6 +859,7 @@ export function requiredSectionsFor(stage: DealStage, assetClass?: string): read
     if (row.stage !== stage || row.asset_class !== undefined) continue;
     if (row.field_path !== undefined || row.one_of !== undefined) continue;
     if (row.required !== true) continue;
+    if (row.section === 'debt_structure' && financingScope === 'all_equity') continue;
     const override = qualified.get(row.section);
     if (override === false) continue;
     if (!out.includes(row.section)) out.push(row.section);
@@ -1428,7 +1451,7 @@ export function stageOneOfFor(stage: DealStage, assetClass?: string): string[][]
       ['total_units', 'total_beds', 'total_sites', 'nra_sqft', 'critical_it_load_kw']
         .map(field => `components.${id}.${field}`))
     : [];
-  return [[...paths, 'valuation.purchase_price']];
+  return [[...paths, ...STAGE_REQUIREMENTS.scope.required_one_of![0]!]];
 }
 
 /** Initialize after the size registry used by class-qualified scope rows. */
@@ -2299,11 +2322,11 @@ export const BUILTIN_REMEDIATIONS: readonly IssueRemediation[] = Object.freeze([
     spec_ref: 'UW_FORMAT_SPEC.md §3.4',
   },
   {
-    code: 'DQ-04', severity: 'error',
-    title: 'Scope-stage readiness gap',
-    description: 'A field required for scope-stage readiness is missing.',
-    remediation: 'State property.address, property.asset_class, and either the class primary size or valuation.purchase_price.',
-    spec_ref: 'UW_FORMAT_SPEC.md §2.2',
+    code: 'DQ-04', severity: 'info',
+    title: 'Stage readiness field gap',
+    description: 'A field required for stage readiness is missing.',
+    remediation: 'Supply the missing field or an applicable alternative under §5.1.',
+    spec_ref: 'UW_FORMAT_SPEC.md §5.1',
   },
   {
     code: 'DQ-05', severity: 'info',

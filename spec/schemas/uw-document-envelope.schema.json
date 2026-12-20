@@ -54,6 +54,12 @@
         "deal_name": {
           "type": "string"
         },
+        "financing_scope": {
+          "enum": ["all_equity", "financed"]
+        },
+        "distribution_scope": {
+          "enum": ["single_owner", "waterfall"]
+        },
         "asset_class": {
           "type": "string"
         }
@@ -97,12 +103,19 @@
     }
   },
   "$defs": {
+    "variantName": {
+      "not": { "enum": ["annotation", "content", "prose"] }
+    },
     "annotation": {
       "type": "object",
       "required": [
         "section"
       ],
       "properties": {
+        "variant": {
+          "type": "string",
+          "$ref": "#/$defs/variantName"
+        },
         "section": {
           "type": "string",
           "minLength": 1
@@ -142,6 +155,7 @@
       }
     },
     "variantMap": {
+      "propertyNames": { "$ref": "#/$defs/variantName" },
       "type": "object",
       "minProperties": 1,
       "additionalProperties": {
@@ -195,6 +209,7 @@
                 ],
                 "properties": {
                   "variant": {
+                    "$ref": "#/$defs/variantName",
                     "type": [
                       "string",
                       "null"

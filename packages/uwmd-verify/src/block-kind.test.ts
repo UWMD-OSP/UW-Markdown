@@ -10,7 +10,7 @@ describe('internal block discriminator', () => {
     expect(hasBlockShape({ ...block(), content: [] })).toBe(true);
     expect(hasBlockShape({ ...block(), content: null })).toBe(true);
   });
-  it.each(['annotation', 'content', 'meta', 'rawJson', 'prose', 'lineStart'])('does not reserve variant label %s', key => {
+  it.each(['annotation', 'content', 'meta', 'rawJson', 'prose', 'lineStart'])('treats %s as a map key during shape detection', key => {
     expect(hasBlockShape({ [key]: block() })).toBe(false);
     expect(hasBlockShape({ [key]: block(), ordinary: block() })).toBe(false);
   });

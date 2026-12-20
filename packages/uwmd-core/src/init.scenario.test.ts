@@ -72,6 +72,7 @@ describe('RFC 0072 business-plan identity', () => {
   it.each(['frontmatter', 'property'])('warns on BTR outside multifamily in %s', carrier => {
     const file = scaffold();
     file.frontmatter.asset_class = 'land';
+    (file.sections['property'] as UWBlock).content['asset_class'] = 'land';
     if (carrier === 'frontmatter') file.frontmatter.asset_subtype = 'build_to_rent';
     else setPropertySubtype(file, 'build_to_rent');
     expect(identityIssues(file)).toMatchObject([{ code: 'DQ-09', severity: 'warning' }]);
@@ -80,6 +81,7 @@ describe('RFC 0072 business-plan identity', () => {
   it('keeps free subtype values and their disagreements admissible', () => {
     const file = scaffold();
     file.frontmatter.asset_class = 'land';
+    (file.sections['property'] as UWBlock).content['asset_class'] = 'land';
     file.frontmatter.asset_subtype = 'entitled_residential';
     setPropertySubtype(file, 'apartments_over_retail_with_hotel');
     expect(identityIssues(file)).toEqual([]);
