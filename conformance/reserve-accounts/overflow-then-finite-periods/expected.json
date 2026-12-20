@@ -1,8 +1,8 @@
 {
-  "state": "unverifiable",
+  "state": "failed",
   "issues": [
     {
-      "code": "RSV-08"
+      "code": "RSV-06"
     },
     {
       "code": "RSV-06"

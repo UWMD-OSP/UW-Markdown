@@ -872,9 +872,9 @@ function checkReassessment(
   }
 
   const round = r['round_to_decimals'];
-  if (round != null && !Number.isSafeInteger(round)) {
+  if (round != null && (!Number.isSafeInteger(round) || Math.abs(round as number) > 12)) {
     taxIssue(issues, 'TAX-03', section, `${base}.round_to_decimals`,
-      'TAX-03: round_to_decimals must be an integer; it may be negative to round to a magnitude', round);
+      'TAX-03: round_to_decimals must be an integer in [-12, 12] (NUM-02/round_scale)', round);
     return null;
   }
   return round == null ? CURRENCY_DP : (round as number);

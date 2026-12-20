@@ -1,7 +1,7 @@
 // Tier-3 Calc Host — AST evaluator.
 // Variable resolution per §VIII.2; null propagation per §VIII.2.
 
-import { blockPayload, isBlockedSegment } from '../parser.js';
+import { numericSource, blockPayload, isBlockedSegment } from '../parser.js';
 import type { CalcEvaluationContext } from '../protocol.js';
 import { resolveSectionBlock } from '../section-resolution.js';
 import type { BlockRole } from '../types.js';
@@ -20,6 +20,7 @@ export function isForbiddenProperty(segment: string): boolean {
 
 interface EvalState {
   nodes: number;
+  token?: string;
   /** The evaluated declaration's `section_roles` (RFC 0066); never caller-supplied. */
   roles?: Readonly<Record<string, BlockRole>>;
 }
@@ -99,7 +100,9 @@ function evalNode(expr: Expr, ctx: CalcEvaluationContext, state: EvalState): Cal
         if (cur === null || cur === undefined) return null;
         if (typeof cur !== 'object' && typeof cur !== 'function') return null;
         if (Object.prototype.hasOwnProperty.call(cur, seg)) {
-          cur = (cur as Record<string, unknown>)[seg];
+          const next: unknown = (cur as Record<string, unknown>)[seg];
+          if (typeof next === 'number') state.token = numericSource(cur, seg, next);
+          cur = next;
         } else if (Array.isArray(cur)) {
           const key = parsePeriodSelector(seg);
           if (!key) return null;
@@ -264,6 +267,7 @@ function resolveIdentifier(name: string, ctx: CalcEvaluationContext, state: Eval
 
   const fm = ctx.parsed.frontmatter as unknown as Record<string, unknown>;
   if (fm && Object.prototype.hasOwnProperty.call(fm, name)) {
+    if (typeof fm[name] === 'number') state.token = numericSource(fm, name, fm[name]);
     return coerceCalcValue(fm[name]);
   }
 
@@ -349,4 +353,10 @@ function evalBinary(op: string, l: CalcValue, r: CalcValue): CalcValue {
 function strictEqual(a: CalcValue, b: CalcValue): boolean {
   if (a === null || b === null) return a === b;
   return a === b;
+}
+
+export function resolveOperand(expr: Extract<Expr, { kind: 'ident' | 'path' | 'period_path' }>, ctx: CalcEvaluationContext, roles: EvalState['roles']) {
+  const state: EvalState = { nodes: 0, roles };
+  const value = evalNode(expr, ctx, state);
+  return { value, token: state.token };
 }

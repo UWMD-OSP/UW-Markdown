@@ -113,7 +113,7 @@ describe('RFC0095 conditional agent and reference carriers', () => {
   });
   it('keeps child order, exact digest end, empty strings, unknown data and unbounded integer distance', () => {
     expect(findings(reference({ inherited_from: { ...inherited(), opaque: null }, market_data_ref: { ...market(), opaque: [] } }))).toEqual([]);
-    for (const distance of [1, 1.0, 9007199254740992, Number.MAX_VALUE]) expect(findings(reference({ inherited_from: { ...inherited(), distance } }))).toEqual([]);
+    for (const distance of [1, 1.0, 9007199254740992, 1e37]) expect(findings(reference({ inherited_from: { ...inherited(), distance } }))).toEqual([]);
     for (const distance of [0, -1, 1.5, true, '1', null]) expect(fields(reference({ inherited_from: { ...inherited(), distance } }), 'META-06')).toEqual(['_meta.provenance.inherited_from.distance']);
     for (const digest of [`sha256:${'a'.repeat(64)}\n`, `sha256:${'A'.repeat(64)}`, `sha256:${'a'.repeat(63)}`, '', null]) {
       expect(fields(reference({ inherited_from: { ...inherited(), digest }, market_data_ref: { ...market(), digest } }), 'META-06')).toEqual(['_meta.provenance.inherited_from.digest', '_meta.provenance.market_data_ref.digest']);

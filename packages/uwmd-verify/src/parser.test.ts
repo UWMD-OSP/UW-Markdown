@@ -895,8 +895,9 @@ describe('structured block JSON admission (RFC 0106)', () => {
     ['a duplicate member', `{${META},"value":1,"value":2}`, /duplicate member name "value"/],
     ['a duplicate after escape decoding', String.raw`{${META},"value":1,"value":2}`, /duplicate member name "value"/],
     ['a nested duplicate', `{${META},"inner":{"a":1,"a":2}}`, /duplicate member name "a"/],
-    ['an overflowing number', `{${META},"value":1e999}`, /outside finite binary64 \(1e999\)/],
-    ['an overflowing negative number', `{${META},"value":-1e400}`, /outside finite binary64/],
+    ['a finite but over-limit number', `{${META},"value":1.7976931348623157e308}`, /NUM-03/],
+    ['an overflowing number', `{${META},"value":1e999}`, /NUM-03/],
+    ['an overflowing negative number', `{${META},"value":-1e400}`, /NUM-03/],
     ['an escaped lone high surrogate', String.raw`{${META},"value":"\ud800"}`, /unpaired surrogate/],
     ['an escaped lone low surrogate', String.raw`{${META},"value":"\udc00"}`, /unpaired surrogate/],
     ['a lone surrogate in a member name', String.raw`{${META},"\ud801":"kept"}`, /unpaired surrogate/],
@@ -910,11 +911,11 @@ describe('structured block JSON admission (RFC 0106)', () => {
   });
 
   it('admits the same names in sibling objects, paired surrogates and large finite numbers', () => {
-    const body = String.raw`{${META},"a":{"id":1},"b":{"id":2},"rows":[{"id":1},{"id":2}],"emoji":"😀","raw":"😀","big":1.7976931348623157e308,"long":12345678901234567890,"text":"a \"quoted\" : name"}`;
+    const body = String.raw`{${META},"a":{"id":1},"b":{"id":2},"rows":[{"id":1},{"id":2}],"emoji":"😀","raw":"😀","big":1e37,"long":12345678901234567890,"text":"a \"quoted\" : name"}`;
     const parsed = parseUWFile(doc(body));
     const block = extensionBlocks(parsed.extensions['x_probe']!)[0]! as { content: Record<string, unknown> };
     expect(block.content['emoji']).toBe('😀');
-    expect(block.content['big']).toBe(1.7976931348623157e308);
+    expect(block.content['big']).toBe(1e37);
   });
 
   it('does not read a member-like string value as a member name', () => {

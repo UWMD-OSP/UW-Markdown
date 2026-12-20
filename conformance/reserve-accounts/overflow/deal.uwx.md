@@ -46,7 +46,7 @@ created: "2026-01-01"
           "period_id": "jan",
           "start_date": "2026-01-01",
           "end_date": "2026-01-31",
-          "opening_balance": 1e+308,
+          "opening_balance": 1e35,
           "ending_balance": 0,
           "source": {
             "document": "synthetic-property-custody-statement.pdf",
@@ -57,7 +57,7 @@ created: "2026-01-01"
               "movement_id": "deposit",
               "date": "2026-01-05",
               "kind": "contribution",
-              "amount": 1e+308,
+              "amount": 1e35,
               "counterparty": "Owner",
               "source": {
                 "document": "synthetic-property-custody-statement.pdf",

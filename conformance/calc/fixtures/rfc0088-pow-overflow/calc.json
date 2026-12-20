@@ -1,7 +1,8 @@
 {
   "id": "rfc0088_pow_overflow",
   "label": "RFC0088 pinned procedure rfc0088-pow-overflow",
-  "formula": "pow(scalar0,2)",
+  "model": "binary64-fdlibm-1",
+  "formula": "pow(pow(scalar0,5),2)",
   "deterministic": true,
   "round_to": 12
 }

@@ -57,44 +57,44 @@ created: "2026-01-01"
               "movement_id": "deposit-1",
               "date": "2026-01-20",
               "kind": "contribution",
-              "amount": 1e+308,
+              "amount": 1e35,
               "counterparty": "Owner",
               "source": {
                 "document": "synthetic-reserve-and-invoices.pdf",
-                "locator": "Owner deposit 1e308"
+                "locator": "Owner deposit 1e35"
               }
             },
             {
               "movement_id": "draw-1",
               "date": "2026-01-20",
               "kind": "internal_draw",
-              "amount": 1e+308,
+              "amount": 1e35,
               "counterparty": "Contractor",
               "source": {
                 "document": "synthetic-reserve-and-invoices.pdf",
-                "locator": "Reserve pays separate gross invoice 1e308"
+                "locator": "Reserve pays separate gross invoice 1e35"
               }
             },
             {
               "movement_id": "deposit-2",
               "date": "2026-01-20",
               "kind": "contribution",
-              "amount": 1e+308,
+              "amount": 1e35,
               "counterparty": "Owner",
               "source": {
                 "document": "synthetic-reserve-and-invoices.pdf",
-                "locator": "Owner deposit 1e308"
+                "locator": "Owner deposit 1e35"
               }
             },
             {
               "movement_id": "draw-2",
               "date": "2026-01-20",
               "kind": "internal_draw",
-              "amount": 1e+308,
+              "amount": 1e35,
               "counterparty": "Contractor",
               "source": {
                 "document": "synthetic-reserve-and-invoices.pdf",
-                "locator": "Reserve pays separate gross invoice 1e308"
+                "locator": "Reserve pays separate gross invoice 1e35"
               }
             }
           ]
@@ -128,13 +128,13 @@ created: "2026-01-01"
   "series": [
     {
       "date": "2026-01-20",
-      "amount": -1e+308,
+      "amount": -1e35,
       "kind": "capex",
       "label": "Separate gross invoice 1"
     },
     {
       "date": "2026-01-20",
-      "amount": -1e+308,
+      "amount": -1e35,
       "kind": "capex",
       "label": "Separate gross invoice 2"
     }

@@ -2,7 +2,7 @@
 uw_version: "3.0"
 deal_id: RFC0088-PINNED-PROCEDURE
 asset_class: multifamily
-scalar0: 1e+155
+scalar0: 1e31
 ---
 
 # Accepted pinned-procedure scalar conformance

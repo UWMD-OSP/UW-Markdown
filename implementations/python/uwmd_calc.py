@@ -3,6 +3,8 @@
 A stated calculation is evaluated read-only. This is no underwriting generator,
 metric-completeness claim, validation fallback or Verifier-tier advertisement.
 """
+from fractions import Fraction
+from uwmd_exact import bounded, decimal, fixed, minor_units
 import math
 import re
 
@@ -170,12 +172,14 @@ class _Inputs:
                 refuse("no unique eligible primary/default/base/sole statement")
         if dict(selected.attributes).get("external") == "true":
             raise CalcUnavailable(section + ": COMP-UNRESOLVED; externalized source is unavailable")
+        self.source = selected.parsed
         # Expose underwriting payload, never metadata convenience wrappers.
         return {key: value for key, value in selected.parsed.value.items() if key not in _RESERVED}
 
     def resolve(self, reference):
         if any(key in _BLOCKED for key in (reference.head, *reference.members)):
             raise CalcError("CALC-FORBIDDEN-PROP", "Forbidden reference property")
+        self.source = None
         period = reference.selector is not None
         if period:
             if reference.selector_after != 1 or (reference.head, reference.members[0]) not in PERIOD_SERIES:
@@ -197,6 +201,7 @@ class _Inputs:
         else:
             fm = self.document.frontmatter.value
             if reference.head in fm:
+                self.source = self.document.frontmatter
                 value = fm[reference.head]
             else:
                 value = self.section(reference.head)
@@ -211,7 +216,7 @@ class _Inputs:
 
 
 def _kind(value):
-    if type(value) in (int, float):
+    if type(value) in (int, float, Fraction):
         return "number"
     return type(value)
 
@@ -236,6 +241,16 @@ def _binary(operator, left, right):
                 ">": lambda: left > right, ">=": lambda: left >= right}[operator]()
     if operator == "+" and isinstance(left, str) and isinstance(right, str):
         return left + right
+    if isinstance(left, Fraction) or isinstance(right, Fraction):
+        if not isinstance(left, Fraction) or not isinstance(right, Fraction):
+            raise CalcError('NUM-02', 'decimal_grammar')
+        if operator in ('/', '%') and not right:
+            raise CalcError('NUM-01', 'division_by_zero')
+        if operator == '+': return bounded(left + right)
+        if operator == '-': return bounded(left - right)
+        if operator == '*': return bounded(left * right)
+        quotient = bounded(left / right)
+        return quotient if operator == '/' else bounded(left - bounded(int(quotient) * right))
     a, b = number(left), number(right)
     if operator in ("/", "%") and b == 0.0:
         raise CalcError("CALC-DIV-ZERO", "Division by zero")
@@ -251,10 +266,46 @@ def _binary(operator, left, right):
     raise CalcError("CALC-PARSE-001", "Unknown expression operator")
 
 
+def exact_call(name, args):
+    if name == 'coalesce': return next((x for x in args if x is not None), None)
+    if name == 'if' and len(args) == 3 and type(args[0]) is bool:
+        return args[1] if args[0] else args[2]
+    if name == 'is_calendar_date': return call_builtin(name, args)
+    if None in args: return None
+    if not all(isinstance(x, Fraction) for x in args):
+        raise CalcError('NUM-02', 'decimal_grammar')
+    if name in ('sum', 'avg'):
+        total = Fraction()
+        for x in args: total = bounded(total + x)
+        if name == 'sum': return total
+        return bounded(total / len(args)) if args else None
+    if name == 'min': return min(args, default=None)
+    if name == 'max': return max(args, default=None)
+    if name == 'round' and len(args) == 2:
+        if args[1].denominator != 1: raise CalcError('NUM-02', 'round_scale')
+        return Fraction(fixed(args[0], int(args[1])))
+    if name in ('abs', 'floor', 'ceil') and len(args) == 1:
+        return Fraction({'abs': abs, 'floor': math.floor, 'ceil': math.ceil}[name](args[0]))
+    _type('Invalid exact arguments')
+
+
+def check_exact(tree):
+    stack = [tree]
+    while stack:
+        node = stack.pop()
+        if node[0] == 'call':
+            if node[1] not in ('sum','avg','min','max','round','abs','floor','ceil','coalesce','if','is_calendar_date'):
+                raise CalcError('REQ-05', node[1])
+            stack.extend(node[2])
+        elif node[0] == 'conditional': stack.extend(node[1:])
+        elif node[0] in ('binary', 'unary'): stack.extend(node[2:])
+
+
 class _Execution:
     MAX_NODES = 1024
 
-    def __init__(self, inputs):
+    def __init__(self, inputs, exact=False):
+        self.exact = exact
         self.inputs, self.visited = inputs, 0
 
     def run(self, node):
@@ -262,23 +313,34 @@ class _Execution:
         if self.visited > self.MAX_NODES:
             raise CalcError("CALC-LIMIT-001", "Expression exceeds host node limit")
         kind = node[0]
-        if kind == "number": return float(node[1])
+        if kind == "number": return decimal(node[1])[0] if self.exact else float(node[1])
         if kind in ("string", "boolean"): return node[1]
         if kind == "null": return None
-        if kind == "reference": return self.inputs.resolve(node[1])
+        if kind == "reference":
+            ref = node[1]
+            value = self.inputs.resolve(ref)
+            if not self.exact or type(value) not in (int, float): return value
+            source = self.inputs.source
+            if source:
+                keys = ((ref.head,) if source is self.inputs.document.frontmatter else ()) + ref.members
+                pointer = '/' + '/'.join(k.replace('~', '~0').replace('/', '~1') for k in keys)
+                for token in source.numbers:
+                    if token.pointer == pointer and float(token.lexeme) == value:
+                        return decimal(token.lexeme)[0]
+            return decimal(str(value))[0]
         if kind == "call":
             name = node[1]
             if name in _BLOCKED:
                 raise CalcError("CALC-FORBIDDEN-PROP", "Forbidden function property")
             if name not in BUILTINS:
                 raise CalcError("CALC-RESOLVE-001", "Unknown function: " + name)
-            return call_builtin(name, [self.run(argument) for argument in node[2]])
+            return (exact_call if self.exact else call_builtin)(name, [self.run(argument) for argument in node[2]])
         if kind == "unary":
             value = self.run(node[2])
             if value is None:
                 return None
             if node[1] == "-":
-                return -number(value)
+                return -value if isinstance(value, Fraction) else -number(value)
             if type(value) is not bool:
                 _type("Logical negation requires a boolean or null")
             return not value
@@ -306,12 +368,13 @@ class _Execution:
         raise CalcError("CALC-PARSE-001", "Unknown expression node")
 
 
-def evaluate_expression(formula, document, *, context=None, roles=None, prior_results=None):
+def evaluate_expression(formula, document, *, context=None, roles=None, prior_results=None, exact=False):
     """Unrounded expression result; raw exceptional values stay internal."""
     context = parse_context(context if context is not None else {})
     tree = parse_expression(formula)
+    if exact: check_exact(tree)
     try:
-        return _Execution(_Inputs(document, context, roles or {}, prior_results or {})).run(tree)
+        return _Execution(_Inputs(document, context, roles or {}, prior_results or {}), exact).run(tree)
     except RecursionError as error:
         raise CalcError("CALC-LIMIT-001", "Expression exceeds host recursion resources") from error
 
@@ -327,16 +390,25 @@ def evaluate_calc(declaration, document, *, context=None, prior_results=None):
     try:
         if "unit" in declaration and not isinstance(unit, str):
             _type("Calculation unit requires a string")
+        model = declaration.get('model', 'binary64-fdlibm-1')
+        if model not in ('decimal-core-1', 'binary64-fdlibm-1'): raise CalcError('REQ-05', 'model')
+        exact = model == 'decimal-core-1'
         places = declaration.get("round_to", {"$": 2, "%": 6, "x": 4}.get(unit, 6))
+        if exact and unit == '$' and 'round_to' not in declaration:
+            places = minor_units(document.frontmatter.value.get('currency_code'))
         if type(places) not in (int, float) or not math.isfinite(places) or not float(places).is_integer() or not 0 <= places <= 12:
+            if exact: raise CalcError("NUM-02", "round_scale")
             _type("round_to requires an integer in [0,12]")
         result["round_to"] = int(places)
         roles = declaration.get("section_roles", {})
         if not isinstance(roles, dict) or any(not isinstance(key, str) or not isinstance(role, str) or role not in _ROLES - {"component"} for key, role in roles.items()):
             _type("section_roles requires registered role values")
         value = evaluate_expression(declaration.get("formula"), document, context=context, roles=roles,
-                                    prior_results=prior_results)
-        if type(value) in (int, float):
+                                    prior_results=prior_results, exact=exact)
+        if isinstance(value, Fraction):
+            result['decimal'] = fixed(value, int(places))
+            value = float(result['decimal'])
+        elif type(value) in (int, float):
             try:
                 value = quantize(value, int(places))
             except ValueError as error:

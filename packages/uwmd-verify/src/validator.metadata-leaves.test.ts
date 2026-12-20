@@ -48,7 +48,7 @@ describe('RFC0094 exact canonical metadata leaves', () => {
   it.each([null, '', 'High', ' high', 'low ', 'verified', false, true, 0, [], {}])('refuses present-invalid confidence %j', confidence => {
     expect(leaves(source({ _meta: { ...meta(), quality: { ...meta().quality, confidence } } })).map(i => i.field)).toEqual([fields[0]]);
   });
-  it.each([1, 1.0, 1e0, 2, 9007199254740992, Number.MAX_VALUE])('admits integer revision without new bound %j', revision => {
+  it.each([1, 1.0, 1e0, 2, 9007199254740992, 1e37])('admits integer revision without new bound %j', revision => {
     expect(leaves(source({ _meta: { ...meta(), lifecycle: { ...meta().lifecycle, revision } } }))).toEqual([]);
   });
   it.each([null, 0, -1, 0.5, '', '1', true, false, [], {}])('refuses present-invalid revision %j', revision => {

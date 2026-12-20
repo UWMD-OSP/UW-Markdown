@@ -1,3 +1,4 @@
+import { ExactDecimal as Q } from './exact.js';
 // Cash-flow metric declarations — protocol §VIII.9.4 (RFC 0034).
 //
 // The §VIII.7/§VIII.8 pattern, third instance: a JSON declaration reaches
@@ -13,7 +14,7 @@
 // as written; only paths under the declaration's `series_path` are consulted.
 
 import type { CalcEvaluationContext, CalcResult } from '../protocol.js';
-import { getSectionVariant } from '../parser.js';
+import { getSectionVariant, numericSource } from '../parser.js';
 import {
   type CashFlowSeries,
   datedFlowsOf,
@@ -29,7 +30,12 @@ export const CASH_FLOW_METRICS = Object.freeze(['xirr', 'xnpv', 'moic', 'total_n
 
 export type CashFlowMetric = (typeof CASH_FLOW_METRICS)[number];
 
+export const CASH_FLOW_MODELS = {
+  xirr: 'binary64-fdlibm-1', xnpv: 'binary64-fdlibm-1', moic: 'decimal-core-1', total_net: 'decimal-core-1',
+} as const;
+
 export interface CashFlowMetricDecl {
+  model?: 'binary64-fdlibm-1' | 'decimal-core-1';
   id: string;
   label?: string;
   /** Section id of the series to read (normally `cash_flow_series`). */
@@ -124,6 +130,9 @@ export function evaluateCashFlowMetric(
   if (!CASH_FLOW_METRICS.includes(decl.metric)) {
     return declRefusal(decl.id, `Unknown metric ${JSON.stringify(decl.metric)}; expected one of ${CASH_FLOW_METRICS.join(', ')}.`, 'metric');
   }
+  if (decl.model !== undefined && decl.model !== CASH_FLOW_MODELS[decl.metric]) {
+    return { calc_id: decl.id, ok: false, value: null, error: calcError('REQ-05', 'model') };
+  }
   if (decl.metric === 'xnpv' && !(typeof decl.rate === 'number' && Number.isFinite(decl.rate))) {
     return declRefusal(decl.id, 'xnpv requires a finite `rate` fraction on the declaration.', 'rate');
   }
@@ -167,20 +176,19 @@ export function evaluateCashFlowMetric(
     let raw: number;
     switch (decl.metric) {
       case 'total_net':
-        raw = flows.reduce((acc, f) => acc + f.amount, 0);
-        break;
       case 'moic': {
-        let inflows = 0;
-        let outflows = 0;
-        for (const f of flows) {
-          if (f.amount >= 0) inflows += f.amount;
-          else outflows += -f.amount;
+        let total = new Q(0n), inflows = total, outflows = total;
+        for (const [i, f] of flows.entries()) {
+          const amount = Q.parse(numericSource(series.series[i]!, 'amount', f.amount) ?? String(f.amount));
+          if (decl.metric === 'total_net') total = total.add(amount);
+          else if (amount.n < 0n) outflows = outflows.add(amount.neg());
+          else inflows = inflows.add(amount);
         }
-        if (outflows === 0) {
-          return declRefusal(decl.id, 'moic is undefined on a series with no outflows.', 'metric');
+        if (decl.metric === 'moic') {
+          if (!outflows.n) return declRefusal(decl.id, 'moic is undefined on a series with no outflows.', 'metric');
+          total = inflows.div(outflows);
         }
-        raw = inflows / outflows;
-        break;
+        return { calc_id: decl.id, ok: true, value: Number(total.fixed(round_to)), unit, round_to };
       }
       case 'xnpv':
         raw = xnpvOf(flows, decl.rate!);

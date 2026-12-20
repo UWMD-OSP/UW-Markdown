@@ -85,15 +85,10 @@ def _scalar(text: str):
     if text == "[]":
         return [], None
     if _DECIMAL.fullmatch(text) or _INTEGER.fullmatch(text):
-        try:
-            if _INTEGER.fullmatch(text):
-                value = float(int(text[2:], 8 if text.startswith("0o") else 16))
-            else:
-                value = float(text)
-        except (OverflowError, ValueError) as error:
-            raise FrontmatterError("YAML number exceeds available numeric resources") from error
-        if not math.isfinite(value):
-            raise FrontmatterError("YAML number exceeds finite binary64 range")
+        from uwmd_exact import decimal, CalcError
+        try: decimal(text)
+        except CalcError as error: raise FrontmatterError(f'{error.code}: {error}') from error
+        value = float(text)
         return value, text
     if text.lower() in (".inf", "+.inf", "-.inf", ".nan"):
         raise FrontmatterError("non-finite YAML number")

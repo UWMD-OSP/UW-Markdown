@@ -41,6 +41,7 @@ const STANDARD_MODULES: readonly string[] = Object.freeze([
   // Document-level section verifiers behind the portable subcommands (RFC 0115)
   'section-verification.ts',
   // Calculation
+  'calc/accrual.ts', 'calc/exact.ts', 'calc/exact-evaluator.ts', 'calc/vectors.ts',
   'calc/index.ts', 'calc/parser.ts', 'calc/evaluator.ts', 'calc/builtins.ts', 'calc/errors.ts',
   'calc/quantize.ts', 'calc/day-count.ts', 'calc/dependencies.ts', 'calc/dated-flows.ts',
   'calc/stated-precision.ts', 'calc/pinned-numerics.ts',

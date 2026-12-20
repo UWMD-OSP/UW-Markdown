@@ -1069,6 +1069,8 @@ export interface CalcEvaluationContext {
 }
 
 export interface CalcResult {
+  /** Authoritative fixed-scale numeric result when evaluated exactly. */
+  decimal?: string;
   calc_id: string;
   ok: boolean;
   /**
@@ -1203,7 +1205,10 @@ export interface ModuleSectionDecl {
   required?: boolean;
 }
 
+export type ArithmeticModel = 'decimal-core-1' | 'binary64-fdlibm-1';
+
 export interface ModuleCalcDecl {
+  model?: ArithmeticModel;
   id: string;
   label: string;
   formula: string;                  // safe-expression string

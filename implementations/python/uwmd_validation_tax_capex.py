@@ -19,23 +19,6 @@ def _money_equal(a, b):
     return finite(a) and finite(b) and quantize(a, 2) == quantize(b, 2)
 
 
-def _tax_quantize(value, places):
-    """Format 4.5 admits integer tax magnitude places, unlike Calc round_to.
-
-    Extend the existing VIII.5 decimal-string shift to that admitted domain;
-    do not impose the calculation declaration's [0,12] ceiling on tax facts.
-    """
-    if -12 <= places <= 12:
-        return quantize(value, places)
-    coefficient, _, exponent = repr(abs(float(value))).lower().partition("e")
-    shifted = float(coefficient + "e" + str(int(exponent or 0) + places))
-    if not math.isfinite(shifted) or shifted > 9007199254740991:
-        return 0.0 if value == 0 else value
-    integer = int(shifted) if shifted.is_integer() else math.floor(shifted + 0.5)
-    result = float(str(integer) + "e" + str(-places))
-    return 0.0 if result == 0 else math.copysign(result, value)
-
-
 def tax_rules(ledger):
     document = ledger.document
     lines = []
@@ -91,10 +74,10 @@ def tax_rules(ledger):
                     # Format 4.5: round_to_decimals MUST be an integer under TAX-03.
                     places = r.get("round_to_decimals")
                     places = 2 if places is None else places
-                    if not (finite(places) and int(places) == places):
-                        issue("TAX-03", rpath("round_to_decimals"), "Rounding decimals must be an integer")
+                    if not (finite(places) and int(places) == places and -12 <= places <= 12):
+                        issue("TAX-03", rpath("round_to_decimals"), "Rounding decimals must be an integer in [-12,12] (NUM-02/round_scale)")
                     else:
-                        if not terminal and not _money_equal(line.get("value"), _tax_quantize(r["indicated_tax"], int(places))):
+                        if not terminal and not _money_equal(line.get("value"), quantize(r["indicated_tax"], int(places))):
                             issue("TAX-03", "value", "Stated tax does not equal indicated tax at the declared quantum")
         abatement = line.get("abatement")
         if abatement is not None:

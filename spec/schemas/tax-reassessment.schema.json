@@ -51,6 +51,8 @@
     },
     "round_to_decimals": {
       "description": "Protocol VIII.5 decimals. May be negative to round to a magnitude. Absent means the currency quantum.",
+      "minimum": -12,
+      "maximum": 12,
       "type": [
         "integer",
         "null"

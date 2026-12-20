@@ -39,6 +39,14 @@ class CalcExecutionTests(unittest.TestCase):
         self.assertEqual(result["error"]["code"], code, result)
         self.assertEqual(result["error"]["category"], "calc")
 
+    def test_exact_model(self):
+        self.document = parse(HEADER + block('property', {'value': 9007199254740993}))
+        options = dict(model='decimal-core-1', round_to=2)
+        result = self.check('property.value - 9007199254740992 + 5e-3', 1.01, **options)
+        self.assertEqual(result['decimal'], '1.01')
+        self.error('0 / 0', 'NUM-01', **options)
+        self.error('false ? pow(1, 2) : 1', 'REQ-05', **options)
+
     def test_all_21_builtins_and_reporting_defaults(self):
         examples = {
             "sum": ("sum(1,null,2)", 3), "avg": ("avg(2,null,4)", 3),
@@ -89,7 +97,7 @@ class CalcExecutionTests(unittest.TestCase):
                 self.error(formula, "CALC-TYPE-001")
         for formula, code in (("unknown(1/0)", "CALC-RESOLVE-001"),
                 ("property.constructor", "CALC-FORBIDDEN-PROP"), ("constructor(1/0)", "CALC-FORBIDDEN-PROP"),
-                ("1e3", "CALC-PARSE-001"), ("property[0]", "CALC-PARSE-001"),
+                ("1e", "CALC-PARSE-001"), ("property[0]", "CALC-PARSE-001"),
                 ("1%0", "CALC-DIV-ZERO")):
             self.error(formula, code)
         self.check("property.array['1']", 4)

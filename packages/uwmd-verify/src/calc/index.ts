@@ -9,6 +9,8 @@
 
 import type { CalcEvaluationContext, CalcResult, ModuleCalcDecl } from '../protocol.js';
 import { CalcError } from './errors.js';
+import { evaluateExact } from './exact-evaluator.js';
+import { ExactDecimal, checkScale, minorUnits } from './exact.js';
 import { evaluateDeclared } from './evaluator.js';
 import { parseExpression } from './parser.js';
 import { quantizeDecimal, resolveRoundTo } from './quantize.js';
@@ -41,18 +43,26 @@ export {
  * into the `error` field, never thrown.
  *
  * This is the **quantization boundary** (§VIII.5). Evaluation itself runs in
- * unrounded binary64; the value leaving here is quantized to the declaration's
+ * the declared model; the value leaving here is quantized to the declaration's
  * effective `round_to`. Every consumer — receipts, the web editor, the CLI, the
  * Excel converter — reaches results through this function (directly, or through
  * the starter wrapper that adds `display`), which is what makes one boundary
  * sufficient.
  */
 export function evaluateCalc(decl: ModuleCalcDecl, ctx: CalcEvaluationContext): CalcResult {
-  const roundTo = resolveRoundTo(decl);
+  let roundTo = resolveRoundTo(decl);
   try {
+    if (decl.model !== undefined && decl.model !== 'decimal-core-1' && decl.model !== 'binary64-fdlibm-1') throw new CalcError('REQ-05', 'model');
+    const exact = decl.model === 'decimal-core-1';
+    if (exact && decl.unit === '$' && decl.round_to === undefined) roundTo = minorUnits(ctx.parsed.frontmatter.currency_code);
+    checkScale(roundTo);
     const ast = parseExpression(decl.formula);
     // A declaration's `section_roles` reaches resolution here and nowhere else.
-    const raw = evaluateDeclared(ast, ctx, decl.section_roles);
+    const raw = exact ? evaluateExact(ast, ctx, decl.section_roles) : evaluateDeclared(ast, ctx, decl.section_roles);
+    if (raw instanceof ExactDecimal) {
+      const decimal = raw.fixed(roundTo);
+      return { calc_id: decl.id, ok: true, decimal, value: Number(decimal), ...(decl.unit ? { unit: decl.unit } : {}), round_to: roundTo };
+    }
     const value = typeof raw === 'number' ? quantizeDecimal(raw, roundTo) : raw;
 
     // `spec/schemas/calc-result.schema.json` — the normative schema declared at

@@ -3,12 +3,13 @@
 // walks. Any input that does not parse against the grammar is rejected
 // with CALC-PARSE-001.
 
+import { ExactDecimal } from './exact.js';
 import { CalcError } from './errors.js';
 
 // ─── AST ──────────────────────────────────────────────────────────────────────
 
 export type Expr =
-  | { kind: 'literal'; value: number | string | boolean | null }
+  | { kind: 'literal'; token?: string; value: number | string | boolean | null }
   | { kind: 'ident'; name: string }
   | { kind: 'path'; head: string; segments: string[] }
   | { kind: 'period_path'; head: string; series: string[]; selector: string; segments: string[] }
@@ -73,6 +74,8 @@ function tokenize(input: string): Token[] {
         i++;
         while (i < input.length && input[i]! >= '0' && input[i]! <= '9') i++;
       }
+      const power = /^[eE][+-]?\d+/.exec(input.slice(i));
+      if (power) i += power[0].length;
       out.push({ kind: 'number', value: input.slice(start, i), pos: start });
       continue;
     }
@@ -263,7 +266,10 @@ class Parser {
 
     if (tok.kind === 'number') {
       this.advance();
-      return { kind: 'literal', value: Number.parseFloat(tok.value) };
+      ExactDecimal.parse(tok.value);
+      const literal: Expr = { kind: 'literal', value: Number(tok.value) };
+      Object.defineProperty(literal, 'token', { value: tok.value });
+      return literal;
     }
     if (tok.kind === 'string') {
       this.advance();

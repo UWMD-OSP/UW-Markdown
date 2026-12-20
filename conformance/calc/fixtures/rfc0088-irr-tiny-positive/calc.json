@@ -1,7 +1,8 @@
 {
   "id": "rfc0088_irr_tiny_positive",
   "label": "RFC0088 pinned procedure rfc0088-irr-tiny-positive",
-  "formula": "irr(scalar0,scalar0)",
+  "model": "binary64-fdlibm-1",
+  "formula": "irr(pow(scalar0,20),pow(scalar0,20))",
   "deterministic": true,
   "round_to": 12
 }
