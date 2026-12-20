@@ -1,0 +1,26 @@
+{
+  "valid": true,
+  "ready": false,
+  "arithmetic": "not_present",
+  "diagnostics": [
+    {
+      "code": "CC-13",
+      "path": "/sections/property/content/total_units",
+      "params": {},
+      "action": "review_conflict"
+    },
+    {
+      "code": "DQ-04",
+      "path": "/sections/property/content/total_units",
+      "params": {
+        "stage": "scope",
+        "one_of": [
+          "/sections/property/content/total_units",
+          "/sections/valuation/content/purchase_price",
+          "/frontmatter/quick_metrics/purchase_price"
+        ]
+      },
+      "action": "request_input"
+    }
+  ]
+}

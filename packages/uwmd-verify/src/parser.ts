@@ -412,7 +412,7 @@ export function assertFrontmatterScopes(frontmatter: Readonly<Record<string, unk
   for (const [key, allowed] of Object.entries(scopes)) {
     const value = frontmatter[key];
     if (Object.hasOwn(frontmatter, key) && (typeof value !== 'string' || !allowed.includes(value))) {
-      throw new UWMDParseError('INVALID_FRONTMATTER_SCOPE', `Invalid frontmatter.${key}.`);
+      throw new UWMDParseError('INVALID_FRONTMATTER_SCOPE', `Invalid frontmatter.${key}.`, { feature: key });
     }
   }
 }

@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-05",
+      "path": "/extensions/x_lender_covenant/block",
+      "params": {
+        "rule": "x_lender_covenant"
+      },
+      "action": "install_rule"
+    }
+  ]
+}

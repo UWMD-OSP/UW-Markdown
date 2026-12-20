@@ -53,15 +53,19 @@ describe('verifySource', () => {
 });
 
 describe('explainCode', () => {
-  it('returns the registry entry for a code, case-insensitively', () => {
-    const entry = explainCode('size-01');
+  it.each(['CS-02b', 'invalid_claim_member', 'unsupported_registry'])('resolves %s literally', code => {
+    expect(explainCode(code).code).toBe(code);
+  });
+  it('requires the registered spelling', () => {
+    expect(() => explainCode('size-01')).toThrow(expect.objectContaining({ code: 'UWMD-MCP-UNKNOWN-CODE' }));
+    const entry = explainCode('SIZE-01');
     expect(entry.code).toBe('SIZE-01');
     expect(entry.severity).toBe('error');
     expect(entry.remediation?.length).toBeGreaterThan(0);
   });
 
   it('explains a blocked check without reading its message', () => {
-    expect(explainCode('req-02')).toMatchObject({ code: 'REQ-02', reason: 'missing_input', action: 'request_input' });
+    expect(explainCode('REQ-02')).toMatchObject({ code: 'REQ-02', reason: 'missing_input', action: 'request_input' });
   });
 
   it('refuses an unknown or missing code', () => {

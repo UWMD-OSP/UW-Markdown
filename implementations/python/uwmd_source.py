@@ -265,7 +265,9 @@ def scan_source(raw: bytes) -> ScannedSource:
             if key in attributes:
                 raise SourceError("repeated fence annotation key")
             if key == "variant" and item in RESERVED_VARIANTS:
-                raise ReservedVariantError("reserved variant name")
+                error = ReservedVariantError("reserved variant name")
+                error.line = index + 1
+                raise error
             attributes[key] = item
         body = Span(offsets[index + 1], offsets[end])
         where = "block at line " + str(index + 1)

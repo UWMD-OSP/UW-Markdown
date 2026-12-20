@@ -214,8 +214,10 @@ legacy('pro-forma-verify', 'structural', 'error', 'correct_record', noParams, [
 legacy('pro-forma-verify', 'structural', 'info', 'correct_record', noParams, [
   'unrecognized_family',
 ]);
-legacy('readiness', 'readiness', 'info', 'request_input', stage, [
+legacy('readiness', 'readiness', 'info', 'request_input', closed({}, { ...stage.properties, one_of: list(pointer) }), [
   ['DQ-04', 'missing_field'],
+]);
+legacy('readiness', 'readiness', 'info', 'request_input', stage, [
   ['DQ-06', 'missing_section'],
 ]);
 legacy('representation', 'structural', 'error', 'correct_record', noParams, [

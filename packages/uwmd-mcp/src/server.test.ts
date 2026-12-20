@@ -38,6 +38,12 @@ describe('the MCP server', () => {
     expect(JSON.parse(text!.text)).toEqual(result.structuredContent);
   });
 
+  it('accepts the empty JSON pointer in a request', async () => {
+    const requests = [{ check: 'custom', path: '' }];
+    const result = await client.callTool({ name: 'uwmd_assess', arguments: { source: WRONG_CAP_RATE, requests } });
+    expect(result.structuredContent).toMatchObject({ checks: expect.arrayContaining([expect.objectContaining({ path: '' })]) });
+  });
+
   it('forwards requested periods and distinguishes unsupported rules from failed validation', async () => {
     const requests = [{ check: 'coverage', mode: 'compute', period: 'Y1' }];
     const result = await client.callTool({ name: 'uwmd_assess', arguments: { source: WRONG_CAP_RATE, requests } });

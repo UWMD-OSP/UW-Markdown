@@ -70,13 +70,15 @@ def main(arguments):
                 "tier": "verifier", "capabilities": ['parse', 'calc-evaluate', 'validate', 'verify-reserve-accounts', 'verify-reserve-draws', 'verify-metrics', 'verify-cash-flows', 'verify-property-cash-flows', 'verify-waterfall', 'verify-capital-stack', 'verify-lease-up', 'verify-receipts'],
                 "profiles": []}, 0
     if arguments and arguments[0] == "assess":
-        from uwmd_assessment import admission_failure, assess_record
+        from uwmd_assessment import STAGES, admission_failure, assess_record
         if len(arguments) not in (2, 3):
             return {"error": {"message": "assess FILE [JSON_OPTIONS]"}}, 1
         try:
             options = json.loads(arguments[2]) if len(arguments) == 3 else {}
             if not isinstance(options, dict):
                 raise ValueError("Assessment options must be a JSON object")
+            if "stage" in options and options["stage"] not in STAGES:
+                raise ValueError("Unknown assessment stage")
             path = Path(arguments[1])
             document = parse(path.read_bytes(), filename=path.name, require_structured=True)
             return assess_record(document, options), 0

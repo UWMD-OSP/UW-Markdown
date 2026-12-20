@@ -7388,6 +7388,191 @@
     },
     {
       "suite": "vectors",
+      "scenario": "verdict-escaped-profile",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-bound-period",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-bad-loan",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-bad-ratio",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-screen",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-term",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-comparison",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-multi-period",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-exclude",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-single",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-scope-conflict",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-missing",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-compute",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-match",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-mixed",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-zero",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-nullable",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-limit-before-input",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-intake",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-euro-mismatch",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-euro",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-no-id",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-nondeal",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-unknown-version",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-invalid-scope",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-summaries",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-unsupported-extension",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-one-of",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-superseded",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-preferred",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-closing-equity",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-loan-intensity",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-partners",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-unknown-diagnostic",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-reserved-annotation",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-reserved-content",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "verdict-reserved-prose",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "negative-tie",
       "target": "verifier"
     },

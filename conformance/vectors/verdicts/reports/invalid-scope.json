@@ -1,0 +1,13 @@
+{
+  "valid": false,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {
+      "code": "INVALID_FRONTMATTER_SCOPE",
+      "path": "/frontmatter/financing_scope",
+      "params": {},
+      "action": "correct_record"
+    }
+  ]
+}

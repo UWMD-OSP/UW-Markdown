@@ -212,6 +212,21 @@ function assess(
   // input_paths includes mutually exclusive alternatives. Follow the selected
   // branch, or the guard's evidence when it explicitly returns null.
   function visit(node: Expr, divisor = false): void {
+    if (divisor && node.kind !== 'path' && node.kind !== 'cond') {
+      const count = issues.length;
+      visit(node);
+      if (count !== issues.length) return;
+      try {
+        const value = evaluate(node);
+        if (value instanceof ExactDecimal) {
+          if (value.n === 0n) issues.push(diagnostic('NUM-01', path, { denominator_path: path }));
+          if (value.n < 0n) issues.push(diagnostic('NUM-02', path, { constraint: 'positive_denominator' }));
+        }
+      } catch {
+        // The final evaluation owns unsupported expressions and budget errors.
+      }
+      return;
+    }
     if (node.kind === 'path') {
       const key = pointerOf([node.head, ...node.segments, String(divisor)]);
       if (!seen.has(key)) operand(node, divisor);
@@ -226,12 +241,13 @@ function assess(
       }
       const arm = test ? node.consequent : node.else;
       if (test === null || (arm.kind === 'literal' && arm.value === null)) {
-        visit(node.test, node.test.kind === 'binary' && node.test.op === '>');
+        if (node.test.kind === 'binary' && node.test.op === '>') visit(node.test.left, true);
+        else visit(node.test);
         if (node.consequent.kind === 'literal' && node.consequent.value === null) visit(node.else);
       } else visit(arm, divisor);
     } else if (node.kind === 'binary') {
-      visit(node.left, divisor);
-      visit(node.right, divisor || node.op === '/');
+      visit(node.left);
+      visit(node.right, node.op === '/');
     } else if (node.kind === 'call') {
       for (const arg of node.args) visit(arg, divisor);
     } else if (node.kind === 'unary') visit(node.operand, divisor);
@@ -309,15 +325,8 @@ export function claimChecks(parsed: ParsedUWFile, requests: readonly AssessmentR
     if (home && metric.round_to !== null) add({ check: metric.id, path: pointerOf(home) });
   }
 
-  const summaries = new Set([
-    'purchase_price',
-    'loan_amount',
-    'noi_underwritten',
-    'irr_projected',
-    'equity_required',
-  ]);
   for (const [check, value] of Object.entries(parsed.frontmatter.quick_metrics ?? {})) {
-    if (finite(value) && !summaries.has(check)) add({ check });
+    if (finite(value) && (metrics.has(check) || check === 'dscr_ncf')) add({ check });
   }
   for (const request of requests) add(request);
   return [...subjects.values()].map((request) =>

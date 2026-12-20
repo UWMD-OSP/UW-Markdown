@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import * as rules from './rule-sets.js';
+import { expect, it, vi } from 'vitest';
 import { claimChecks } from './claim-checks.js';
 import { parseUWFile } from './parser.js';
 
@@ -67,6 +68,7 @@ it.each([
 it('checks source bounds first and keeps independent requirements', () => {
   const checks = claimChecks(record('  cap_rate: 1e-19\n  x_private: 1'), [
     { check: 'price_per_unit', mode: 'compute' },
+    { check: 'x_private' },
   ]);
   expect(checks.find((c) => c.check === 'cap_rate')?.diagnostics).toMatchObject([
     { code: 'NUM-03', params: { resource: 'scale', limit: 18 } },
@@ -133,7 +135,7 @@ quick_metrics:
 {"net_operating_income":10.05}
 \`\`\`
 `);
-  const checks = claimChecks(doc, []);
+  const checks = claimChecks(doc, [{ check: 'private_ratio' }]);
   expect(checks.find((c) => c.check === 'cap_rate')?.diagnostics).toMatchObject([
     { code: 'CHK-01', params: { expected: '0.101', actual: '0.1' } },
   ]);
@@ -160,4 +162,15 @@ asset_class: multifamily
   ).toMatchObject([
     { state: 'failed', diagnostics: [{ code: 'CHK-01', params: { expected: '2.5', actual: '2' } }] },
   ]);
+});
+
+it('checks a derived denominator rather than treating both positive leaves as divisors', () => {
+  const doc = record('  dscr: 1.35', '35');
+  const original = rules.ruleSetFor(doc);
+  const dict = original.metric_dictionary;
+  const calculations = dict.calculations.map(m => m.id === 'dscr' ? { ...m, formula: 'noi_model.net_operating_income / (debt_structure.annual_debt_service - noi_model.net_operating_income)' } : m);
+  const spy = vi.spyOn(rules, 'ruleSetFor').mockReturnValue({ ...original, metric_dictionary: { ...dict, calculations } });
+  try {
+    expect(claimChecks(doc, [])[0]?.diagnostics).toMatchObject([{ code: 'NUM-02', params: { constraint: 'positive_denominator' } }]);
+  } finally { spy.mockRestore(); }
 });

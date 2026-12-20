@@ -159,6 +159,21 @@ def _assess(document, model, tokens, request, metric, diagnostic):
     # A dictionary's input_paths is a union. Only require the selected arm,
     # including the evidence that caused a null guard to refuse evaluation.
     def visit(node, divisor=False):
+        if divisor and node[0] not in ('reference', 'conditional'):
+            count = len(issues)
+            visit(node)
+            if count != len(issues):
+                return
+            try:
+                value = _Execution(inputs, exact=True).run(node)
+            except (CalcError, CalcUnavailable):
+                return  # final evaluation reports unsupported operations and limits
+            if isinstance(value, Fraction):
+                if value == 0:
+                    issue('NUM-01', path, denominator_path=path)
+                elif value < 0:
+                    issue('NUM-02', path, constraint='positive_denominator')
+            return
         if node[0] == 'reference':
             operand(node, divisor)
         elif node[0] == 'conditional':
@@ -169,14 +184,17 @@ def _assess(document, model, tokens, request, metric, diagnostic):
                 return
             arm = node[2] if test else node[3]
             if test is None or arm[0] == 'null':
-                visit(node[1], node[1][:2] == ('binary', '>'))
+                if node[1][:2] == ('binary', '>'):
+                    visit(node[1][2], True)
+                else:
+                    visit(node[1])
                 if node[2][0] == 'null':
                     visit(node[3])
             else:
                 visit(arm, divisor)
         elif node[0] == 'binary':
-            visit(node[2], divisor)
-            visit(node[3], divisor or node[1] == '/')
+            visit(node[2])
+            visit(node[3], node[1] == '/')
         elif node[0] == 'call':
             for arg in node[2]:
                 visit(arg, divisor)
@@ -267,9 +285,8 @@ def claim_checks(document, requests, diagnostic):
                 path = base + '/content/' + '/'.join(map(esc, tail))
                 if finite(_read(model, path)[0]):
                     add(dict(check=check, path=path))
-    summaries = {'purchase_price', 'loan_amount', 'noi_underwritten', 'irr_projected', 'equity_required'}
     for check, value in (front.get('quick_metrics') or {}).items():
-        if finite(value) and check not in summaries:
+        if finite(value) and (check in metrics or check == 'dscr_ncf'):
             add(dict(check=check))
     for request in requests:
         add(request)

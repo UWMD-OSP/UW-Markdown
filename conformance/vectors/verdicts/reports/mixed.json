@@ -1,0 +1,25 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "failed",
+  "diagnostics": [
+    {
+      "code": "CHK-01",
+      "path": "/frontmatter/quick_metrics/dscr",
+      "params": {
+        "expected": "1.35",
+        "actual": "1.40",
+        "unit": "x"
+      },
+      "action": "review_conflict"
+    },
+    {
+      "code": "REQ-05",
+      "path": "/frontmatter/quick_metrics/x_unknown",
+      "params": {
+        "rule": "x_unknown"
+      },
+      "action": "install_rule"
+    }
+  ]
+}

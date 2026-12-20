@@ -19,7 +19,29 @@ class Arithmetic(unittest.TestCase):
         ids = [item['scenario'] for item in indexed if item['suite'] == 'vectors']
         self.assertTrue(ids)
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertCountEqual(ids, [v['id'] for v in cases])
+        verdicts = json.loads((ROOT / 'vectors/verdicts/cases.json').read_text(encoding='utf8'))
+        self.assertCountEqual(ids, [v['id'] for v in cases + verdicts])
+        from uwmd import main
+        from uwmd_assessment import _sorted_diagnostics
+        for v in verdicts:
+            with self.subTest(case=v['id']):
+                self.assertEqual((v['schema'], v['operation']), ('uw-vector-1', 'assess_record'))
+                data = v['inputs']
+                self.assertRegex(data['fixture'], r'\Aconformance/vectors/verdicts/inputs/[a-z0-9-]+\.uwx\.md\Z')
+                self.assertRegex(v['expected']['report'], r'\Aconformance/vectors/verdicts/reports/[a-z0-9-]+\.json\Z')
+                report = json.loads((ROOT.parent / v['expected']['report']).read_text(encoding='utf8'))
+                result, status = main(['assess', str(ROOT.parent / data['fixture']), json.dumps(data.get('options', {}))])
+                self.assertEqual(status, 0)
+                for key in ('valid', 'ready', 'arithmetic'):
+                    self.assertEqual(result[key], report[key])
+                issues = result['diagnostics'] + [d for c in result['checks'] for d in c['diagnostics']]
+                self.assertEqual([d['code'] for d in issues], v['expected']['codes'])
+                keys = ('path', 'code', 'params', 'action', 'period')
+                self.assertEqual([{k: d[k] for k in keys if k in d} for d in issues], report['diagnostics'])
+                if 'received' in data:
+                    self.assertEqual(_sorted_diagnostics([data['received']]), [data['received']])
+                if v['id'] == 'verdict-multi-period':
+                    self.assertEqual(_sorted_diagnostics(issues[::-1] + issues), issues)
         for case in cases:
             with self.subTest(case=case['id']):
                 self.assertEqual(case['expected'], run_vector(case))

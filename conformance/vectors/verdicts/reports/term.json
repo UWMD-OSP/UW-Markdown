@@ -1,0 +1,31 @@
+{
+  "valid": true,
+  "ready": false,
+  "arithmetic": "not_present",
+  "diagnostics": [
+    {
+      "code": "DQ-06",
+      "path": "/sections/borrower_sponsor",
+      "params": {
+        "stage": "term_sheet"
+      },
+      "action": "request_input"
+    },
+    {
+      "code": "DQ-06",
+      "path": "/sections/debt_structure",
+      "params": {
+        "stage": "term_sheet"
+      },
+      "action": "request_input"
+    },
+    {
+      "code": "DQ-06",
+      "path": "/sections/rent_roll",
+      "params": {
+        "stage": "term_sheet"
+      },
+      "action": "request_input"
+    }
+  ]
+}

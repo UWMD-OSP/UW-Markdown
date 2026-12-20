@@ -22,6 +22,15 @@ asset_class: multifamily
 
 
 class Claims(unittest.TestCase):
+    def test_derived_denominator(self):
+        from unittest.mock import patch
+        from uwmd_claims import dictionary_entries
+        metrics = [dict(m, formula="noi_model.net_operating_income / (debt_structure.annual_debt_service - noi_model.net_operating_income)")
+                   if m["id"] == "dscr" else m for m in dictionary_entries("multifamily")]
+        with patch("uwmd_claims.dictionary_entries", return_value=metrics):
+            row, = checks("  dscr: 1.35", "35")
+            self.assertEqual(row["diagnostics"][0]["code"], "NUM-02")
+
     def test_comparison(self):
         item, = checks('  dscr: 1.40', requests=[dict(check='dscr')])
         self.assertEqual((item['state'], item['computed']), ('failed', 1.35))
@@ -46,7 +55,7 @@ class Claims(unittest.TestCase):
 
     def test_independent(self):
         rows = {c['check']: c['diagnostics'] for c in checks('  cap_rate: 1e-19\n  x_private: 1',
-                requests=[dict(check='price_per_unit', mode='compute')])}
+                requests=[dict(check='price_per_unit', mode='compute'), dict(check='x_private')])}
         self.assertEqual(rows['cap_rate'][0]['params'], dict(resource='scale', limit=18))
         self.assertEqual(rows['x_private'][0]['code'], 'REQ-05')
         self.assertTrue({'/sections/property', '/sections/valuation'} <= {d['path'] for d in rows['price_per_unit']})
@@ -97,7 +106,7 @@ quick_metrics:
 {"net_operating_income":10.05}
 ```
 ''')
-        results = claim_checks(doc, [], lambda code, path, params: dict(code=code, path=path, params=params))
+        results = claim_checks(doc, [dict(check='private_ratio')], lambda code, path, params: dict(code=code, path=path, params=params))
         issues = {c['check']: c['diagnostics'][0] for c in results}
         self.assertEqual(issues['cap_rate']['params'], dict(expected='0.101', actual='0.1', unit='%'))
         self.assertEqual(issues['price_per_unit']['path'], '/frontmatter/currency_code')

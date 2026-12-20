@@ -18,7 +18,9 @@ def check_scopes(values):
     for key, allowed in (("financing_scope", ("all_equity", "financed")),
                          ("distribution_scope", ("single_owner", "waterfall"))):
         if key in values and values[key] not in allowed:
-            raise ScopeError(f"Invalid frontmatter.{key}")
+            error = ScopeError(f"Invalid frontmatter.{key}")
+            error.path = "/frontmatter/" + key
+            raise error
 
 
 class FrontmatterError(SourceError):

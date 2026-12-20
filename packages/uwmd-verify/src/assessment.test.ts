@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ordered } from './assessment.js';
 import { assessRecord } from './index.js';
 import { parseUWFile } from './parser.js';
 
@@ -92,8 +93,8 @@ describe('RFC 0136 assessment', () => {
     });
     expect(assessRecord(input.replace('loan_amount: 0', 'loan_amount: 1')).arithmetic).toBe('failed');
   });
-  it('refuses missing identity and malformed request pointers', () => {
-    expect(assessRecord(source.replace('deal_id:', 'unknown:')).valid).toBe(false);
+  it('accepts omitted deal id but refuses malformed request pointers', () => {
+    expect(assessRecord(source.replace('deal_id:', 'unknown:')).valid).toBe(true);
     expect(() => assessRecord(source, { requests: [{ check: 'dscr', path: '/a~3b' }] })).toThrow();
   });
   it('does not make up results after admission failure', () => {
@@ -103,7 +104,7 @@ describe('RFC 0136 assessment', () => {
       inventory: [],
       checks: [],
     });
-    const doc = parseUWFile(source);
+    const doc = parseUWFile(source.replace('flags: []', 'currency_code: USD\nflags: []'));
     expect(
       assessRecord(doc, {
         intake: [{ path: '/sections/rent_roll/content/units/0/base_rent_annual', unit: 'USD/month' }],
@@ -114,4 +115,44 @@ describe('RFC 0136 assessment', () => {
       diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'UNIT-01' })]),
     });
   });
+});
+
+it('refuses unsupported extension assertions, not scaffolds', () => {
+  const input = source + block('x_lender_covenant', { target: 2 }) + block('x_empty', { target: null });
+  expect(assessRecord(input).checks).toMatchObject([{ path: '/extensions/x_lender_covenant/block', diagnostics: [{ code: 'REQ-05' }] }]);
+});
+it('inventories unsupported summaries without arithmetic claims', () => {
+  const result = assessRecord(source.replace('flags: []', '  x_summary: 2\n  ltc: 0.9\nflags: []'));
+  expect(result.arithmetic).toBe('not_present');
+  expect(result.inventory).toContainEqual(expect.objectContaining({ path: '/frontmatter/quick_metrics/x_summary', assessment: 'not_checkable', reason: 'no_applicable_formula' }));
+});
+it('requires actionable stage and alternatives', () => {
+  const report = assessRecord(source.replace('total_units', 'units').replace('purchase_price', 'price'), { stage: 'term_sheet' });
+  expect(report.diagnostics.find(d => d.code === 'DQ-04')).toMatchObject({path:'/sections/property/content/total_units', params: {stage:'scope', one_of:['/sections/property/content/total_units','/sections/valuation/content/purchase_price','/frontmatter/quick_metrics/purchase_price']}});
+  expect(report.diagnostics.find(d => d.code === 'DQ-06')?.params).toEqual({stage:'term_sheet'});
+});
+it('uses declared rent currency', () => {
+  const intake = [{path:'/sections/rent_roll/content/units/0/base_rent_annual', unit:'EUR/year'}];
+  expect(assessRecord(source.replace('flags: []', 'currency_code: EUR\nflags: []'), {intake}).valid).toBe(true);
+});
+it('detects active allocations and loan intensities', () => {
+  expect(assessRecord(source.replace('flags: []', '  loan_per_unit: 0\nfinancing_scope: all_equity\nflags: []')).arithmetic).toBe('failed');
+  expect(assessRecord(source.replace('flags: []', 'distribution_scope: single_owner\nflags: []') + block('ownership', {partner_allocations:[{gp_share:0.2}]})).arithmetic).toBe('failed');
+});
+it('keeps the period on requested diagnostics', () => {
+  expect(assessRecord(source, {requests:[{check:'dscr',period:'Y2'}]}).checks[0]?.diagnostics[0]?.period).toBe('Y2');
+});
+
+it('keeps parse evidence on scope and variant errors', () => {
+  expect(assessRecord(source.replace('flags: []', 'financing_scope: bad\nflags: []')).diagnostics[0]?.path).toBe('/frontmatter/financing_scope');
+  expect(assessRecord(source.replace('section=property', 'section=property variant=content')).diagnostics[0]?.params.line).toBeGreaterThan(0);
+});
+
+it('deduplicates reworded messages only within their period', () => {
+  const d = assessRecord(source, { requests: [{check: 'dscr'}] }).checks[0]!.diagnostics[0]!;
+  expect(ordered([{...d, period:'Y2'}, {...d, period:'Y1'}, {...d, period:'Y2', message:'other'}]).map(i => i.period)).toEqual(['Y1','Y2']);
+});
+it('takes registered quick metric units from the selected class dictionary', () => {
+  const path = '/frontmatter/quick_metrics/dscr';
+  expect(assessRecord(source, {intake:[{path, unit:'%'}]}).diagnostics).toMatchObject([{ code:'UNIT-01', path, params:{expected_unit:'x', actual_unit:'%'} }]);
 });

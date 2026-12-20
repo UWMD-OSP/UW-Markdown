@@ -11,7 +11,9 @@ protocol, and each package each carry an independent semver).
 - RFC 0136: `assessRecord` and the `assess` command report structural admission,
   stage readiness, current inventory and arithmetic assurance separately. The
   Python verifier and MCP expose the same assessment. Receipt warning counts
-  exclude arithmetic requirements and numeric refusals.
+  exclude arithmetic requirements and numeric refusals. Non-formula summaries
+  remain visible without lowering assurance. Unsupported asserted extensions
+  receive REQ-05. Intake comparisons use declared currency and period.
 
 - RFC 0136: Separate stage readiness from structural admission. Screening no longer
   requires debt or a validation block. Explicit all-equity and single-owner

@@ -110,7 +110,7 @@ export function explainCode(code: unknown, capability?: string): NonNullable<Ret
   if (typeof code !== 'string' || code.length === 0) {
     throw new ConnectorError('UWMD-MCP-NO-CODE', 'Pass a diagnostic code such as `CC-03`.');
   }
-  const id = code.trim().toUpperCase();
+  const id = code.trim();
   const diagnostic = lookupDiagnostic(id, capability);
   if (!diagnostic) throw new ConnectorError('UWMD-MCP-UNKNOWN-CODE', `${code} is not registered for this capability.`);
   const entry = BUILTIN_REMEDIATIONS.find(r => r.code === id);

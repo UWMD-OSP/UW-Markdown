@@ -81,7 +81,7 @@ it('checks typed parameters and pointers before emission', () => {
     ['NUM-02', { constraint: 'negative' }], ['NUM-03', { resource: 'scale', limit: 0 }],
     ['PATCH-01', { base: 'a', current: 'b', extra: true }], ['PATCH-02', { candidate_paths: [1] }],
     ['PATCH-03', { constraint: 'other' }], ['META-01', { row: {} }],
-    ['DQ-06', { stage: 'anything' }], ['CC-01', { value: {} }],
+    ['DQ-06', { one_of: ['/sections/property'] }], ['DQ-06', { stage: 'anything' }], ['CC-01', { value: {} }],
   ];
   for (const [code, params] of invalid) expect(() => diagnostic(code, '', params), code).toThrow();
   expect(() => diagnostic('META-01', 'property.address')).toThrow();

@@ -230,7 +230,7 @@ function assessmentRows(path: string | boolean | undefined, name: 'requests' | '
       const rows = JSON.parse(text);
       if (Array.isArray(rows) && rows.every(row => {
         if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
-        if ('path' in row && (typeof row.path !== 'string' || !pointer.test(row.path))) return false;
+        if ('path' in row && (typeof row.path !== 'string' || (!(name === 'requests' && row.path === '') && !pointer.test(row.path)))) return false;
         if (name === 'intake') return 'path' in row && typeof row.unit === 'string' && row.unit.length > 0
           && Object.keys(row).length === 2;
         return typeof row.check === 'string' && row.check.length > 0

@@ -19,7 +19,7 @@ record's text, not a path.
 | `uwmd_assess` | `source` and optional `stage`, `requests`, `intake` | The record assessment with independent validity, stage readiness, inventory, arithmetic, checks, diagnostics, flags and skipped checks |
 | `uwmd_validate` | `source` | The assessment after successful parsing |
 | `uwmd_verify` | `source` | `assessment`, hash-chain integrity, provenance and replacement-funding verification |
-| `uwmd_explain_code` | `code` and optional `capability` | Registry reason, action, severity, parameter schema and available remediation |
+| `uwmd_explain_code` | case-exact `code` and optional `capability` | Registry reason, action, severity, parameter schema and available remediation |
 
 Each request names a `check` and can supply a `path`, `period` and `mode` (`compare` or `compute`).
 Each intake entry supplies a `path` and `unit`. Paths are JSON Pointers into the Envelope.

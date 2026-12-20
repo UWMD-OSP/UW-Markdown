@@ -512,6 +512,7 @@ export interface ParsedUWFile {
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 export interface ValidationMessage {
+  stage?: DealStage;
   code: string;
   severity: ValidationSeverity;
   section?: string;

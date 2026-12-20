@@ -1,4 +1,6 @@
 import { isDebtTranche, type Tranche } from './capital-stack.js';
+import { resolveRoleBlock } from './block-roles.js';
+import { ruleSetFor } from './rule-sets.js';
 import { hasBlockShape } from './block-kind.js';
 import { claimChecks, type AssessmentCheck, type AssessmentRequest } from './claim-checks.js';
 import { diagnostic, lookupDiagnostic, type Diagnostic } from './diagnostics.js';
@@ -27,6 +29,8 @@ export interface InventoryEntry {
   path: string;
   state: 'present' | 'not_present';
   stated: boolean;
+  assessment?: 'not_checkable';
+  reason?: 'no_applicable_formula';
 }
 export interface RecordAssessment {
   registry_version: '1.0';
@@ -52,10 +56,10 @@ function compare(a: string, b: string) {
   for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i]! - y[i]!;
   return x.length - y.length;
 }
-function ordered(issues: Diagnostic[]) {
+export function ordered(issues: Diagnostic[]) {
   const keyed = new Map<string, Diagnostic>();
   for (const issue of issues) {
-    const key = [issue.path, issue.code, issue.capability, canonicalize(issue.params)].join('\0');
+    const key = [issue.path, issue.code, issue.capability, issue.period ?? '', canonicalize(issue.params)].join('\0');
     keyed.set(key, issue);
   }
   return [...keyed.keys()].sort(compare).map((key) => keyed.get(key)!);
@@ -96,6 +100,14 @@ function issuePath(doc: ParsedUWFile, { section, field }: Pick<ValidationMessage
 function validationDiagnostic(doc: ParsedUWFile, issue: ValidationMessage): Diagnostic {
   const { code, message, severity } = issue;
   const path = issuePath(doc, issue);
+  if (issue.stage) {
+    const one_of = issue.field?.includes('|') ? issue.field.split('|').map(selector => {
+      const [section, ...fields] = selector.split('.');
+      const base = section === 'frontmatter' ? '/frontmatter' : `${sectionPath(section!)}/content`;
+      return [base, ...fields.map(escapeKey)].join('/');
+    }) : undefined;
+    return diagnostic(code, one_of?.[0] ?? path, {stage: issue.stage, ...(one_of && {one_of})}, 'readiness', message);
+  }
   if (code === 'CHK-02')
     return diagnostic(
       code,
@@ -112,8 +124,6 @@ function validationDiagnostic(doc: ParsedUWFile, issue: ValidationMessage): Diag
 function admission(doc: ParsedUWFile): Diagnostic[] {
   const issues: Diagnostic[] = [];
   const fm = doc.frontmatter;
-  if (typeof fm.deal_id !== 'string' || !fm.deal_id.trim())
-    issues.push(diagnostic('ENVELOPE_INVALID_SCHEMA', '/frontmatter/deal_id'));
   const numeric = (body: Record<string, unknown>, base: string) => {
     for (const [key, value] of Object.entries(body)) {
       if (
@@ -145,12 +155,22 @@ function admission(doc: ParsedUWFile): Diagnostic[] {
   }
   return issues;
 }
-function units(intake: NonNullable<AssessmentOptions['intake']>): Diagnostic[] {
+function units(doc: ParsedUWFile, intake: NonNullable<AssessmentOptions['intake']>): Diagnostic[] {
+  if (!intake.length) return [];
+  const asset = doc.frontmatter.asset_class || resolveRoleBlock(doc.sections.property, 'property').block?.content.asset_class;
+  const dict = ruleSetFor(doc).metric_dictionary;
+  const metrics = [...dict.calculations, ...dict.size_intensives].filter(m => m.asset_classes.some(a => a === asset));
   const declarations = new Map<string, string>();
   const issues: Diagnostic[] = [];
   for (const { path, unit } of intake) {
     if (!/^(?:\/(?:[^~/]|~[01])*)+$/.test(path) || !unit) throw new TypeError('Invalid intake path or unit');
-    const expected = path.endsWith('/base_rent_annual') ? 'USD/year' : declarations.get(path);
+    const field = path.split('/').at(-1)!;
+    const currency = doc.frontmatter.currency_code;
+    const period = ['base_rent_annual', 'annual_debt_service'].includes(field) ? 'year'
+      : ['base_rent_monthly', 'monthly_debt_service'].includes(field) ? 'month' : undefined;
+    const registered = path === `/frontmatter/quick_metrics/${field}` ? metrics.find(m => m.id === field)?.unit : undefined;
+    const money = registered === '$' || ['loan_amount', 'purchase_price', 'equity_required'].includes(field);
+    const expected = (period ? currency && `${currency}/${period}` : money ? currency : registered) ?? declarations.get(path);
     if (expected && expected !== unit)
       issues.push(diagnostic('UNIT-01', path, { expected_unit: expected, actual_unit: unit }));
     declarations.set(path, unit);
@@ -158,7 +178,7 @@ function units(intake: NonNullable<AssessmentOptions['intake']>): Diagnostic[] {
   return issues;
 }
 
-const ratios = /^(?:coverage|dscr|ltv|ltc|debt_yield)(?:_|$)/;
+const ratios = /^(?:coverage|dscr|ltv|ltc|debt_yield|loan_per)(?:_|$)/;
 function* debtEvidence(value: unknown, path: string): Generator<string> {
   if (!value || typeof value !== 'object') return;
   for (const [key, item] of Object.entries(value)) {
@@ -188,6 +208,11 @@ function applyScopes(doc: ParsedUWFile, checks: AssessmentCheck[]) {
       block.content.tranches.forEach((row: Tranche, index: number) => {
         if (row && isDebtTranche(row) && row.amount > 0) debt.push(`${path}/content/tranches/${index}/amount`);
       });
+    }
+    if (section === 'ownership' || section === 'capital_stack') {
+      for (const key of ['partner_allocations', 'gp_share', 'lp_share', 'gp_allocation', 'lp_allocation']) {
+        if (stated(block.content[key])) partners.push(`${path}/content/${key}`);
+      }
     }
     if (section === 'distribution_waterfall' && stated(payload)) partners.push(path);
   }
@@ -292,6 +317,13 @@ function profileInventory(doc: ParsedUWFile, checks: AssessmentCheck[]) {
   }
   return inputs;
 }
+function* extensionBlocks(doc: ParsedUWFile) {
+  for (const [id, entry] of Object.entries(doc.extensions)) {
+    const base = `/extensions/${escapeKey(id)}`;
+    if (entry.mode === 'single') yield { id, path: `${base}/block`, block: entry.block };
+    else for (const [i, part] of entry.blocks.entries()) yield { id, path: `${base}/blocks/${i}/block`, block: part.block };
+  }
+}
 function inventory(doc: ParsedUWFile, checks: AssessmentCheck[], inputs: Set<string>) {
   const entries = new Map<string, InventoryEntry>();
   function add(path: string, present: boolean, asserted: boolean) {
@@ -300,6 +332,7 @@ function inventory(doc: ParsedUWFile, checks: AssessmentCheck[], inputs: Set<str
   for (const id of STANDARD_SECTION_IDS)
     if (!Object.hasOwn(doc.sections, id)) add(sectionPath(id), false, false);
   for (const { path, block } of current(doc)) add(path, true, stated(blockPayload(block)));
+  for (const { path, block } of extensionBlocks(doc)) add(path, true, stated(blockPayload(block)));
   for (const path of inputs) add(path, true, true);
   for (const c of checks) {
     if (entries.has(c.path)) continue;
@@ -308,6 +341,11 @@ function inventory(doc: ParsedUWFile, checks: AssessmentCheck[], inputs: Set<str
     } catch {
       add(c.path, false, false);
     }
+  }
+  for (const [key, value] of Object.entries(doc.frontmatter.quick_metrics ?? {})) {
+    const path = `/frontmatter/quick_metrics/${escapeKey(key)}`;
+    if (!entries.has(path)) entries.set(path, { path, state: 'present', stated: stated(value),
+      assessment: 'not_checkable', reason: 'no_applicable_formula' });
   }
   return [...entries.values()].sort((a, b) => compare(a.path, b.path));
 }
@@ -359,12 +397,16 @@ export function assessRecord(record: ParsedUWFile | string, options: AssessmentO
     if (error.code === 'UNSUPPORTED_FORMAT_VERSION') {
       report.valid = null;
       report.diagnostics.push(diagnostic('REQ-05', '/frontmatter/uw_version', { rule: 'uw_version' }));
-    } else if (lookupDiagnostic(error.code)) report.diagnostics.push(diagnostic(error.code, '', {}));
+    } else if (lookupDiagnostic(error.code)) {
+      const path = error.code === 'INVALID_FRONTMATTER_SCOPE' && error.feature ? `/frontmatter/${error.feature}` : '';
+      const params = error.code === 'RESERVED_SELECTION_KEY' && error.line ? { line: error.line } : {};
+      report.diagnostics.push(diagnostic(error.code, path, params));
+    }
     else throw error;
     return report;
   }
   const issues = validation.issues.map((i) => validationDiagnostic(doc, i));
-  report.diagnostics = ordered([...issues, ...admission(doc), ...units(options.intake ?? [])]);
+  report.diagnostics = ordered([...issues, ...admission(doc), ...units(doc, options.intake ?? [])]);
   report.flags = validation.deal_flags.map(({ field, section, ...flag }) => ({
     ...flag,
     path: issuePath(doc, { field, section }),
@@ -390,8 +432,15 @@ export function assessRecord(record: ParsedUWFile | string, options: AssessmentO
   }
   const checks = claimChecks(doc, options.requests ?? []);
   const inputs = profileInventory(doc, checks);
+  for (const { id, path, block } of extensionBlocks(doc)) {
+    if (id !== 'x_uw_lite_source' && stated(blockPayload(block))) {
+      checks.push({ check: id, path, state: 'unverifiable', diagnostics: [diagnostic('REQ-05', path, { rule: id })] });
+    }
+  }
   applyScopes(doc, checks);
-  for (const c of checks) c.diagnostics = ordered(c.diagnostics);
+  for (const c of checks) {
+    c.diagnostics = ordered(c.diagnostics.map(d => c.period && !d.period ? { ...d, period: c.period } : d));
+  }
   report.checks = checks.sort(
     (a, b) => compare(a.path, b.path) || compare(a.check, b.check) || compare(a.period ?? '', b.period ?? ''),
   );

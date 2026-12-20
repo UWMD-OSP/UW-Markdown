@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "verified",
+  "diagnostics": [],
+  "summaries": [
+    "/frontmatter/quick_metrics/ltc",
+    "/frontmatter/quick_metrics/equity_multiple"
+  ]
+}

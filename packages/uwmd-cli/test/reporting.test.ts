@@ -47,15 +47,18 @@ describe('CLI validation and receipt reporting', () => {
   it('passes check requests and intake units to assessment without rewriting the record', async () => {
     const file = resolve(root, 'conformance/documents/fixtures/01-minimal-screening.uwx.md');
     const requests = resolve(temp, 'requests.json');
-    writeFileSync(requests, '[{"check":"coverage","mode":"compute","period":"Y1"}]');
+    writeFileSync(requests, '[{"check":"coverage","mode":"compute","period":"Y1"},{"check":"custom","path":""}]');
     const result = await cli('assess', file, '--requests', requests, '--json');
     expect(JSON.parse(result.stdout).checks).toContainEqual(expect.objectContaining({
       check: 'coverage', period: 'Y1', state: 'unverifiable',
     }));
+    expect(JSON.parse(result.stdout).checks).toContainEqual(expect.objectContaining({ path: '' }));
     const intake = resolve(temp, 'intake.json');
     const path = '/sections/rent_roll/content/units/0/base_rent_annual';
     writeFileSync(intake, JSON.stringify([{ path, unit: 'USD/month' }]));
-    const invalid = await cli('assess', file, '--intake', intake, '--json');
+    const declared = resolve(temp, 'currency.uwx.md');
+    writeFileSync(declared, readFileSync(file, 'utf8').replace('flags: []', 'currency_code: USD\nflags: []'));
+    const invalid = await cli('assess', declared, '--intake', intake, '--json');
     expect(invalid.status).toBe(1);
     expect(JSON.parse(invalid.stdout)).toMatchObject({
       valid: false, ready: null, checks: [], diagnostics: expect.arrayContaining([expect.objectContaining({ path, code: 'UNIT-01' })]),

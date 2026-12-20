@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "ready": true,
+  "arithmetic": "unverifiable",
+  "diagnostics": [
+    {
+      "code": "REQ-02",
+      "path": "/frontmatter/quick_metrics/dscr",
+      "params": {
+        "expected_type": "number",
+        "unit": "x"
+      },
+      "action": "request_input"
+    }
+  ]
+}

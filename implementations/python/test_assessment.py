@@ -17,6 +17,29 @@ def screen(extra="", blocks=b""):
 
 
 class AssessmentTests(unittest.TestCase):
+    def test_registered_unit(self):
+        row = {"path": "/frontmatter/quick_metrics/dscr", "unit": "%"}
+        report = assess_record(parse(screen()), {"intake": [row]})
+        self.assertFalse(report["valid"])
+
+    def test_review_edges(self):
+        for raw, expected in [
+            (screen().replace(b"deal_id:", b"other:"), "not_present"),
+            (screen(blocks=well_formed("x_lender_covenant", target=2)), "unverifiable"),
+            (screen("quick_metrics:\n  x_summary: 2"), "not_present"),
+            (screen("financing_scope: all_equity\nquick_metrics:\n  loan_per_unit: 0"), "failed"),
+            (screen("distribution_scope: single_owner", well_formed("ownership", partner_allocations=[dict(gp_share=0.3)])), "failed"),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(assess_record(parse(raw))["arithmetic"], expected)
+
+    def test_invalid_stage_before_bad_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.uwx.md"
+            path.write_bytes(b"bad")
+            _, status = main(["assess", str(path), '{"stage":"bogus"}'])
+            self.assertEqual(status, 1)
+
     def test_missing_ltv_basis_precedes_denominator(self):
         for name in ('08-variant-cross-checks', '10-declared-roles'):
             path = Path(__file__).resolve().parents[2] / 'conformance/documents/fixtures' / (name + '.uwx.md')
@@ -44,7 +67,7 @@ class AssessmentTests(unittest.TestCase):
 
     def test_units_refuse_before_claims(self):
         path = "/sections/rent_roll/content/tenants/0/base_rent_annual"
-        report = assess_record(parse(screen(blocks=well_formed("rent_roll", tenants=[
+        report = assess_record(parse(screen("currency_code: USD", blocks=well_formed("rent_roll", tenants=[
             {"base_rent_annual": 1000}]))), {"requests": [{"check": "coverage"}],
                                             "intake": [{"path": path, "unit": "USD/month"}]})
         self.assertFalse(report["valid"])

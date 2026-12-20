@@ -40,7 +40,7 @@ export function createServer(): McpServer {
       source: SOURCE,
       stage: z.enum(Object.keys(STAGE_REQUIREMENTS) as DealStage[]).optional(),
       requests: z.array(z.strictObject({
-        check: z.string().min(1), path: POINTER.optional(),
+        check: z.string().min(1), path: z.union([POINTER, z.literal('')]).optional(),
         mode: z.enum(['compare', 'compute']).optional(), period: z.string().min(1).optional(),
       })).optional(),
       intake: z.array(z.strictObject({ path: POINTER, unit: z.string().min(1) })).optional(),

@@ -1,0 +1,16 @@
+{
+  "valid": false,
+  "ready": null,
+  "arithmetic": null,
+  "diagnostics": [
+    {
+      "code": "UNIT-01",
+      "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+      "params": {
+        "expected_unit": "USD/year",
+        "actual_unit": "USD/month"
+      },
+      "action": "correct_unit"
+    }
+  ]
+}

@@ -736,6 +736,16 @@ both declared and requested gaps once at their first required stage (Format
 §5.1). Preserve deal flags and skipped cross-check evidence separately.
 
 Inventory names each current section or variant and each comparison target.
+Inventory current extension blocks at their Envelope block pointers. Unsupported
+asserted extensions yield `REQ-05` with the extension identifier as `rule`.
+A quick metric without an applicable formula or declared check is a summary,
+not an attempted comparison. Preserve it in inventory with
+`assessment:"not_checkable"` and `reason:"no_applicable_formula"`; it does not
+change the aggregate. A request explicitly naming a private rule still gets
+`REQ-05`. Omission of `deal_id` alone is not a new assessment admission gate.
+Readiness `DQ-04` and `DQ-06` carry `params.stage`. For alternatives, report
+`params.one_of` with every target pointer in requirement order and use the
+first as the diagnostic path. These proposed targets need not yet exist.
 `present` describes syntax, not evidence: metadata-only scaffolds and null
 placeholders have `stated:false`. History does not count. The base assessment inventories bounded L1 declarations by resolved target,
 retains origin pointers and does not infer an optional profile pass. For a
@@ -785,7 +795,7 @@ All new params objects are closed. Required by code in table order (unmarked fie
 
 - REQ: `{allowed[]}`, `{expected_type,unit?}`, `{expected_type}`, `{candidate_paths[]}`, `{rule}`, `{precision_source}`. Return rule references only; never auto-fetch.
 - CHK: `{expected,actual,unit?}` (exact numeric strings; omit unit for labels), `{conflicting_path}`, `{metric}`.
-- UNIT: `{expected_unit,actual_unit}`. Compare registered target unit with `assessRecord` option `intake[]` entries `{path,unit}` or RFC 0137 `ops[].unit` at the target path. Reject conflicting declarations. No actual unit can be read from a bare rent number. Require a carrier before claiming unit verification.
+- UNIT: `{expected_unit,actual_unit}`. Compare registered target unit with `assessRecord` option `intake[]` entries `{path,unit}` or RFC 0137 `ops[].unit` at the target path. Reject conflicting declarations. Quick metrics use the class dictionary's units, resolving monetary `$` from `currency_code`. Annual and monthly rent and debt service use the declared currency per year and month respectively; never infer a currency. No actual unit can be read from a bare rent number. Require a carrier before claiming unit verification.
 - NUM: `{denominator_path}`, `{constraint}`, `{resource,limit}`. Constraint enum: `decimal_grammar | calendar_date | interval_order | end_of_month_anchor | round_scale | nonnegative | positive_denominator`. `interval_order` includes overlapping accruals. Negative denominators, supplied or derived, use `positive_denominator`, not CHK-01. Resource: `token_bytes | exponent_magnitude | coefficient_digits | scale | intermediate_digits | output_digits`; limit positive integer per RFC 0135.
 - PATCH: `{base,current}`, `{candidate_paths}` (array of pointers, possibly empty), `{constraint}` from `policy | precondition | mapping | overlap | validation | unsupported_target`.
 

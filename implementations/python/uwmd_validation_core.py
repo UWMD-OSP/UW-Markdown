@@ -186,7 +186,7 @@ def stage_readiness(document, *, stage=None, ledger=None):
                         and fm.get("document_profile") in (None, "deal-underwriting-v1")
                         and not current_blocks(document, "x_uw_lite_source"))
                 if report and not cc14:
-                    ledger.issue("DQ-06", "info", section, "", f"{current} requires {section}; section is missing.")
+                    ledger.issue("DQ-06", "info", section, "", f"{current} requires {section}; section is missing.", stage=current)
             elif section == "due_diligence":
                 diligence = select_section(document, section)
                 checklist = field(diligence.block.parsed.value, "checklist") if diligence.block else None
@@ -208,7 +208,7 @@ def stage_readiness(document, *, stage=None, ledger=None):
             ready = False
             if report:
                 for section, path in fields:
-                    ledger.issue("DQ-04", "info", section, path, f"{current} requires {path}; field is missing.")
+                    ledger.issue("DQ-04", "info", section, path, f"{current} requires {path}; field is missing.", stage=current)
         result[current] = ready
     return result
 

@@ -79,7 +79,7 @@ def _blocks(model, section):
             yield path + "/" + esc(variant), block["content"]
 
 
-_RATIO = re.compile(r"^(?:coverage|dscr|ltv|ltc|debt_yield)(?:_|$)")
+_RATIO = re.compile(r"^(?:coverage|dscr|ltv|ltc|debt_yield|loan_per)(?:_|$)")
 
 
 def _debt_evidence(value, path):
@@ -118,9 +118,6 @@ def _exclude(checks, scope, conflicts, applies):
 def _loan_issues(model):
     homes = [("/frontmatter/quick_metrics", model["frontmatter"].get("quick_metrics"))]
     homes.extend((path + "/content", body) for path, body in _blocks(model, "debt_structure"))
-    deal_id = model["frontmatter"].get("deal_id")
-    if not isinstance(deal_id, str) or not deal_id.strip():
-        yield diagnostic("ENVELOPE_INVALID_SCHEMA", "/frontmatter/deal_id")
     for base, body in homes:
         if not isinstance(body, dict):
             continue
@@ -148,6 +145,11 @@ def _scope_checks(model, checks):
         _exclude(checks, "financing_scope", debt, _RATIO.match)
     if fm.get("distribution_scope") == "single_owner":
         partners = [path for path, body in _blocks(model, "distribution_waterfall") if _stated(body)]
+        for section in ("ownership", "capital_stack"):
+            for path, body in _blocks(model, section):
+                for key in ("partner_allocations", "gp_share", "lp_share", "gp_allocation", "lp_allocation"):
+                    if _stated(body.get(key)):
+                        partners.append(f"{path}/content/{key}")
         _exclude(checks, "distribution_scope", partners,
                  lambda name: name in ("waterfall", "distribution_waterfall"))
 
@@ -207,7 +209,18 @@ def _profile_inventory(document, model, checks):
                 target = prefix + address["pointer"]
                 value = resolve_pointer(model, target)
                 if asserted or finite(value):
-                    add(target, value, origin, asserted)
+                    cursor, period = resolve_pointer(model, prefix), None
+                    for token in parts(address["pointer"]):
+                        if isinstance(cursor, list):
+                            cursor = cursor[int(token)]
+                            if isinstance(cursor, dict):
+                                if isinstance(cursor.get("period"), str):
+                                    period = cursor["period"]
+                                elif type(cursor.get("year")) is int:
+                                    period = f'Y{cursor["year"]}'
+                        else:
+                            cursor = cursor[token]
+                    add(target, value, origin, asserted, period)
             except (KeyError, ValueError, TypeError):
                 add(origin, None, origin, True)
 
@@ -243,6 +256,16 @@ def _profile_inventory(document, model, checks):
     return inputs
 
 
+def _extension_blocks(model):
+    for key, entry in model["extensions"].items():
+        base = "/extensions/" + esc(key)
+        if entry["mode"] == "single":
+            yield key, base + "/block", entry["block"]["content"]
+        else:
+            for i, row in enumerate(entry["blocks"]):
+                yield key, f"{base}/blocks/{i}/block", row["block"]["content"]
+
+
 def _inventory(model, checks, inputs):
     entries = {}
 
@@ -255,6 +278,8 @@ def _inventory(model, checks, inputs):
             add("/sections/" + esc(section), False, None)
         for path, body in _blocks(model, section):
             add(path, True, body)
+    for _, path, body in _extension_blocks(model):
+        add(path, True, body)
     for path in inputs:
         add(path, True, True)
     for check in checks:
@@ -266,6 +291,11 @@ def _inventory(model, checks, inputs):
                 add(path, False, None)
             else:
                 add(path, True, value)
+    for key, value in (model["frontmatter"].get("quick_metrics") or {}).items():
+        path = "/frontmatter/quick_metrics/" + esc(key)
+        if path not in entries:
+            add(path, True, value)
+            entries[path].update(assessment="not_checkable", reason="no_applicable_formula")
     return [entries[path] for path in sorted(entries)]
 
 
@@ -305,6 +335,17 @@ def _issue_path(model, issue):
 
 def _validation_diagnostic(model, issue):
     code = issue["code"]
+    if "stage" in issue:
+        params = dict(stage=issue["stage"])
+        path = _issue_path(model, issue)
+        if "|" in issue["field"]:
+            targets = []
+            for selector in issue["field"].split("|"):
+                section, *fields = selector.split(".")
+                base = "/frontmatter" if section == "frontmatter" else "/sections/" + esc(section) + "/content"
+                targets.append(base + "/" + "/".join(map(esc, fields)))
+            path, params["one_of"] = targets[0], targets
+        return diagnostic(code, path, params, "readiness", issue["message"])
     capability = "identity" if code == "CHK-02" else None
     item = diagnostic(code, _issue_path(model, issue), issue.get("params"), capability, issue.get("message"))
     item["severity"] = issue["severity"]
@@ -326,9 +367,17 @@ def _requests(options):
     return requests
 
 
-def _intake_issues(intake):
+def _intake_issues(intake, document):
     if not isinstance(intake, list):
         raise ValueError("Assessment intake must be an array")
+    if not intake:
+        return
+    from uwmd_metrics import dictionary_entries
+    fm = document.frontmatter.value
+    currency = fm.get("currency_code")
+    prop = select_section(document, "property").block
+    asset = fm.get("asset_class") or (prop.parsed.value.get("asset_class") if prop else None)
+    units = {m["id"]: m["unit"] for m in dictionary_entries(asset)}
     declared = {}
     for item in intake:
         if not isinstance(item, dict):
@@ -337,7 +386,17 @@ def _intake_issues(intake):
         if not isinstance(path, str) or not path or not isinstance(unit, str) or not unit:
             raise ValueError("Invalid intake path or unit")
         tokens = parts(path)
-        expected = "USD/year" if tokens and tokens[-1] == "base_rent_annual" else declared.get(path)
+        field = tokens[-1]
+        period = {"base_rent_annual": "year", "annual_debt_service": "year",
+                  "base_rent_monthly": "month", "monthly_debt_service": "month"}.get(field)
+        registered = units.get(field) if tokens[:-1] == ["frontmatter", "quick_metrics"] else None
+        expected = declared.get(path)
+        if currency and period:
+            expected = f"{currency}/{period}"
+        elif registered == "$" or field in ("loan_amount", "purchase_price", "equity_required"):
+            expected = currency or expected
+        elif registered:
+            expected = registered
         if expected is not None and expected != unit:
             yield diagnostic("UNIT-01", path, dict(expected_unit=expected, actual_unit=unit))
         declared[path] = unit
@@ -375,7 +434,8 @@ def admission_failure(error, stage=None, origin=None):
     if code == "UNSUPPORTED_FORMAT_VERSION":
         issue = diagnostic("REQ-05", "/frontmatter/uw_version", {"rule": "uw_version"})
         return _report(None, [issue], stage, origin)
-    return _report(False, [diagnostic(code, "")], stage, origin)
+    params = {"line": error.line} if code == "RESERVED_SELECTION_KEY" and hasattr(error, "line") else {}
+    return _report(False, [diagnostic(code, getattr(error, "path", ""), params)], stage, origin)
 
 
 def assess_record(document, options=None):
@@ -397,7 +457,7 @@ def assess_record(document, options=None):
     model = document.projection()
     issues = [_validation_diagnostic(model, item) for item in validation["issues"]]
     issues.extend(_loan_issues(model))
-    issues.extend(_intake_issues(options.get("intake", [])))
+    issues.extend(_intake_issues(options.get("intake", []), document))
     valid = not validation["errors"] and not any(d["severity"] == "error" for d in issues)
     result = _report(valid, issues, stage, origin)
     for flag in validation["deal_flags"]:
@@ -411,8 +471,14 @@ def assess_record(document, options=None):
     from uwmd_claims import claim_checks
     checks = claim_checks(document, _requests(options), diagnostic)
     inputs = _profile_inventory(document, model, checks)
+    for key, path, body in _extension_blocks(model):
+        if key != "x_uw_lite_source" and _stated(body):
+            checks.append(dict(check=key, path=path, state="unverifiable",
+                               diagnostics=[diagnostic("REQ-05", path, dict(rule=key))]))
     _scope_checks(model, checks)
     for check in checks:
+        if check.get("period"):
+            check["diagnostics"] = [dict(d, period=d.get("period", check["period"])) for d in check["diagnostics"]]
         check["diagnostics"] = _sorted_diagnostics(check["diagnostics"])
     checks.sort(key=lambda c: (c["path"], c["check"], c.get("period", "")))
     readiness = validation["stage_readiness"]
