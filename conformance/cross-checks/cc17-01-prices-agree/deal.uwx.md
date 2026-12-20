@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: CONF-CC17-001
 deal_name: "CC-17 Data Center Fixture"
 created: "2026-10-22T00:00:00Z"

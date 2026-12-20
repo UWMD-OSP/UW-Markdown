@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_mx8k2p"
 deal_name: "Roosevelt Row Commons — Mixed-Use, Phoenix, AZ"
 created: "2026-08-10T09:00:00Z"

@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: TEST-CS-NO-STACK
 deal_name: "Single-Loan Deal Without A Capital Stack"
 created: "2026-08-22T10:00:00Z"

@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_a3f9b1"
 deal_name: "Parkview Apartments — Glendale, AZ"
 created: "2026-04-24T09:00:00Z"

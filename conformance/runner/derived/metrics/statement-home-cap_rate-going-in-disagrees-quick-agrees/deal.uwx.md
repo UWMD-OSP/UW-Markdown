@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: "uw_2026_cs7r4t"
 deal_name: "Agave Court Apartments — Scottsdale, AZ"
 created: "2026-08-21T09:00:00Z"

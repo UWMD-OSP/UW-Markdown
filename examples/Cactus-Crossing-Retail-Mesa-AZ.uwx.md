@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_r5e7f1"
 deal_name: "Cactus Crossing — Grocery-Anchored Retail, Mesa, AZ"
 created: "2026-05-18T09:00:00Z"

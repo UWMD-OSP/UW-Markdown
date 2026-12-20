@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_self_storage_001"
 deal_name: "Sonoran Self Storage - Peoria, AZ"
 created: "2026-06-05T09:00:00Z"

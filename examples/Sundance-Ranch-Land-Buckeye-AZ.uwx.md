@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: "USD"
 deal_id: "uw_2026_land_001"
 deal_name: "Sundance Ranch - Buckeye, AZ"
 created: "2026-08-13T09:00:00Z"
