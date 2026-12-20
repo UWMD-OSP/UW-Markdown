@@ -77,6 +77,21 @@ class ReserveTests(unittest.TestCase):
         self.assertEqual([i['code'] for i in result['issues']], ['NUM-03', 'RSV-06'])
         self.assertEqual([e['period_id'] for e in result['evidence']], ['feb', 'mar'])
 
+    def test_scale_limit_follows_period_not_array_index(self):
+        raw = fixture('overflow-then-finite-periods').source.raw
+        for removed in (False, True):
+            with self.subTest(removed=removed):
+                original = b'1e35' if removed else b'100'
+                source = raw.replace(b'"opening_balance": ' + original + b',',
+                                     b'"opening_balance": 100.0000000000000000000,', 1)
+                document = parse(source)
+                periods = document.source.blocks[0].parsed.value['accounts'][0]['periods']
+                periods.pop(0)
+                result = verify_reserve_accounts(document)
+                self.assertIsNone(result['source_digest'])
+                self.assertEqual([i['context']['period_id'] for i in result['issues']
+                                  if i['code'] == 'NUM-03'], [] if removed else ['feb'])
+
     def test_numeric_limits(self):
         probes = ROOT / 'conformance/vectors/patch/reserve-limits.json'
         for probe in json.loads(probes.read_text(encoding='utf-8')):

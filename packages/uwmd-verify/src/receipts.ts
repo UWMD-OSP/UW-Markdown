@@ -20,6 +20,7 @@ import { ASSET_CLASSES } from './types.js';
 // receipt rather than silently ignoring the signature.
 
 import { verifyStatedMetric } from './metric-verification.js';
+import { CalcError } from './calc/errors.js';
 import { ExactDecimal } from './calc/exact.js';
 import { evaluateCalc } from './calc/index.js';
 import {
@@ -225,6 +226,7 @@ export interface UWReceipt {
 // ─── Errors ──────────────────────────────────────────────────────────────────
 
 export type ReceiptErrorCode =
+  | 'NUM-03'
   | 'RCP_PARSE_ERRORS'
   | 'RCP_COMPILE_FAILED'
   | 'RCP_PACK_UNRESOLVED'
@@ -383,6 +385,9 @@ export async function resolveReceiptSubject(
   try {
     parsed = parseExactRecord(content).logical;
   } catch (e) {
+    if (e instanceof CalcError && e.proto.code === 'NUM-03') {
+      throw new ReceiptError(e.proto.code, `Refusing to issue: subject exceeds decimal limits (${e.proto.message}).`);
+    }
     throw new ReceiptError(
       'RCP_PARSE_ERRORS',
       `Refusing to issue: the structured document does not parse (${

@@ -6,7 +6,7 @@ source and JSON number lexemes before float conversion. It does not parse YAML,
 route variants, validate records, compute hashes, or claim ``parse`` conformance.
 Malformed bodies and reserved variants carry registered admission codes.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import math
 import re
@@ -61,6 +61,9 @@ class NumberToken:
     pointer: str
     lexeme: str
     span: Span
+    # A shared reference survives deepcopy together with the decoded tree;
+    # array indices alone cannot identify a field after host-side edits.
+    owner: dict | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -144,7 +147,7 @@ def parse_json_source(raw: bytes, *, byte_offset: int = 0) -> JSONSource:
             raise SourceError("expected JSON delimiter " + expected)
         cursor += len(expected)
 
-    def value(pointer: str, depth: int) -> Any:
+    def value(pointer: str, depth: int, owner: dict | None = None) -> Any:
         nonlocal cursor
         # A local resource limit is explicit refusal, never a truncated result.
         if depth > 200:
@@ -168,7 +171,7 @@ def parse_json_source(raw: bytes, *, byte_offset: int = 0) -> JSONSource:
                 if key in result:
                     raise SourceError("duplicate decoded JSON member: " + repr(key))
                 consume(":")
-                result[key] = value(_pointer_child(pointer, key), depth + 1)
+                result[key] = value(_pointer_child(pointer, key), depth + 1, result)
                 whitespace()
                 if cursor < len(text) and text[cursor] == "}":
                     cursor += 1
@@ -200,7 +203,7 @@ def parse_json_source(raw: bytes, *, byte_offset: int = 0) -> JSONSource:
         number = float(lexeme)
         if not math.isfinite(number):
             raise SourceError("JSON number is outside finite binary64 range")
-        tokens.append(NumberToken(pointer, lexeme, Span(positions[start], positions[cursor])))
+        tokens.append(NumberToken(pointer, lexeme, Span(positions[start], positions[cursor]), owner))
         return number
 
     try:

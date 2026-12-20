@@ -170,7 +170,8 @@ def _verify_reserve_blocks(document, blocks):
     overflow = False
     for block in blocks:
         variant = dict(block.attributes).get("variant")
-        tokens = {t.pointer: t.lexeme for t in block.parsed.numbers} if result['source_digest'] is None else {}
+        tokens = {(id(t.owner), t.pointer.rsplit('/', 1)[-1]): t.lexeme
+                  for t in block.parsed.numbers if t.owner is not None} if result['source_digest'] is None else {}
         for ai, account in enumerate(block.parsed.value["accounts"]):
             previous = None
             for pi, period in enumerate(account["periods"]):
@@ -178,10 +179,11 @@ def _verify_reserve_blocks(document, blocks):
                 context = dict(variant=variant, account_id=account["account_id"], period_id=period["period_id"], source=period["source"])
                 def finding(code, suffix, message):
                     result["issues"].append(dict(code=code, severity="error", section="reserve_accounts", field=field + suffix, message=message, context=context))
-                def limited(value, path, suffix):
+                def limited(owner, key, suffix):
                     if result['source_digest'] is not None:
                         return False
-                    token = tokens.get(f'/accounts/{ai}/periods/{pi}/{path}')
+                    value = owner[key]
+                    token = tokens.get((id(owner), key))
                     # A host mutation can prove a refusal, not a source identity.
                     if token is None or float(token) != value:
                         token = str(value)
@@ -192,11 +194,11 @@ def _verify_reserve_blocks(document, blocks):
                             finding('NUM-03', suffix, 'Outside decimal-core-1 limits: ' + token)
                             return True
                     return False
-                opening_blocked = limited(period['opening_balance'], 'opening_balance', '.opening_balance')
-                ending_blocked = limited(period['ending_balance'], 'ending_balance', '.ending_balance')
+                opening_blocked = limited(period, 'opening_balance', '.opening_balance')
+                ending_blocked = limited(period, 'ending_balance', '.ending_balance')
                 blocked = opening_blocked or ending_blocked
                 for mi, movement in enumerate(period['movements']):
-                    if limited(movement['amount'], f'movements/{mi}/amount', f'.movements[{mi}].amount'):
+                    if limited(movement, 'amount', f'.movements[{mi}].amount'):
                         blocked = True
                 prior = previous
                 previous = None if ending_blocked else period
