@@ -819,6 +819,17 @@ describe('toWorkbook — deal-level multifamily cash-on-cash', () => {
   });
 });
 
+// Amend these synthetic source blocks before parsing so the workbook and
+// verifier see the same evidence, rather than mutating projected numbers.
+function withInputs(raw: string, changes: Record<string, Record<string, unknown>>) {
+  const original = parseUWFile(raw);
+  for (const [id, fields] of Object.entries(changes)) {
+    const { rawJson } = original.sections[id] as UWBlock;
+    raw = raw.replace(rawJson, JSON.stringify({ ...JSON.parse(rawJson), ...fields }));
+  }
+  return parseUWFile(raw);
+}
+
 // The same source-shaped aggregate-equity/Y1 contract works in every income layout,
 // the RFC 0080 builtins included (their examples state no DCF, so only this
 // binding exercises the stated-Y1-flow branch for them).
@@ -826,10 +837,10 @@ describe.each([...new Map([...CASES.map(c => c.layout), MIXED_USE_LAYOUT, DATA_C
   'RFC 0079 cash-on-cash Excel binding: $assetClass', layout => {
     it.each([600_000, 0, -600_000])('emits and evaluates the stated Y1 flow %s over total equity', async flow => {
       const raw = await readFile(resolve(__dirname, '../../../conformance/capital-stack/gd05-total-equity/deal.uwx.md'), 'utf8');
-      const parsed = parseUWFile(raw);
+      const parsed = withInputs(raw, { dcf: { annual_cash_flows: [
+        { year: 2, net_cash_flow_levered: 999_999 }, { year: 1, net_cash_flow_levered: flow },
+      ] } });
       parsed.frontmatter.asset_class = layout.assetClass as typeof parsed.frontmatter.asset_class;
-      const dcf = (parsed.sections['dcf'] as UWBlock).content;
-      dcf['annual_cash_flows'] = [{ year: 2, net_cash_flow_levered: 999_999 }, { year: 1, net_cash_flow_levered: flow }];
       const wb = await toWorkbook(parsed);
       const mixed = layout.assetClass === 'mixed_use';
       const equityName = mixed ? mixedUseName('sources_uses.equity_metrics.equity_total') : 'equity_total';
@@ -863,15 +874,12 @@ describe.each([...new Map([...CASES.map(c => c.layout), MIXED_USE_LAYOUT, DATA_C
       { basis: null, value: 120000, expected: null },
     ])('uses declared basis $basis with selected value $value', async scenario => {
       const raw = await readFile(resolve(__dirname, '../../../conformance/capital-stack/gd05-total-equity/deal.uwx.md'), 'utf8');
-      const parsed = parseUWFile(raw);
+      const parsed = withInputs(raw, {
+        valuation: { purchase_price: 100000, underwritten_value: scenario.value },
+        debt_structure: { loan_amount: 75000, ltv_basis: scenario.basis },
+        sources_uses: { total_project_cost: 150000 },
+      });
       parsed.frontmatter.asset_class = layout.assetClass as typeof parsed.frontmatter.asset_class;
-      const valuation = (parsed.sections['valuation'] as UWBlock).content;
-      const debt = (parsed.sections['debt_structure'] as UWBlock).content;
-      valuation.purchase_price = 100000;
-      valuation.underwritten_value = scenario.value;
-      debt.loan_amount = 75000;
-      debt.ltv_basis = scenario.basis;
-      (parsed.sections['sources_uses'] as UWBlock).content.total_project_cost = 150000;
       const wb = await toWorkbook(parsed);
       const mixed = layout.assetClass === 'mixed_use';
       const name = (path: string, simple: string) => mixed ? mixedUseName(path) : simple;

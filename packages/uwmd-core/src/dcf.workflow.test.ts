@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   evaluateCalc, parseUWFile, quantizeDecimal,
   verifyStatedMetrics, verifyCashFlowSeries, datedFlowsOf, xnpvOf, xirrOf,
-  type CashFlowSeries, type MetricDictionary, type ParsedUWFile, type UWBlock,
+  type CashFlowSeries, type MetricDictionary, type ParsedUWFile,
 } from '@uwmd/verify';
 import { deriveRentRoll } from './rentroll.js';
 import { deriveOperatingStatement } from './opstatement.js';
@@ -143,12 +143,11 @@ describe('multifamily acquisition workflow with explicit source assumptions', ()
 
   it('selects senior coverage but refuses role-free multi-tranche cash-flow fallback', () => {
     const s = acquisition(true);
-    const p = document(s.sections);
-    const base = p.sections.debt_structure as UWBlock;
-    p.sections.debt_structure = {
-      senior: { ...base, annotation: { ...base.annotation, variant: 'senior' }, content: { ...base.content, _role: 'senior' } },
-      mezz: { ...base, annotation: { ...base.annotation, variant: 'mezz' }, content: { _role: 'junior', loan_amount: 100000, annual_debt_service: 10000 } },
-    };
+    const { debt_structure, ...rest } = s.sections;
+    const p = document({ ...rest,
+      'debt_structure variant=senior': { ...debt_structure, _role: 'senior' },
+      'debt_structure variant=mezz': { _role: 'junior', loan_amount: 100000, annual_debt_service: 10000 },
+    });
     expect(evaluateCalc(metric('dscr'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true, value: quantizeDecimal(s.noi / s.service, 4) });
     expect(evaluateCalc(metric('cash_on_cash'), { parsed: p, prior_results: {}, locale: 'en-US' })).toMatchObject({ ok: true });
     delete p.sections.dcf;

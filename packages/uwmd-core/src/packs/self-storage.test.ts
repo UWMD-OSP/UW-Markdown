@@ -155,12 +155,14 @@ describe('SELF_STORAGE_PACK', () => {
     const r = evaluateCalc(decl, { parsed, prior_results: {}, locale: 'en-US' });
     expect(r.ok, r.error?.message ?? '').toBe(true);
     expect(r.value).toBeNull();
-    const rentRoll = parsed.sections['rent_roll'] as { content: Record<string, unknown> };
-    rentRoll.content.economic_occupancy_inputs = { rent_collected: 75000, gross_potential_rent: 100000 };
-    expect(evaluateCalc(decl, { parsed, prior_results: {}, locale: 'en-US' }).value).toBe(0.75);
+    const withRent = (rent_collected: number) => {
+      const source = (parsed.sections['rent_roll'] as { rawJson: string }).rawJson;
+      const economic_occupancy_inputs = { rent_collected, gross_potential_rent: 100000 };
+      return parseUWFile(raw.replace(source, JSON.stringify({ ...JSON.parse(source), economic_occupancy_inputs })));
+    };
+    expect(evaluateCalc(decl, { parsed: withRent(75000), prior_results: {}, locale: 'en-US' }).value).toBe(0.75);
     const excel = emitExcelFormula(decl.formula, { namedRanges: NAMED_RANGES }).replaceAll('economic_potential', '100000').replaceAll('rent_collected', '75000');
     expect(excelValue(excel)).toBe(0.75);
-    rentRoll.content.economic_occupancy_inputs = { rent_collected: 0, gross_potential_rent: 100000 };
-    expect(evaluateCalc(decl, { parsed, prior_results: {}, locale: 'en-US' }).value).toBe(0);
+    expect(evaluateCalc(decl, { parsed: withRent(0), prior_results: {}, locale: 'en-US' }).value).toBe(0);
   });
 });
