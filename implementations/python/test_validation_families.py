@@ -302,6 +302,13 @@ class ExactClassRules(unittest.TestCase):
         builtin_rules(ledger)
         self.assertNotIn('MOD-CALC-ERROR', [i['code'] for i in ledger.issues])
 
+    def test_section_guard_does_not_allow_objects_as_scalar_fields(self):
+        raw = (ROOT / 'conformance/builtin-classes/47-mhc-type-park_owned_homes-object/deal.uwx.md').read_bytes()
+        ledger = Ledger(parse(raw))
+        builtin_rules(ledger)
+        # Three rules use the invalid operand: integer, zero and rent checks.
+        self.assertEqual(sum(i['code'] == 'MOD-RULE-ERROR' for i in ledger.issues), 3)
+
     def test_source_precision_and_decimal_boundary(self):
         raw=HEADER.replace(b'multifamily',b'data_center')+well_formed('dc_capacity',design_pue=1.1,measured_pue=1.265,
             critical_it_load_kw=9007199254740993,planned_it_load_kw=9007199254740992)

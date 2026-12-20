@@ -347,6 +347,10 @@ class _Execution:
         if kind == "reference":
             ref = node[1]
             value = self.inputs.resolve(ref)
+            # Class rules may guard an entire section against null. Its member
+            # operands, however, must be scalar even in equality comparisons.
+            if self.exact and ref.members and isinstance(value, (dict, list)):
+                _type("Expected scalar")
             if not self.exact or type(value) not in (int, float): return value
             if self.inputs.is_prior:
                 token = self.prior_decimals.get(ref.head)
