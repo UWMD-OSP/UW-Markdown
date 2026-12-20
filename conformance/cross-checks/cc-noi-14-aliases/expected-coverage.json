@@ -1,7 +1,8 @@
 {
   "coverage": {
     "CC-05": {
-      "status": "evaluated"
+      "status": "skipped",
+      "reason": "field_absent"
     },
     "CC-06": {
       "status": "evaluated"

@@ -16,7 +16,7 @@ function runFormula(formula: string, values: Record<string, number | string | nu
 }
 
 async function parity(asset: string, sections: Record<string, unknown>, expected: Record<string, number | null>, quickPrice = 10000000) {
-  const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: ${asset}\nquick_metrics:\n  purchase_price: ${quickPrice}\n---\n${Object.entries(sections).map(([section, value]) => `\n\`\`\`json uw:section=${section} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`).join('')}`);
+  const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: ${asset}\nconventions:\n  dscr_debt_service: actual\nquick_metrics:\n  purchase_price: ${quickPrice}\n---\n${Object.entries(sections).map(([section, value]) => `\n\`\`\`json uw:section=${section} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`).join('')}`);
   const layout = getLayoutForAssetClass(asset)!;
   const emitted = await toWorkbook(parsed);
   const workbook = new ExcelJS.Workbook();
@@ -77,7 +77,7 @@ describe('connected hospitality workbook controls', () => {
       total_room_revenue: rooms, room_revenue_per_key: rooms / 100, occupancy: 0.8,
       // RFC 0103: USALI gross margin, (revenue - cost of sales) / revenue, no labor.
       adr: 125, revpar: 100, revpar_index: 0.8, fb_gross_margin: 0.65,
-      dscr: quantizeDecimal(noi / 400000, 4),
+      dscr_noi: quantizeDecimal(noi / 400000, 4),
       cash_on_cash: quantizeDecimal((noi - 400000 - 50000) / 5000000, 6),
       gop_margin: quantizeDecimal((noi + 50000) / egi, 6),
     });
@@ -88,7 +88,7 @@ describe('connected hospitality workbook controls', () => {
       ...common(-100000), property: { keys: 100 },
       rent_roll: { adr: 125, occupancy: 0, available_room_nights: 36500, occupied_room_nights: 0 },
       noi_model: { income: { rooms_revenue: 0, effective_gross_income: 0 }, expenses: { rooms_department: 100000, total_operating_expenses: 100000 }, net_operating_income: -100000 },
-    }, { total_room_revenue: 0, revpar: 0, occupancy: 0, dscr: -0.25, cash_on_cash: -0.11 });
+    }, { total_room_revenue: 0, revpar: 0, occupancy: 0, dscr_noi: -0.25, cash_on_cash: -0.11 });
   });
 });
 
@@ -144,7 +144,7 @@ describe('connected data-center workbook controls', () => {
       mark_to_market: 0.3333,
       blended_revenue_per_kw_month: 160, utilization: 0.5, commissioned_share: 0.8,
       facility_load_kw: 2500, price_per_kw: 5000, price_per_commissioned_kw: 5000,
-      dscr: quantizeDecimal(noi / 400000, 4), cash_on_cash: quantizeDecimal((noi - 450000) / 5000000, 6),
+      dscr_noi: quantizeDecimal(noi / 400000, 4), cash_on_cash: quantizeDecimal((noi - 450000) / 5000000, 6),
     });
   });
 });

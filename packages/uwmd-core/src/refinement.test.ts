@@ -110,13 +110,8 @@ describe('rankGaps — minimal multifamily file', () => {
     expect(r.diagnostics.graph_size).toBeGreaterThanOrEqual(1);
   });
 
-  it('returns gaps when targeting a calc whose inputs are in the defaults table', () => {
-    // Build a graph where dscr is the target. dscr formula:
-    //   noi_model.net_operating_income / debt_structure.annual_debt_service
-    // Neither has a direct asset_class_default. But we can extend defaults
-    // to include synthetic inputs. For this fixture we just verify that
-    // when no inputs are gap-resolvable, the ranking is empty (not crashed).
-    const r = rankGaps(parsed, { targets: ['dscr'] });
+  it('ranks no gaps when the DSCR numerator and selected service have no defaults', () => {
+    const r = rankGaps(parsed, { targets: ['dscr_noi'] });
     expect(r.by_voi).toEqual([]);
     expect(r.diagnostics.resolved).toBeGreaterThanOrEqual(2);
   });
@@ -126,19 +121,16 @@ describe('rankGaps — minimal multifamily file', () => {
     expect(r.by_voi.length).toBeLessThanOrEqual(2);
   });
 
-  it('flags LTV and cash_on_cash for the existing conservative conditional-AST policy', () => {
+  it('flags LTV, split coverage and cash_on_cash for conditional ASTs', () => {
     const r = rankGaps(parsed);
     // Generic cash-on-cash now guards missing aggregate equity and selects its
     // year-1 input. Refinement already refuses to bracket conditional ASTs.
     // LTV now lazily falls back from underwritten value to purchase price.
-    // Preserve exact diagnostics for both conditional formulas.
-    expect(r.diagnostics.non_monotonic).toEqual([{
-      output_id: 'ltv',
-      reason: 'AST contains non-monotonic op (mod / call / cond)',
-    }, {
-      output_id: 'cash_on_cash',
-      reason: 'AST contains non-monotonic op (mod / call / cond)',
-    }]);
+    // Coverage formulas branch on service or balance, never on the amount.
+    const conditional = ['ltv', 'dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'cash_on_cash'];
+    expect(r.diagnostics.non_monotonic).toEqual(conditional.map(output_id => ({
+      output_id, reason: 'AST contains non-monotonic op (mod / call / cond)',
+    })));
   });
 });
 

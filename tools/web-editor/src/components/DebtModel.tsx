@@ -78,8 +78,8 @@ export function DebtModel(props: {
         <div>
           <GroupHeading>Debt Service</GroupHeading>
           <FootedRow label="Monthly Debt Service">{footed('monthly_debt_service')}</FootedRow>
-          <FootedRow label="Annual Debt Service" emphatic>
-            {footed('annual_debt_service')}
+          <FootedRow label={interestOnly ? 'Annual Debt Service' : 'Amortizing Sizing Annual Debt Service'} emphatic>
+            {footed(interestOnly ? 'annual_debt_service' : 'amortizing_sizing_annual_debt_service')}
           </FootedRow>
           <p className="mt-3 text-xs text-muted">
             {interestOnly ? (
@@ -88,9 +88,9 @@ export function DebtModel(props: {
               </>
             ) : (
               <>
-                Fully-amortizing payment from the loan amount, rate, and amortization term (the
-                figure DSCR and debt yield are sized against). It foots even when the loan carries an
-                initial IO period.
+                Amortizing-constant DSCR uses this level payment from inception.
+                Actual DSCR uses the separate scheduled service, including any initial IO period.
+                Debt yield uses the selected loan balance.
               </>
             )}{' '}
             Override pins a value by hand (<code>_overrides</code>); revert returns it to

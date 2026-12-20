@@ -18,7 +18,7 @@ import { emitExcelFormula } from './excel-emit.js';
 
 function excelValue(formula: string): number | null {
   const expression = formula.replaceAll('<>""', '!==null').replaceAll('=""', '===null').replaceAll('""', 'null').replace(/(?<![<>=!])=(?!=)/g, '===');
-  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
+  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replace(/"(actual|amortizing-constant|loan-at-close|balance-at-period)"/g, '0').replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
   // eslint-disable-next-line no-new-func
   return new Function('IF', `return (${expression});`)(
     (test: boolean, yes: number | null, no: number | null) => test ? yes : no,
@@ -66,6 +66,10 @@ function fixture(opts: { multifamilyAllocation?: number | null } = {}): string {
     'deal_id: "uw_2026_mixed_001"',
     'deal_name: "Cactus Corners Mixed-Use — Tempe, AZ"',
     'currency_code: USD',
+    'conventions:',
+    '  dscr_debt_service: actual',
+    '  debt_yield_income: noi',
+    '  debt_yield_balance: loan-at-close',
     'asset_class: "mixed_use"',
     'deal_stage: "full_underwrite"',
     '---',
@@ -75,7 +79,7 @@ function fixture(opts: { multifamilyAllocation?: number | null } = {}): string {
     block('valuation', { purchase_price: 40_000_000 }),
     block('debt_structure', { loan_amount: 26_000_000, annual_debt_service: 1_900_000 }),
     block('sources_uses', { equity_metrics: { equity_total: 14_000_000 } }),
-    block('noi_model', { net_operating_income: 2_572_000 }),
+    block('noi_model', { net_operating_income: 2_572_000, net_cash_flow: 2_400_000 }),
     block('components', {
       multifamily,
       retail: {
@@ -111,6 +115,11 @@ const ALL_PATHS = [
   'sources_uses.total_project_cost',
   'debt_structure.loan_amount',
   'debt_structure.annual_debt_service',
+  'debt_structure.amortizing_sizing_annual_debt_service',
+  'debt_structure.opening_balance',
+  'noi_model.net_cash_flow',
+  'conventions.dscr_debt_service',
+  'conventions.debt_yield_balance',
   'sources_uses.equity_metrics.equity_total',
   'dcf.annual_cash_flows.Y1.net_cash_flow_levered',
   'components.multifamily.net_operating_income',
@@ -140,7 +149,10 @@ const NAMED_RANGES = new Map<string, string>(ALL_PATHS.map((p) => [p, p.replace(
 
 // Values only for the paths the *present* components supply, keyed by the
 // sanitized named-range identifier.
-const VALUES: Record<string, number | null> = {
+const VALUES: Record<string, number | string | null> = {
+  conventions_dscr_debt_service: '"actual"', conventions_debt_yield_balance: '"loan-at-close"',
+  debt_structure_amortizing_sizing_annual_debt_service: null, debt_structure_opening_balance: null,
+  noi_model_net_cash_flow: 2_400_000,
   debt_structure_ltv_basis: null, sources_uses_total_project_cost: null,
   noi_model_net_operating_income: 2_572_000,
   valuation_purchase_price: 40_000_000,
@@ -162,8 +174,8 @@ const VALUES: Record<string, number | null> = {
 // Metrics the fixture's present components make non-null — the ones to parity-check.
 const PRESENT_METRIC_IDS = [
   'cap_rate',
-  'dscr',
-  'debt_yield',
+  'dscr_noi', 'dscr_ncf',
+  'debt_yield_noi', 'debt_yield_ncf',
   'cash_on_cash',
   'multifamily_noi_share',
   'retail_noi_share',
@@ -181,8 +193,10 @@ describe('MIXED_USE_PACK', () => {
       'cash_on_cash',
       'data_center_noi_share',
       'data_center_price_per_kw',
-      'debt_yield',
-      'dscr',
+      'debt_yield_ncf',
+      'debt_yield_noi',
+      'dscr_ncf',
+      'dscr_noi',
       'hospitality_gross_operating_profit',
       'hospitality_noi_share',
       'industrial_noi_share',
@@ -256,7 +270,7 @@ describe('MIXED_USE_PACK', () => {
         if (VALUES[name] === undefined) continue;
         formula = formula.replace(new RegExp(`\\b${name}\\b`, 'g'), String(VALUES[name] ?? 'null'));
       }
-      if (!['cash_on_cash', 'ltv'].includes(id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
+      if (!['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf', 'cash_on_cash', 'ltv'].includes(id)) expect(/^[\d.+\-*/() ]+$/.test(formula), `formula sanitized: ${formula}`).toBe(true);
       // eslint-disable-next-line no-new-func
       const excelLike = excelValue(formula)!;
       const excelCell = quantizeDecimal(excelLike, resolveRoundTo(c));

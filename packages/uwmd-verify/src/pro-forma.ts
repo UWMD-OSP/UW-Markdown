@@ -9,9 +9,9 @@ import { BUILTIN_METRIC_DICTIONARY } from './metric-dictionary.js';
 import { CalcError } from './calc/errors.js';
 import { evaluateProFormaIdentity, unavailableIdentity, type ProFormaIdentityOutcome } from './calc/pro-forma-identities.js';
 import { proFormaAddressResolver, record, finite, pointerOf, addressShape, compareProFormaTargets, type ResolvedProFormaAddress } from './pro-forma-address.js';
-import { PRO_FORMA_REGISTRY, PRO_FORMA_FAMILIES } from './pro-forma-types.js';
+import { conventionChoice, effectiveConventions, validConventions, COVERAGE_SELECTORS, PRO_FORMA_REGISTRY, PRO_FORMA_FAMILIES } from './pro-forma-types.js';
 import type { ProFormaAddress, ProFormaAssertion, ProFormaClaim, ProFormaFamily, ProFormaFinding, ProFormaLedger, ProFormaRelationship, ProFormaReport, ProFormaTarget } from './pro-forma-types.js';
-import type { ParsedUWFile } from './types.js';
+import { toBuiltinAssetClass, type ParsedUWFile } from './types.js';
 export * from './pro-forma-types.js';
 
 export interface VerifyProFormaOptions {
@@ -36,7 +36,24 @@ const familyOf = (families: string[]): ProFormaFamily => {
   const set = new Set(families);
   return set.size === 1 && (PRO_FORMA_FAMILIES as readonly string[]).includes(families[0]!) ? families[0] as ProFormaFamily : 'unclassified';
 };
+// The statement owns its selector. It is never an authored L1 selector.
+function coverageHome(r: ResolvedProFormaAddress) {
+  const { parts, address: { section } } = r;
+  const quick = section === 'frontmatter' && parts.length === 2 && parts[0] === 'quick_metrics';
+  const id = parts.at(quick ? -1 : -3);
+  if (typeof id !== 'string' || !Object.hasOwn(COVERAGE_SELECTORS, id)) return;
+  const selector = COVERAGE_SELECTORS[id as keyof typeof COVERAGE_SELECTORS];
+  if (quick) return { id, selector, sibling: ['quick_metrics', `${id}_${selector}`] };
+  if (section !== 'debt_structure' || typeof parts.at(-2) !== 'number' || parts.at(-1) !== 'value') return;
+  const prefix = pointerOf(parts.slice(0, -3));
+  if (prefix === '/sizing_metrics' || prefix === '/sizing_metrics/inplace' ||
+      (selector === 'dscr_debt_service' && /^\/stress_dscr\/plus_[123]00bps$/.test(prefix))) {
+    return { id, selector, sibling: [...parts.slice(0, -1), selector] };
+  }
+}
+
 function protectedHome(r: ResolvedProFormaAddress, assetClass: string): boolean {
+  if (assetClass !== 'land' && toBuiltinAssetClass(assetClass) && coverageHome(r)) return true;
   const section = r.address.section;
   const p = r.address.pointer;
   if (section === 'dcf' && ['/returns/levered_irr', '/returns/unlevered_irr', '/returns/equity_multiple', '/returns/npv'].includes(p)) return true;
@@ -45,6 +62,7 @@ function protectedHome(r: ResolvedProFormaAddress, assetClass: string): boolean 
   if (section === 'lease_up_schedule' && (/^\/schedule\/\d+\/net_cash_flow$/.test(p) || ['/stabilized_summary/occupied_sf', '/stabilized_summary/occupancy_rate'].includes(p))) return true;
   for (const c of BUILTIN_METRIC_DICTIONARY.calculations.filter(c => (c.asset_classes as readonly string[]).includes(assetClass))) {
     if (section === 'frontmatter' && p === pointerOf(['quick_metrics', c.id])) return true;
+    if (Object.hasOwn(COVERAGE_SELECTORS, c.id)) continue;
     if (BUILTIN_METRIC_DICTIONARY.statement_bindings.output_sections.includes(section) && p === pointerOf([c.id])) return true;
     for (const alias of BUILTIN_METRIC_DICTIONARY.statement_bindings.aliases?.[c.id] ?? []) {
       const [s, ...parts] = alias.split('.');
@@ -55,23 +73,6 @@ function protectedHome(r: ResolvedProFormaAddress, assetClass: string): boolean 
 }
 const relationKeys = ['id', 'identity', 'procedure_version', 'target', 'inputs', 'unit', 'currency', 'conventions', 'selectors', 'applicability'];
 const selectorKeys = ['over', 'through', 'period'];
-const conventions: Readonly<Record<string, readonly unknown[]>> = {
-  period_basis: ['monthly', 'annual'], first_period: ['full', 'stub'], cash_flow_timing: ['end', 'dated', 'mid', 'beginning'],
-  growth_application: ['anniversary-step', 'calendar-step', 'monthly-compound'], growth_start: ['period-1', 'year-2'],
-  vacancy_base: ['gross-potential-rent', 'gross-potential-revenue'], credit_loss_base: ['gross-potential-rent', 'gross-potential-revenue'],
-  occupancy_method: ['percent-of-base', 'stated-occupancy-path'], line_class: ['fixed', 'per-unit', 'per-occupied-unit', 'per-sf', 'percent-of-egi'],
-  management_fee_base: ['egi', 'egi-excluding-reimbursements'], reserves_placement: ['below-noi', 'above-noi'],
-  payment_frequency: ['monthly', 'annual'], interest_accrual: ['30/360us', 'actual/360', 'actual/365f'],
-  amortization_after_io: ['full-term', 'remaining-term'], dscr_basis: ['noi', 'ncf'], dscr_debt_service: ['actual', 'amortizing-constant'],
-  ltv_basis: ['purchase-price', 'underwritten-value', 'total-project-cost'], exit_noi_basis: ['forward-12', 'trailing-12'],
-  exit_noi_measure: ['noi', 'ncf'], disposition_cost_base: ['gross-sale-price'], irr_frequency: ['annual-periodic', 'monthly-compounded', 'xirr'],
-  cash_on_cash_numerator: ['before-capex', 'after-capex'],
-};
-function validConventions(value: unknown): boolean {
-  return record(value) && Object.entries(value).every(([k, v]) => k === 'debt_yield_basis'
-    ? record(v) && allowedKeys(v, ['income', 'balance']) && ['noi', 'ncf'].includes(String(v.income)) && ['loan-at-close', 'balance-at-period'].includes(String(v.balance))
-    : Object.hasOwn(conventions, k) && conventions[k]!.includes(v));
-}
 function errorEvidence(error: unknown): ProFormaFinding['error'] {
   if (record(error) && record(error.proto)) return error.proto as unknown as NonNullable<ProFormaFinding['error']>;
   if (error instanceof CalcError) return error.proto;
@@ -102,6 +103,8 @@ export function verifyProForma(input: string | ParsedUWFile, options: VerifyProF
     findings.push({ code, severity, reason, origins });
   if (!allowedKeys(raw, ['profile', 'level', 'convention_registry', 'rows', 'relationships', 'conventions', 'timeline', 'ledger'])) addFinding('invalid_claim_member', 'unknown_semantic_member', ['/pro_forma']);
   if (claim.convention_registry !== PRO_FORMA_REGISTRY) addFinding('unsupported_registry', 'unsupported_registry', ['/pro_forma/convention_registry']);
+  const recordChoices = parsed.frontmatter.conventions;
+  if (!effectiveConventions(recordChoices)) addFinding('invalid_convention', 'unsupported_convention', ['/frontmatter/conventions']);
   if (claim.conventions !== undefined && !validConventions(claim.conventions)) addFinding('invalid_convention', 'unsupported_convention', ['/pro_forma/conventions']);
   if (claim.timeline !== undefined && !record(claim.timeline)) addFinding('invalid_timeline', 'invalid_timeline', ['/pro_forma/timeline']);
   const inventory = (address: unknown, origin: string, bound = false, authored?: Record<string, unknown>): Item => {
@@ -256,12 +259,36 @@ export function verifyProForma(input: string | ParsedUWFile, options: VerifyProF
   for (const p of pending) {
     const assertion = p.item.resolved ? assertionsByPhysical.get(p.item.resolved.physical_key) : report.assertions.find(a => a.origins === p.item.origins);
     if (!assertion) continue;
-    const sem = canonicalize({ declaration: p.raw, target: p.item.resolved?.target ?? null,
-      effective_conventions: { ...claim.conventions, ...p.rel?.conventions },
+    const effective = effectiveConventions(recordChoices, claim.conventions, p.rel?.conventions);
+    const target = p.item.resolved;
+    const home = target && coverageHome(target);
+    let selector: unknown = null;
+    if (target && home && effective && !p.excluded) {
+      const dscr = home.selector === 'dscr_debt_service';
+      const income = home.id.slice(-3);
+      try { selector = resolver.resolve({ ...target.address, pointer: pointerOf(home.sibling) }).value; }
+      catch (error) { if (!(error instanceof CalcError)) throw error; }
+      if (!conventionChoice(dscr ? 'dscr_debt_service' : 'debt_yield_balance', selector)) {
+        assertion.reasons.push('unsupported_or_missing_convention');
+        selector = null;
+      }
+      const pair = effective.debt_yield_basis;
+      const mismatch = dscr
+        ? (effective.dscr_basis !== undefined && effective.dscr_basis !== income) ||
+          (selector !== null && effective.dscr_debt_service !== undefined && effective.dscr_debt_service !== selector)
+        : record(pair) && (pair.income !== income || (selector !== null && pair.balance !== selector));
+      if (mismatch || (recordChoices?.reserves_placement !== undefined &&
+          effective.reserves_placement !== recordChoices.reserves_placement)) assertion.reasons.push('relationship_collision');
+    }
+    if (target?.address.section === 'dcf' && target.address.pointer === '/exit_analysis/exit_value_gross' &&
+        effective && !p.excluded && recordChoices?.exit_noi_basis !== undefined &&
+        effective.exit_noi_basis !== recordChoices.exit_noi_basis) assertion.reasons.push('relationship_collision');
+    const sem = canonicalize({ declaration: p.raw, statement_selector: selector, target: p.item.resolved?.target ?? null,
+      effective_conventions: effective,
       bindings: [...p.inputs].map(([role, r]) => [role, r.target]),
       precision: p.item.resolved ? resolver.precision(p.item.resolved, options.numericTokens) ?? null : null });
     const duplicateKey = assertion.key + sem;
-    if (p.valid && seen.has(duplicateKey)) {
+    if (effective && p.valid && seen.has(duplicateKey)) {
       report.relationships[seen.get(duplicateKey)!]!.origins.push(...p.origins); continue;
     }
     const declaredId = record(p.raw) && typeof p.raw.id === 'string' ? p.raw.id : undefined;
@@ -280,12 +307,12 @@ export function verifyProForma(input: string | ParsedUWFile, options: VerifyProF
     if (p.excluded) continue;
     let outcome = !p.valid || !p.rel ? unavailableIdentity('invalid_relationship')
       : claim.convention_registry !== PRO_FORMA_REGISTRY ? unavailableIdentity('unsupported_registry')
-      : claim.conventions !== undefined && !validConventions(claim.conventions) ? unavailableIdentity('unsupported_convention')
+      : !effective ? unavailableIdentity('unsupported_convention')
       : !p.item.resolved ? unavailableIdentity('unresolved_target')
       : undefined;
     if (!outcome && p.rel && p.item.resolved) {
       try { outcome = evaluateProFormaIdentity(p.rel, p.item.resolved, p.inputs,
-        { ...claim.conventions, ...p.rel.conventions }, parsed, resolver.precision(p.item.resolved, options.numericTokens)); }
+        effective!, parsed, resolver.precision(p.item.resolved, options.numericTokens)); }
       catch (error) {
         const evidence = errorEvidence(error); if (!evidence) throw error;
         outcome = unavailableIdentity(evidence.code, [evidence]);
@@ -298,7 +325,7 @@ export function verifyProForma(input: string | ParsedUWFile, options: VerifyProF
       ...(outcome!.reason ? { reason: outcome!.reason } : {}), computed: outcome!.computed,
       findings: outcome!.findings, dependencies });
     assertion.relationships.push(index);
-    if (p.valid) seen.set(duplicateKey, index);
+    if (effective && p.valid) seen.set(duplicateKey, index);
   }
   const terminal = (a: ProFormaAssertion) => {
     const relationships = a.relationships.map(i => report.relationships[i]!);

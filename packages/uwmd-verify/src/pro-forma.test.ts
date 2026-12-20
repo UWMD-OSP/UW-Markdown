@@ -267,3 +267,25 @@ it('uses the document currency for the total_net comparison and reported value',
   expect(verifyProForma(source).relationships[0]).toMatchObject({ state: 'verified', computed: 21 });
   expect(verifyProForma(source.replace('currency_code: JPY', '')).relationships[0]?.reason).toBe('REQ-02');
 });
+
+it('RFC 0138 inherits record choices before profile and relationship overrides', () => {
+  const source = (profile = {}, relationship = {}) => specimen({ result: 0.63,
+    pro_forma: claimOf([{ ...ltvRel(), conventions: relationship }], { conventions: profile, rows: [{ address: at('valuation', '/underwritten_value'), kind: 'input' }] }) },
+    { valuation: { underwritten_value: 120 }, debt_structure: { loan_amount: 75, ltv_basis: 'underwritten-value' } })
+    .replace('asset_class:', 'conventions:\n  ltv_basis: purchase-price\n  debt_yield_income: noi\n  debt_yield_balance: loan-at-close\nasset_class:');
+  const match = { ltv_basis: 'underwritten-value' };
+  expect(verifyProForma(source()).relationships[0]?.reason).toBe('convention_contradiction');
+  expect(verifyProForma(source(match)).relationships[0]?.state).toBe('verified');
+  expect(verifyProForma(source({ ltv_basis: 'total-project-cost' }, match)).relationships[0]?.state).toBe('verified');
+  expect(verifyProForma(source(match, { debt_yield_basis: { income: ['noi'], balance: 'loan-at-close' } }))
+    .relationships[0]?.state).toBe('unverifiable');
+});
+
+it('RFC 0138 preserves the indexed selector and reports a conflicting override on the shared target', () => {
+  const target = at('debt_structure', '/sizing_metrics/dscr_noi/0/value');
+  const rel = { ...moicRel(), target, conventions: { cash_flow_timing: 'dated', dscr_debt_service: 'amortizing-constant' } };
+  const report = verifyProForma(specimen({ pro_forma: claimOf([rel]) }, { cash_flow_series: flows,
+    debt_structure: { sizing_metrics: { dscr_noi: [{ value: 1.2, dscr_debt_service: 'actual' }] } } }));
+  expect(report.assertions[0]?.reasons).toContain('relationship_collision');
+  expect(report.assertions[0]?.state).toBe('unverifiable');
+});

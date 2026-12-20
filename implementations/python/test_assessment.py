@@ -50,7 +50,7 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(gap["path"], gap["params"]["one_of"][0])
 
     def test_registered_unit(self):
-        row = {"path": "/frontmatter/quick_metrics/dscr", "unit": "%"}
+        row = {"path": "/frontmatter/quick_metrics/dscr_noi", "unit": "%"}
         report = assess_record(parse(screen()), {"intake": [row]})
         self.assertFalse(report["valid"])
 
@@ -175,22 +175,22 @@ class AssessmentTests(unittest.TestCase):
                           {"conflicting_path": "/frontmatter/property_address"}))
 
     def test_targets_and_periods_are_independent_of_inventory(self):
-        document = parse(screen("deal_stage: term_sheet\nquick_metrics:\n  dscr: null"))
+        document = parse(screen("deal_stage: term_sheet\nquick_metrics:\n  dscr_noi: null"))
         report = assess_record(document, {"stage": "screening", "requests": [
-            {"check": "dscr", "period": period} for period in ("Y2", "Y1")]})
+            {"check": "dscr_noi", "period": period} for period in ("Y2", "Y1")]})
         self.assertTrue(report["ready"])
         self.assertTrue(any(i["code"] == "DQ-06" for i in report["diagnostics"]))
         self.assertEqual([c["period"] for c in report["checks"]], ["Y1", "Y2"])
         self.assertEqual(report["arithmetic"], "unverifiable")
-        self.assertIn(dict(path="/frontmatter/quick_metrics/dscr", state="present", stated=False),
+        self.assertIn(dict(path="/frontmatter/quick_metrics/dscr_noi", state="present", stated=False),
                       report["inventory"])
 
     def test_flag_and_duplicate_conflict_paths(self):
-        report = assess_record(parse(screen("financing_scope: all_equity\nquick_metrics:\n  dscr: 0.80")))
+        report = assess_record(parse(screen("financing_scope: all_equity\nquick_metrics:\n  dscr_noi: 0.80\n  dscr_noi_dscr_debt_service: actual")))
         flag, = report["flags"]
         self.assertNotIn("section", flag)
         self.assertNotIn("field", flag)
-        self.assertEqual(flag["path"], "/frontmatter/quick_metrics/dscr")
+        self.assertEqual(flag["path"], "/frontmatter/quick_metrics/dscr_noi")
         self.assertTrue(report["valid"])
         self.assertEqual(report["arithmetic"], "failed")
         for check in report["checks"]:
@@ -227,13 +227,17 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(issue["params"]["conflicting_path"], "/sections/distribution_waterfall/default")
 
     def test_mixed_comparisons(self):
-        blocks = well_formed("debt_structure", annual_debt_service=100)
-        blocks += well_formed("noi_model", net_operating_income=135)
+        period = dict(start="2028-01-01", end_exclusive="2029-01-01", point_in_time="closing")
+        blocks = well_formed("debt_structure", annual_debt_service=100, coverage_period=period)
+        blocks += well_formed("noi_model", net_operating_income=135, coverage_period=period)
         for stated, state, combined in (("1.35", "verified", "unverifiable"), ("1.40", "failed", "failed")):
-            document = parse(screen("quick_metrics:\n  dscr: " + stated, blocks))
-            self.assertEqual(assess_record(document)["arithmetic"], state)
+            document = parse(screen("conventions:\n  reserves_placement: below-noi\nquick_metrics:\n"
+                                    "  dscr_noi_dscr_debt_service: actual\n  dscr_noi: " + stated, blocks))
+            # The quoted ratio can match while the subtotal and schedule lack evidence.
+            self.assertEqual(assess_record(document)["arithmetic"], combined)
             report = assess_record(document, {"requests": [{"check": "x_unknown"}]})
-            self.assertEqual([c["state"] for c in report["checks"]], [state, "unverifiable"])
+            self.assertEqual([c["state"] for c in report["checks"] if c["check"] in ("dscr_noi", "x_unknown")],
+                             [state, "unverifiable"])
             self.assertEqual(report["arithmetic"], combined)
 
     def test_cli_rejects_malformed_options(self):

@@ -40,6 +40,37 @@ describe('verifySource', () => {
     expect(result).not.toHaveProperty('ok');
   });
 
+  it('keeps split coverage checks distinct and rejects retired quick IDs', async () => {
+    const period = { start: '2028-01-01', end_exclusive: '2029-01-01', point_in_time: 'closing' };
+    const model = { coverage_period: period, net_operating_income: 1400000, net_cash_flow: 1350000 };
+    const loan = {
+      coverage_period: period, loan_amount: 10000000, annual_debt_service: 1000000,
+      amortizing_sizing_annual_debt_service: 1200000,
+      sizing_metrics: { dscr_ncf: [
+        { value: 1.35, dscr_debt_service: 'actual' },
+        { value: 1.35, dscr_debt_service: 'amortizing-constant' },
+      ] },
+    };
+    const source = [
+      '---', 'uw_version: "3.0"', 'asset_class: office', 'currency_code: USD',
+      'conventions:', '  reserves_placement: below-noi', 'quick_metrics:',
+      '  dscr_noi: 1.40', '  dscr_noi_dscr_debt_service: actual',
+      '  debt_yield_noi: 0.14', '  debt_yield_noi_balance: loan-at-close', '---', '',
+      '```json uw:section=noi_model', JSON.stringify(model), '```', '',
+      '```json uw:section=debt_structure', JSON.stringify(loan), '```', '',
+    ].join('\n');
+    const { assessment } = await verifySource(source);
+    const sizing = '/sections/debt_structure/content/sizing_metrics/dscr_ncf';
+    expect(assessment.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: '/frontmatter/quick_metrics/dscr_noi', state: 'verified' }),
+      expect.objectContaining({ path: '/frontmatter/quick_metrics/debt_yield_noi', state: 'verified' }),
+      expect.objectContaining({ path: `${sizing}/0/value`, state: 'verified' }),
+      expect.objectContaining({ path: `${sizing}/1/value`, state: 'failed' }),
+    ]));
+    const retired = validateSource(source.replace('quick_metrics:', 'quick_metrics:\n  dscr: 1.40'));
+    expect(retired.diagnostics).toContainEqual(expect.objectContaining({ code: 'CHK-03' }));
+  });
+
   it('fails the record with a wrong stated cap rate, naming what was stated and recomputed', async () => {
     const result = await verifySource(WRONG_CAP_RATE);
     expect(result.assessment).toMatchObject({ valid: true, arithmetic: 'failed' });

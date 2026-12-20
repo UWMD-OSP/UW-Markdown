@@ -116,9 +116,12 @@ A record that still carries the retired `pipeline_state` member reads it as
 an ordinary unknown key under the index signature; nothing reads it
 (RFC 0112 D4).
 
-`UWQuickMetrics` (frontmatter snapshot — kept in sync with section data via CC-NN
-checks): `purchase_price`, `loan_amount`, `noi_underwritten`, `dscr`, `ltv`,
-`debt_yield`, `cap_rate`, `irr_projected`, `equity_required` (all `number|null`).
+The frontmatter snapshot includes nullable `purchase_price`, `loan_amount`,
+`noi_underwritten`, `ltv`, `ltc`, `cap_rate`, `irr_projected` and
+`equity_required`. Pair numeric `dscr_noi` or `dscr_ncf` with its
+`<id>_dscr_debt_service` sibling and `debt_yield_noi` or `debt_yield_ncf`
+with `<id>_balance`. Record conventions use flat keys, including both
+`debt_yield_income` and `debt_yield_balance` when electing yield.
 
 ## Section field paths used by the multifamily pack
 
@@ -127,10 +130,13 @@ for a multifamily deal that wants live metrics (from `builtin-packs/multifamily.
 
 Path | Used by
 ---|---
-`noi_model.net_operating_income` | cap_rate, dscr, debt_yield, cash_on_cash
+`noi_model.net_operating_income` | cap_rate, cash_on_cash, conditional NOI coverage
+`noi_model.net_cash_flow` | conditional NCF coverage
 `valuation.purchase_price` | cap_rate, ltv, price_per_unit
-`debt_structure.loan_amount` | ltv, debt_yield, loan_per_unit, loan_per_sqft
-`debt_structure.annual_debt_service` | dscr, cash_on_cash
+`debt_structure.loan_amount` | ltv, closing debt yields, loan_per_unit, loan_per_sqft
+`debt_structure.annual_debt_service` | actual DSCR quote, cash_on_cash
+`debt_structure.amortizing_sizing_annual_debt_service` | amortizing DSCR quote
+`debt_structure.opening_balance` | period debt yields
 `property.total_units` | price_per_unit, loan_per_unit
 `property.total_nra_sqft` | loan_per_sqft
 `sources_uses.equity_metrics.equity_total` | cash_on_cash (aggregate invested equity)
@@ -159,11 +165,14 @@ each band crossed as a deal flag (RFC 0109). Institutions override three warning
 limits and choose codes to escalate via `.uw.institution.json`
 (`validation_overrides`, Format C.6).
 
+Apply FV-03 and FV-04 to every split quick and underwritten entry independently.
+Only error-band flags can escalate.
+
 Metric | Thresholds
 ---|---
-`dscr` | error_below 1.0, warning_below 1.2
+`dscr_noi`, `dscr_ncf` | error_below 1.0, warning_below 1.2
 `ltv` | warning_above 0.75, error_above 0.85
-`debt_yield` | warning_below 0.07
+`debt_yield_noi`, `debt_yield_ncf` | warning_below 0.07
 `cap_rate` | warning_below 0.03, warning_above 0.15
 `vacancy_rate` | warning_below 0.02, warning_above 0.40
 `opex_ratio` | warning_below 0.20, warning_above 0.70

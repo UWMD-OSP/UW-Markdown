@@ -30,23 +30,23 @@ def with_quick_metrics(lines):
 
 def weak_deal():
     """Frontmatter DSCR and LTV error bands plus a section DSCR warning band."""
-    return (with_quick_metrics(b"  dscr: 0.95\n  ltv: 0.9\n")
+    return (with_quick_metrics(b"  dscr_noi: 0.95\n  dscr_noi_dscr_debt_service: actual\n  ltv: 0.9\n")
             + well_formed("property", total_units=12)
-            + well_formed("debt_structure", sizing_metrics={"dscr_underwritten": 1.1}))
+            + well_formed("debt_structure", sizing_metrics={"dscr_noi": [dict(value=1.1, dscr_debt_service="actual")]}))
 
 
 class FinancialValidityTests(unittest.TestCase):
     def test_each_home_is_checked_at_its_most_severe_band(self):
-        raw = (with_quick_metrics(b"  dscr: 0.95\n")
+        raw = (with_quick_metrics(b"  dscr_noi: 0.95\n  dscr_noi_dscr_debt_service: actual\n")
                + well_formed("property", total_units=12)
-               + well_formed("debt_structure", sizing_metrics={"dscr_underwritten": 1.1}))
+               + well_formed("debt_structure", sizing_metrics={"dscr_noi": [dict(value=1.1, dscr_debt_service="actual")]}))
         result = validate(parse(raw))
         self.assertEqual(fv(result), [
-            ("FV-04", "error", "frontmatter", "quick_metrics.dscr"),
-            ("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_underwritten")])
+            ("FV-04", "error", "frontmatter", "quick_metrics.dscr_noi"),
+            ("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_noi[0].value")])
         self.assertEqual(fv_issues(result), [])
         self.assertEqual(result["deal_flags"][0], dict(
-            code="FV-04", section="frontmatter", field="quick_metrics.dscr",
+            code="FV-04", section="frontmatter", field="quick_metrics.dscr_noi",
             message="Stated value is below its registered threshold", value=0.95,
             threshold={"min": 1.0}, band="error"))
         self.assertEqual(result["deal_flags"][1]["threshold"], {"min": 1.2})
@@ -62,9 +62,9 @@ class FinancialValidityTests(unittest.TestCase):
         self.assertEqual(result["deal_flags"], [])
 
     def test_weak_deal_error_band_is_not_a_record_error(self):
-        raw = with_quick_metrics(b"  dscr: 0.95\n") + well_formed("property", total_units=12)
+        raw = with_quick_metrics(b"  dscr_noi: 0.95\n  dscr_noi_dscr_debt_service: actual\n") + well_formed("property", total_units=12)
         result = validate(parse(raw))
-        self.assertEqual(fv(result), [("FV-04", "error", "frontmatter", "quick_metrics.dscr")])
+        self.assertEqual(fv(result), [("FV-04", "error", "frontmatter", "quick_metrics.dscr_noi")])
         self.assertEqual(result["overall_status"], "clean")
         for key in ("issues", "errors", "warnings", "info"):
             self.assertFalse(any(i["code"].startswith("FV-") for i in result[key]), key)
@@ -74,14 +74,14 @@ class FinancialValidityTests(unittest.TestCase):
         self.assertEqual(result["overall_status"], "errors")
         # The listed code's error band is an ordinary error issue.
         self.assertEqual(fv_issues(result), [dict(
-            code="FV-04", severity="error", section="frontmatter", field="quick_metrics.dscr",
+            code="FV-04", severity="error", section="frontmatter", field="quick_metrics.dscr_noi",
             message="Stated value is below its registered threshold", value=0.95,
             threshold={"min": 1.0})])
         self.assertEqual(fv_issues(result), [i for i in result["errors"] if i["code"].startswith("FV-")])
         # Its warning band stays a flag (D4); an unlisted error band stays a flag.
         self.assertEqual(fv(result), [
             ("FV-09", "error", "frontmatter", "quick_metrics.ltv"),
-            ("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_underwritten")])
+            ("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_noi[0].value")])
 
     def test_listing_codes_without_an_error_band_changes_nothing(self):
         baseline = validate(parse(weak_deal()))
@@ -91,8 +91,8 @@ class FinancialValidityTests(unittest.TestCase):
                 self.assertEqual(validate(parse(weak_deal()), financial_validity_errors=codes), baseline)
         both = validate(parse(weak_deal()), financial_validity_errors=("FV-09", "FV-04", "FV-09"))
         self.assertEqual([(i["code"], i["field"]) for i in fv_issues(both)],
-                         [("FV-04", "quick_metrics.dscr"), ("FV-09", "quick_metrics.ltv")])
-        self.assertEqual(fv(both), [("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_underwritten")])
+                         [("FV-04", "quick_metrics.dscr_noi"), ("FV-09", "quick_metrics.ltv")])
+        self.assertEqual(fv(both), [("FV-04", "warning", "debt_structure", "sizing_metrics.dscr_noi[0].value")])
 
     def test_escalated_issue_keeps_the_former_fv_position(self):
         # FV runs after the cross-section checks, so an escalated issue sits

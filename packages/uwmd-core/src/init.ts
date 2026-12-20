@@ -153,9 +153,7 @@ quick_metrics:
   purchase_price: null
   loan_amount: null
   noi_underwritten: null
-  dscr: null
   ltv: null
-  debt_yield: null
   cap_rate: null
   irr_projected: null
   equity_required: null

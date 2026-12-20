@@ -22,9 +22,11 @@ quick_metrics:
   purchase_price:    192000000
   loan_amount:       96000000
   noi_underwritten:  11200000
-  dscr:              1.579
+  dscr_noi: 1.579
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.6
-  debt_yield:        0.1167
+  debt_yield_noi: 0.1167
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.07
   irr_projected:     0.135
   equity_required:   69000000
@@ -252,10 +254,10 @@ Year-1 underwritten on the 10,000 kW in place. Power is a pass-through: the $8.7
   },
   "expenses": {
     "property_taxes": 2400000,
-    "insurance": 520000,
+    "insurance": {"value": 520000},
     "cam": 2023480,
-    "utilities": 8760000,
-    "repairs_maintenance": 1650000,
+    "utilities": {"value": 8760000},
+    "repairs_maintenance": {"value": 1650000},
     "management_fee": 830520,
     "general_admin": 300000,
     "total_operating_expenses": 16484000
@@ -352,8 +354,10 @@ Trailing-twelve summary reconciled to the NOI model — same revenue, expense an
   "io_months": 0,
   "annual_debt_service": 7093062,
   "underwritten_noi": 11200000,
-  "dscr": 1.579,
-  "debt_yield": 0.1167,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.579, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.116667, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse_with_carve_outs",
   "prepayment": "yield_maintenance"
 }
@@ -449,8 +453,6 @@ Trailing-twelve summary reconciled to the NOI model — same revenue, expense an
   "cap_rate": 0.07,
   "ltv": 0.6,
   "ltc": 0.581818,
-  "dscr": 1.579,
-  "debt_yield": 0.116667,
   "cash_on_cash": 0.059521,
   "utilization": 1.1,
   "commissioned_share": 0.8,

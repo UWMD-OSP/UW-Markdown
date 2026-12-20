@@ -173,6 +173,17 @@ status: "draft | in_progress | complete | flagged | archived"
 deal_stage: "scope | screening | term_sheet | full_underwrite | credit_approval | closing | monitoring"
 recommendation: "pending | approve | approve_with_conditions | decline | null"
 
+# Optional record choices (illustrative, no defaults)
+conventions:
+  reserves_placement: below-noi
+  dscr_basis: ncf
+  dscr_debt_service: amortizing-constant
+  interest_accrual: actual/360
+  exit_noi_basis: forward-12
+  debt_yield_income: noi
+  debt_yield_balance: loan-at-close
+  ltv_basis: purchase-price
+
 # ── Key Metrics (denormalized for quick parsing) ──────────
 # These mirror the financial_model section; kept here for fast lookup
 # without parsing the full document. Updated by the engine after each run.
@@ -180,10 +191,16 @@ quick_metrics:
   purchase_price: null              # must match valuation.purchase_price (CC-17, RFC 0086)
   loan_amount: null
   noi_underwritten: null
-  dscr: null
+  dscr_noi: 1.40
+  dscr_noi_dscr_debt_service: actual
+  dscr_ncf: 1.1250
+  dscr_ncf_dscr_debt_service: amortizing-constant
   ltv: null
   ltc: null                         # loan-to-cost, a fraction (RFC 0107)
-  debt_yield: null
+  debt_yield_noi: 0.140
+  debt_yield_noi_balance: loan-at-close
+  debt_yield_ncf: 0.135
+  debt_yield_ncf_balance: loan-at-close
   cap_rate: null
   irr_projected: null
   equity_required: null
@@ -209,6 +226,39 @@ written to, and so the rule set it is verified under: its validation rules and
 metric dictionary ([Protocol §XII.5](UW_PROTOCOL.md),
 RFC 0111). A record is always verified under the rule set its declared version
 names; an absent or unkept value is refused (Protocol §XII.3).
+
+**Record conventions (RFC 0138).** The optional `/frontmatter/conventions`
+mapping uses the closed `uwmd.pro-forma.l1.1` vocabulary (RFC 0092).
+Use one level of scalar keys under `conventions` (Appendix D). Only here,
+encode the closed `debt_yield_basis` object as `debt_yield_income` and
+`debt_yield_balance`, both or neither. Reassemble its `income` and `balance`
+before inheritance. Reject nested values, aliases, unknown keys, null choices
+and values outside the registry. The [frontmatter schema](schemas/frontmatter-coverage.schema.json)
+references the [profile vocabulary](schemas/pro-forma-claim.schema.json).
+
+| Choice | Admitted strings |
+|---|---|
+| `reserves_placement` | `above-noi`, `below-noi` |
+| `dscr_basis`, `debt_yield_income`, `exit_noi_measure` | `noi`, `ncf` |
+| `dscr_debt_service` | `actual`, `amortizing-constant` |
+| `debt_yield_balance` | `loan-at-close`, `balance-at-period` |
+| `interest_accrual` | `actual/360`, `actual/365f`, `30/360us` |
+| `exit_noi_basis` | `trailing-12`, `forward-12` |
+| `ltv_basis` | `purchase-price`, `underwritten-value`, `total-project-cost` |
+
+Native checks read only record choices. A supplied LTV convention MUST match
+the selected loan's own explicit `ltv_basis` and cannot supply it. For each
+pro-forma relationship apply record, profile, then relationship declarations,
+replacing whole keys. Never infer choices from equal results. A missing choice
+blocks only checks requiring it (Protocol §II.2).
+
+Each split quick metric is optional. Supply a number and its selector together for verification.
+An incomplete record may carry only the selector for a computation request. A missing
+selector on a quick number or array entry blocks only that comparison (`REQ-01`);
+a supplied invalid selector is a structural error (`COVERAGE-001`).
+For `dscr_noi` and `dscr_ncf` append `_dscr_debt_service` to the full ID for
+the selector key. For `debt_yield_noi` and `debt_yield_ncf` append `_balance`.
+Use §4.7 selector values even when the sizing election differs.
 
 **Pipeline stages.** The `deal_stage` enum advances monotonically as
 the deal progresses. The `scope` stage indicates a back-of-napkin
@@ -1789,6 +1839,7 @@ not disclosure completeness or the truth of its real-world assumptions.
       "superseded": false
     }
   },
+  "coverage_period": {"start": "2028-01-01", "end_exclusive": "2029-01-01", "point_in_time": "closing"},
   "underwriting_basis": "stabilized | value_add | lease_up | as_is | stressed",
   "income": {
     "gross_potential_rent": {
@@ -1892,6 +1943,9 @@ not disclosure completeness or the truth of its real-world assumptions.
       "value": 0.0,
       "source": "actual | benchmark"
     },
+    "operating_ex_reserves": 0.0,
+    "ti_lc": {"value": 0},
+    "recurring_capital_expenditures": {"value": 0},
     "replacement_reserves": {
       "value": 0.0,
       "per_unit": null,
@@ -1904,6 +1958,7 @@ not disclosure completeness or the truth of its real-world assumptions.
     "vs_benchmark_assessment": "within_range | below_benchmark | above_benchmark | null"
   },
   "net_operating_income": 0.0,
+  "net_cash_flow": 0.0,
   "noi_per_unit": null,
   "noi_per_sqft": null,
   "noi_margin": 0.0,
@@ -1924,6 +1979,35 @@ not disclosure completeness or the truth of its real-world assumptions.
   }
 }
 ```
+
+**Annual income reconciliation (RFC 0138).** For the eleven builtin income
+classes use one current [model](schemas/section-noi-model.schema.json).
+Expenses are nonnegative annual magnitudes. Reconcile each stated result
+independently under Protocol §II.2 in this order.
+
+1. Sum the `.value` of real estate taxes, insurance, management fees, payroll
+   benefits, utilities, repairs and maintenance, contract services, marketing
+   and advertising, administrative and professional fees once each. Compare
+   `expenses.operating_ex_reserves` (B). Exclude reassessment detail, per-unit
+   values and subtotals. Use the complete sum even if B disagrees. With
+   incomplete detail list gaps, mark composition unverifiable and use stated
+   B conditionally when available.
+2. Compare `expenses.total_operating_expenses` to B plus
+   `expenses.replacement_reserves.value` (R) for `above-noi`, B alone for
+   `below-noi`. Subtract reconstructed expenses from
+   `income.effective_gross_income` to check `net_operating_income` (NOI).
+3. From reconstructed NOI subtract R only for `below-noi`, then subtract
+   `expenses.ti_lc.value` (tenant improvements and leasing commissions) and
+   `expenses.recurring_capital_expenditures.value` to check `net_cash_flow`
+   (NCF). Both disjoint below-NOI provisions MUST be explicit for NCF in
+   every income class, including multifamily. Write `{"value":0}` for each
+   absent cost. Missing provisions leave the NOI check independent.
+
+Exclude reserve-funded amounts already recognized, escrow transfers, debt and
+nonrecurring projects. Lender-specific deductions require namespaced extension
+cards. A missing or failed subtotal does not prevent reconstruction from its
+operands. Preserve each failed or unavailable dependency alongside downstream
+comparisons. Use §4.7 for paired periods.
 
 **Property taxes and reassessment (RFC 0053).** A deal carries three distinct
 property taxes, and this section holds the second:
@@ -2066,7 +2150,12 @@ An annual display is not an input to a monthly calculation.
       "superseded": false
     }
   },
-  "loan_amount": 0.0,
+  "coverage_period": {"start": "2028-01-01", "end_exclusive": "2029-01-01", "point_in_time": "closing"},
+  "opening_balance": 9000000,
+  "underwritten_noi": 1400000,
+  "underwritten_ncf": 1350000,
+  "ltv_basis": "purchase-price",
+  "loan_amount": 10000000,
   "loan_purpose": "acquisition | refinance | cash_out_refi | construction | bridge | supplement",
   "loan_type": "conventional | agency_fannie | agency_freddie | cmbs | sba_504 | sba_7a | bridge | construction | life_co | hud_221d4 | hud_223f | mezzanine | null",
   "rate_type": "fixed | floating | hybrid",
@@ -2088,16 +2177,34 @@ An annual display is not an input to a monthly calculation.
   "exit_fee_pct": null,
   "lender_name": null,
   "lender_type": "bank | credit_union | cmbs_conduit | agency | life_co | debt_fund | private | sba | null",
-  "annual_debt_service": 0.0,
+  "annual_debt_service": 1000000,
+  "scheduled_posting_basis": "per_payment",
+  "scheduled_service": [
+    {"start": "2028-01-01", "end_exclusive": "2029-01-01", "interest": 1000000, "scheduled_principal": 0}
+  ],
+  "amortizing_sizing_annual_debt_service": 1200000,
+  "amortizing_sizing_posting_basis": "period_total",
+  "amortizing_sizing_service": [
+    {"start": "2028-01-01", "end_exclusive": "2029-01-01", "interest": 1000000, "scheduled_principal": 200000}
+  ],
   "monthly_debt_service": 0.0,
   "sizing_metrics": {
     "ltv": 0.0,
-    "dscr_underwritten": 0.0,
-    "dscr_inplace": null,
-    "debt_yield": 0.0,
-    "debt_yield_inplace": null,
-    "binding_constraint": "ltv | dscr | debt_yield | null",
+    "ltc": 0.0,
+    "dscr_noi": [{"value": 1.40, "dscr_debt_service": "actual"}],
+    "dscr_ncf": [
+      {"value": 1.35, "dscr_debt_service": "actual"},
+      {"value": 1.1250, "dscr_debt_service": "amortizing-constant"}
+    ],
+    "debt_yield_noi": [{"value": 0.140, "balance": "loan-at-close"}],
+    "debt_yield_ncf": [{"value": 0.150, "balance": "balance-at-period"}],
+    "inplace": {
+      "coverage_period": {"start": "2028-01-01", "end_exclusive": "2029-01-01", "point_in_time": "closing"},
+      "debt_yield_noi": [{"value": 0.140, "balance": "loan-at-close"}]
+    },
+    "binding_constraint": "dscr_ncf",
     "max_loan_at_ltv": null,
+    "max_loan_at_ltc": null,
     "max_loan_at_dscr": null,
     "max_loan_at_debt_yield": null,
     "headroom_ltv_bps": null,
@@ -2105,9 +2212,7 @@ An annual display is not an input to a monthly calculation.
     "headroom_debt_yield_bps": null
   },
   "stress_dscr": {
-    "plus_100bps": null,
-    "plus_200bps": null,
-    "plus_300bps": null
+    "plus_100bps": {"dscr_ncf": [{"value": 1.20, "dscr_debt_service": "actual"}]}
   },
   "covenants": [
     {
@@ -2203,7 +2308,46 @@ See Protocol §V.12 for exact commitment bytes and separate verification states.
 $30M notional is 75% hedged; without it, that deal and a fully hedged one read
 identically.
 
-**Verified statements (RFC 0099).** `debt_structure.sizing_metrics.dscr_underwritten`, `.ltv` and `.debt_yield` state the dictionary metrics `dscr`, `ltv` and `debt_yield`. A Verifier checks each one it finds against the dictionary formula (Protocol §II.2); a disagreement is a verification failure.
+**Coverage context (RFC 0138).** The examples in §§2.2, 4.5, 4.7 and
+4.9 illustrate field shapes independently. Paired coverage requires identical
+`coverage_period` on the model and [loan](schemas/section-debt-structure.schema.json).
+Use Gregorian `start` inclusive and `end_exclusive` exactly twelve months
+later, anchored and clamped under Protocol §VIII.9.1 (2028-02-29 to
+2029-02-28). The period's required `point_in_time` is `closing` or
+`stabilization` and MUST fall within the facility availability above.
+Use the document's currency, scenario and property context. Require one
+matching senior. Do not combine variants or annualize stubs.
+
+**Verified statements.** In `sizing_metrics`, `ltv` and `ltc` are scalar
+dictionary statements. Each supplied split ID holds a nonempty array of
+closed entries with numeric `value` and exactly its family's selector.
+Each selector value occurs at most once per array.
+
+| IDs | Entry selector | Value and corresponding loan operand |
+|---|---|---|
+| `dscr_noi`, `dscr_ncf` | `dscr_debt_service` | `actual` → `annual_debt_service`, `amortizing-constant` → `amortizing_sizing_annual_debt_service` |
+| `debt_yield_noi`, `debt_yield_ncf` | `balance` | `loan-at-close` → closing `loan_amount`, `balance-at-period` → `opening_balance` at the window start |
+
+Optional `sizing_metrics.inplace` requires its own `coverage_period` and at
+least one split array. Each supplied `stress_dscr` shock (`plus_100bps`,
+`plus_200bps`, `plus_300bps`) uses the loan period and contains one or both
+DSCR arrays only. Each needs distinct matching evidence for that case.
+Never substitute underwritten operands. Protocol §II.2 governs all homes,
+including retired statements, and the separate sizing election.
+
+**Service evidence.** `scheduled_service` includes contractual interest-only
+phases. `amortizing_sizing_service` illustrates level amortizing payments
+from inception and requires positive aggregate scheduled principal. Exclude
+payoff, balloon, fees and voluntary prepayments from both. Each schedule is
+an ordered partition of the coverage window into contiguous, nonoverlapping
+payments with `start`, `end_exclusive`, signed `interest` and nonnegative
+`scheduled_principal`. Optional ordered `segments` partition a payment into
+intervals with `start`, `end_exclusive`, nonnegative `principal` and signed
+`annual_rate`. For interest reconstruction supply `interest_accrual` and
+the corresponding `scheduled_posting_basis` or `amortizing_sizing_posting_basis`
+(`per_payment` or `period_total`, Protocol §VIII.9.1). These schedules are
+independent of §4.24 modeled stabilized service.
+
 
 ---
 
@@ -2454,9 +2598,9 @@ occupancy carrying its own `ti_lc_capex`, which is what downtime is.
   ],
   "exit_analysis": {
     "exit_year": 5,
-    "exit_noi": 0.0,
-    "exit_cap_rate": 0.0,
-    "exit_value_gross": 0.0,
+    "exit_noi": 1500000,
+    "exit_cap_rate": 0.06,
+    "exit_value_gross": 25000000,
     "disposition_costs": 0.0,
     "exit_value_net": 0.0,
     "loan_balance_at_exit": 0.0,
@@ -2544,13 +2688,22 @@ overstates exit value.
 reassessed tax, which depends on exit value. There is no iteration in the calc
 engine and this section adds none: an author who wants the converged figure runs
 that solve in their own model and states the result, which these rules then
-check for internal consistency. No arithmetic is asserted over `exit_noi`
-itself, because `exit_value_gross` capitalizes a *forward* (year N+1) NOI this
-block does not store — the same reason `deriveDCF` leaves it an input.
+check for internal consistency.
+
+**Gross exit (RFC 0138).** For `dcf.exit_analysis` check only
+`exit_value_gross = exit_noi / exit_cap_rate` under Protocol §II.2.
+Require a positive fractional cap and record the declared `exit_noi_basis`
+(`forward-12` or `trailing-12`). This division establishes neither the
+window nor forecast or monthly income. Explicit `exit_noi_measure: ncf`
+requires a different relationship and cannot use this NOI check.
+
 
 ---
 
 ### § 4.10 — Stress Tests
+
+The scenario summaries in this section do not state dictionary coverage
+metrics. Only §4.7 `stress_dscr` shock entries use the indexed shock homes.
 
 **ID:** `stress_tests`  
 **Header:** `## Stress Tests {#stress_tests}`  
@@ -3242,7 +3395,7 @@ vocabulary; the keys shown above are illustrative, not exhaustive.
   "financial_validity": [
     {
       "flag_id": "string",
-      "metric": "dscr | ltv | ltc | cap_rate | vacancy_rate | opex_ratio | irr | rent_growth | equity_multiple | debt_yield | noi | other",
+      "metric": "dscr_noi | dscr_ncf | ltv | ltc | cap_rate | vacancy_rate | opex_ratio | irr | rent_growth | equity_multiple | debt_yield_noi | debt_yield_ncf | noi | other",
       "value": null,
       "threshold": {
         "type": "min | max | range",
@@ -3464,6 +3617,9 @@ file orders them so readers see the most recent run history at the bottom.
 
 ### § 4.20 — Custom Scenarios
 
+Scenario results and sweep labels identify the income basis. They do not
+create additional statement homes under Protocol §II.2.1.
+
 **ID:** `custom_scenarios`  
 **Header:** `## Custom Scenarios {#custom_scenarios}`  
 **Purpose:** User-defined what-if analyses that go beyond the standard stress test matrix. These may model specific market events, construction delays, tenant losses, rate cap expiry, partnership changes, or any deal-specific situation the standard scenarios don't capture.  
@@ -3517,9 +3673,11 @@ The `sensitivity_sweeps` array supports single-variable sweeps: the user specifi
       "results": {
         "noi": null,
         "egi": null,
-        "dscr": null,
+        "dscr_noi": null,
+        "dscr_ncf": null,
         "ltv": null,
-        "debt_yield": null,
+        "debt_yield_noi": null,
+        "debt_yield_ncf": null,
         "irr": null,
         "equity_multiple": null,
         "exit_value": null,
@@ -3542,7 +3700,7 @@ The `sensitivity_sweeps` array supports single-variable sweeps: the user specifi
       "variable_key": "string",
       "variable_label": "string",
       "variable_values": [],
-      "output_metric": "dscr | irr | equity_multiple | noi | ltv | debt_yield | cash_on_cash | custom",
+      "output_metric": "dscr_noi | dscr_ncf | irr | equity_multiple | noi | ltv | debt_yield_noi | debt_yield_ncf | cash_on_cash | custom",
       "output_label": "string",
       "results": [],
       "chart_type": "line | bar | table | null",
@@ -4540,27 +4698,30 @@ as one. A warning-band finding of a listed code stays a deal flag.
 
 | Metric | Code (below / above) | Read from | Error Below | Warning Below | Warning Above | Error Above |
 |---|---|---|---|---|---|---|
-| DSCR | `FV-04` | `quick_metrics.dscr`; `debt_structure.sizing_metrics.dscr_underwritten` | 1.00x | 1.20x | — | — |
+| DSCR | `FV-04` | `dscr_noi`, `dscr_ncf` at both homes below | 1.00x | 1.20x | — | — |
 | LTV | `FV-09` | `quick_metrics.ltv`; `debt_structure.sizing_metrics.ltv` | — | — | 75% | 85% |
-| Debt Yield | `FV-03` | `quick_metrics.debt_yield`; `debt_structure.sizing_metrics.debt_yield` | — | 7% | — | — |
+| Debt Yield | `FV-03` | `debt_yield_noi`, `debt_yield_ncf` at both homes below | — | 7% | — | — |
 | Going-in Cap Rate | `FV-01` / `FV-02` | `quick_metrics.cap_rate`; `valuation.going_in_cap_rate` | — | 3% | 15% | — |
 | Vacancy Rate | `FV-13` / `FV-14` | `noi_model.income.vacancy_credit_loss.rate_applied` | — | 2% | 40% | — |
 | OpEx Ratio | `FV-10` / `FV-11` | `noi_model.expenses.expense_ratio` | — | 20% | 70% | — |
 | Levered IRR | `FV-07` / `FV-08` | `quick_metrics.irr_projected`; `dcf.returns.levered_irr` | — | 5% | 40% | — |
 | Equity Multiple | `FV-05` / `FV-06` | `dcf.returns.equity_multiple` | — | 1.0x | 5.0x | — |
 | Annual Rent Growth | `FV-12` | `dcf.assumptions.revenue_growth_rate` | — | — | 8% | — |
-| LTC | `FV-15` | `quick_metrics.ltc`; `sources_uses.equity_metrics.loan_to_cost` | — | — | 80% | 90% |
+| LTC | `FV-15` | `quick_metrics.ltc`; `debt_structure.sizing_metrics.ltc`; `sources_uses.equity_metrics.loan_to_cost` | — | — | 80% | 90% |
 
 **Reading the bands (RFC 0105).** Each finite number stated at a listed home is
 compared with its band. A home that is absent, `null` or not a number draws
-nothing, and no field outside the table is read. A section home is read from the
+nothing, and no field outside the table is read. Except for FV-03 and FV-04, a section home is read from the
 one block the §5.3 selection order picks, preferring the `senior` role for
 `debt_structure`. Each home draws at most one finding per side, at the most severe
 band it crosses: a DSCR of 0.95 is `FV-04` in the error band, not also in the
 warning band. The finding's `field` is the home (Protocol §III.6a), and a frontmatter home's
-`section` is `"frontmatter"`: `quick_metrics.dscr` in section `frontmatter`, or
-`sizing_metrics.dscr_underwritten` in section `debt_structure`. A value stated at both homes is checked at both. The
-LTC band is checked for every stated value, whatever the loan purpose (RFC 0107).
+`section` is `"frontmatter"`. Apply FV-03 and FV-04 separately to every
+split `quick_metrics` scalar and every underwritten
+`debt_structure.sizing_metrics` entry's value in each current variant, regardless of the sizing
+election. For example, report `quick_metrics.dscr_noi` and
+`sizing_metrics.dscr_noi[0].value` separately. In-place and shock entries
+are outside these bands. The LTC band is checked for every stated value, whatever the loan purpose (RFC 0107).
 
 ### 5.3 Cross-Section Consistency Checks
 
@@ -4572,7 +4733,7 @@ Tools MUST run these after each section write:
 | `CC-02` | UW value in `valuation` must match value used for LTV in `debt_structure` | `valuation`, `debt_structure` |
 | `CC-03` | Senior loan reconciles at each point in time (RFC 0098): the `sources_uses` senior bucket (a closing figure) matches the `loan_amount` of the senior `debt_structure` outstanding at `closing`; when present, the `capital_stack` `senior_debt` tranche matches the senior outstanding at the stack's `point_in_time` in amount (falling back to `sources_uses` only for a `closing` stack) and in rate (the tranche `rate` equals that senior's `interest_rate` exactly, with no tolerance). One senior is selected per point by the §5.3 order applied to the blocks whose `point_in_time` is that point or absent. A leg with no senior or no figure at its point does not apply | `sources_uses`, `debt_structure`, `capital_stack` |
 | `CC-04` | Sources must equal uses in `sources_uses` | `sources_uses` |
-| `CC-05` | NOI used for DSCR must match `noi_model.net_operating_income` within 1% when model NOI > 0, or within $500 absolute when model NOI <= 0 (RFC 0119) | `noi_model`, `debt_structure` |
+| `CC-05` | Compare each stated `underwritten_noi` and `underwritten_ncf` separately with corresponding §4.5 reconstructed income in the matching §4.7 context. Warn when absolute difference exceeds 1% of a positive reference or 500 currency units for a nonpositive reference (RFCs 0119, 0138). Never use `noi_used_for_dscr` or apply these tolerances to verification. | `noi_model`, `debt_structure` |
 | `CC-06` | DCF Year 1 NOI must match `noi_model.net_operating_income` within 2% when model NOI > 0, or within $500 absolute when model NOI <= 0 (RFC 0119) | `noi_model`, `dcf` |
 | `CC-07` | Exit cap rate in `dcf` must match stress test cap rate expansion scenarios | `dcf`, `stress_tests` |
 | `CC-08` | Appraised value in `due_diligence.appraisal` must match `valuation.appraised_value` | `due_diligence`, `valuation` |
@@ -4592,9 +4753,10 @@ before every selection step, including standalone/default/base/sole paths.
 For eligible variants, try (1) explicit check preference (`t12` on CC-01's
 operating statement, `appraisal` on CC-08's due diligence); (2) unique check
 role; (3) unique `primary`; (4) `default`; (5) `base`; (6) sole eligible
-variant. CC-01 prefers `detail` on rent_roll; CC-02/03/05/09 prefer `senior`
+variant. CC-01 prefers `detail` on rent_roll; CC-02/03/09 prefer `senior`
 on debt_structure; `CC-03` applies that preference to each point's candidates
-separately (RFC 0098). The rate-hedge and escrow rules `HDG-01`–`HDG-10` and
+separately (RFC 0098). CC-05 requires a unique matching senior under §4.7
+before comparing each numerator. The rate-hedge and escrow rules `HDG-01`–`HDG-10` and
 `ESC-04` (§4.7/§4.8) also prefer `senior` on debt_structure, as one shared
 selection, so a hedge is read from the senior loan (RFC 0075). All of these
 are registered in `CROSS_CHECK_ROLE_PREFERENCE`. A consulted role collision
@@ -5028,6 +5190,15 @@ If you need long-form prose in a section, put it in the markdown body (between f
 
 The optional pro-forma L1 registry is uwmd.pro-forma.l1.1. Its complete executable vocabulary is total_net, moic, xnpv, xirr, coverage, blended_coverage, debt_yield_through, ltc_through, ltv_through, weighted_cost, net_cash_flow, final_occupied_sf, final_occupancy_rate, ltv, and non-arithmetic declared_ledger_membership. No sixteenth land, periodic-return, mortgage-schedule, NOI/NCF or CoC procedure is admitted. Registered convention vocabulary does not expand this list.
 
+Apply Format §2.2 convention inheritance before comparing effective
+declarations. Validate each layer against the same registry. Profile and
+relationship `debt_yield_basis` each require the entire closed pair
+`{income,balance}`. No override changes a native statement. Inventory split
+quick scalars and each indexed `/value` with its local selector under
+Protocol §II.2. These siblings do not extend authored relationship
+`selectors`. Account for shared targets and conflicts under RFC 0092
+through `assessRecord` (RFC 0136), preserving every origin.
+
 An authored address is {section,variant,pointer}: variant is explicitly null or a string; frontmatter requires null; pointer is RFC6901. Resolve against the one current snapshot before keys, typed array indexes, context or deduplication; never select history or another peer. Source block addresses are zero-based retained physical ordinals; model block addresses are full typed document paths. Frontmatter uses its typed root path even in a source operation. These report identities are not cryptographic subjects.
 
 A dcf.pro_forma claim requires profile="pro-forma", level="L1", convention_registry, rows and relationships; conventions, timeline and ledger are optional. Empty arrays are valid. Rows contain address and optional family/kind (computed,input,assumption). Inventory numeric dcf leaves outside pro_forma/reserved metadata, all explicit rows, relationship targets and direct numeric inputs; a helper-object binding does not claim every leaf recursively. Apply RFC0092's section 6a single home/target classification before counts; input labels cannot override it. Closed descriptive families: growth, revenue, expenses, noi, ncf, debt_service, interest_principal, balance_balloon, dscr, debt_yield, ltv, exit, equity_sale_proceeds, cash_flows, irr, equity_multiple, cash_on_cash, npv, unclassified. Unknown/absent/conflicting families count once as unclassified; family never selects behavior.
@@ -5047,7 +5218,7 @@ Per-loan ltv_basis is purchase-price, underwritten-value or total-project-cost, 
 The public reference manifest MUST keep pro-forma and pro-forma-verify unclaimed until independent full-profile agreement (#551) and actual declared-runtime CLI proof (#552) are complete. Implementation tests and registry/schema availability do not establish support.
 
 
-RFC0128 clarifies this current bounded contract. An unsupported string convention_registry is an error-severity unsupported_registry profile-claim finding and completed exit1, including for zero rows/relationships. A supplied effective ltv_basis convention (global then relationship override) must equal the selected loan's own explicit basis; contradiction makes the relationship locally unverifiable with computed=null and never replaces or fills the loan's basis. When stabilized-summary occupied_sf is actually the native occupancy numerator fallback, it is a computed prerequisite that must be inventoried, claimed and verified; stated final-row occupied_sf does not acquire an unused summary prerequisite.
+RFC0128 clarifies this current bounded contract. An unsupported string convention_registry is an error-severity unsupported_registry profile-claim finding and completed exit1, including for zero rows/relationships. A supplied effective ltv_basis convention (record, then profile, then relationship override) must equal the selected loan's own explicit basis; contradiction makes the relationship locally unverifiable with computed=null and never replaces or fills the loan's basis. When stabilized-summary occupied_sf is actually the native occupancy numerator fallback, it is a computed prerequisite that must be inventoried, claimed and verified; stated final-row occupied_sf does not acquire an unused summary prerequisite.
 
 An otherwise admissible claim with unknown claim members or unsupported global convention values completes with error-severity profile-claim findings and exit1 rather than whole-operation request refusal. An excluded optional member without an admitted binding stays in exclusions and as a non-required gap without its own exit effect. A valid required-member exclusion stays in exclusions and as an unmet required gap causing exit1. In the existing MOIC/XIRR dated-return admission, supplied currency unequal to document currency yields local unverifiable currency_mismatch with ordinary assertion precedence. Within each assertion/input collection unresolved targets follow resolved targets in stable inventory-declaration order. A numeric declared_ledger_membership relationship yields local unverifiable identity_not_defined. Per-loan LTV computed is the existing comparator's already quantized comparison result, with fractional-token m2/r6 unchanged.
 

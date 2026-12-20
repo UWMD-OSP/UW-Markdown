@@ -1,3 +1,4 @@
+import { parseUWFile } from './parser.js';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_REMEDIATIONS, CROSS_CHECK_RULE_IDS, CROSS_CHECK_VARIANT_PREFERENCE } from './protocol.js';
 import { validateUWFile } from './validator.js';
@@ -33,9 +34,12 @@ describe('validateUWFile — cross-check coverage (RFC 0037)', () => {
       [-272000, -271500, false], [-272000, -271499, true],
       [0, 0, false], [0, 500, false], [0, 501, true], [0, -500, false], [0, -501, true],
     ] as const) {
-      const parsed = file({ noi_model: block('noi_model', { net_operating_income: model }),
+      const source = JSON.stringify({ net_operating_income: model, income: { effective_gross_income: model }, expenses: { operating_ex_reserves: 0 } });
+      const noi = parseUWFile(`---\nuw_version: "3.0"\n---\n\`\`\`json uw:section=noi_model source=manual\n${source}\n\`\`\`\n`);
+      const parsed = file({ noi_model: noi.sections.noi_model!,
         debt_structure: block('debt_structure', { underwritten_noi: stated }),
         dcf: block('dcf', { annual_cash_flows: [{ noi: stated }] }) });
+      parsed.frontmatter.conventions = { reserves_placement: 'below-noi' };
       const before = JSON.stringify(parsed);
       const result = validateUWFile(parsed);
       for (const code of ['CC-05', 'CC-06']) {
@@ -44,14 +48,14 @@ describe('validateUWFile — cross-check coverage (RFC 0037)', () => {
         expect(findings).toHaveLength(warning ? 1 : 0);
         if (warning) {
           expect(findings[0]!.severity).toBe('warning');
-          expect(findings[0]!.message).toContain('threshold: $500');
+          expect(findings[0]!.message).toContain(code === 'CC-05' ? 'threshold: 500 currency units' : 'threshold: $500');
         }
       }
       expect(JSON.stringify(parsed)).toBe(before);
     }
   });
 
-  it('keeps actual missing NOI comparisons skipped and retains the accepted aliases', () => {
+  it('keeps actual missing NOI comparisons skipped and ignores the retired debt alias', () => {
     for (const [model, stated] of [[null, 0], [0, null]]) {
       const result = validateUWFile(file({ noi_model: block('noi_model', { net_operating_income: model }),
         debt_structure: block('debt_structure', { underwritten_noi: stated }),
@@ -63,7 +67,7 @@ describe('validateUWFile — cross-check coverage (RFC 0037)', () => {
       debt_structure: block('debt_structure', { noi_used_for_dscr: 501 }),
       dcf: block('dcf', { annual_cash_flows: [{ net_operating_income: 501 }] }) }));
     expect(result.issues.filter(issue => ['CC-05', 'CC-06'].includes(issue.code)).map(issue => issue.code))
-      .toEqual(['CC-05', 'CC-06']);
+      .toEqual(['CC-06']);
   });
 
   it('reports every registered CC rule and nothing else', () => {

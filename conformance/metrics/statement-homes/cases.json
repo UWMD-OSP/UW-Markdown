@@ -269,7 +269,7 @@
       "edits": [],
       "expect": [
         {
-          "path": "debt_structure.sizing_metrics.dscr_underwritten",
+          "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
           "state": "verified"
         },
         {
@@ -277,7 +277,7 @@
           "state": "verified"
         },
         {
-          "path": "debt_structure.sizing_metrics.debt_yield",
+          "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
           "state": "verified"
         }
       ],
@@ -289,17 +289,17 @@
       "edits": [
         {
           "section": "debt_structure",
-          "find": "\"dscr_underwritten\": 1.109",
-          "replace": "\"dscr_underwritten\": 1.220"
+          "find": "\"value\": 1.109",
+          "replace": "\"value\": 1.220"
         }
       ],
       "expect": [
         {
-          "path": "debt_structure.sizing_metrics.dscr_underwritten",
+          "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
           "state": "failed"
         },
         {
-          "path": "quick_metrics.dscr",
+          "path": "quick_metrics.dscr_noi",
           "state": "verified"
         }
       ],
@@ -329,13 +329,13 @@
       "edits": [
         {
           "section": "debt_structure",
-          "find": "\"debt_yield\": 0.0787",
-          "replace": "\"debt_yield\": 0.0866"
+          "find": "\"value\": 0.0787",
+          "replace": "\"value\": 0.0866"
         }
       ],
       "expect": [
         {
-          "path": "debt_structure.sizing_metrics.debt_yield",
+          "path": "debt_structure.sizing_metrics.debt_yield_noi[0].value",
           "state": "failed"
         }
       ],

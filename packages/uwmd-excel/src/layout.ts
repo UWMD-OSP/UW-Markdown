@@ -210,3 +210,14 @@ export function buildDerivedMetrics(layout: WorkbookLayout, currency?: string): 
     format: excelFormatFor(decl.unit),
   }));
 }
+
+/** Both denominators remain editable. The pack selects one per family. */
+export const coverageInputs: readonly NamedInput[] = [
+  { name: 'dscr_basis', label: 'DSCR sizing income', source: { section: 'conventions', path: 'dscr_basis' }, format: 'text' },
+  { name: 'debt_yield_income', label: 'Debt yield sizing income', source: { section: 'conventions', path: 'debt_yield_income' }, format: 'text' },
+  { name: 'dscr_debt_service', label: 'DSCR service basis', source: { section: 'conventions', path: 'dscr_debt_service' }, format: 'text' },
+  { name: 'debt_yield_balance', label: 'Debt yield balance basis', source: { section: 'conventions', path: 'debt_yield_balance' }, format: 'text' },
+  { name: 'net_cash_flow', label: 'Net Cash Flow', source: { section: 'noi_model', path: 'net_cash_flow' }, format: 'currency' },
+  { name: 'opening_balance', label: 'Opening Balance', source: { section: 'debt_structure', path: 'opening_balance' }, format: 'currency' },
+  { name: 'amortizing_sizing_annual_debt_service', label: 'Amortizing Sizing Annual DS', source: { section: 'debt_structure', path: 'amortizing_sizing_annual_debt_service' }, format: 'currency' },
+];

@@ -27,6 +27,7 @@ import {
 import type { ParsedUWFile, CalcEvaluationContext, ModuleCalcDecl, UWBlock } from '@uwmd/core';
 import {
   buildDerivedMetrics,
+  coverageInputs,
   excelFormatFor,
   SUBTOTAL_RANGES,
   SUBTOTAL_STATUS,
@@ -198,6 +199,10 @@ class SectionReader {
 
   /** A stated string at a path (an enum such as `dc_power.billing`); null when absent or not a string. */
   text(section: string, path: string): string | null | Refusal {
+    if (section === 'conventions') {
+      const value = (this.parsed.frontmatter.conventions as Record<string, unknown> | undefined)?.[path];
+      return typeof value === 'string' ? value : null;
+    }
     const read = this.read(section);
     if ('refused' in read) return read;
     const sectionVariants = read.block?.annotation.variant ? { [section]: read.block.annotation.variant } : {};
@@ -331,6 +336,7 @@ function writeDerivedMetricRow(
   metric: DerivedMetric,
   row: number,
   refusal: Refusal | null = null,
+  mixed = false,
 ): void {
   ws.getCell(`A${row}`).value = metric.label;
   const valueCell = ws.getCell(`B${row}`);
@@ -340,7 +346,14 @@ function writeDerivedMetricRow(
   } else {
     valueCell.value = { formula: metric.formula.replace(/^=/, ''), result: undefined };
   }
-  valueCell.numFmt = fmtFor(metric.format);
+  const selector = ['dscr_noi', 'dscr_ncf'].includes(metric.id) ? 'dscr_debt_service'
+    : ['debt_yield_noi', 'debt_yield_ncf'].includes(metric.id) ? 'debt_yield_balance' : undefined;
+  valueCell.numFmt = selector ? (metric.format === 'ratio' ? '0.0000"x"' : '0.000000%') : fmtFor(metric.format);
+  if (selector) {
+    const name = mixed ? mixedUseName(`conventions.${selector}`) : selector;
+    ws.getColumn(3).width = 26;
+    ws.getCell(`C${row}`).value = { formula: `IF(${name}="","selector unavailable",${name})` };
+  }
 }
 
 // ─── Sheet 2: Operating Statement ────────────────────────────────────────────
@@ -552,6 +565,7 @@ const MIXED_USE_PROPERTY_INPUTS: ReadonlyArray<{ label: string; path: string }> 
   { label: 'LTV Total Project Cost', path: 'sources_uses.total_project_cost' },
   { label: 'Loan Amount', path: 'debt_structure.loan_amount' },
   { label: 'Annual Debt Service', path: 'debt_structure.annual_debt_service' },
+  ...coverageInputs.map(({ label, source }) => ({ label, path: `${source.section}.${source.path}` })),
   { label: 'Total Invested Equity', path: 'sources_uses.equity_metrics.equity_total' },
   { label: 'Year 1 Levered Cash Flow', path: 'dcf.annual_cash_flows.Y1.net_cash_flow_levered' },
 ];
@@ -609,7 +623,7 @@ function writeMixedUseUnderwritingSheet(
     const { section, rest } = splitPath(input.path);
     ws.getCell(`A${row}`).value = input.label;
     const cell = ws.getCell(`B${row}`);
-    if (input.path === 'debt_structure.ltv_basis') {
+    if (section === 'conventions' || input.path === 'debt_structure.ltv_basis') {
       const text = reader.text(section, rest);
       cell.value = typeof text === 'object' && text !== null ? { error: '#VALUE!' } : text;
       cell.numFmt = '@';
@@ -626,7 +640,7 @@ function writeMixedUseUnderwritingSheet(
   row++;
 
   for (const metric of derivedMetrics) {
-    writeDerivedMetricRow(ws, metric, row);
+    writeDerivedMetricRow(ws, metric, row, null, true);
     row++;
   }
 }

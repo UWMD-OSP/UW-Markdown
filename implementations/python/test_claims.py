@@ -6,19 +6,23 @@ from uwmd_reader import parse
 
 def checks(quick='', service='100', requests=()):
     front = 'quick_metrics:\n' + quick if quick else ''
+    window = '{"start":"2028-01-01","end_exclusive":"2029-01-01","point_in_time":"closing"}'
     document = parse(f'''---
 uw_version: "3.0"
 asset_class: multifamily
+conventions:
+  reserves_placement: below-noi
 {front}
 ---
 ```json uw:section=noi_model
-{{"net_operating_income":135}}
+{{"coverage_period":{window},"net_operating_income":135}}
 ```
 ```json uw:section=debt_structure variant=a
-{{"_role":"senior","annual_debt_service":{service}}}
+{{"_role":"senior","coverage_period":{window},"annual_debt_service":{service}}}
 ```
 '''.encode())
-    return claim_checks(document, requests, lambda code, path, params: dict(code=code, path=path, params=params))
+    rows = claim_checks(document, requests, lambda code, path, params: dict(code=code, path=path, params=params))
+    return [row for row in rows if row['path'].startswith('/frontmatter/quick_metrics/')]
 
 
 class Claims(unittest.TestCase):
@@ -26,29 +30,29 @@ class Claims(unittest.TestCase):
         from unittest.mock import patch
         from uwmd_claims import dictionary_entries
         metrics = [dict(m, formula="noi_model.net_operating_income / (debt_structure.annual_debt_service - noi_model.net_operating_income)")
-                   if m["id"] == "dscr" else m for m in dictionary_entries("multifamily")]
+                   if m["id"] == "cap_rate" else m for m in dictionary_entries("multifamily")]
         with patch("uwmd_claims.dictionary_entries", return_value=metrics):
-            row, = checks("  dscr: 1.35", "35")
+            row, = checks("  cap_rate: 1.35", "35")
             self.assertEqual(row["diagnostics"][0]["code"], "NUM-02")
 
     def test_comparison(self):
-        item, = checks('  dscr: 1.40', requests=[dict(check='dscr')])
+        item, = checks('  dscr_noi: 1.40\n  dscr_noi_dscr_debt_service: actual', requests=[dict(check='dscr_noi')])
         self.assertEqual((item['state'], item['computed']), ('failed', 1.35))
         issue, = item['diagnostics']
         self.assertEqual((issue['code'], issue['params']['expected'], issue['params']['actual']), ('CHK-01', '1.35', '1.40'))
 
     def test_compute(self):
-        rows = {c['period']: c for c in checks(requests=[
-            dict(check='coverage', mode='compute', period='Y1'), dict(check='coverage', period='Y2')])}
+        rows = {c['period']: c for c in checks('  dscr_noi_dscr_debt_service: actual', requests=[
+            dict(check='dscr_noi', mode='compute', period='Y1'), dict(check='dscr_noi', period='Y2')])}
         self.assertEqual((rows['Y1']['state'], rows['Y1']['computed']), ('not_present', 1.35))
         issue, = rows['Y2']['diagnostics']
-        self.assertEqual(issue['params'], dict(expected_type='object'))
-        self.assertEqual((issue['code'], issue['path']), ('REQ-02', '/frontmatter/quick_metrics'))
+        self.assertEqual(issue['params'], dict(expected_type='number', unit='x'))
+        self.assertEqual((issue['code'], issue['path']), ('REQ-02', '/frontmatter/quick_metrics/dscr_noi'))
 
     def test_service(self):
         for service, code in [('null', 'REQ-03'), ('0', 'NUM-01'), ('-1', 'NUM-02'), ('1e-19', 'NUM-03')]:
             with self.subTest(service=service):
-                item, = checks('  dscr: 1.35', service)
+                item, = checks('  dscr_noi: 1.35\n  dscr_noi_dscr_debt_service: actual', service)
                 issue, = item['diagnostics']
                 self.assertEqual((item['state'], issue['code'], issue['path']),
                                  ('unverifiable', code, '/sections/debt_structure/a/content/annual_debt_service'))

@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    29800000
   loan_amount:       18476000
   noi_underwritten:  2307320
-  dscr:              1.5030528173
+  dscr_noi: 1.5030528173
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.62
-  debt_yield:        0.1248820091
+  debt_yield_noi: 0.1248820091
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0774268456
   irr_projected:     0.145
   equity_required:   13224000
@@ -202,11 +204,11 @@ cost line and the operator has limited pricing power mid-year.
     "housekeeping_laundry": 218000,
     "activities_transportation": 165000,
     "marketing": 195000,
-    "repairs_maintenance": 240000,
-    "utilities": 385000,
+    "repairs_maintenance": {"value": 240000},
+    "utilities": {"value": 385000},
     "management_fee": 482280,
     "property_taxes": 410000,
-    "insurance": 268000,
+    "insurance": {"value": 268000},
     "general_admin": 205000,
     "replacement_reserve": 60000,
     "total_operating_expenses": 7338280
@@ -288,9 +290,11 @@ cost line and the operator has limited pricing power mid-year.
   "amortization_years": 30,
   "io_period_months": 0,
   "annual_debt_service": 1535089.1,
-  "dscr": 1.5030528173,
   "ltv": 0.62,
-  "debt_yield": 0.1248820091,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.5030528173, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1248820091, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse"
 }
 ```

@@ -12,7 +12,7 @@ export function controls(root) {
   const d = JSON.parse(readFileSync(join(root, 'spec/metrics/builtin.json'), 'utf8'));
   const metric = (id, cls = 'multifamily') => d.calculations.find(m => m.id === id && m.asset_classes.includes(cls));
   const block = (section, content) => ({ annotation: { section }, meta: {}, content });
-  const deal = (sections) => ({ ...parseUWFile('---\nuw_version: "3.0"\ncurrency_code: USD\n---\n'), sections });
+  const deal = (sections) => ({ ...parseUWFile('---\nuw_version: "3.0"\ncurrency_code: USD\nconventions:\n  dscr_debt_service: actual\n  reserves_placement: below-noi\n---\n'), sections });
   const simple = () => deal({
     property: block('property', { total_units: 1 }),
     valuation: block('valuation', { purchase_price: 100000.21 }),
@@ -54,27 +54,27 @@ export function controls(root) {
       assert.ok(visited.has(resolve(root, 'packages/uwmd-verify/dist/calc/evaluator.js')));
     }],
     ['stated-value-tampering', () => {
-      assert.equal(verifyStatedMetric(metric('dscr'), simple(), 2).state, 'verified');
-      assert.equal(verifyStatedMetric(metric('dscr'), simple(), 2.0001).state, 'failed');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), simple(), 2).state, 'verified');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), simple(), 2.0001).state, 'failed');
     }],
     ['missing-input-is-not-a-default', () => {
       const p = simple(); delete p.sections.debt_structure.content.annual_debt_service;
-      assert.deepEqual(verifyStatedMetric(metric('dscr'), p, 2), { state: 'unverifiable', reason: 'missing_or_null_input', computed: null });
+      assert.deepEqual(verifyStatedMetric(metric('dscr_noi'), p, 2), { state: 'unverifiable', reason: 'missing_or_null_input', computed: null });
     }],
     ['explicit-null-does-not-become-zero', () => {
       const p = simple(); p.sections.noi_model.content.net_operating_income = null;
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 0).state, 'unverifiable');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), p, 0).state, 'unverifiable');
     }],
     ['zero-divisor-refuses', () => {
       const p = simple(); p.sections.debt_structure.content.annual_debt_service = 0;
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'NUM-01');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), p, 2).reason, 'NUM-01');
     }],
     ['invalid-input-refuses', () => {
       const p = simple(); p.sections.noi_model.content.net_operating_income = 'not a number';
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).reason, 'NUM-02');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), p, 2).reason, 'NUM-02');
     }],
     ['dictionary-formula-controls-comparison', () => {
-      const m = { ...metric('dscr'), formula: 'noi_model.net_operating_income / debt_structure.loan_amount' };
+      const m = { ...metric('dscr_noi'), formula: 'noi_model.net_operating_income / debt_structure.loan_amount' };
       assert.equal(verifyStatedMetric(m, simple(), 2).state, 'failed');
     }],
     ['currency-quantum-and-one-cent-negative', () => {
@@ -111,7 +111,7 @@ export function controls(root) {
         mezz: block('debt_structure', { _role: 'junior', loan_amount: 5000, annual_debt_service: 10000 }),
       };
       p.sections.sources_uses = block('sources_uses', { equity_metrics: { equity_total: 100000 } });
-      assert.equal(verifyStatedMetric(metric('dscr'), p, 2).state, 'verified');
+      assert.equal(verifyStatedMetric(metric('dscr_noi'), p, 2).state, 'verified');
       assert.equal(verifyStatedMetric(metric('cash_on_cash'), p, 0.25).reason, 'CALC-RESOLVE-002');
     }],
     ['mixed-use-allocation-is-stated', () => {
@@ -152,17 +152,17 @@ export function controls(root) {
     ['stated-precision-minimum-and-no-double-rounding', () => {
       const p = simple(); p.sections.noi_model.content.net_operating_income = 1.24495;
       p.sections.debt_structure.content.annual_debt_service = 1;
-      const verify = token => verifyWithPrecision(metric('dscr'), p, Number(token), undefined, getStatedDecimals(token));
+      const verify = token => verifyWithPrecision(metric('dscr_noi'), p, Number(token), undefined, getStatedDecimals(token));
       assert.equal(verify('1.24').state, 'verified');
       assert.equal(verify('1.25').state, 'failed');
       assert.equal(verify('1.2').state, 'failed');
       assert.equal(verify('1.245000000').state, 'verified');
-      assert.equal(verifyWithPrecision(metric('dscr'), p, 1.2449).reason, 'CALC-TYPE-001');
+      assert.equal(verifyWithPrecision(metric('dscr_noi'), p, 1.2449).reason, 'CALC-TYPE-001');
     }],
     ['coarse-statements-verify-or-fail-at-the-minimum', () => {
       const p = simple(); p.sections.debt_structure.content.annual_debt_service = 1;
       p.sections.noi_model.content.net_operating_income = 1.7;
-      assert.equal(verifyWithPrecision(metric('dscr'), p, 1.5, undefined, 1).state, 'failed');
+      assert.equal(verifyWithPrecision(metric('dscr_noi'), p, 1.5, undefined, 1).state, 'failed');
       p.sections.valuation.content.purchase_price = 1;
       for (const [raw, state] of [[0.07, 'verified'], [0.070499999, 'verified'], [0.0705, 'failed'], [0.08, 'failed']]) {
         p.sections.noi_model.content.net_operating_income = raw;
@@ -182,7 +182,7 @@ export function controls(root) {
       assert.deepEqual(verifyStatedMetric(m, p, -100000.21), { state: 'unverifiable', reason: 'negative_size_denominator', computed: null });
       p.sections.property.content.total_units = 0;
       assert.equal(verifyStatedMetric(m, p, 0).reason, 'NUM-01');
-      assert.equal(metric('dscr').null_semantics, 'expression');
+      assert.equal(metric('dscr_noi').null_semantics, 'expression');
     }],
     ['all-class-LTV-requires-the-declared-basis-without-fallback', () => {
       for (const cls of d.calculations.filter(m => m.id === 'ltv').flatMap(m => m.asset_classes)) {
@@ -202,13 +202,13 @@ export function controls(root) {
     }],
     ['Lite-ratio-token-retains-stated-precision', () => {
       const liteSections = readLiteSections(root);
-      const source = '---\nuw_lite_version: 1.0\nuw_version: "3.0"\nasset_class: multifamily\n---\n- NOI: $120 <!-- uw:noi.net_operating_income -->\n- Debt service: $100 <!-- uw:debt.annual_debt_service -->\n- DSCR: 1.20x <!-- uw:debt.dscr -->\n';
+      const source = '---\nuw_lite_version: 1.0\nuw_version: "3.0"\nasset_class: multifamily\n---\n- NOI: $120 <!-- uw:noi.net_operating_income -->\n- Purchase price: $10000 <!-- uw:valuation.purchase_price -->\n- Cap rate: 1.20% <!-- uw:valuation.cap_rate -->\n';
       const result = verifyExample(source, d, liteSections);
       assert.deepEqual(result.counts, { verified: 1, failed: 0, unverifiable: 0 });
-      assert.equal(result.evidence[0].stated_decimals, 2);
+      assert.equal(result.evidence[0].stated_decimals, 4);
     }],
     ['inputs-and-definition-remain-unchanged' , () => {
-      const m = metric('dscr');
+      const m = metric('dscr_noi');
       const p = simple();
       const before = JSON.stringify({ m, p });
       verifyStatedMetric(m, p, 2);

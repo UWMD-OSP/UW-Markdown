@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwmd.org/schemas/frontmatter-coverage.schema.json",
+  "title": "Format §2.2 record conventions and quick coverage statements",
+  "type": "object",
+  "properties": {
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "period_basis": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/period_basis"
+        },
+        "first_period": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/first_period"
+        },
+        "cash_flow_timing": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/cash_flow_timing"
+        },
+        "growth_application": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/growth_application"
+        },
+        "growth_start": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/growth_start"
+        },
+        "vacancy_base": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/vacancy_base"
+        },
+        "credit_loss_base": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/credit_loss_base"
+        },
+        "occupancy_method": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/occupancy_method"
+        },
+        "line_class": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/line_class"
+        },
+        "management_fee_base": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/management_fee_base"
+        },
+        "reserves_placement": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/reserves_placement"
+        },
+        "payment_frequency": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/payment_frequency"
+        },
+        "interest_accrual": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/interest_accrual"
+        },
+        "amortization_after_io": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/amortization_after_io"
+        },
+        "dscr_basis": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/dscr_basis"
+        },
+        "dscr_debt_service": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/dscr_debt_service"
+        },
+        "ltv_basis": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/ltv_basis"
+        },
+        "exit_noi_basis": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/exit_noi_basis"
+        },
+        "exit_noi_measure": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/exit_noi_measure"
+        },
+        "disposition_cost_base": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/disposition_cost_base"
+        },
+        "irr_frequency": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/irr_frequency"
+        },
+        "cash_on_cash_numerator": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/cash_on_cash_numerator"
+        },
+        "debt_yield_income": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/debt_yield_basis/properties/income"
+        },
+        "debt_yield_balance": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/debt_yield_basis/properties/balance"
+        }
+      },
+      "additionalProperties": false,
+      "dependentRequired": {
+        "debt_yield_income": [
+          "debt_yield_balance"
+        ],
+        "debt_yield_balance": [
+          "debt_yield_income"
+        ]
+      }
+    },
+    "quick_metrics": {
+      "type": "object",
+      "properties": {
+        "dscr": false,
+        "debt_yield": false,
+        "dscr_underwritten": false,
+        "dscr_inplace": false,
+        "debt_yield_inplace": false,
+        "dscr_noi": {
+          "type": "number"
+        },
+        "dscr_noi_dscr_debt_service": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/dscr_debt_service"
+        },
+        "dscr_ncf": {
+          "type": "number"
+        },
+        "dscr_ncf_dscr_debt_service": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/dscr_debt_service"
+        },
+        "debt_yield_noi": {
+          "type": "number"
+        },
+        "debt_yield_noi_balance": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/debt_yield_basis/properties/balance"
+        },
+        "debt_yield_ncf": {
+          "type": "number"
+        },
+        "debt_yield_ncf_balance": {
+          "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/debt_yield_basis/properties/balance"
+        }
+      }
+    }
+  }
+}

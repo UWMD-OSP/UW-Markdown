@@ -142,8 +142,10 @@ describe('issueReceipt', () => {
     expect(receipt.issued_at).toBe(ISSUED_AT);
     expect(receipt.signature).toBeNull();
 
-    const ids = receipt.computation.results.map((r) => r.calc_id).sort();
-    expect(ids).toEqual((MULTIFAMILY_PACK.calculations ?? []).map((c) => c.id).sort());
+    const ids = receipt.computation.results.map(r => r.calc_id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...new Set(ids.map(id => id.split('@')[0]))].sort())
+      .toEqual((MULTIFAMILY_PACK.calculations ?? []).map(c => c.id).sort());
   });
 
   it('records RFC0090 actor errors without inventing a receipt refusal', async () => {
@@ -427,9 +429,9 @@ describe('verifyReceipt', () => {
     const raw = await parkview();
     const receipt = await issueReceipt(raw, { filename: PARKVIEW, issued_at: ISSUED_AT });
     const tampered = clone(receipt);
-    const dscr = tampered.computation.results.find((r) => r.calc_id === 'dscr');
-    expect(dscr).toBeDefined();
-    dscr!.value = 9.99;
+    const capRate = tampered.computation.results.find((r) => r.calc_id === 'cap_rate');
+    expect(capRate).toBeDefined();
+    capRate!.value = 9.99;
     tampered.computation.results_digest = await computeResultsDigest(
       tampered.computation.results,
     );
@@ -493,7 +495,7 @@ describe('verifyReceipt', () => {
       engine_version: '0.0.1-ancient',
     });
     const tampered = clone(receipt);
-    tampered.computation.results.find((r) => r.calc_id === 'dscr')!.value = 0.42;
+    tampered.computation.results.find((r) => r.calc_id === 'cap_rate')!.value = 0.42;
 
     const result = await verifyReceipt(tampered, raw, { filename: PARKVIEW });
     expect(result.verdict).toBe('unverifiable');
@@ -512,7 +514,7 @@ describe('verifyReceipt', () => {
     });
     expect(receipt.computation.engine_version).toBe(VERIFY_VERSION);
     const tampered = clone(receipt);
-    tampered.computation.results.find((r) => r.calc_id === 'dscr')!.value = 0.42;
+    tampered.computation.results.find((r) => r.calc_id === 'cap_rate')!.value = 0.42;
 
     const result = await verifyReceipt(tampered, raw, { filename: PARKVIEW });
     expect(result.verdict).toBe('unverifiable');
@@ -527,7 +529,7 @@ describe('verifyReceipt', () => {
       engine: 'other-vendor-engine',
     });
     const tampered = clone(receipt);
-    tampered.computation.results.find((r) => r.calc_id === 'dscr')!.value = 0.42;
+    tampered.computation.results.find((r) => r.calc_id === 'cap_rate')!.value = 0.42;
 
     // Same verifier identity as the issuer: nothing else can explain the gap.
     const result = await verifyReceipt(tampered, raw, {
@@ -538,7 +540,7 @@ describe('verifyReceipt', () => {
     expect(result.issues.map((i) => i.code)).not.toContain('RCP-07');
   });
 
-  it.each([['dscr', 0.0000001], ['price_per_unit', 0.01]])('refuses a rehashed %s change smaller than the obsolete relative tolerance', async (id, delta) => {
+  it.each([['cap_rate', 0.0000001], ['price_per_unit', 0.01]])('refuses a rehashed %s change smaller than the obsolete relative tolerance', async (id, delta) => {
     const raw = await parkview();
     const receipt = await issueReceipt(raw, { filename: PARKVIEW, issued_at: ISSUED_AT });
     const tampered = clone(receipt);
@@ -939,12 +941,10 @@ describe('computeReceiptResults', () => {
       filename: PARKVIEW,
       issued_at: ISSUED_AT,
     });
-    const byId = new Map(receipt.computation.results.map((r) => [r.calc_id, r]));
-
-    for (const decl of MULTIFAMILY_PACK.calculations ?? []) {
-      const stated = byId.get(decl.id);
-      expect(stated, decl.id).toBeDefined();
-      if (typeof stated?.value !== 'number') continue;
+    for (const stated of receipt.computation.results) {
+      const decl = MULTIFAMILY_PACK.calculations!.find(d => d.id === stated.calc_id.split('@')[0])!;
+      expect(decl, stated.calc_id).toBeDefined();
+      if (typeof stated.value !== 'number') continue;
       const places = resolveRoundTo(decl);
       expect(quantizeDecimal(stated.value, places), decl.id).toBe(stated.value);
       // No stated value may carry more decimals than its contract allows.

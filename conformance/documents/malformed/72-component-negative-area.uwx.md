@@ -255,8 +255,10 @@ intensive metric divides its own allocated share instead.
   "io_months": 24,
   "annual_debt_service": 1900000,
   "underwritten_noi": 2572000,
-  "dscr": 1.354,
-  "debt_yield": 0.0989,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.354, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.0989, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse_with_carve_outs"
 }
 ```

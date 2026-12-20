@@ -164,8 +164,8 @@ class ValidationTests(unittest.TestCase):
         cases = (
             ("valuation", {"going_in_cap_rate":.01}, "FV-01", "warning"),
             ("valuation", {"going_in_cap_rate":.16}, "FV-02", "warning"),
-            ("debt_structure", {"sizing_metrics":{"debt_yield":.01}}, "FV-03", "warning"),
-            ("debt_structure", {"sizing_metrics":{"dscr_underwritten":.9}}, "FV-04", "error"),
+            ("debt_structure", {"sizing_metrics":{"debt_yield_ncf":[dict(value=.01,balance="loan-at-close")]}}, "FV-03", "warning"),
+            ("debt_structure", {"sizing_metrics":{"dscr_noi":[dict(value=.9,dscr_debt_service="actual")]}}, "FV-04", "error"),
             ("dcf", {"returns":{"equity_multiple":.8}}, "FV-05", "warning"),
             ("dcf", {"returns":{"equity_multiple":6}}, "FV-06", "warning"),
             ("dcf", {"returns":{"levered_irr":.01}}, "FV-07", "warning"),
@@ -191,14 +191,14 @@ class ValidationTests(unittest.TestCase):
         for value,expected in ((1.0,("FV-04","warning")),(1.2,None),(.99,("FV-04","error")),
                                (None,None),(False,None),("0.1",None)):
             with self.subTest(value=value):
-                parsed=parse(HEADER+well_formed("debt_structure",sizing_metrics={"dscr_underwritten":value}))
+                parsed=parse(HEADER+well_formed("debt_structure",sizing_metrics={"dscr_noi":[dict(value=value,dscr_debt_service="actual")]}))
                 result=validate(parsed)
                 self.assertEqual(flags(result),[expected] if expected else [])
                 self.assertFalse(any(c.startswith("FV-") for c,_ in codes(result)))
-        parsed=parse(HEADER+well_formed("debt_structure",sizing_metrics={"dscr_underwritten":1.2}))
+        parsed=parse(HEADER+well_formed("debt_structure",sizing_metrics={"dscr_noi":[dict(value=1.2,dscr_debt_service="actual")]}))
         result=validate(parsed,thresholds={"dscr":{"warning_below":1.3,"error_below":1.1}})
         self.assertIn(("FV-04","warning"),flags(result))
-        self.assertEqual(parsed.source.blocks[0].parsed.value["sizing_metrics"]["dscr_underwritten"],1.2)
+        self.assertEqual(parsed.source.blocks[0].parsed.value["sizing_metrics"]["dscr_noi"][0]["value"],1.2)
 
     def test_separate_async_v12_mismatch_never_becomes_structural_hdg09(self):
         path=ROOT/"conformance/hedge/0070-stale-amount/deal.uwx.md"

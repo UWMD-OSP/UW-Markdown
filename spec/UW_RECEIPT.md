@@ -47,29 +47,31 @@ conventional sidecar spelling is `<record>.receipt.json`.
 
 ## 3. Document shape
 
+This illustration uses a sample pack with three outputs and a placeholder subject digest.
+
 ```json
 {
   "receipt_version": "1.1",
   "subject": {
-    "representation": "uw-lite-markdown",
-    "representation_version": "1.0",
-    "canonicalization": "uw-lite-financial",
-    "canonicalization_version": "1.1",
+    "representation": "uwx-markdown",
+    "representation_version": "3.0",
+    "canonicalization": "uw-envelope-semantic",
+    "canonicalization_version": "3.0",
     "digest": "sha256:f930ebf20c9b0cc1159b65cc653f50a728fa07858080be5f6592ab307953d216"
   },
   "computation": {
-    "pack": "org.uwmd.pack.multifamily",
+    "pack": "org.example.coverage",
     "pack_version": "1.0.0",
     "engine": "@uwmd/core",
     "engine_version": "1.2.0",
     "protocol_version": "1.3.0",
     "rule_set": "3.0",
     "results": [
-      { "calc_id": "dscr", "value": 1.2824864235841738, "unit": "x", "computed": true },
-      { "calc_id": "ltv", "value": 0.6, "unit": "%", "computed": true },
-      { "calc_id": "cash_on_cash", "value": null, "unit": "%", "computed": false }
+      { "calc_id": "cash_on_cash", "value": null, "unit": "%", "computed": false },
+      { "calc_id": "dscr_noi", "value": 1.2825, "unit": "x", "computed": true },
+      { "calc_id": "ltv", "value": 0.6, "unit": "%", "computed": true }
     ],
-    "results_digest": "sha256:…"
+    "results_digest": "sha256:ff5e16146ab7155a893512ce721052d8abc4a9f903bed18f787b10fc7d75a6f6"
   },
   "policy": {
     "policy_set": "builtin",
@@ -229,6 +231,10 @@ means RCP-08 and no recomputed values; invalid signatures remain RCP-01.
 **Dictionary result identity (RFC 0123).** For the selected rule set and asset
 class, an applicable builtin calc_id asserts its dictionary definition,
 selectors, prerequisites, dependencies and reported-output quantization.
+For split coverage IDs the input inventory MUST preserve the applicable
+record conventions, local selector, matched period and facility, income
+evidence and selected service or balance evidence (Protocol §II.2.1).
+A matching ratio cannot establish verification of its dependencies.
 Alternate definitions MUST use another id. A Verifier MUST recompute every such
 stated result without depending on the named starter pack, including when its
 version differs. Resolve dependency closure internally; expose only stated

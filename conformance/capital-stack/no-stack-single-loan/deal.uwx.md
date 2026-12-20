@@ -1,6 +1,11 @@
 ---
 uw_version: "3.0"
 currency_code: USD
+conventions:
+  reserves_placement: below-noi
+  dscr_debt_service: actual
+  debt_yield_income: noi
+  debt_yield_balance: loan-at-close
 deal_id: TEST-CS-NO-STACK
 deal_name: "Single-Loan Deal Without A Capital Stack"
 created: "2026-08-22T10:00:00Z"

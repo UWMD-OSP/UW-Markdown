@@ -96,20 +96,30 @@ namespaced suffix such as `org.uwmd.data_center` is refused
 ## `MULTIFAMILY_PACK`
 
 A `ModuleManifest` (`requires_conformance: 'verifier'`,
-`asset_classes: ['multifamily']`) whose `calculations[]` are the **eight**
-multifamily derived metrics. Each is a `ModuleCalcDecl`
+`asset_classes: ['multifamily']`) whose `calculations[]` include these
+multifamily metrics. Each is a `ModuleCalcDecl`
 (`{ id, label, formula, unit, deterministic: true }`):
 
 id | label | formula | unit
 ---|---|---|---
 `cap_rate` | Cap Rate | `noi_model.net_operating_income / valuation.purchase_price` | `%`
 `ltv` | LTV | `debt_structure.loan_amount / (debt_structure.ltv_basis == 'purchase-price' ? valuation.purchase_price : (debt_structure.ltv_basis == 'underwritten-value' ? valuation.underwritten_value : (debt_structure.ltv_basis == 'total-project-cost' ? sources_uses.total_project_cost : null)))` | `%`
-`dscr` | DSCR | `noi_model.net_operating_income / debt_structure.annual_debt_service` | `x`
-`debt_yield` | Debt Yield | `noi_model.net_operating_income / debt_structure.loan_amount` | `%`
+`dscr_noi`, `dscr_ncf` | DSCR | corresponding income / selected service | `x`
+`debt_yield_noi`, `debt_yield_ncf` | Debt Yield | corresponding income / selected balance | `%`
 `price_per_unit` | Price / Unit | `valuation.purchase_price / property.total_units` | `$`
 `loan_per_unit` | Loan / Unit | `debt_structure.loan_amount / property.total_units` | `$`
 `loan_per_sqft` | Loan / SqFt | `debt_structure.loan_amount / property.total_nra_sqft` | `$`
 `cash_on_cash` | Cash-on-Cash | `year-1 levered cash flow / sources_uses.equity_metrics.equity_total` | `%`
+
+### Income and service selection (RFC 0138)
+
+Follow [Protocol §II.2.1](../../spec/UW_PROTOCOL.md) across all eleven income
+classes. Reconcile operating lines and reserve placement before NOI, then
+deduct any remaining reserves, TI/LC and recurring capital expenditures
+once for NCF. Prefer complete payment sums to quotes. Keep unverified
+composition visible even when a ratio matches. A statement selects actual
+or amortizing service, or closing amount or opening balance. The record's
+sizing election is a separate check.
 
 ### One deal-level cash-on-cash definition (RFC 0079)
 
@@ -154,9 +164,8 @@ a `variant=` key. Every metric that reads `debt_structure` must then say which
 block it means (Protocol §VIII.2).
 
 - **Lender-side metrics declare `senior`.** In every built-in pack, `ltv`,
-  `ltc`, `dscr`, `debt_yield` and `loan_per_*` (56 declarations across twelve
-  packs) declare `section_roles: { debt_structure: 'senior' }`. This mirrors the
-  validator's registered senior preference for CC-02/03/05/09, stated on the
+  `ltc`, applicable split coverage cards and `loan_per_*` declare `section_roles: { debt_structure: 'senior' }`. This mirrors the
+  validator's registered senior preference for CC-02/03/09, stated on the
   declaration rather than inherited.
 - **`cash_on_cash` declares no role.** Equity cash flow deducts all debt
   service, so a senior-only cash-on-cash would overstate the return. On a
@@ -177,15 +186,15 @@ can be chosen". A receipt over a refused metric is not issued
 ## `OFFICE_PACK`
 
 A `ModuleManifest` (`requires_conformance: 'verifier'`, `asset_classes:
-['office']`) whose `calculations[]` are the **eleven** office derived metrics:
+['office']`) whose `calculations[]` include these office metrics:
 
 id | label | formula | unit
 ---|---|---|---
 `cap_rate` | Cap Rate | `noi_model.net_operating_income / valuation.purchase_price` | `%`
 `ltv` | LTV | `debt_structure.loan_amount / (debt_structure.ltv_basis == 'purchase-price' ? valuation.purchase_price : (debt_structure.ltv_basis == 'underwritten-value' ? valuation.underwritten_value : (debt_structure.ltv_basis == 'total-project-cost' ? sources_uses.total_project_cost : null)))` | `%`
 `ltc` | LTC | `debt_structure.loan_amount / sources_uses.uses.total` | `%`
-`dscr` | DSCR | `noi_model.net_operating_income / debt_structure.annual_debt_service` | `x`
-`debt_yield` | Debt Yield | `noi_model.net_operating_income / debt_structure.loan_amount` | `%`
+`dscr_noi`, `dscr_ncf` | DSCR | corresponding income / selected service | `x`
+`debt_yield_noi`, `debt_yield_ncf` | Debt Yield | corresponding income / selected balance | `%`
 `price_per_sqft` | Price / SqFt | `valuation.purchase_price / property.rentable_square_feet` | `$`
 `loan_per_sqft` | Loan / SqFt | `debt_structure.loan_amount / property.rentable_square_feet` | `$`
 `noi_per_sqft` | NOI / SqFt | `noi_model.net_operating_income / property.rentable_square_feet` | `$`
@@ -345,8 +354,7 @@ A `ModuleManifest` (`requires_conformance: 'verifier'`, `asset_classes:
 is the one class here that is **not an income property**, and the pack is shaped
 entirely by that.
 
-**It deliberately omits `cap_rate`, `dscr`, and `debt_yield`.** Every other pack
-is built around those three. Land has no stabilized income: its `noi_model` is a
+**Land omits `cap_rate` and all four split coverage cards.** Land has no stabilized income: its `noi_model` is a
 *carry model* holding taxes, assessments, insurance, and site security against
 at most incidental interim revenue (grazing, billboard, laydown), so its net
 operating income is normally **negative**. Capitalizing that produces a number
@@ -383,8 +391,8 @@ and another asserts land's LTV band sits at or below every income class, since
 lenders advance well below income-property leverage on dirt. Verified against
 the `Sundance-Ranch-Land-Buckeye-AZ.uwx.md` worked example.
 
-> **A note on nulls.** The land example leaves `going_in_cap_rate`,
-> `exit_cap_rate`, `dscr`, and `debt_yield` explicitly `null` rather than `0`.
+> **A note on nulls.** Omit coverage statements for land. Use `null` for
+> inapplicable nullable cap rates.
 > `null` means *does not apply to this asset class*; `0` would mean *measured and
 > found to be zero*. A test pins the distinction, because every downstream reader
 > — renderer, Excel, receipt, agent — depends on it.

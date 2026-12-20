@@ -8,7 +8,7 @@
 // and computes:
 //
 //   1. Property-level metrics that are legitimately single-figure — cap rate,
-//      LTV, DSCR, debt yield, cash-on-cash. One NOI, one price, one loan.
+//      LTV, DSCR and debt yield on NOI and NCF, cash-on-cash. One NOI, one price, one loan.
 //   2. A NOI share per component. Pure, allocation-free, always meaningful.
 //   3. Use-level intensive metrics (price per unit / psf / bed) that require
 //      splitting the single purchase price across uses. That split is
@@ -44,7 +44,7 @@ export const MIXED_USE_PACK: ModuleManifest = {
   name: 'Mixed-Use Starter Pack',
   version: '1.0.2',
   description:
-    'Derived metrics for mixed-use underwriting: property-level cap rate, LTV, DSCR, debt yield, and cash-on-cash; a NOI share per component use; allocation-gated price per unit / psf / bed; and per-component operating-business intermediates (GOP, labor). Deliberately omits property price/unit, loan/unit, and any blended market cap rate.',
+    'Derived metrics for mixed-use underwriting: property-level cap rate, LTV, DSCR and debt yield on NOI and NCF, and cash-on-cash; a NOI share per component use; allocation-gated price per unit / psf / bed; and per-component operating-business intermediates (GOP, labor). Deliberately omits property price/unit, loan/unit, and any blended market cap rate.',
   authors: ['UW Markdown Working Group'],
   license: 'MIT',
   requires_protocol: '^4.0.0',
@@ -71,18 +71,36 @@ export const MIXED_USE_PACK: ModuleManifest = {
       section_roles: { debt_structure: 'senior' },
     },
     {
-      id: 'dscr',
-      label: 'DSCR',
-      formula: 'noi_model.net_operating_income / debt_structure.annual_debt_service',
+      id: 'dscr_noi',
+      label: 'DSCR (NOI)',
+      formula: "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       unit: 'x',
       model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
     {
-      id: 'debt_yield',
-      label: 'Debt Yield',
-      formula: 'noi_model.net_operating_income / debt_structure.loan_amount',
+      id: 'dscr_ncf',
+      label: 'DSCR (NCF)',
+      formula: "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      unit: 'x',
+      model: 'decimal-core-1',
+      deterministic: true,
+      section_roles: { debt_structure: 'senior' },
+    },
+    {
+      id: 'debt_yield_noi',
+      label: 'Debt Yield (NOI)',
+      formula: "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      unit: '%',
+      model: 'decimal-core-1',
+      deterministic: true,
+      section_roles: { debt_structure: 'senior' },
+    },
+    {
+      id: 'debt_yield_ncf',
+      label: 'Debt Yield (NCF)',
+      formula: "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       unit: '%',
       model: 'decimal-core-1',
       deterministic: true,

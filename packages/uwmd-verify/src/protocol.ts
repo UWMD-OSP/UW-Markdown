@@ -1340,6 +1340,7 @@ export const EXTENSION_SECTION_PREFIX = 'x_' as const;
 /** A class-scoped normative calculation; packs mirror these definitions. */
 // RFC 0126: land_carry_noi uses same-block EGI/OpEx and an explicit NOI alias.
 export interface MetricDictionaryCalculation {
+  readonly citations?: readonly string[];
   /** RFC 0123: an applicable receipt calc_id asserts this definition, independent of starter packs. */
   readonly id: string;
   readonly label: string;
@@ -1385,6 +1386,7 @@ export interface MetricDictionary {
    * statement; a field the registry does not bind is not a statement.
    */
   readonly statement_bindings: {
+    readonly array_entries?: Readonly<Record<string, { value: string; selector: string }>>;
     /** Section roots at which a metric's own id is a statement of it. */
     readonly output_sections: readonly string[];
     /** Further addresses (`section.path`) that state a metric, by metric id. */
@@ -1790,6 +1792,7 @@ export const VALIDATOR_CODE_FAMILIES: readonly ValidatorCodeFamily[] = Object.fr
   },
   { prefix: 'INT', description: 'Integrity / hash chain', capabilities: ['integrity'] },
   { prefix: 'INT-16', description: 'Malformed input-hash syntax (RFC 0133)', capabilities: ['validate'] },
+  { prefix: 'COVERAGE', description: 'Coverage statements and conventions (RFC 0138)', capabilities: ['validate'] },
   { prefix: 'INVALID-DEAL-STAGE', description: 'Declared stage vocabulary (RFC 0118)', capabilities: ['validate'] },
   { prefix: 'INVALID-TIER', description: 'Declared tier vocabulary (RFC 0118)', capabilities: ['validate'] },
   { prefix: 'INVALID-STATUS', description: 'Declared status vocabulary (RFC 0118)', capabilities: ['validate'] },
@@ -2040,9 +2043,9 @@ export const BUILTIN_REMEDIATIONS: readonly IssueRemediation[] = Object.freeze([
   },
   {
     code: 'CC-05', severity: 'warning',
-    title: 'DSCR NOI does not match the NOI model',
-    description: 'debt_structure.underwritten_noi (the NOI used for DSCR) differs from noi_model.net_operating_income by more than 1% for positive model NOI, or $500 absolute for model NOI <= 0 (RFC 0119).',
-    remediation: 'Recompute DSCR from noi_model.net_operating_income and restate debt_structure.underwritten_noi, or correct the NOI model.',
+    title: 'Underwritten income differs from reconstructed income',
+    description: 'Underwritten NOI or NCF in debt_structure differs from its noi_model reconstruction by more than 1% for positive income or 500 currency units otherwise.',
+    remediation: 'Reconcile underwritten_noi and underwritten_ncf separately against the operating lines and declared reserve placement.',
     spec_ref: '§5.3 CC-05',
   },
   {
@@ -2484,6 +2487,12 @@ export const BUILTIN_REMEDIATIONS: readonly IssueRemediation[] = Object.freeze([
     spec_ref: 'UW_FORMAT_SPEC.md §2.5e',
   },
   {
+    code: 'COVERAGE-001', severity: 'error', title: 'Invalid coverage declaration',
+    description: 'A convention, coverage selector, period, provision or service row violates its declared structure.',
+    remediation: 'Correct the indicated field using the registered choices and one entry per selector.',
+    spec_ref: '§2.2',
+  },
+  {
     code: 'INVALID-DEAL-STAGE-001', severity: 'error', title: 'Invalid declared stage',
     description: 'frontmatter.deal_stage is outside the closed Format vocabulary.',
     remediation: 'Use scope, screening, term_sheet, full_underwrite, credit_approval, closing or monitoring.',
@@ -2663,14 +2672,14 @@ export const BUILTIN_REMEDIATIONS: readonly IssueRemediation[] = Object.freeze([
     code: 'FV-03', severity: 'warning',
     title: 'Debt yield below threshold',
     description: 'Debt yield is below the configured warning threshold.',
-    remediation: 'Re-check NOI and loan amount; consider a smaller loan or higher equity.',
+    remediation: 'Check the stated income basis and selected loan balance.',
     spec_ref: '§5.2',
   },
   {
     code: 'FV-04', severity: 'error',
     title: 'DSCR below threshold',
     description: 'DSCR is below the configured threshold (warning or error).',
-    remediation: 'Re-size the loan, lower the rate assumption, or increase NOI to meet the lender constraint.',
+    remediation: 'Check the stated income basis and selected service schedule before resizing the loan.',
     spec_ref: '§5.2',
   },
   {

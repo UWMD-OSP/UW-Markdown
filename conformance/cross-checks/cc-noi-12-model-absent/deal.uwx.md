@@ -2,7 +2,10 @@
 uw_version: "3.0"
 deal_id: "cc-noi-12-model-absent"
 deal_name: "NOI restatement control"
-asset_class: land
+asset_class: office
+currency_code: USD
+conventions:
+  reserves_placement: below-noi
 deal_stage: screening
 status: in_progress
 ---
@@ -34,8 +37,8 @@ status: in_progress
     }
   },
   "address": "1 Fictional Example Way",
-  "asset_class": "land",
-  "gross_acres": 0
+  "asset_class": "office",
+  "rentable_square_feet": 10000
 }
 ```
 
@@ -91,6 +94,7 @@ status: in_progress
       "superseded": false
     }
   },
+  "coverage_period": {"start": "2028-01-01", "end_exclusive": "2029-01-01", "point_in_time": "closing"},
   "underwritten_noi": 0
 }
 ```

@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwmd.org/schemas/section-debt-structure.schema.json",
+  "title": "Format §4.7 loan coverage and sizing statements",
+  "type": "object",
+  "properties": {
+    "dscr": false,
+    "debt_yield": false,
+    "dscr_underwritten": false,
+    "dscr_inplace": false,
+    "debt_yield_inplace": false,
+    "coverage_period": {
+      "$ref": "#/$defs/coverage_period"
+    },
+    "point_in_time": {
+      "enum": [
+        "closing",
+        "stabilization"
+      ]
+    },
+    "ltv_basis": {
+      "$ref": "https://uwmd.org/schemas/debt-structure-ltv.schema.json#/properties/ltv_basis"
+    },
+    "underwritten_noi": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "underwritten_ncf": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "loan_amount": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "opening_balance": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "annual_debt_service": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "amortizing_sizing_annual_debt_service": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "scheduled_posting_basis": {
+      "enum": [
+        "per_payment",
+        "period_total"
+      ]
+    },
+    "amortizing_sizing_posting_basis": {
+      "enum": [
+        "per_payment",
+        "period_total"
+      ]
+    },
+    "scheduled_service": {
+      "$ref": "#/$defs/service"
+    },
+    "amortizing_sizing_service": {
+      "$ref": "#/$defs/service",
+      "contains": {
+        "type": "object",
+        "properties": {
+          "scheduled_principal": {
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "sizing_metrics": {
+      "type": "object",
+      "properties": {
+        "dscr": false,
+        "debt_yield": false,
+        "dscr_underwritten": false,
+        "dscr_inplace": false,
+        "debt_yield_inplace": false,
+        "dscr_noi": {
+          "$ref": "#/$defs/dscr"
+        },
+        "dscr_ncf": {
+          "$ref": "#/$defs/dscr"
+        },
+        "debt_yield_noi": {
+          "$ref": "#/$defs/debt_yield"
+        },
+        "debt_yield_ncf": {
+          "$ref": "#/$defs/debt_yield"
+        },
+        "inplace": {
+          "type": "object",
+          "properties": {
+            "coverage_period": {
+              "$ref": "#/$defs/coverage_period"
+            },
+            "dscr_noi": {
+              "$ref": "#/$defs/dscr"
+            },
+            "dscr_ncf": {
+              "$ref": "#/$defs/dscr"
+            },
+            "debt_yield_noi": {
+              "$ref": "#/$defs/debt_yield"
+            },
+            "debt_yield_ncf": {
+              "$ref": "#/$defs/debt_yield"
+            }
+          },
+          "required": [
+            "coverage_period"
+          ],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "dscr_noi"
+              ]
+            },
+            {
+              "required": [
+                "dscr_ncf"
+              ]
+            },
+            {
+              "required": [
+                "debt_yield_noi"
+              ]
+            },
+            {
+              "required": [
+                "debt_yield_ncf"
+              ]
+            }
+          ]
+        },
+        "binding_constraint": {
+          "enum": [
+            "ltv",
+            "ltc",
+            "dscr_noi",
+            "dscr_ncf",
+            "debt_yield_noi",
+            "debt_yield_ncf"
+          ]
+        },
+        "ltv": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ltc": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_loan_at_ltv": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_loan_at_ltc": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_loan_at_dscr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_loan_at_debt_yield": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "headroom_ltv_bps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "headroom_dscr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "headroom_debt_yield_bps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "stress_dscr": {
+      "type": "object",
+      "properties": {
+        "plus_100bps": {
+          "$ref": "#/$defs/shock"
+        },
+        "plus_200bps": {
+          "$ref": "#/$defs/shock"
+        },
+        "plus_300bps": {
+          "$ref": "#/$defs/shock"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "dscr": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "dscr_debt_service": {
+            "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/dscr_debt_service"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Each selector may occur at most once, even when the values differ.",
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dscr_debt_service"],
+            "properties": {
+              "dscr_debt_service": {
+                "const": "actual"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["dscr_debt_service"],
+            "properties": {
+              "dscr_debt_service": {
+                "const": "amortizing-constant"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "debt_yield": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "balance": {
+            "$ref": "https://uwmd.org/schemas/pro-forma-claim.schema.json#/properties/conventions/properties/debt_yield_basis/properties/balance"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Each selector may occur at most once, even when the values differ.",
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["balance"],
+            "properties": {
+              "balance": {
+                "const": "loan-at-close"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["balance"],
+            "properties": {
+              "balance": {
+                "const": "balance-at-period"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "coverage_period": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_exclusive": {
+          "type": "string",
+          "format": "date"
+        },
+        "point_in_time": {
+          "enum": [
+            "closing",
+            "stabilization"
+          ]
+        }
+      },
+      "required": [
+        "start",
+        "end_exclusive",
+        "point_in_time"
+      ],
+      "additionalProperties": false,
+      "description": "Twelve anchored calendar months. Verify bounds, facility availability and context under Format §4.7."
+    },
+    "service": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_exclusive": {
+            "type": "string",
+            "format": "date"
+          },
+          "interest": {
+            "type": "number"
+          },
+          "scheduled_principal": {
+            "type": "number",
+            "minimum": 0
+          },
+          "segments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end_exclusive": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "principal": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "annual_rate": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "start",
+                "end_exclusive",
+                "principal",
+                "annual_rate"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "start",
+          "end_exclusive",
+          "interest",
+          "scheduled_principal"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Check contiguous coverage, signed sums and interest posting separately under Protocol §II.2.1."
+    },
+    "shock": {
+      "type": "object",
+      "properties": {
+        "dscr_noi": {
+          "$ref": "#/$defs/dscr"
+        },
+        "dscr_ncf": {
+          "$ref": "#/$defs/dscr"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "dscr_noi"
+          ]
+        },
+        {
+          "required": [
+            "dscr_ncf"
+          ]
+        }
+      ]
+    }
+  }
+}

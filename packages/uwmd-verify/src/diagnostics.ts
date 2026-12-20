@@ -234,6 +234,7 @@ legacy('representation', 'structural', 'error', 'correct_record', noParams, [
   'UWX_EXTENSION_ID_MISMATCH', 'UWX_MODEL_NOT_REPRESENTABLE', 'XML_INVALID',
 ]);
 legacy('validate', 'structural', 'error', 'correct_record', noParams, [
+  ['COVERAGE-001', 'invalid_coverage_declaration'],
   ['BED-01', 'invalid_bed_count'],
   ['BED-02', 'bed_capacity_exceeded'],
   ['BED-03', 'invalid_occupancy_date'],

@@ -66,6 +66,8 @@ export function deriveDebt(content: Row): DebtDerivation {
     if (Number.isFinite(value)) fields.push({ path, label, kind: 'currency', value: quantizeDecimal(value, 2) });
   }
   payment('monthly_debt_service', 'Monthly Debt Service', monthly);
-  payment('annual_debt_service', 'Annual Debt Service', annual);
+  // A level mortgage payment cannot establish contractual service during IO.
+  if (interestOnly) payment('annual_debt_service', 'Annual Debt Service', annual);
+  else payment('amortizing_sizing_annual_debt_service', 'Amortizing Sizing Annual Debt Service', annual);
   return { fields, interestOnly };
 }

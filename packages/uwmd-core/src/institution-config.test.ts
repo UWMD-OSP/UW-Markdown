@@ -173,7 +173,7 @@ describe('RFC0097 read selection and absence', () => {
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
   it('preserves pure SOURCE/MODEL nested parameters and later defaults without hidden I/O', () => {
-    const source = '---\nuw_version: "3.0"\nasset_class: multifamily\nquick_metrics:\n  dscr: 1.25\n---\n';
+    const source = '---\nuw_version: "3.0"\nasset_class: multifamily\nquick_metrics:\n  dscr_noi: 1.25\n  dscr_noi_dscr_debt_service: actual\n---\n';
     const model = parseUWFile(source);
     const before = structuredClone(model);
     const caller = { dscr: { ...DEFAULT_THRESHOLDS.dscr, warning_below: 1.3 } };

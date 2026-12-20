@@ -18,7 +18,7 @@ const incomeLines: readonly IncomeLine[] = [
 
 const expenseLines: readonly ExpenseLine[] = [
   { label: 'Property Taxes', path: 'property_taxes' },
-  { label: 'Insurance', path: 'insurance' },
+  { label: 'Insurance', path: 'insurance.value' },
   { label: 'CFD / Special Assessments', path: 'cfd_assessments' },
   { label: 'Site Maintenance & Security', path: 'site_maintenance_security' },
 ];

@@ -1,3 +1,4 @@
+import { coverageFields, debtCoverage, quickCoverage } from './coverage.js';
 import { mapExtensionEntry } from '@uwmd/verify';
 import { hasBlockShape } from './block-kind.js';
 // .uw.md renderer — converts a ParsedUWFile to output formats
@@ -189,7 +190,9 @@ function renderCsv(parsed: ParsedUWFile): RenderResult {
     'deal_id', 'deal_name', 'address', 'city', 'state', 'asset_class', 'deal_stage',
     'total_units', 'year_built',
     'purchase_price', 'loan_amount', 'equity_required',
-    'noi_underwritten', 'dscr', 'ltv_pct', 'cap_rate_pct', 'debt_yield_pct', 'irr_projected_pct',
+    'noi_underwritten',
+    ...coverageFields.flatMap(({ id, selector }) => [selector === 'balance' ? `${id}_pct` : id, `${id}_${selector}`]),
+    'ltv_pct', 'cap_rate_pct', 'irr_projected_pct',
     'loan_rate_pct', 'loan_term_years', 'amortization_years', 'io_period_months',
     'exit_cap_rate_pct', 'hold_period_years', 'equity_multiple',
     'flags', 'blocking_flags', 'recommendation',
@@ -214,10 +217,12 @@ function renderCsv(parsed: ParsedUWFile): RenderResult {
     num(qm.loan_amount),
     num(qm.equity_required),
     num(qm.noi_underwritten),
-    formatRatio(qm.dscr, { suffix: '', nullDisplay: '' }),
+    ...coverageFields.flatMap(({ id, selector }) => [
+      selector === 'balance' ? formatPercentCsv(qm[id], 6) : formatRatio(qm[id], { decimals: 4, suffix: '', nullDisplay: '' }),
+      csvField(qm[`${id}_${selector}`]),
+    ]),
     pct(qm.ltv),
     pct(qm.cap_rate),
-    pct(qm.debt_yield),
     pct(qm.irr_projected),
     pct(deepGet(debt?.content, 'interest_rate') ?? deepGet(debt?.content, 'rate')),
     num(deepGet(debt?.content, 'loan_term_years') ?? deepGet(debt?.content, 'term_years')),
@@ -357,9 +362,8 @@ ${tableRows}
 | Metric | Value | | Metric | Value |
 |---|---|---|---|---|
 | Purchase Price | ${money(qm.purchase_price)} | | NOI (UW) | ${money(qm.noi_underwritten)} |
-| Loan Amount | ${money(qm.loan_amount)} | | DSCR | ${ratio(qm.dscr)} |
-| Equity Required | ${money(qm.equity_required)} | | LTV | ${pct(qm.ltv)} |
-| Going-in Cap Rate | ${pct(qm.cap_rate)} | | Debt Yield | ${pct(qm.debt_yield)} |
+| Loan Amount | ${money(qm.loan_amount)} | | LTV | ${pct(qm.ltv)} |
+| Equity Required | ${money(qm.equity_required)} | | Going-in Cap Rate | ${pct(qm.cap_rate)} |
 | Levered IRR | ${pct(qm.irr_projected)} | | Equity Multiple | ${ratio(equityMult, 2)} |
 | Exit Cap Rate | ${pct(exitCap)} | | Hold Period | ${unit(holdPeriod, ' yrs')} |
 
@@ -374,7 +378,7 @@ ${tableRows}
 | Term / Amortization | ${val(termYears)} yr term / ${val(amYears)} yr am |
 | IO Period | ${ioPeriod != null ? `${ioPeriod} months` : 'none'} |
 | LTV | ${pct(qm.ltv)} |
-| Debt Yield | ${pct(qm.debt_yield)} |
+${[...quickCoverage(qm, locale), ...debtCoverage(parsed, locale)].map(([label, value]) => `| ${label} | ${value} |`).join('\n')}
 ${units && qm.loan_amount ? `| Loan per Unit | ${money((qm.loan_amount as number) / (units as number))} |` : ''}
 ${qm.purchase_price && units ? `| Price per Unit | ${money((qm.purchase_price as number) / (units as number))} |` : ''}
 
@@ -479,8 +483,9 @@ LAST MODIFIED: ${fm.last_modified ?? 'n/a'}`);
   // ── Quick metrics ──────────────────────────────────────────────────────────
   sections.push(`## KEY METRICS
 Purchase Price: ${money(qm.purchase_price)} | Loan: ${money(qm.loan_amount)} | Equity: ${money(qm.equity_required)}
-NOI (UW): ${money(qm.noi_underwritten)} | DSCR: ${ratio(qm.dscr)} | LTV: ${pct(qm.ltv)}
-Cap Rate: ${pct(qm.cap_rate)} | Debt Yield: ${pct(qm.debt_yield)} | IRR (levered): ${pct(qm.irr_projected)}`);
+NOI (UW): ${money(qm.noi_underwritten)} | LTV: ${pct(qm.ltv)}
+Cap Rate: ${pct(qm.cap_rate)} | IRR (levered): ${pct(qm.irr_projected)}
+${quickCoverage(qm, locale).map(([label, value]) => `${label}: ${value}`).join('\n')}`);
 
   // ── Flags ──────────────────────────────────────────────────────────────────
   if ((fm.flags as string[] | undefined)?.length || (fm.blocking_flags as string[] | undefined)?.length) {
@@ -554,16 +559,17 @@ OpEx Ratio: ${val(noiSpecValue(c, 'expenses.expense_ratio'))}`);
 
   // ── Debt Structure ────────────────────────────────────────────────────────
   const debtBlock = getSection(parsed, 'debt_structure');
+  const coverage = debtCoverage(parsed, locale).map(([label, value]) => `${label}: ${value}`).join('\n');
   if (debtBlock) {
     const c = debtBlock.content;
     sections.push(`## DEBT STRUCTURE
 Loan: ${money(deepGet(c, 'loan_amount'))} | Type: ${val(deepGet(c, 'loan_type') ?? deepGet(c, 'rate_type'))}
 Rate: ${pct(deepGet(c, 'interest_rate') ?? deepGet(c, 'rate'))} | Term: ${val(deepGet(c, 'loan_term_years') ?? deepGet(c, 'term_years'))}yr | Am: ${val(deepGet(c, 'amortization_years'))}yr
 IO Period: ${unit(deepGet(c, 'io_period_months'), ' months')} | Recourse: ${val(deepGet(c, 'recourse'))}
-DSCR (IO): ${val(deepGet(c, 'dscr_io'))} | DSCR (amortizing): ${val(deepGet(c, 'dscr_amortizing') ?? deepGet(c, 'dscr'))}
-LTV: ${pct(deepGet(c, 'ltv'))} | Debt Yield: ${pct(deepGet(c, 'debt_yield'))}
-Annual DS: ${money(deepGet(c, 'annual_debt_service'))} | Monthly DS: ${money(deepGet(c, 'monthly_debt_service'))}`);
-  }
+LTV: ${pct(deepGet(c, 'ltv'))}
+${coverage}
+Actual annual DS: ${money(deepGet(c, 'annual_debt_service'))} | Amortizing sizing DS: ${money(deepGet(c, 'amortizing_sizing_annual_debt_service'))} | Monthly DS: ${money(deepGet(c, 'monthly_debt_service'))}`);
+  } else if (coverage) sections.push(`## DEBT STRUCTURE\n${coverage}`);
 
   // ── Valuation ────────────────────────────────────────────────────────────
   const valuationBlock = getSection(parsed, 'valuation');

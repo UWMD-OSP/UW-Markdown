@@ -49,9 +49,9 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "deterministic": true
     },
     {
-      "id": "dscr",
-      "label": "DSCR",
-      "formula": "noi_model.net_operating_income / debt_structure.annual_debt_service",
+      "id": "dscr_noi",
+      "label": "DSCR (NOI)",
+      "formula": "noi_model.net_operating_income / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
       "unit": "x",
       "section_roles": {
         "debt_structure": "senior"
@@ -60,9 +60,31 @@ export const MANUFACTURED_HOUSING_PACK: ModuleManifest = {
       "deterministic": true
     },
     {
-      "id": "debt_yield",
-      "label": "Debt Yield",
-      "formula": "noi_model.net_operating_income / debt_structure.loan_amount",
+      "id": "dscr_ncf",
+      "label": "DSCR (NCF)",
+      "formula": "noi_model.net_cash_flow / (conventions.dscr_debt_service == 'actual' ? debt_structure.annual_debt_service : (conventions.dscr_debt_service == 'amortizing-constant' ? debt_structure.amortizing_sizing_annual_debt_service : null))",
+      "unit": "x",
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "model": "decimal-core-1",
+      "deterministic": true
+    },
+    {
+      "id": "debt_yield_noi",
+      "label": "Debt Yield (NOI)",
+      "formula": "noi_model.net_operating_income / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
+      "unit": "%",
+      "section_roles": {
+        "debt_structure": "senior"
+      },
+      "model": "decimal-core-1",
+      "deterministic": true
+    },
+    {
+      "id": "debt_yield_ncf",
+      "label": "Debt Yield (NCF)",
+      "formula": "noi_model.net_cash_flow / (conventions.debt_yield_balance == 'loan-at-close' ? debt_structure.loan_amount : (conventions.debt_yield_balance == 'balance-at-period' ? debt_structure.opening_balance : null))",
       "unit": "%",
       "section_roles": {
         "debt_structure": "senior"

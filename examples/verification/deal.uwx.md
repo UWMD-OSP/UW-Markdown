@@ -11,6 +11,12 @@ city: "Scottsdale"
 state: "AZ"
 zip: "85251"
 asset_class: "multifamily"
+conventions:
+  reserves_placement: above-noi
+  interest_accrual: 30/360us
+  dscr_debt_service: actual
+  debt_yield_income: noi
+  debt_yield_balance: loan-at-close
 asset_subtype: "midrise"
 loan_type: "permanent"
 scenario: "stabilized_acquisition"
@@ -23,9 +29,11 @@ quick_metrics:
   purchase_price:    48000000
   loan_amount:       24000000
   noi_underwritten:  2600000
-  dscr:              1.514
+  dscr_noi: 1.514
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.4938
-  debt_yield:        0.1083
+  debt_yield_noi: 0.1083
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0542
   equity_required:   16000000
 
@@ -219,8 +227,12 @@ same senior loan for single-loan consumers.
     "replacement_reserves": {
       "value": 90000
     },
+    "ti_lc": {"value": 0},
+    "recurring_capital_expenditures": {"value": 0},
+    "operating_ex_reserves": 1730000,
     "total_operating_expenses": 1820000
   },
+  "coverage_period": {"start":"2027-01-01","end_exclusive":"2028-01-01","point_in_time":"closing"},
   "net_operating_income": 2600000
 }
 ```
@@ -302,10 +314,19 @@ same senior loan for single-loan consumers.
   "term_months": 120,
   "amortization_months": 360,
   "io_months": 0,
+  "coverage_period": {"start":"2027-01-01","end_exclusive":"2028-01-01","point_in_time":"closing"},
+  "scheduled_posting_basis": "period_total",
+  "scheduled_service": [{
+    "start": "2027-01-01", "end_exclusive": "2028-01-01",
+    "interest": 1428000, "scheduled_principal": 289458,
+    "segments": [{"start":"2027-01-01","end_exclusive":"2028-01-01","principal":24000000,"annual_rate":0.0595}]
+  }],
   "annual_debt_service": 1717458,
   "underwritten_noi": 2600000,
-  "dscr": 1.514,
-  "debt_yield": 0.1083,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.514, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1083, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse_with_carve_outs"
 }
 ```

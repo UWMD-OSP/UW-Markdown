@@ -12,7 +12,25 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const bin = resolve(root, 'packages/uwmd-cli/bin/uwmd.mjs');
 // This newly issued receipt scenario explicitly states the selected price basis.
 const fixture = readFileSync(resolve(root, 'conformance/receipts/issue/01-uwx-multifamily/deal.uwx.md'), 'utf8').replace('"loan_amount":', '"ltv_basis":"purchase-price","loan_amount":');
-const partial = fixture.replace(/```json uw:section=sources_uses[^\n]*\r?\n[\s\S]*?```/, '');
+// $1,380,000 / $1,092,000 = 1.2637; / $15,600,000 = 0.088462.
+// Explicit zero provisions make both numerators equal without inferring a basis.
+const period = '"coverage_period":{"start":"2028-01-01","end_exclusive":"2029-01-01","point_in_time":"closing"},';
+const covered = fixture.replace('quick_metrics:', `conventions:
+  reserves_placement: below-noi
+quick_metrics:
+  dscr_noi: 1.2637
+  dscr_noi_dscr_debt_service: actual
+  dscr_ncf: 1.2637
+  dscr_ncf_dscr_debt_service: actual
+  debt_yield_noi: 0.088462
+  debt_yield_noi_balance: loan-at-close
+  debt_yield_ncf: 0.088462
+  debt_yield_ncf_balance: loan-at-close`)
+  .replace('"net_operating_income":', `${period}"income":{"effective_gross_income":2400000},
+    "expenses":{"operating_ex_reserves":1020000,"replacement_reserves":{"value":0},
+      "ti_lc":{"value":0},"recurring_capital_expenditures":{"value":0}},"net_operating_income":`)
+  .replace('"annual_debt_service":', `${period}"annual_debt_service":`);
+const partial = covered.replace(/```json uw:section=sources_uses[^\n]*\r?\n[\s\S]*?```/, '');
 const issuedAt = '2026-08-09T00:00:00Z';
 
 function cli(...args: string[]) {
@@ -103,14 +121,14 @@ describe('CLI validation and receipt reporting', () => {
     expect(result.status).toBe(0);
     const payload = JSON.parse(readFileSync(receipt, 'utf8'));
     expect(payload.issued_at).toBe(issuedAt);
-    expect(payload.computation.results).toHaveLength(8);
+    expect(payload.computation.results).toHaveLength(10);
     expect(payload.computation.results.filter((r: { computed: boolean }) => !r.computed)).toEqual([
       { calc_id: 'cash_on_cash', computed: false, value: null, unit: '%' },
     ]);
     expect(result.stdout.replace(/sha256:[0-9a-f]{64}/g, '<digest>')).toMatchInlineSnapshot(`
 "Receipt issued for deal.uwx.md → deal.receipt.json (org.uwmd.pack.multifamily@1.0.2)
 Metric completeness: partial
-Computed: 7/8
+Computed: 9/10
 Uncomputed: cash_on_cash
 Uncomputed metrics evaluated to no value, typically because their structured inputs are absent. The receipt records both computed and uncomputed result statuses.
 Missing inputs are a completeness gap; they do not indicate a receipt/hash verification failure.
@@ -124,10 +142,10 @@ A receipt attests that these outputs follow from this record. It does not attest
   });
 
   it('reports complete metric coverage when all structured inputs exist', async () => {
-    writeFileSync(deal, fixture);
+    writeFileSync(deal, covered);
     const result = await issue();
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('Metric completeness: complete\nComputed: 8/8\nUncomputed: none');
+    expect(result.stdout).toContain('Metric completeness: complete\nComputed: 10/10\nUncomputed: none');
   });
 
   it('keeps --stdout machine readable without adding presentation fields', async () => {
@@ -135,7 +153,7 @@ A receipt attests that these outputs follow from this record. It does not attest
     expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
     const payload = JSON.parse(result.stdout);
-    expect(payload.computation.results).toHaveLength(8);
+    expect(payload.computation.results).toHaveLength(10);
     expect(payload).not.toHaveProperty('metric_completeness');
     expect(existsSync(receipt)).toBe(false);
   });

@@ -340,6 +340,10 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
       while (i < lines.length && (lines[i].startsWith('  ') || lines[i].trim() === '')) {
         const nLine = lines[i];
         if (nLine.trim() === '' || nLine.trim().startsWith('#')) { i++; continue; }
+        if (key === 'conventions' && (/^ {2}\s/.test(nLine) || nLine.trim().startsWith('- '))) {
+          throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Frontmatter conventions require a flat scalar mapping.',
+            { line: i + 1, feature: 'nested convention' });
+        }
         if (nLine.trim().startsWith('- ')) { i++; continue; } // skip list items in nested context
         const nColon = frontmatterColon(nLine, i);
         if (nColon === -1) { i++; continue; }

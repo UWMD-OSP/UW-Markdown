@@ -60,6 +60,7 @@ function sectionFor(
 function expectedSections(parsed: ReturnType<typeof parseUWFile>, layout: WorkbookLayout): Record<string, Record<string, unknown>> {
   const sections: Record<string, Record<string, unknown>> = {};
   for (const input of layout.namedInputs) {
+    if (input.source.section === 'conventions') continue;
     const target = sectionFor(sections, input.source.section);
     const source = parsed.sections[input.source.section]?.content as Record<string, unknown>;
     // The corrected generic cash-on-cash input is selected by stated year,
@@ -99,6 +100,13 @@ async function workbookFor(file: string): Promise<{ wb: ExcelJS.Workbook; parsed
 }
 
 describe('fromWorkbook', () => {
+  it('keeps service and balance choices outside editable section fragments', async () => {
+    const { wb } = await workbookFor('Parkview-Apts-Glendale-AZ.uwx.md');
+    const result = fromWorkbook(wb);
+    expect(result.conventions).toEqual({ dscr_basis: 'noi', debt_yield_income: 'noi', dscr_debt_service: 'amortizing-constant', debt_yield_balance: 'loan-at-close' });
+    expect(result.sections).not.toHaveProperty('conventions');
+  });
+
   for (const file of CASES) {
     it(`round-trips editable section fragments for ${file}`, async () => {
       const { wb, parsed, layout } = await workbookFor(file);

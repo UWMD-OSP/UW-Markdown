@@ -35,12 +35,13 @@ const metric = (id: string, cls = 'multifamily') => {
 const block = (section: string, content: Record<string, unknown>): UWBlock =>
   ({ annotation: { section }, meta: {}, content }) as unknown as UWBlock;
 const deal = (sections: Record<string, UWBlock>): ParsedUWFile =>
-  ({ ...parseUWFile(['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'currency_code: USD', '---', ''].join('\n')), sections });
+  ({ ...parseUWFile(['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'currency_code: USD', 'conventions:', '  dscr_debt_service: actual', '  reserves_placement: below-noi', '---', ''].join('\n')), sections });
+const coverage_period = { start: '2028-01-01', end_exclusive: '2029-01-01', point_in_time: 'closing' };
 const simple = (): ParsedUWFile => deal({
   property: block('property', { total_units: 1 }),
   valuation: block('valuation', { purchase_price: 100000.21 }),
-  noi_model: block('noi_model', { net_operating_income: 50000 }),
-  debt_structure: block('debt_structure', { annual_debt_service: 25000, loan_amount: 75000, ltv_basis: 'purchase-price' }),
+  noi_model: block('noi_model', { coverage_period, net_operating_income: 50000 }),
+  debt_structure: block('debt_structure', { coverage_period, annual_debt_service: 25000, loan_amount: 75000, ltv_basis: 'purchase-price' }),
 });
 
 describe('verifyStatedMetrics — the builtin examples', () => {
@@ -57,7 +58,7 @@ describe('verifyStatedMetrics — the builtin examples', () => {
     const report = verifyStatedMetrics(parkview);
     expect(report.counts).toEqual(recorded.counts);
     expect(report.evidence).toEqual(recorded.evidence);
-    expect(report.evidence.map((e) => e.path)).toContain('debt_structure.sizing_metrics.dscr_underwritten');
+    expect(report.evidence.map((e) => e.path)).toContain('debt_structure.sizing_metrics.dscr_noi[0].value');
   });
 
   it('names the rule set the record declares and refuses one it does not keep (RFC 0111)', () => {
@@ -73,13 +74,13 @@ describe('verifyStatedMetrics — the builtin examples', () => {
 
   it('fails a section-home statement that disagrees while quick_metrics agrees, reporting both', () => {
     const source = repo('examples/Parkview-Apts-Glendale-AZ.uwx.md');
-    const at = source.indexOf('"dscr_underwritten": 1.109');
+    const at = source.indexOf('"value": 1.109');
     expect(at).toBeGreaterThan(0);
-    const tampered = parseUWFile(source.replace('"dscr_underwritten": 1.109', '"dscr_underwritten": 1.220'));
+    const tampered = parseUWFile(source.replace('"value": 1.109', '"value": 1.220'));
     const report = verifyStatedMetrics(tampered);
-    const dscr = report.evidence.filter((e) => e.id === 'dscr');
-    expect(dscr.find((e) => e.path === 'debt_structure.sizing_metrics.dscr_underwritten')?.state).toBe('failed');
-    expect(dscr.find((e) => e.path === 'quick_metrics.dscr')?.state).toBe('verified');
+    const dscr = report.evidence.filter((e) => e.id === 'dscr_noi');
+    expect(dscr.find((e) => e.path === 'debt_structure.sizing_metrics.dscr_noi[0].value')?.state).toBe('failed');
+    expect(dscr.find((e) => e.path === 'quick_metrics.dscr_noi')?.state).toBe('verified');
     expect(report.counts.failed).toBe(1);
   });
 
@@ -91,7 +92,7 @@ describe('verifyStatedMetrics — the builtin examples', () => {
 
   it('counts every state', () => {
     const p = simple();
-    p.frontmatter.quick_metrics = { dscr: 2, ltv: 0.9 } as ParsedUWFile['frontmatter']['quick_metrics'];
+    p.frontmatter.quick_metrics = { dscr_noi: 2, dscr_noi_dscr_debt_service: 'actual', ltv: 0.9 } as ParsedUWFile['frontmatter']['quick_metrics'];
     const report = verifyStatedMetrics(p, { statedDecimals: new Map() });
     // quick_metrics tokens are read from the source, which states none here.
     expect(report.counts).toEqual({ verified: 1, failed: 0, unverifiable: 2 });
@@ -102,12 +103,12 @@ describe('verifyStatedMetrics — the builtin examples', () => {
 
 describe('verifyStatedMetric — one statement', () => {
   it('verifies the stated value and fails a tampered one', () => {
-    expect(verifyStatedMetric(metric('dscr'), simple(), 2, undefined, 4).state).toBe('verified');
-    expect(verifyStatedMetric(metric('dscr'), simple(), 2.0001, undefined, 4).state).toBe('failed');
+    expect(verifyStatedMetric(metric('dscr_noi'), simple(), 2, undefined, 4).state).toBe('verified');
+    expect(verifyStatedMetric(metric('dscr_noi'), simple(), 2.0001, undefined, 4).state).toBe('failed');
   });
 
   it('does not round the statement down to a caller-supplied coarser comparison scale', () => {
-    expect(verifyStatedMetric(metric('dscr'), simple(), 2.001, undefined, 2))
+    expect(verifyStatedMetric(metric('dscr_noi'), simple(), 2.001, undefined, 2))
       .toMatchObject({ state: 'failed', computed: 2, comparison: 2.001 });
   });
 
@@ -126,17 +127,17 @@ describe('verifyStatedMetric — one statement', () => {
   it('never defaults a missing or null input', () => {
     const p = simple();
     delete (p.sections['debt_structure'] as UWBlock).content['annual_debt_service'];
-    expect(verifyStatedMetric(metric('dscr'), p, 2, undefined, 4)).toEqual({ state: 'unverifiable', reason: 'missing_or_null_input', computed: null });
+    expect(verifyStatedMetric(metric('dscr_noi'), p, 2, undefined, 4)).toEqual({ state: 'unverifiable', reason: 'missing_or_null_input', computed: null });
   });
 
   it('reports calc refusals by code', () => {
     const p = simple();
     (p.sections['debt_structure'] as UWBlock).content['annual_debt_service'] = 0;
-    expect(verifyStatedMetric(metric('dscr'), p, 2, undefined, 4).reason).toBe('NUM-01');
+    expect(verifyStatedMetric(metric('dscr_noi'), p, 2, undefined, 4).reason).toBe('NUM-01');
   });
 
   it('treats missing source precision as a caller error', () => {
-    expect(verifyStatedMetric(metric('dscr'), simple(), 2).reason).toBe('CALC-TYPE-001');
+    expect(verifyStatedMetric(metric('dscr_noi'), simple(), 2).reason).toBe('CALC-TYPE-001');
   });
 
   it('compares a primary size raw, without rounding', () => {
@@ -150,7 +151,7 @@ describe('verifyStatedMetric — one statement', () => {
   });
 
   it('leaves the definition and the document unchanged', () => {
-    const m = metric('dscr');
+    const m = metric('dscr_noi');
     const p = simple();
     const before = JSON.stringify({ m, p });
     verifyStatedMetrics(p);
@@ -213,14 +214,14 @@ describe('verifyStatedMetrics — stated precision', () => {
   it('needs caller-supplied precision for an envelope-decoded document', () => {
     const source = parseUWFile(repo('conformance/rfc-0089/fixtures/complete-current.uwx.md'));
     const fromSource = verifyStatedMetrics(source);
-    // Five quick_metrics/primary-size statements plus four section homes (RFC 0099).
-    expect(fromSource.counts).toEqual({ verified: 7, failed: 0, unverifiable: 2 });
+    // Only cap rate, LTV, price per unit and size bind in this source.
+    expect(fromSource.counts).toEqual({ verified: 3, failed: 0, unverifiable: 2 });
 
     // A decoded document has no rawJson or frontmatter source text, so the
     // rounded statements cannot be compared at their stated precision.
     const decoded = fromUWEnvelope(toUWEnvelope(source));
     const bare = verifyStatedMetrics(decoded);
-    expect(bare.counts).toEqual({ verified: 4, failed: 0, unverifiable: 5 });
+    expect(bare.counts).toEqual({ verified: 2, failed: 0, unverifiable: 3 });
     for (const item of bare.evidence.filter((e) => e.state === 'unverifiable')) {
       expect(item).toMatchObject({ id: item.id, path: item.path, stated: item.stated, state: 'unverifiable', reason: item.id === 'ltv' ? 'missing_or_null_input' : 'REQ-06', computed: null });
     }
@@ -235,31 +236,32 @@ describe('verifyStatedMetrics — stated precision', () => {
   it('treats unreadable block JSON as missing precision, not a thrown SyntaxError', () => {
     const p = simple();
     const debt = p.sections['debt_structure'] as UWBlock;
-    debt.content['dscr'] = 2;
-    debt.rawJson = '{"dscr": 2.00,';
-    expect(jsonStatedDecimals(debt, 'dscr', 2)).toBeUndefined();
+    debt.content['sizing_metrics'] = { dscr_noi: [{ value: 2, dscr_debt_service: 'actual' }] };
+    debt.rawJson = '{"sizing_metrics":{"dscr_noi":[{"value": 2.00,';
+    expect(jsonStatedDecimals(debt, 'sizing_metrics.dscr_noi[0].value', 2)).toBeUndefined();
     expect(() => jsonNumericTokens(debt.rawJson)).toThrow(SyntaxError);
     const [statement] = verifyStatedMetrics(p).evidence;
-    expect(statement).toMatchObject({ path: 'debt_structure.dscr', state: 'unverifiable', reason: 'REQ-06' });
+    expect(statement).toMatchObject({ path: 'debt_structure.sizing_metrics.dscr_noi[0].value', state: 'unverifiable', reason: 'REQ-06' });
   });
 
   it('reads each statement at its own token when one block states several', () => {
     const p = simple();
     const debt = p.sections['debt_structure'] as UWBlock;
-    Object.assign(debt.content, { dscr: 2, debt_yield: 0.6667 });
-    debt.rawJson = '{"annual_debt_service":25000,"loan_amount":75000,"dscr":2.00,"debt_yield":0.6667}';
+    debt.rawJson = '{"annual_debt_service":25000,"loan_amount":75000,"sizing_metrics":{"dscr_noi":[{"value":2.00,"dscr_debt_service":"actual"}],"debt_yield_noi":[{"value":0.6667,"balance":"loan-at-close"}]}}';
+    debt.content = { coverage_period, ...JSON.parse(debt.rawJson) };
+    expect(jsonStatedDecimals(debt, 'sizing_metrics.dscr_noi[0].value', 2)).toBe(2);
     const evidence = verifyStatedMetrics(p).evidence.filter((e) => e.path.startsWith('debt_structure.'));
     expect(evidence.map((e) => [e.path, e.stated_decimals, e.state])).toEqual([
-      ['debt_structure.dscr', 2, 'verified'],
-      ['debt_structure.debt_yield', 4, 'verified'],
+      ['debt_structure.sizing_metrics.dscr_noi[0].value', 2, 'verified'],
+      ['debt_structure.sizing_metrics.debt_yield_noi[0].value', 4, 'verified'],
     ]);
   });
 
   it('takes an explicit precision for an unvaried address over the source', () => {
     const p = simple();
-    (p.sections['debt_structure'] as UWBlock).content['dscr'] = 2;
-    const [statement] = verifyStatedMetrics(p, { statedDecimals: new Map([['debt_structure.dscr', 2]]) }).evidence;
-    expect(statement).toMatchObject({ id: 'dscr', path: 'debt_structure.dscr', stated_decimals: 2, state: 'verified' });
+    (p.sections['debt_structure'] as UWBlock).content['sizing_metrics'] = { dscr_noi: [{ value: 2, dscr_debt_service: 'actual' }] };
+    const [statement] = verifyStatedMetrics(p, { statedDecimals: new Map([['debt_structure.sizing_metrics.dscr_noi[0].value', 2]]) }).evidence;
+    expect(statement).toMatchObject({ id: 'dscr_noi', path: 'debt_structure.sizing_metrics.dscr_noi[0].value', stated_decimals: 2, state: 'verified' });
   });
 
   it('reads JSON numeric tokens with trailing zeros, exponents and escaped keys', () => {
@@ -348,7 +350,7 @@ describe('RFC 0126 land carry NOI', () => {
     const p = source(20, 30); p.frontmatter.quick_metrics = { land_carry_noi: -11 };
     const r = verifyStatedMetrics(p, { statedDecimals: new Map([['quick_metrics.land_carry_noi', 0], ['noi_model.net_operating_income', 0]]) });
     expect(r.evidence.filter(e => e.id === 'land_carry_noi').map(e => [e.path, e.state])).toEqual([['quick_metrics.land_carry_noi', 'failed'], ['noi_model.net_operating_income', 'verified']]);
-    expect(r.evidence.some(e => ['cap_rate', 'dscr', 'debt_yield'].includes(e.id))).toBe(false);
+    expect(r.evidence.some(e => ['cap_rate', 'dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf'].includes(e.id))).toBe(false);
   });
   it('keeps same-block operands per exact variant and never borrows a missing total', () => {
     const p = source(20, 30); const first = p.sections.noi_model as UWBlock;
@@ -394,5 +396,48 @@ describe('seeded source verification adversarial properties', () => {
       const changed = verifyStatedMetrics(parseUWFile(make(units + 1, false)));
       expect(changed.evidence.find(e => e.path === 'quick_metrics.price_per_unit')?.state).toBe('failed');
     }), { seed: 128016, numRuns: 150 });
+  });
+});
+
+describe('RFC 0138 coverage statements', () => {
+  it('binds each sibling independently and never borrows underwritten values for shocks or in-place', () => {
+    const p = parseUWFile(`---
+uw_version: "3.0"
+asset_class: multifamily
+conventions:
+  reserves_placement: below-noi
+  dscr_debt_service: actual
+quick_metrics:
+  dscr_ncf: 1.1250
+  dscr_ncf_dscr_debt_service: amortizing-constant
+---
+\`\`\`json uw:section=noi_model
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"net_cash_flow":1350000}
+\`\`\`
+\`\`\`json uw:section=debt_structure
+{"coverage_period":{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"},"annual_debt_service":1000000,"amortizing_sizing_annual_debt_service":1200000,"opening_balance":9000000,"dscr_ncf":9,"sizing_metrics":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"},{"value":1.3500,"dscr_debt_service":"amortizing-constant"}],"debt_yield_ncf":[{"value":0.150,"balance":"balance-at-period"}],"inplace":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"}]}},"stress_dscr":{"plus_100bps":{"dscr_ncf":[{"value":1.35,"dscr_debt_service":"actual"}]}}}
+\`\`\`
+`);
+    const report = () => verifyStatedMetrics(p).evidence;
+    expect(report().map(e => [e.path, e.stated_decimals, e.state])).toEqual([
+      ['quick_metrics.dscr_ncf', 4, 'verified'],
+      ['debt_structure.sizing_metrics.dscr_ncf[0].value', 2, 'verified'],
+      ['debt_structure.sizing_metrics.dscr_ncf[1].value', 4, 'failed'],
+      ['debt_structure.sizing_metrics.inplace.dscr_ncf[0].value', 2, 'unverifiable'],
+      ['debt_structure.stress_dscr.plus_100bps.dscr_ncf[0].value', 2, 'unverifiable'],
+      ['debt_structure.sizing_metrics.debt_yield_ncf[0].value', 3, 'verified'],
+    ]);
+    const sizing = (p.sections.debt_structure as UWBlock).content['sizing_metrics'] as { dscr_ncf: Record<string, unknown>[] };
+    const shock = parseUWFile(p.raw.replace('"plus_100bps":{', '"plus_100bps":{"net_cash_flow":1350000,"annual_debt_service":1000000,'));
+    expect(verifyStatedMetrics(shock).evidence[4]?.state).toBe('verified');
+    const mismatch = parseUWFile(p.raw.replace('2029-02-28', '2029-03-01'));
+    expect(verifyStatedMetrics(mismatch).evidence[0]?.state).toBe('unverifiable');
+    const senior = p.raw.replace('"annual_debt_service":1000000', '"_role":"senior","annual_debt_service":1000000');
+    const fence = '```json uw:section=debt_structure';
+    const ambiguous = parseUWFile(senior.replace(fence, `${fence} variant=a`) +
+      senior.slice(senior.indexOf(fence)).replace(fence, `${fence} variant=b`));
+    expect(verifyStatedMetrics(ambiguous).evidence[0]?.reason).toBe('REQ-04');
+    delete sizing.dscr_ncf[0]!['dscr_debt_service'];
+    expect(report().slice(0, 3).map(e => e.state)).toEqual(['verified', 'unverifiable', 'failed']);
   });
 });

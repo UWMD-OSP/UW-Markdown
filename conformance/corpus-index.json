@@ -7388,6 +7388,141 @@
     },
     {
       "suite": "vectors",
+      "scenario": "coverage-office",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-reserves-only",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-omitted-reserves",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-twice",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-noi-as-ncf",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-false-subtotal",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-sizing-not-io",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-balance",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-placement",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-exit-basis",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-trailing-exit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-zero-exit",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-zero-service",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-negative-service",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-null-service",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-selector",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-above",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-above-twice",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-missing-ti-lc",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-missing-recurring-capital-expenditures",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-signed-io-transition",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-zero-placement",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-quick-election",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-wrong-suffix",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-wrong-period",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-two-seniors",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "verdict-escaped-profile",
       "target": "verifier"
     },

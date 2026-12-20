@@ -74,7 +74,7 @@ def _assess(document, model, tokens, request, metric, diagnostic):
     if finite(target):
         item['stated'] = target
     if metric is None:
-        required = {'dscr_ncf': ('debt_structure', 'noi_model'), 'waterfall': ('distribution_waterfall',)}
+        required = {'waterfall': ('distribution_waterfall',)}
         for section in required.get(check, ()):
             if section not in model['sections']:
                 issue('REQ-02', '/sections/' + section, expected_type='object')
@@ -240,6 +240,7 @@ def _assess(document, model, tokens, request, metric, diagnostic):
 
 
 def claim_checks(document, requests, diagnostic):
+    from uwmd_coverage import RETIRED, SPLIT, coverage_checks
     model = document.projection()
     front = model['frontmatter']
     prop = select_section(document, 'property').block
@@ -275,10 +276,12 @@ def claim_checks(document, requests, diagnostic):
             subjects[key] = dict(request, path=path)
 
     for check, metric in metrics.items():
-        if metric.get('null_semantics') == 'finite_stated_number':
+        if check in SPLIT + RETIRED or metric.get('null_semantics') == 'finite_stated_number':
             continue
         paths = [section + '.' + check for section in bindings['output_sections']]
         paths.extend(bindings['aliases'].get(check, ()))
+        if check == 'ltc':
+            paths.append('debt_structure.sizing_metrics.ltc')
         for home in paths:
             section, *tail = home.split('.')
             for base, _ in homes.get(section, ()):
@@ -287,9 +290,32 @@ def claim_checks(document, requests, diagnostic):
                     add(dict(check=check, path=path))
     for check, value in (front.get('quick_metrics') or {}).items():
         metric = metrics.get(check)
-        if finite(value) and (check == 'dscr_ncf' or (metric and metric.get('null_semantics') != 'finite_stated_number')):
+        if (finite(value) and check not in SPLIT + RETIRED and metric
+                and metric.get('null_semantics') != 'finite_stated_number'):
             add(dict(check=check))
     for request in requests:
         add(request)
-    return [_assess(document, model, tokens, request, metrics.get('dscr' if check == 'coverage' else check), diagnostic)
-            for (_, check, _), request in subjects.items()]
+    native = {} if asset == 'land' else coverage_checks(
+        model, tokens, homes, diagnostic, {path for path, check, _ in subjects if check in SPLIT})
+    results = [item for path, item in native.items()
+               if item['check'] not in SPLIT or finite(_read(model, path)[0])]
+    for (path, check, period), request in subjects.items():
+        if path in native and native[path]['check'] == check:
+            target, at = _read(model, path)
+            missing = target is _MISSING or target is None
+            if missing and check in SPLIT and request.get('mode') != 'compute':
+                params = (dict(expected_type='number', unit='x' if check.startswith('dscr') else '%')
+                          if at == path else dict(expected_type='object'))
+                item = dict(check=check, path=path, state='unverifiable',
+                            diagnostics=[diagnostic('REQ-02', at, params)])
+            elif period is not None or (missing and check in SPLIT):
+                item = dict(native[path])
+            else:
+                continue
+            if period is not None:
+                item['period'] = period
+            results.append(item)
+            continue
+        metric = None if check in SPLIT + RETIRED else metrics.get(check)
+        results.append(_assess(document, model, tokens, request, metric, diagnostic))
+    return results

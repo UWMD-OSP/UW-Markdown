@@ -63,6 +63,35 @@ function runCliBinary(args: string[]) {
 }
 
 describe('uwmd CLI', () => {
+  it('labels summary coverage with its numerator and selector', async () => {
+    const dir = mkdtempSync(resolve(tmpdir(), 'uwmd-coverage-'));
+    try {
+      const file = resolve(dir, 'coverage.uwx.md');
+      writeFileSync(file, `---
+uw_version: "3.0"
+asset_class: multifamily
+conventions:
+  dscr_debt_service: actual
+quick_metrics:
+  dscr_noi: 1.4
+  dscr_noi_dscr_debt_service: actual
+  dscr_ncf: 1.125
+  dscr_ncf_dscr_debt_service: amortizing-constant
+  debt_yield_ncf: 0.15
+  debt_yield_ncf_balance: balance-at-period
+---
+`);
+      const result = await runCli(['summary', file]);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('DSCR (NOI, actual): 1.4000x');
+      expect(result.stdout).toContain('DSCR (NCF, amortizing-constant): 1.1250x');
+      expect(result.stdout).toContain('Debt Yield (NCF, balance-at-period): 15.000000%');
+      expect(result.stdout).not.toMatch(/^\s*(DSCR|Debt Yield):/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it.each([
     [[], null],
     [['--address', '100 Example Way'], '100 Example Way'],

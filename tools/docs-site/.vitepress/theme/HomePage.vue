@@ -27,7 +27,8 @@ const PARKVIEW = 'Parkview-Apts-Glendale-AZ.uwx.md';
 <span class="tok-key">quick_metrics:</span>
   <span class="tok-key">purchase_price:</span>   <span class="tok-number">7200000</span>
   <span class="tok-key">noi_underwritten:</span> <span class="tok-number">396635</span>
-  <span class="tok-key">dscr:</span>             <span class="tok-number">1.109</span>
+  <span class="tok-key">dscr_noi:</span>         <span class="tok-number">1.109</span>
+  <span class="tok-key">dscr_noi_dscr_debt_service:</span> <span class="tok-string">amortizing-constant</span>
   <span class="tok-key">ltv:</span>              <span class="tok-number">0.70</span>
 <span class="tok-rule">---</span>
 
@@ -54,7 +55,7 @@ to the post-sale value.
         <section class="uw-render" aria-labelledby="render-title">
           <div class="uw-subhead"><h3 id="render-title">The presentation</h3><span>Illustrative view</span></div>
           <div class="uw-deal-heading"><h4>Parkview Apartments</h4><p>48 units · Glendale, Arizona · 1987 vintage</p></div>
-          <dl class="uw-metrics"><div><dt>Purchase price</dt><dd>$7,200,000</dd></div><div><dt>UW NOI</dt><dd>$396,635</dd></div><div><dt>DSCR</dt><dd>1.109×</dd></div><div><dt>Stated LTV</dt><dd>70.0%</dd></div></dl>
+          <dl class="uw-metrics"><div><dt>Purchase price</dt><dd>$7,200,000</dd></div><div><dt>UW NOI</dt><dd>$396,635</dd></div><div><dt>DSCR (NOI, amortizing-constant)</dt><dd>1.109×</dd></div><div><dt>Stated LTV</dt><dd>70.0%</dd></div></dl>
           <div class="uw-table-wrap" tabindex="0" role="region" aria-label="Synthetic operating statement"><table>
             <caption class="uw-visually-hidden">Parkview operating statement: T-12 actuals and underwritten figures</caption>
             <thead><tr><th scope="col">Operating statement</th><th scope="col">T-12</th><th scope="col">UW</th></tr></thead>

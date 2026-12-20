@@ -430,6 +430,36 @@ function roundTrips(decimal: string, value: unknown): boolean {
   }
 }
 
+const coverageUnits = new Map([
+  ['dscr_noi', 'x'], ['dscr_ncf', 'x'], ['debt_yield_noi', '%'], ['debt_yield_ncf', '%'],
+]);
+
+function isCoverageResult(id: string) {
+  return coverageUnits.has(id.split('@', 1)[0]!);
+}
+
+// RFC 0138. Each selector has its own operands. Bind the result to the
+// assessment's Envelope pointer, including any variant and array index.
+function coverageOutputs(checks: ReturnType<typeof assessRecord>['checks']) {
+  const outputs = new Map<string, UWReceiptResult>();
+  for (const check of checks) {
+    const unit = coverageUnits.get(check.check);
+    if (!unit) continue;
+    const calc_id = `${check.check}@${check.path}`;
+    if (outputs.has(calc_id)) throw new ReceiptError('RCP_COMPUTATION_FAILED', `Duplicate coverage check: ${calc_id}`);
+    const value = check.state === 'verified' && Number.isFinite(check.computed) ? check.computed! : null;
+    outputs.set(calc_id, { calc_id, value, unit, computed: value !== null });
+  }
+  for (const [id, unit] of coverageUnits) {
+    if (!checks.some(c => c.check === id)) outputs.set(id, { calc_id: id, value: null, unit, computed: false });
+  }
+  return outputs;
+}
+
+function outputIds(id: string, outputs: Map<string, UWReceiptResult>) {
+  return coverageUnits.has(id) ? [...outputs.keys()].filter(key => key === id || key.startsWith(`${id}@`)) : [id];
+}
+
 /**
  * Run every calc a pack declares. Throws when any one fails — a receipt states
  * the pack's complete output set or it states nothing (RFC 0016).
@@ -438,6 +468,11 @@ export function computeReceiptResults(
   pack: ModuleManifest,
   parsed: ParsedUWFile,
 ): UWReceiptResult[] {
+  const checks = pack.calculations?.some(d => coverageUnits.has(d.id)) ? assessRecord(parsed).checks : [];
+  return packResults(pack, parsed, coverageOutputs(checks));
+}
+
+function packResults(pack: ModuleManifest, parsed: ParsedUWFile, outputs: Map<string, UWReceiptResult>): UWReceiptResult[] {
   const decls = pack.calculations ?? [];
   if (decls.length === 0) {
     throw new ReceiptError(
@@ -451,6 +486,10 @@ export function computeReceiptResults(
   const failures: string[] = [];
 
   for (const decl of decls) {
+    if (coverageUnits.has(decl.id)) {
+      for (const id of outputIds(decl.id, outputs)) results.push(outputs.get(id)!);
+      continue;
+    }
     const result = evaluateCalc(decl, ctx);
     if (!result.ok) {
       const error = result.error;
@@ -489,11 +528,20 @@ export function computeReceiptResults(
 }
 
 /** RFC 0123: only stated applicable dictionary ids, at reported-output precision. */
-function dictionaryReceiptResults(stated: readonly UWReceiptResult[], parsed: ParsedUWFile, ruleSet: UWRuleSet): UWReceiptResult[] {
+function dictionaryReceiptResults(stated: readonly UWReceiptResult[], parsed: ParsedUWFile, ruleSet: UWRuleSet,
+  outputs: Map<string, UWReceiptResult>): UWReceiptResult[] {
   const definitions = ruleSet.metric_dictionary.calculations.filter(m =>
     (m.asset_classes as readonly string[]).includes(parsed.frontmatter.asset_class));
   const byId = new Map(definitions.map(m => [m.id, m]));
+  const seen = new Set<string>();
   return stated.flatMap(result => {
+    if (isCoverageResult(result.calc_id) && parsed.frontmatter.asset_class !== 'land') {
+      if (seen.has(result.calc_id)) throw new ReceiptError('RCP_COMPUTATION_FAILED', `Duplicate coverage result: ${result.calc_id}`);
+      seen.add(result.calc_id);
+      const output = outputs.get(result.calc_id);
+      if (!output) throw new ReceiptError('RCP_COMPUTATION_FAILED', `Unknown coverage occurrence: ${result.calc_id}`);
+      return [output];
+    }
     const metric = byId.get(result.calc_id);
     if (!metric) return [];
     // Keep dictionary prerequisites independent of the receipt's stated value.
@@ -582,8 +630,8 @@ export async function issueReceipt(
   // RFC 0111: the record's declared Format version selects the rule set.
   const ruleSet = ruleSetFor(resolved.parsed);
   const pack = resolvePack(resolved.parsed, ruleSet, options.pack);
-  const results = computeReceiptResults(pack, resolved.parsed);
   const assessment = assessRecord(resolved.subject.representation === UWX_REPRESENTATION_ID ? content : resolved.parsed);
+  const results = packResults(pack, resolved.parsed, coverageOutputs(assessment.checks));
 
   return {
     receipt_version: UW_RECEIPT_VERSION,
@@ -893,15 +941,21 @@ export async function verifyReceipt(
   // 5 — dictionary definitions are authoritative even when a held pack uses
   // a builtin id for another formula. Only stated result ids are exposed.
   let recomputed: UWReceiptResult[];
+  let coverage: string[] | null = null;
   try {
-    recomputed = dictionaryReceiptResults(receipt.computation.results, resolved.parsed, ruleSet);
+    const needsCoverage = receipt.computation.results.some(r => isCoverageResult(r.calc_id)) ||
+      availablePack?.calculations?.some(d => coverageUnits.has(d.id));
+    const source = resolved.subject.representation === UWX_REPRESENTATION_ID ? content : resolved.parsed;
+    const outputs = coverageOutputs(needsCoverage ? assessRecord(source).checks : []);
+    recomputed = dictionaryReceiptResults(receipt.computation.results, resolved.parsed, ruleSet, outputs);
     if (availablePack) {
       const declarations = availablePack.calculations ?? [];
+      coverage = declarations.flatMap(d => outputIds(d.id, outputs));
       if (!declarations.length) throw new ReceiptError('RCP_NO_CALCULATIONS', 'The named pack declares no outputs.');
       const dictionaryIds = new Set(recomputed.map(r => r.calc_id));
       const statedIds = new Set(receipt.computation.results.map(r => r.calc_id));
       const packOnly = declarations.filter(d => statedIds.has(d.id) && !dictionaryIds.has(d.id));
-      if (packOnly.length) recomputed.push(...computeReceiptResults({ ...availablePack, calculations: packOnly }, resolved.parsed));
+      if (packOnly.length) recomputed.push(...packResults({ ...availablePack, calculations: packOnly }, resolved.parsed, outputs));
     }
     recomputed.sort((a, b) => a.calc_id.localeCompare(b.calc_id));
   } catch (e) {
@@ -922,8 +976,7 @@ export async function verifyReceipt(
     receipt.computation.engine === verifierEngine &&
     receipt.computation.engine_version === verifierEngineVersion;
 
-  const disagreements = compareResults(receipt.computation.results, recomputed,
-    availablePack ? (availablePack.calculations ?? []).map(d => d.id) : null);
+  const disagreements = compareResults(receipt.computation.results, recomputed, coverage);
   if (disagreements.length > 0) {
     if (!engineMatches) {
       return {

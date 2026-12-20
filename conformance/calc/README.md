@@ -46,7 +46,7 @@ fixtures/<scenario-id>/
 | Scenario | Tests |
 |---|---|
 | `fixtures/revpar-basic` | Module: a custom adr × occupancy declaration with literal inputs from `quick_metrics` (not the dictionary RevPAR) |
-| `fixtures/dscr-from-section` | Verifier: the dictionary `dscr` formula, under the id `implied_dscr`, resolved across `noi_model` and `debt_structure` |
+| `fixtures/dscr-from-section` | Verifier: the `dscr_noi` formula using actual service, under the id `implied_dscr`, resolved across `noi_model` and `debt_structure` |
 
 ### Variant-map scenarios (RFC 0066)
 

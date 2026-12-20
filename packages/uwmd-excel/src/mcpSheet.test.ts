@@ -54,6 +54,10 @@ describe('buildWorkbookContract', () => {
     const ids = contract.metrics.map((m) => m.id).sort();
     const packIds = (MULTIFAMILY_LAYOUT.pack.calculations ?? []).map((c) => c.id).sort();
     expect(ids).toEqual(packIds);
+    for (const basis of ['noi', 'ncf']) {
+      expect(contract.metrics.find(m => m.id === `dscr_${basis}`)?.formula).toContain('conventions.dscr_debt_service');
+      expect(contract.metrics.find(m => m.id === `debt_yield_${basis}`)?.formula).toContain('conventions.debt_yield_balance');
+    }
 
     // The dictionary is what lets a reader understand the model, so it must
     // carry the calc source (dotted field paths), never the Excel translation
@@ -98,7 +102,7 @@ describe('buildWorkbookContract', () => {
     const ids = contract.metrics.map((m) => m.id);
     expect(ids).toContain('price_per_buildable_unit');
     expect(ids).not.toContain('cap_rate');
-    expect(ids).not.toContain('dscr');
+    for (const id of ['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf']) expect(ids).not.toContain(id);
   });
 });
 

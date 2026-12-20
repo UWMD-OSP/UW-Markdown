@@ -8,7 +8,7 @@ import { runProcess } from '../../../test/cli.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
 const CLI = resolve(process.cwd(), 'dist/cli.js');
-const SOURCE = ['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'deal_id: institution0097', 'quick_metrics:', '  dscr: 1.25', '  ltv: 0.7', '  debt_yield: 0.1', '---', '', '```json uw:section=property', JSON.stringify({ _meta: buildMeta('property', 1, { source: 'manual', actor: 'test', timestamp: '2026-10-19T00:00:00Z' }), total_units: 10 }), '```', ''].join('\n');
+const SOURCE = ['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'deal_id: institution0097', 'quick_metrics:', '  dscr_noi: 1.25', '  dscr_noi_dscr_debt_service: actual', '  ltv: 0.7', '  debt_yield_noi: 0.1', '  debt_yield_noi_balance: loan-at-close', '---', '', '```json uw:section=property', JSON.stringify({ _meta: buildMeta('property', 1, { source: 'manual', actor: 'test', timestamp: '2026-10-19T00:00:00Z' }), total_units: 10 }), '```', ''].join('\n');
 const roots: string[] = [];
 afterEach(() => { for (const directory of roots.splice(0)) rmSync(directory, { recursive: true, force: true }); });
 function setup() {
@@ -69,18 +69,18 @@ describe('RFC0097 actual standalone CLI admission', () => {
   });
   it('raises a listed code\'s error band to a validation error and exit 1 (RFC 0109 D3)', async () => {
     const { file, config } = setup();
-    writeFileSync(file, SOURCE.replace('  dscr: 1.25', '  dscr: 0.95'));
+    writeFileSync(file, SOURCE.replace('  dscr_noi: 1.25', '  dscr_noi: 0.95'));
     const unlisted = await run(['validate', file, '--json']);
     expect(unlisted.status).toBe(0);
     const flagged = JSON.parse(unlisted.stdout);
     expect(flagged.issues.some((i: { code: string }) => i.code === 'FV-04')).toBe(false);
-    expect(flagged.deal_flags).toContainEqual(expect.objectContaining({ code: 'FV-04', band: 'error', section: 'frontmatter', field: 'quick_metrics.dscr' }));
+    expect(flagged.deal_flags).toContainEqual(expect.objectContaining({ code: 'FV-04', band: 'error', section: 'frontmatter', field: 'quick_metrics.dscr_noi' }));
     writeFileSync(config, '{"validation_overrides":{"financial_validity_errors":["FV-04"]}}');
     const listed = await run(['validate', file, '--json']);
     expect(listed.status).toBe(1);
     const escalated = JSON.parse(listed.stdout);
     expect(escalated.overall_status).toBe('errors');
-    expect(escalated.errors).toContainEqual(expect.objectContaining({ code: 'FV-04', severity: 'error', field: 'quick_metrics.dscr' }));
+    expect(escalated.errors).toContainEqual(expect.objectContaining({ code: 'FV-04', severity: 'error', field: 'quick_metrics.dscr_noi' }));
     expect(escalated.deal_flags.some((f: { code: string }) => f.code === 'FV-04')).toBe(false);
     const human = await run(['validate', file]);
     expect(human.status).toBe(1);
@@ -88,7 +88,7 @@ describe('RFC0097 actual standalone CLI admission', () => {
     const plain = await run(['validate', file]);
     expect(plain.status).toBe(0);
     expect(plain.stdout).toContain('Deal flags (1; Format §5.2 bands, not validation errors):');
-    expect(plain.stdout).toContain('[ERROR BAND] [frontmatter.quick_metrics.dscr] FV-04:');
+    expect(plain.stdout).toContain('[ERROR BAND] [frontmatter.quick_metrics.dscr_noi] FV-04:');
   });
   it('accepts opaque overflow/paired Unicode and leaves unknown data unapplied', async () => {
     const { file, config } = setup();

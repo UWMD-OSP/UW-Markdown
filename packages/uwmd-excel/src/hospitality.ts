@@ -7,7 +7,7 @@
 // reserve that sit below gross operating profit.
 
 import { HOSPITALITY_PACK } from '@uwmd/core';
-import { sizeNamedInputs } from './layout.js';
+import { coverageInputs, sizeNamedInputs } from './layout.js';
 import type { WorkbookLayout, IncomeLine, ExpenseLine, NamedInput } from './layout.js';
 
 const incomeLines: readonly IncomeLine[] = [
@@ -25,10 +25,10 @@ const expenseLines: readonly ExpenseLine[] = [
   { label: 'Sales & Marketing', path: 'sales_marketing' },
   { label: 'Franchise Fees', path: 'franchise_fees' },
   { label: 'Property Operations & Maintenance', path: 'property_operations_maintenance' },
-  { label: 'Utilities', path: 'utilities' },
+  { label: 'Utilities', path: 'utilities.value' },
   { label: 'Management Fee', path: 'management_fee' },
   { label: 'Property Taxes', path: 'property_taxes' },
-  { label: 'Insurance', path: 'insurance' },
+  { label: 'Insurance', path: 'insurance.value' },
   { label: 'FF&E Reserve', path: 'ffe_reserve' },
 ];
 
@@ -53,6 +53,7 @@ const namedInputs: readonly NamedInput[] = [
   { name: 'ltv_total_project_cost', label: 'LTV Total Project Cost', source: { section: 'sources_uses', path: 'total_project_cost' }, format: 'currency' },
   { name: 'loan_amount',            label: 'Loan Amount',             source: { section: 'debt_structure', path: 'loan_amount' },             format: 'currency' },
   { name: 'annual_debt_service',    label: 'Annual Debt Service',     source: { section: 'debt_structure', path: 'annual_debt_service' },     format: 'currency' },
+  ...coverageInputs,
   ...sizeNamedInputs('hospitality', { keys: 'Keys' }),
   { name: 'equity_total', label: 'Total Invested Equity', source: { section: 'sources_uses', path: 'equity_metrics.equity_total' }, format: 'currency' },
   { name: 'levered_cash_flow_y1', label: 'Year 1 Levered Cash Flow', source: { section: 'dcf', path: 'annual_cash_flows.Y1.net_cash_flow_levered' }, format: 'currency' },

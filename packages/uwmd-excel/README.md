@@ -24,19 +24,23 @@ layouts and optional features add their own sheets:
 
 ## Calc-integrity contract
 
-The eight derived metrics ship as **formulas**, not pre-computed numbers. Their
-expressions over the named ranges are:
+Multifamily derived metrics use live **formulas** over named ranges.
 
 | Metric         | Expression                                                       |
 | -------------- | ---------------------------------------------------------------- |
 | Cap Rate       | `noi/purchase_price`                                             |
 | LTV            | `loan_amount / explicitly declared per-loan LTV basis`          |
-| DSCR           | `noi/annual_debt_service`                                        |
-| Debt Yield     | `noi/loan_amount`                                                |
+| DSCR (NOI or NCF) | `noi` or `net_cash_flow` divided by the selected annual service |
+| Debt Yield (NOI or NCF) | `noi` or `net_cash_flow` divided by the selected balance |
 | Price / Unit   | `purchase_price/total_units`                                     |
 | Loan / Unit    | `loan_amount/total_units`                                        |
 | Loan / SqFt    | `loan_amount/total_nra_sqft`                                     |
 | Cash-on-Cash   | `(levered_cash_flow_y1, else noi-annual_debt_service)/equity_total` |
+
+Column C shows the selected denominator beside each coverage formula.
+`dscr_debt_service` selects actual or amortizing-constant service.
+`debt_yield_balance` selects loan-at-close or balance-at-period.
+Workbook import returns these frontmatter choices in `conventions`, separate from `sections`.
 
 Exported expressions follow `MULTIFAMILY_PACK` (exported by `@uwmd/verify` and
 `@uwmd/core`) and retain the existing reporting quantum. Native spreadsheet

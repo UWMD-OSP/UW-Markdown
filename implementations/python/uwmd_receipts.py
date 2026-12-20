@@ -4,7 +4,9 @@ No starter pack, signature backend, registry lookup or reference process is load
 Callers may supply a signature verifier and explicit held-input digests. The
 independent engine identity remains truthful and never impersonates @uwmd/verify.
 """
+import asyncio
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from uwmd_calc import evaluate_expression
 from uwmd_calc_errors import CalcError,CalcUnavailable
@@ -23,6 +25,33 @@ from uwmd_verifier_common import finding
 
 ENGINE='org.uwmd.python'
 ENGINE_VERSION='0.0.0-dev'
+COVERAGE_UNITS = {'dscr_noi': 'x', 'dscr_ncf': 'x', 'debt_yield_noi': '%', 'debt_yield_ncf': '%'}
+
+
+def _coverage_outputs(document):
+    from uwmd_assessment import assess_record
+    # assess_record owns an event loop. verify_source may already be running one.
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        report = assess_record(document)
+    else:
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            report = worker.submit(assess_record, document).result()
+    outputs = {}
+    missing = set(COVERAGE_UNITS)
+    for check in report['checks']:
+        metric = check['check']
+        if metric not in COVERAGE_UNITS:
+            continue
+        missing.discard(metric)
+        key = metric + '@' + check['path']
+        if key in outputs:
+            raise CalcUnavailable('Duplicate coverage check: ' + key)
+        value = check.get('computed')
+        outputs[key] = value if check['state'] == 'verified' and finite(value) else None
+    outputs.update(dict.fromkeys(missing))
+    return outputs
 
 class ReceiptError(ValueError):
     code='RCP_MALFORMED'
@@ -96,9 +125,22 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
         if value is not None and not isinstance(value,Fraction):raise CalcError('CALC-TYPE-001','Dictionary result is not finite')
         visiting.remove(identifier);cache[identifier]=value
         return value
+    coverage = None
     try:
         for stated in computation['results']:
             identifier=stated['calc_id']
+            metric = identifier.partition('@')[0]
+            if document and metric in COVERAGE_UNITS and document.frontmatter.value.get('asset_class') != 'land':
+                if coverage is None:
+                    coverage = _coverage_outputs(document)
+                if identifier not in coverage:
+                    raise CalcUnavailable('Unknown or duplicate coverage occurrence: ' + identifier)
+                value = coverage.pop(identifier)
+                current = dict(calc_id=identifier, value=value, computed=value is not None, unit=COVERAGE_UNITS[metric])
+                recomputed.append(current)
+                if current != stated or (value is not None and not finite(stated['value'])):
+                    disagreements.append(issue('RCP-03','Stated coverage result disagrees',calc_id=identifier))
+                continue
             if identifier not in entries:continue
             entry=entries[identifier];raw_value=compute(identifier)
             value = None

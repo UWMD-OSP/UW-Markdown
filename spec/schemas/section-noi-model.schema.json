@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwmd.org/schemas/section-noi-model.schema.json",
+  "title": "Format §4.5 annual income evidence",
+  "type": "object",
+  "properties": {
+    "dscr": false,
+    "debt_yield": false,
+    "dscr_underwritten": false,
+    "dscr_inplace": false,
+    "debt_yield_inplace": false,
+    "coverage_period": {
+      "$ref": "https://uwmd.org/schemas/section-debt-structure.schema.json#/$defs/coverage_period"
+    },
+    "income": {
+      "type": "object",
+      "properties": {
+        "effective_gross_income": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "expenses": {
+      "type": "object",
+      "properties": {
+        "real_estate_taxes": {
+          "$ref": "#/$defs/expense"
+        },
+        "insurance": {
+          "$ref": "#/$defs/expense"
+        },
+        "management_fees": {
+          "$ref": "#/$defs/expense"
+        },
+        "payroll_benefits": {
+          "$ref": "#/$defs/expense"
+        },
+        "utilities": {
+          "$ref": "#/$defs/expense"
+        },
+        "repairs_maintenance": {
+          "$ref": "#/$defs/expense"
+        },
+        "contract_services": {
+          "$ref": "#/$defs/expense"
+        },
+        "marketing_advertising": {
+          "$ref": "#/$defs/expense"
+        },
+        "administrative": {
+          "$ref": "#/$defs/expense"
+        },
+        "professional_fees": {
+          "$ref": "#/$defs/expense"
+        },
+        "replacement_reserves": {
+          "$ref": "#/$defs/expense"
+        },
+        "ti_lc": {
+          "$ref": "#/$defs/expense"
+        },
+        "recurring_capital_expenditures": {
+          "$ref": "#/$defs/expense"
+        },
+        "operating_ex_reserves": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_operating_expenses": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "net_operating_income": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "net_cash_flow": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "$defs": {
+    "expense": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

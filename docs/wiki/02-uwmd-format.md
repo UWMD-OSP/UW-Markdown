@@ -173,8 +173,9 @@ views are separate from the full record.
 their remediation copy lives in `BUILTIN_REMEDIATIONS` (`protocol.ts`). Examples:
 CC-01 rent-roll GPR vs operating-statement GPR (3%), CC-02 stated LTV vs
 `loan_amount / underwritten_value`, CC-03 senior loan across `sources_uses`,
-`debt_structure` and `capital_stack` at each point in time (closing/stabilization, RFC 0098), CC-04 sources/uses imbalance, CC-05 the
-NOI used for DSCR vs `noi_model.net_operating_income` (1%). See [07 — Data model reference](07-data-model-reference.md)
+`debt_structure` and `capital_stack` at each point in time (closing/stabilization, RFC 0098), CC-04 sources/uses imbalance, CC-05 each
+loan income statement against matching reconstructed NOI or NCF (1% for
+positive references, 500 currency units otherwise). See [07 — Data model reference](07-data-model-reference.md)
 and [03 — Core library › validator](03-core-library.md) for the full code families
 (CC / DQ / INT / POL / FV).
 

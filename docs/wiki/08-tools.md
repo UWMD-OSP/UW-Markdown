@@ -415,7 +415,7 @@ What it carries, and why each part earns its place:
 - **Metric dictionary** — every metric's id, label, unit, and its
   **calc-engine source formula**, not the Excel translation. An agent handed a
   bare workbook would otherwise have to reverse-engineer a cell to learn what
-  `debt_yield` means.
+  `debt_yield_noi` means.
 - **Sibling representations** — the codec registry's descriptors, so a reader
   can discover the JSON/XML/CSV forms of the same record.
 - **Assurance boundary**, stated explicitly. The likeliest agent error with a

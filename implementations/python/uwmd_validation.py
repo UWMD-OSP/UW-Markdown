@@ -8,6 +8,7 @@ import copy
 
 from uwmd_replacement_funding import _check as _binding_check, _verify as _binding_verify
 from uwmd_validation_core import Ledger, basic_rules, stage_readiness
+from uwmd_validation_coverage import coverage_rules
 from uwmd_validation_cross import cross_checks, financial_thresholds
 from uwmd_validation_series import series_rules, bed_rules
 from uwmd_size_contract import size_rules
@@ -68,6 +69,7 @@ async def _validate_document(document, *, now=None, stage=None, gap_staleness_da
     # RFC 0109: Format 5.2 findings are deal flags, never issues, unless an
     # institution escalates a code's error band; they never affect the status.
     deal_flags = financial_thresholds(ledger, thresholds, financial_validity_errors)
+    coverage_rules(ledger)
     lease_up = series_rules(ledger)
     bed_rules(ledger)
     size_rules(ledger)

@@ -5,7 +5,7 @@
   "diagnostics": [
     {
       "code": "CHK-01",
-      "path": "/frontmatter/quick_metrics/dscr",
+      "path": "/frontmatter/quick_metrics/dscr_noi",
       "params": {
         "expected": "1.35",
         "actual": "1.40",

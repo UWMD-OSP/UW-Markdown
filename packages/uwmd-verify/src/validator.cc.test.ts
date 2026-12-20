@@ -1,3 +1,4 @@
+import { parseUWFile } from './parser.js';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_REMEDIATIONS } from './protocol.js';
 import { validateUWFile } from './validator.js';
@@ -14,7 +15,7 @@ function block(section: string, content: Record<string, unknown>): UWBlock {
 
 function file(sections: Record<string, UWBlock>): ParsedUWFile {
   return {
-    frontmatter: { uw_version: '3.0', asset_class: 'multifamily' } as ParsedUWFile['frontmatter'],
+    frontmatter: { uw_version: '3.0', asset_class: 'multifamily', conventions: { reserves_placement: 'below-noi' } } as ParsedUWFile['frontmatter'],
     sections, prose: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [],
     extensions: {}, superseded: {}, raw: '',
   };
@@ -60,7 +61,8 @@ describe('validateUWFile — CC cross-section consistency', () => {
     },
     {
       code: 'CC-05', severity: 'warning', field: 'underwritten_noi',
-      sections: { noi_model: block('noi_model', { net_operating_income: 100 }), debt_structure: block('debt_structure', { underwritten_noi: 102 }) },
+      sections: { noi_model: parseUWFile('---\nuw_version: "3.0"\n---\n```json uw:section=noi_model source=manual\n{"income":{"effective_gross_income":100},"expenses":{"operating_ex_reserves":0}}\n```\n').sections.noi_model as UWBlock,
+        debt_structure: block('debt_structure', { underwritten_noi: 102 }) },
     },
     {
       code: 'CC-06', severity: 'warning', field: 'annual_cash_flows[0].noi',

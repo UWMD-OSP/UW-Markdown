@@ -92,13 +92,15 @@ describe('RFC 0040 role selection', () => {
     expect(result.issues.some(i => i.code === 'CC-01')).toBe(false);
   });
   it('restores all four senior debt checks including direct CC-03', () => {
-    const result = validateUWFile(file({
+    const parsed = file({
       debt_structure: { senior: block({ _role: 'senior', loan_amount: 600, ltv_basis: 'underwritten-value', ltv: 0.6, annual_debt_service: 50, underwritten_noi: 100, dscr: 2 }), junior: block({ _role: 'junior', loan_amount: 999 }) },
       sources_uses: block({ sources: { loan_amount: 600 } }, 'sources_uses'),
       valuation: block({ underwritten_value: 1000 }, 'valuation'),
-      noi_model: block({ net_operating_income: 100 }, 'noi_model'),
       stress_tests: block({ base_case: { annual_debt_service: 50 } }, 'stress_tests'),
-    }));
+    });
+    parsed.frontmatter.conventions = { reserves_placement: 'below-noi' };
+    parsed.sections.noi_model = parseUWFile(`${frontmatter}\n\`\`\`json uw:section=noi_model source=manual\n{"income":{"effective_gross_income":100},"expenses":{"operating_ex_reserves":0}}\n\`\`\`\n`).sections.noi_model!;
+    const result = validateUWFile(parsed);
     for (const code of ['CC-02', 'CC-03', 'CC-05', 'CC-09']) {
       expect(result.coverage[code]?.status, code).toBe('evaluated');
     }
@@ -161,7 +163,13 @@ describe('RFC 0040 conformance fixture coverage', () => {
   const fixture = (name: string) => validateUWFile(parseUWFile(readFileSync(resolve(process.cwd(), '../..', 'conformance/documents/fixtures', `${name}.uwx.md`), 'utf8')));
   it('evaluates the producer-keyed statements in the real Markdown fixture', () => {
     const result = fixture('10-declared-roles');
-    for (const code of ['CC-01', 'CC-03', 'CC-05', 'CC-09']) expect(result.coverage[code]?.status, code).toBe('evaluated');
+    for (const code of ['CC-01', 'CC-03', 'CC-09']) expect(result.coverage[code]?.status, code).toBe('evaluated');
+    // A stated subtotal is not reconstruction evidence (RFC 0138).
+    expect(result.coverage['CC-05']).toMatchObject({ status: 'skipped', reason: 'field_absent' });
+    const source = readFileSync(resolve(process.cwd(), '../..', 'conformance/documents/fixtures/10-declared-roles.uwx.md'), 'utf8');
+    const complete = source.replace('flags: []', 'conventions:\n  reserves_placement: below-noi\nflags: []')
+      .replace('"net_operating_income": 600000', '"income":{"effective_gross_income":650000},"expenses":{"operating_ex_reserves":50000},"net_operating_income":600000');
+    expect(validateUWFile(parseUWFile(complete)).coverage['CC-05']?.status).toBe('evaluated');
     expect(result.issues.filter(issue => issue.code === 'CC-16')).toEqual([]);
   });
   it('reports a consulted senior collision once, with the affected rules', () => {

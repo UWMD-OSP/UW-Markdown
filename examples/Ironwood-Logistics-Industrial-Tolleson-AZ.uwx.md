@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    28000000
   loan_amount:       16240000
   noi_underwritten:  1750000
-  dscr:              1.458
+  dscr_noi: 1.458
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.58
-  debt_yield:        0.1078
+  debt_yield_noi: 0.1078
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0625
   irr_projected:     0.128
   equity_required:   12760000
@@ -270,10 +272,10 @@ Industrial tenant variant — the spec's `rent_roll` section accepts a `tenants`
   },
   "expenses": {
     "property_taxes": 210000,
-    "insurance": 48000,
+    "insurance": {"value": 48000},
     "cam": 165000,
-    "utilities": 38000,
-    "repairs_maintenance": 55000,
+    "utilities": {"value": 38000},
+    "repairs_maintenance": {"value": 55000},
     "management_fee": 70500,
     "general_admin": 13500,
     "total_operating_expenses": 600000
@@ -325,8 +327,10 @@ Industrial tenant variant — the spec's `rent_roll` section accepts a `tenants`
   "io_months": 0,
   "annual_debt_service": 1199906,
   "underwritten_noi": 1750000,
-  "dscr": 1.458,
-  "debt_yield": 0.1078,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.458, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.1078, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse_with_carve_outs",
   "prepayment": "yield_maintenance"
 }

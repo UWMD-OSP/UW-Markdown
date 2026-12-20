@@ -176,11 +176,13 @@ CASES = {
     "cc05-noi-used-for-dscr": (
         _doc(well_formed("noi_model", net_operating_income=1000000.0),
              well_formed("debt_structure", loan_amount=1.0, noi_used_for_dscr=900000.0)),
-        ("CC-05",), [("CC-05", "warning", "debt_structure", "underwritten_noi")]),
+        ("CC-05",), []),
     "cc05-cc06-nonpositive-noi": (
-        _doc(well_formed("noi_model", net_operating_income=-5.0),
+        _doc(well_formed("noi_model", net_operating_income=-5.0, income=dict(effective_gross_income=0),
+                         expenses=dict(operating_ex_reserves=5)),
              well_formed("debt_structure", loan_amount=1.0, underwritten_noi=100.0),
-             well_formed("dcf", annual_cash_flows=[{"noi": 100.0}])),
+             well_formed("dcf", annual_cash_flows=[{"noi": 100.0}])).replace(
+                 b"---\n", b"---\nconventions:\n  reserves_placement: below-noi\n", 1),
         ("CC-05", "CC-06"), []),
     "cc06-first-year-noi": (
         _doc(well_formed("noi_model", net_operating_income=1000.0),

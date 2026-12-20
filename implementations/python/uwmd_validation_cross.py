@@ -133,7 +133,7 @@ def cross_checks(ledger, *, defer_summaries=False):
             ledger.cover(rule, True)
             difference = abs(stated - base)
             if difference > nonpositive_absolute:
-                ledger.issue(rule, "warning", section, path, "Non-positive model NOI restatement exceeds the absolute tolerance (RFC 0119)",
+                ledger.issue(rule, "warning", section, path, "Non-positive income restatement exceeds the absolute tolerance (RFC 0119)",
                              value=difference, threshold={"max": nonpositive_absolute})
             return
         usable = (stated is not None and base is not None
@@ -156,8 +156,14 @@ def cross_checks(ledger, *, defer_summaries=False):
     s = read("CC-04", "sources_uses")
     compare("CC-04", number(s, "total_sources"), number(s, "total_uses"), 1, section="sources_uses", path="total_sources")
     n, d = read("CC-05", "noi_model"), read("CC-05", "debt_structure", preferred_role="senior")
-    ratio("CC-05", first_finite(d, "underwritten_noi", "noi_used_for_dscr"), first_finite(n, "net_operating_income"),
-          .01, "debt_structure", "underwritten_noi", positive=True, nonpositive_absolute=500)
+    from uwmd_coverage import reconstructed_income
+    income = reconstructed_income(document) if n is not None and d is not None else {}
+    ledger.cover("CC-05")
+    for basis in ("noi", "ncf"):
+        path = "underwritten_" + basis
+        stated, reference = number(d, path), income.get(basis)
+        if finite(stated) and finite(reference):
+            ratio("CC-05", stated, reference, .01, "debt_structure", path, positive=True, nonpositive_absolute=500)
     n, d = read("CC-06", "noi_model"), read("CC-06", "dcf")
     rows = field(d, "annual_cash_flows")
     first = rows[0] if isinstance(rows, list) and rows else None
@@ -260,13 +266,13 @@ def cross_checks(ledger, *, defer_summaries=False):
 # denormalized frontmatter quick_metrics; one issue per home at the worst band.
 _THRESHOLD_SPECS = (
     ("frontmatter", ("quick_metrics.cap_rate",), "cap_rate", .03, .15, None, None, "FV-01", "FV-02"),
-    ("frontmatter", ("quick_metrics.debt_yield",), "debt_yield", .07, None, None, None, "FV-03", None),
-    ("frontmatter", ("quick_metrics.dscr",), "dscr", 1.2, None, 1.0, None, "FV-04", None),
+    ("frontmatter", ("quick_metrics.debt_yield_noi", "quick_metrics.debt_yield_ncf"), "debt_yield", .07, None, None, None, "FV-03", None),
+    ("frontmatter", ("quick_metrics.dscr_noi", "quick_metrics.dscr_ncf"), "dscr", 1.2, None, 1.0, None, "FV-04", None),
     ("frontmatter", ("quick_metrics.ltv",), "ltv", None, .75, None, .85, None, "FV-09"),
     ("frontmatter", ("quick_metrics.irr_projected",), "irr", .05, .4, None, None, "FV-07", "FV-08"),
     ("valuation", ("going_in_cap_rate",), "cap_rate", .03, .15, None, None, "FV-01", "FV-02"),
-    ("debt_structure", ("sizing_metrics.debt_yield",), "debt_yield", .07, None, None, None, "FV-03", None),
-    ("debt_structure", ("sizing_metrics.dscr_underwritten",), "dscr", 1.2, None, 1.0, None, "FV-04", None),
+    ("debt_structure", ("sizing_metrics.debt_yield_noi", "sizing_metrics.debt_yield_ncf"), "debt_yield", .07, None, None, None, "FV-03", None),
+    ("debt_structure", ("sizing_metrics.dscr_noi", "sizing_metrics.dscr_ncf"), "dscr", 1.2, None, 1.0, None, "FV-04", None),
     ("debt_structure", ("sizing_metrics.ltv",), "ltv", None, .75, None, .85, None, "FV-09"),
     ("dcf", ("returns.equity_multiple",), "equity_multiple", 1, 5, None, None, "FV-05", "FV-06"),
     ("dcf", ("returns.levered_irr",), "irr", .05, .4, None, None, "FV-07", "FV-08"),
@@ -285,6 +291,19 @@ def _default_threshold_bands():
                 ("warning_below",low),("warning_above",high),
                 ("error_below",error_low),("error_above",error_high)) if bound is not None}
             for _,_,key,low,high,error_low,error_high,_,_ in _THRESHOLD_SPECS}
+
+
+def _threshold_values(payload, paths, family, section):
+    if family not in ("dscr", "debt_yield"):
+        yield paths[0], number(payload, *paths)
+        return
+    for path in paths:
+        value = field(payload, path)
+        if section == "frontmatter":
+            yield path, value
+        elif isinstance(value, list):
+            for i, row in enumerate(value):
+                yield f"{path}[{i}].value", number(row, "value")
 
 
 def financial_thresholds(ledger, thresholds=None, financial_validity_errors=()):
@@ -307,28 +326,28 @@ def financial_thresholds(ledger, thresholds=None, financial_validity_errors=()):
             if selected.block is None:
                 continue
             payload = selected.block.parsed.value
-        value = number(payload, *paths)
-        if not finite(value):
-            continue
         configured = thresholds.get(key, {})
         low, high = configured.get("warning_below", low), configured.get("warning_above", high)
         error_low, error_high = configured.get("error_below", error_low), configured.get("error_above", error_high)
-        for code, side, warning, error, crosses in (
-                (low_code, "below", low, error_low, lambda limit: value < limit),
-                (high_code, "above", high, error_high, lambda limit: value > limit)):
-            if not code:
+        for path, value in _threshold_values(payload, paths, key, section):
+            if not finite(value):
                 continue
-            # One finding per home and side, at the most severe band crossed.
-            band = ("error" if finite(error) and crosses(error) else
-                    "warning" if finite(warning) and crosses(warning) else None)
-            if band is None:
-                continue
-            limit = error if band == "error" else warning
-            threshold = {"min": limit} if side == "below" else {"max": limit}
-            message = "Stated value is " + side + " its registered threshold"
-            if band == "error" and code in escalated:
-                ledger.issue(code, "error", section, paths[0], message, value=value, threshold=threshold)
-            else:
-                flags.append(dict(code=code, section=section, field=paths[0], message=message,
-                                  value=value, threshold=threshold, band=band))
+            for code, side, warning, error, crosses in (
+                    (low_code, "below", low, error_low, lambda limit: value < limit),
+                    (high_code, "above", high, error_high, lambda limit: value > limit)):
+                if not code:
+                    continue
+                # One finding per home and side, at the most severe band crossed.
+                band = ("error" if finite(error) and crosses(error) else
+                        "warning" if finite(warning) and crosses(warning) else None)
+                if band is None:
+                    continue
+                limit = error if band == "error" else warning
+                threshold = {"min": limit} if side == "below" else {"max": limit}
+                message = "Stated value is " + side + " its registered threshold"
+                if band == "error" and code in escalated:
+                    ledger.issue(code, "error", section, path, message, value=value, threshold=threshold)
+                else:
+                    flags.append(dict(code=code, section=section, field=path, message=message,
+                                      value=value, threshold=threshold, band=band))
     return flags

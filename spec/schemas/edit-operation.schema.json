@@ -19,7 +19,7 @@
         "path": {
           "type": "string",
           "minLength": 1,
-          "description": "Dot-path into frontmatter (e.g. 'recommendation', 'quick_metrics.dscr'). MUST NOT target uw_version, deal_id, or created — those are immutable per §V.6."
+          "description": "Dot-path into frontmatter (e.g. 'recommendation', 'quick_metrics.dscr_noi'). MUST NOT target uw_version, deal_id, or created — those are immutable per §V.6."
         },
         "value": {
           "description": "New value. Type depends on the field at `path`."

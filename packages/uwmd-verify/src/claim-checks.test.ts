@@ -3,23 +3,30 @@ import { expect, it, vi } from 'vitest';
 import { claimChecks } from './claim-checks.js';
 import { parseUWFile } from './parser.js';
 
+const period = '{"start":"2028-02-29","end_exclusive":"2029-02-28","point_in_time":"closing"}';
 function record(quick = '', service = '100') {
   return parseUWFile(`---
 uw_version: "3.0"
 asset_class: multifamily
+conventions:
+  reserves_placement: below-noi
 ${quick ? `quick_metrics:\n${quick}` : ''}
 ---
 \`\`\`json uw:section=noi_model
-{"net_operating_income":135}
+{"coverage_period":${period},"net_operating_income":135}
 \`\`\`
 \`\`\`json uw:section=debt_structure variant=a
-{"_role":"senior","annual_debt_service":${service}}
+{"coverage_period":${period},"_role":"senior","annual_debt_service":${service}}
 \`\`\`
 `);
 }
 
 it('preserves source scale and deduplicates requested authored comparisons', () => {
-  expect(claimChecks(record('  dscr: 1.40'), [{ check: 'dscr' }])).toMatchObject([
+  expect(
+    claimChecks(record('  dscr_noi_dscr_debt_service: actual\n  dscr_noi: 1.40'), [
+      { check: 'dscr_noi' },
+    ]).filter((c) => c.check === 'dscr_noi'),
+  ).toMatchObject([
     {
       state: 'failed',
       computed: 1.35,
@@ -29,9 +36,9 @@ it('preserves source scale and deduplicates requested authored comparisons', () 
 });
 
 it('separates computation from comparison and keeps periods', () => {
-  const checks = claimChecks(record(), [
-    { check: 'coverage', mode: 'compute', period: 'Y1' },
-    { check: 'coverage', period: 'Y2' },
+  const checks = claimChecks(record('  dscr_noi_dscr_debt_service: actual'), [
+    { check: 'dscr_noi', mode: 'compute', period: 'Y1' },
+    { check: 'dscr_noi', period: 'Y2' },
   ]);
   expect(checks).toContainEqual(
     expect.objectContaining({ period: 'Y1', state: 'not_present', computed: 1.35 }),
@@ -43,8 +50,8 @@ it('separates computation from comparison and keeps periods', () => {
       diagnostics: [
         expect.objectContaining({
           code: 'REQ-02',
-          path: '/frontmatter/quick_metrics',
-          params: { expected_type: 'object' },
+          path: '/frontmatter/quick_metrics/dscr_noi',
+          params: { expected_type: 'number', unit: 'x' },
         }),
       ],
     }),
@@ -57,7 +64,11 @@ it.each([
   ['-1', 'NUM-02'],
   ['1e-19', 'NUM-03'],
 ])('locates service %s in the actual map', (service, code) => {
-  expect(claimChecks(record('  dscr: 1.35', service), [])).toMatchObject([
+  expect(
+    claimChecks(record('  dscr_noi_dscr_debt_service: actual\n  dscr_noi: 1.35', service), []).filter(
+      (c) => c.check === 'dscr_noi',
+    ),
+  ).toMatchObject([
     {
       state: 'unverifiable',
       diagnostics: [{ code, path: '/sections/debt_structure/a/content/annual_debt_service' }],
@@ -112,9 +123,11 @@ quick_metrics:
 });
 
 it('does not recover precision by stringifying a projected statement', () => {
-  const doc = record('  dscr: 1.35');
+  const doc = record('  dscr_noi_dscr_debt_service: actual\n  dscr_noi: 1.35');
   doc.frontmatter.quick_metrics = { ...doc.frontmatter.quick_metrics };
-  expect(claimChecks(doc, [])[0].diagnostics).toMatchObject([{ code: 'REQ-06' }]);
+  expect(claimChecks(doc, []).find((c) => c.check === 'dscr_noi')?.diagnostics).toMatchObject([
+    { code: 'REQ-06' },
+  ]);
 });
 
 it('uses property identity, exact stated scale and only requires currency for money', () => {
@@ -165,12 +178,35 @@ asset_class: multifamily
 });
 
 it('checks a derived denominator rather than treating both positive leaves as divisors', () => {
-  const doc = record('  dscr: 1.35', '35');
+  const doc = record('  cap_rate: 1.35', '35');
   const original = rules.ruleSetFor(doc);
   const dict = original.metric_dictionary;
-  const calculations = dict.calculations.map(m => m.id === 'dscr' ? { ...m, formula: 'noi_model.net_operating_income / (debt_structure.annual_debt_service - noi_model.net_operating_income)' } : m);
-  const spy = vi.spyOn(rules, 'ruleSetFor').mockReturnValue({ ...original, metric_dictionary: { ...dict, calculations } });
+  const calculations = dict.calculations.map((m) =>
+    m.id === 'cap_rate'
+      ? {
+          ...m,
+          formula:
+            'noi_model.net_operating_income / (debt_structure.annual_debt_service - noi_model.net_operating_income)',
+        }
+      : m,
+  );
+  const spy = vi
+    .spyOn(rules, 'ruleSetFor')
+    .mockReturnValue({ ...original, metric_dictionary: { ...dict, calculations } });
   try {
-    expect(claimChecks(doc, [])[0]?.diagnostics).toMatchObject([{ code: 'NUM-02', params: { constraint: 'positive_denominator' } }]);
-  } finally { spy.mockRestore(); }
+    expect(claimChecks(doc, []).find((c) => c.check === 'cap_rate')?.diagnostics).toMatchObject([
+      { code: 'NUM-02', params: { constraint: 'positive_denominator' } },
+    ]);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it('reports a coverage statement limit before requesting selectors or operands', () => {
+  const doc = parseUWFile(
+    '---\nuw_version: "3.0"\nasset_class: office\nquick_metrics:\n  dscr_noi: 1e-19\n---\n',
+  );
+  expect(claimChecks(doc, [])[0].diagnostics).toMatchObject([
+    { code: 'NUM-03', path: '/frontmatter/quick_metrics/dscr_noi' },
+  ]);
 });

@@ -1,3 +1,4 @@
+import { coverageRanges, withCoverageInputs } from '../../test/coverage-inputs.js';
 // Packs tests — canonical pack integrity + AST→Excel emitter coverage.
 //
 // The "calc-integrity" contract Phase A guarantees: a single ModuleCalcDecl
@@ -37,7 +38,7 @@ import { emitCalcExcelFormula, emitExcelFormula, ExcelEmitError, emitFromAst } f
 // A blank named cell is represented by null; Excel distinguishes blank from 0.
 function excelValue(formula: string): number | null {
   const expression = formula.replaceAll('<>""', '!==null').replaceAll('=""', '===null').replaceAll('""', 'null').replace(/(?<![<>=!])=(?!=)/g, '===');
-  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
+  expect(/^[\d. +\-*/(),!=>nullIF]+$/.test(expression.replace(/"(actual|amortizing-constant|loan-at-close|balance-at-period)"/g, '0').replaceAll('"purchase-price"', '0').replaceAll('"underwritten-value"', '0').replaceAll('"total-project-cost"', '0')), expression).toBe(true);
   // eslint-disable-next-line no-new-func
   return new Function('IF', `return (${expression});`)(
     (test: boolean, yes: number | null, no: number | null) => test ? yes : no,
@@ -47,13 +48,15 @@ function excelValue(formula: string): number | null {
 const PARKVIEW = resolve(__dirname, '../../../../examples/Parkview-Apts-Glendale-AZ.uwx.md');
 
 describe('MULTIFAMILY_PACK', () => {
-  it('declares the eight canonical multifamily metrics', () => {
+  it('declares the canonical multifamily metrics', () => {
     const ids = (MULTIFAMILY_PACK.calculations ?? []).map((c) => c.id).sort();
     expect(ids).toEqual([
       'cap_rate',
       'cash_on_cash',
-      'debt_yield',
-      'dscr',
+      'debt_yield_ncf',
+      'debt_yield_noi',
+      'dscr_ncf',
+      'dscr_noi',
       'loan_per_sqft',
       'loan_per_unit',
       'ltv',
@@ -70,6 +73,7 @@ describe('MULTIFAMILY_PACK', () => {
   it('every calc evaluates against the Parkview fixture without error', async () => {
     const raw = await readFile(PARKVIEW, 'utf8');
     const parsed = parseUWFile(raw);
+    withCoverageInputs(parsed);
     const ctx: CalcEvaluationContext = { parsed, prior_results: {}, locale: 'en-US' };
 
     for (const c of MULTIFAMILY_PACK.calculations ?? []) {
@@ -90,6 +94,7 @@ describe('emitExcelFormula', () => {
   ['sources_uses.total_project_cost', 'total_project_cost'],
   ['debt_structure.loan_amount', 'loan_amount'],
     ['debt_structure.annual_debt_service', 'annual_debt_service'],
+    ...coverageRanges,
     ['property.total_units', 'total_units'],
     ['property.total_nra_sqft', 'total_nra_sqft'],
     ['sources_uses.equity_metrics.equity_total', 'equity_total'],
@@ -193,6 +198,7 @@ describe('Excel emit ↔ evaluateCalc parity', () => {
   ['sources_uses.total_project_cost', 'total_project_cost'],
   ['debt_structure.loan_amount', 'loan_amount'],
       ['debt_structure.annual_debt_service', 'annual_debt_service'],
+      ...coverageRanges,
       ['property.total_units', 'total_units'],
       ['property.total_nra_sqft', 'total_nra_sqft'],
       ['sources_uses.equity_metrics.equity_total', 'equity_total'],
@@ -209,6 +215,7 @@ describe('Excel emit ↔ evaluateCalc parity', () => {
     // This parity scenario explicitly authors purchase-price in its current model.
     (parsed.sections['debt_structure'] as { content: Record<string, unknown> }).content.ltv_basis = 'purchase-price';
     const values: Record<string, number | string | null> = {
+      ...withCoverageInputs(parsed),
       ltv_basis: '"purchase-price"', total_project_cost: null,
       noi: noiContent.content['net_operating_income'] as number,
       purchase_price: valuationContent.content['purchase_price'] as number,
@@ -259,7 +266,7 @@ describe('debt_structure role declarations (RFC 0066)', () => {
 
   it('states senior on every lender-side metric that reads debt_structure', () => {
     const lender = readers.filter(({ calc }) => calc.id !== 'cash_on_cash');
-    expect(lender).toHaveLength(56);
+    expect(lender).toHaveLength(78);
     for (const { pack, calc } of lender) {
       expect(calc.section_roles, `${pack}:${calc.id}`).toEqual({ debt_structure: 'senior' });
     }

@@ -23,9 +23,11 @@ quick_metrics:
   purchase_price:    58500000
   loan_amount:       35100000
   noi_underwritten:  3365456
-  dscr:              1.2976998918
+  dscr_noi: 1.2976998918
+  dscr_noi_dscr_debt_service: actual
   ltv:               0.6
-  debt_yield:        0.0958819373
+  debt_yield_noi: 0.0958819373
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0575291624
   irr_projected:     0.118
   equity_required:   25700000
@@ -205,9 +207,9 @@ pre-lease premium, not on current coupon.
   "expenses": {
     "payroll": 620000,
     "property_taxes": 585000,
-    "insurance": 178000,
-    "utilities": 512000,
-    "repairs_maintenance": 295000,
+    "insurance": {"value": 178000},
+    "utilities": {"value": 512000},
+    "repairs_maintenance": {"value": 295000},
     "turnover_make_ready": 268000,
     "marketing_leasing": 196000,
     "management_fee": 264144,
@@ -291,9 +293,11 @@ pre-lease premium, not on current coupon.
   "amortization_years": 30,
   "io_period_months": 0,
   "annual_debt_service": 2593400.85,
-  "dscr": 1.2976998918,
   "ltv": 0.6,
-  "debt_yield": 0.0958819373,
+  "sizing_metrics": {
+    "dscr_noi": [{"value": 1.2976998918, "dscr_debt_service": "actual"}],
+    "debt_yield_noi": [{"value": 0.0958819373, "balance": "loan-at-close"}]
+  },
   "recourse": "non_recourse"
 }
 ```

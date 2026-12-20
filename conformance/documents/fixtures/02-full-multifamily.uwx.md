@@ -18,13 +18,21 @@ status: "in_progress"
 deal_stage: "full_underwrite"
 recommendation: "pending"
 
+conventions:
+  reserves_placement: above-noi
+  dscr_basis: noi
+  dscr_debt_service: amortizing-constant
+  debt_yield_income: noi
+  debt_yield_balance: loan-at-close
 quick_metrics:
   purchase_price:    7200000
   loan_amount:       5040000
   noi_underwritten:  396635
-  dscr:              1.109
+  dscr_noi: 1.109
+  dscr_noi_dscr_debt_service: amortizing-constant
   ltv:               0.70
-  debt_yield:        0.0787
+  debt_yield_noi: 0.0787
+  debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0551
   irr_projected:     0.063
   equity_required:   2400000
@@ -580,6 +588,7 @@ Underwriting applies three key adjustments to the T-12: (1) vacancy normalized t
   },
   "_notes": null,
   "underwriting_basis": "stabilized",
+  "coverage_period": {"start": "2026-07-01", "end_exclusive": "2027-07-01", "point_in_time": "closing"},
   "income": {
     "gross_potential_rent": {
       "value": 655200,
@@ -836,14 +845,19 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
   "exit_fee_pct": null,
   "lender_name": "Javelina Commercial Bank",
   "lender_type": "bank",
+  "coverage_period": {"start": "2026-07-01", "end_exclusive": "2027-07-01", "point_in_time": "closing"},
+  "amortizing_sizing_annual_debt_service": 357612,
   "annual_debt_service": 357612,
   "monthly_debt_service": 29801,
   "sizing_metrics": {
     "ltv": 0.7,
-    "dscr_underwritten": 1.109,
-    "dscr_inplace": 1.153,
-    "debt_yield": 0.0787,
-    "debt_yield_inplace": 0.0818,
+    "dscr_noi": [{"value": 1.109, "dscr_debt_service": "amortizing-constant"}],
+    "debt_yield_noi": [{"value": 0.0787, "balance": "loan-at-close"}],
+    "inplace": {
+      "coverage_period": {"start": "2025-01-01", "end_exclusive": "2026-01-01", "point_in_time": "closing"},
+      "dscr_noi": [{"value": 1.153, "dscr_debt_service": "amortizing-constant"}],
+      "debt_yield_noi": [{"value": 0.0818, "balance": "loan-at-close"}]
+    },
     "binding_constraint": "ltv",
     "max_loan_at_ltv": 5040000,
     "max_loan_at_dscr": 4620000,
@@ -851,11 +865,6 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
     "headroom_ltv_bps": 0,
     "headroom_dscr": 0.109,
     "headroom_debt_yield_bps": 187
-  },
-  "stress_dscr": {
-    "plus_100bps": null,
-    "plus_200bps": null,
-    "plus_300bps": null
   },
   "covenants": [
     {
@@ -2173,7 +2182,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
         "max": null
       },
       "band": "warning",
-      "message": "DSCR 1.109 at quick_metrics.dscr is below the warning threshold of 1.2",
+      "message": "DSCR 1.109 at quick_metrics.dscr_noi is below the warning threshold of 1.2",
       "suppressed": false,
       "suppress_reason": null
     },
@@ -2187,7 +2196,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
         "max": null
       },
       "band": "warning",
-      "message": "DSCR 1.109 at debt_structure.sizing_metrics.dscr_underwritten is below the warning threshold of 1.2",
+      "message": "DSCR 1.109 at debt_structure.sizing_metrics.dscr_noi[0].value is below the warning threshold of 1.2",
       "suppressed": false,
       "suppress_reason": null
     }

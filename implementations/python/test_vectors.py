@@ -20,7 +20,27 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(ids)
         self.assertEqual(len(ids), len(set(ids)))
         verdicts = json.loads((ROOT / 'vectors/verdicts/cases.json').read_text(encoding='utf8'))
-        self.assertCountEqual(ids, [v['id'] for v in cases + verdicts])
+        coverage = json.loads((ROOT / 'vectors/coverage/cases.json').read_text(encoding='utf8'))
+        self.assertCountEqual(ids, [v['id'] for v in cases + verdicts + coverage])
+        from uwmd_reader import parse
+        from uwmd_assessment import assess_record
+        for item in coverage:
+            with self.subTest(case=item['id']):
+                source = (ROOT / 'vectors/coverage/office.uwx.md').read_text(encoding='utf8')
+                for old, new in item['replace']:
+                    self.assertEqual(source.count(old), 1)
+                    source = source.replace(old, new)
+                result = assess_record(parse(source.encode()))
+                self.assertTrue(result['valid'], result['diagnostics'])
+                for path, expected in item['checks'].items():
+                    matches = [c for c in result['checks'] if c['path'] == path]
+                    self.assertEqual(len(matches), 1, path)
+                    check = matches[0]
+                    self.assertEqual(check['state'], expected[0], check)
+                    if len(expected) > 1 and expected[1] is not None:
+                        self.assertEqual(check.get('computed'), expected[1], path)
+                    if len(expected) > 2:
+                        self.assertIn(expected[2], [d['code'] for d in check['diagnostics']], check)
         from uwmd import main
         from uwmd_assessment import _sorted_diagnostics
         for v in verdicts:

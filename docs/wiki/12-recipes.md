@@ -134,7 +134,7 @@ npm run cli -- validate examples/Parkview-Apts-Glendale-AZ.uwx.md
 npm run cli -- verify   examples/Parkview-Apts-Glendale-AZ.uwx.md
 npm run cli -- summary  examples/Parkview-Apts-Glendale-AZ.uwx.md
 npm run cli -- scope    examples/Parkview-Apts-Glendale-AZ.uwx.md
-npm run cli -- refine   examples/Parkview-Apts-Glendale-AZ.uwx.md --targets dscr,debt_yield
+npm run cli -- refine   examples/Parkview-Apts-Glendale-AZ.uwx.md --targets dscr_noi,debt_yield_noi
 ```
 
 ## Show what verification catches

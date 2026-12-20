@@ -79,9 +79,17 @@ files live in this directory pending publication on `uwmd.org`.
 
 | [pro-forma-claim.schema.json](pro-forma-claim.schema.json) | Explicit bounded L1 claim | RFC0092 |
 | [pro-forma-report.schema.json](pro-forma-report.schema.json) | Completed assessment or typed refusal | RFC0092 |
-| [section-dcf.schema.json](section-dcf.schema.json) | DCF profile extension | RFC0092 |
+| [frontmatter-coverage.schema.json](frontmatter-coverage.schema.json) | Record conventions and quick metrics | Format §2.2 / RFC 0138 |
+| [section-noi-model.schema.json](section-noi-model.schema.json) | Annual income and expense evidence | Format §4.5 / RFC 0138 |
+| [section-debt-structure.schema.json](section-debt-structure.schema.json) | Coverage windows, payment schedules and sizing entries | Format §4.7 / RFC 0138 |
+| [section-dcf.schema.json](section-dcf.schema.json) | DCF profile and gross exit | Format §4.9 / RFCs 0092, 0138 |
 | [debt-structure-ltv.schema.json](debt-structure-ltv.schema.json) | Same-loan LTV basis | RFC0092 |
 | [section-sources-uses.schema.json](section-sources-uses.schema.json) | Explicit total project cost | RFC0092 |
+
+Apply the RFC 0138 schemas to logical frontmatter and current block content
+after transport admission. They describe supplied fields. Protocol §II.2.1
+checks evidence completeness per claim, calendar matching, financial domains
+and arithmetic. Missing evidence must remain distinguishable from zero.
 
 ## Validating a schema
 

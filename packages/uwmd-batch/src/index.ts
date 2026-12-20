@@ -39,7 +39,7 @@ export interface BatchDealIndexEntry {
   warning_count: number;
   flags: string[];
   blocking_flags: string[];
-  quick_metrics: Record<string, number>;
+  quick_metrics: Record<string, number | string>;
   error?: string;
 }
 
@@ -273,7 +273,7 @@ async function indexFile(root: string, file: string): Promise<BatchDealIndexEntr
       warning_count: count('warning'),
       flags: stringArray(frontmatter.flags),
       blocking_flags: stringArray(frontmatter.blocking_flags),
-      quick_metrics: numericRecord(frontmatter.quick_metrics),
+      quick_metrics: indexMetrics(frontmatter.quick_metrics),
     };
   } catch (error) {
     return { path, deal_id: null, deal_name: null, asset_class: null, deal_stage: null, semantic_digest: null, valid: false, error_count: 1, warning_count: 0, flags: [], blocking_flags: [], quick_metrics: {}, error: error instanceof Error ? error.message : String(error) };
@@ -282,9 +282,13 @@ async function indexFile(root: string, file: string): Promise<BatchDealIndexEntr
 
 function stringOrNull(value: unknown): string | null { return typeof value === 'string' ? value : null; }
 function stringArray(value: unknown): string[] { return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').sort() : []; }
-function numericRecord(value: unknown): Record<string, number> {
+function indexMetrics(value: unknown): Record<string, number | string> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  return Object.fromEntries(Object.entries(value).filter(([, item]) => typeof item === 'number' && Number.isFinite(item)));
+  return Object.fromEntries(Object.entries(value).filter(([key, item]) => {
+    if (['dscr', 'debt_yield', 'dscr_underwritten', 'dscr_inplace', 'debt_yield_inplace'].includes(key)) return false;
+    if (typeof item === 'string') return /^(dscr_(noi|ncf)_dscr_debt_service|debt_yield_(noi|ncf)_balance)$/.test(key);
+    return typeof item === 'number' && Number.isFinite(item);
+  }));
 }
 function hasUWEnvelope(frontmatter: Record<string, unknown>): boolean {
   const identityFields = ['uw_version', 'deal_id', 'deal_name', 'created', 'last_modified', 'asset_class'];
@@ -297,8 +301,8 @@ function normaliseFilter(value: string | readonly string[] | undefined): Readonl
   if (value === undefined) return undefined;
   return new Set(typeof value === 'string' ? [value] : value);
 }
-function matchesMetric(value: number | undefined, filter: BatchMetricFilter): boolean {
-  if (value === undefined) return false;
+function matchesMetric(value: number | string | undefined, filter: BatchMetricFilter): boolean {
+  if (typeof value !== 'number') return false;
   switch (filter.comparison) {
     case 'gt': return value > filter.value;
     case 'gte': return value >= filter.value;

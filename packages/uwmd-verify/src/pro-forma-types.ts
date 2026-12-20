@@ -142,3 +142,58 @@ export interface ProFormaRefusal {
   error: ProtocolError;
 }
 
+export const CONVENTION_VALUES = {
+  period_basis: ['monthly', 'annual'], first_period: ['full', 'stub'], cash_flow_timing: ['end', 'dated', 'mid', 'beginning'],
+  growth_application: ['anniversary-step', 'calendar-step', 'monthly-compound'], growth_start: ['period-1', 'year-2'],
+  vacancy_base: ['gross-potential-rent', 'gross-potential-revenue'], credit_loss_base: ['gross-potential-rent', 'gross-potential-revenue'],
+  occupancy_method: ['percent-of-base', 'stated-occupancy-path'], line_class: ['fixed', 'per-unit', 'per-occupied-unit', 'per-sf', 'percent-of-egi'],
+  management_fee_base: ['egi', 'egi-excluding-reimbursements'], reserves_placement: ['below-noi', 'above-noi'],
+  payment_frequency: ['monthly', 'annual'], interest_accrual: ['30/360us', 'actual/360', 'actual/365f'],
+  amortization_after_io: ['full-term', 'remaining-term'], dscr_basis: ['noi', 'ncf'], dscr_debt_service: ['actual', 'amortizing-constant'],
+  ltv_basis: ['purchase-price', 'underwritten-value', 'total-project-cost'], exit_noi_basis: ['forward-12', 'trailing-12'],
+  exit_noi_measure: ['noi', 'ncf'], disposition_cost_base: ['gross-sale-price'], irr_frequency: ['annual-periodic', 'monthly-compounded', 'xirr'],
+  cash_on_cash_numerator: ['before-capex', 'after-capex'],
+  debt_yield_income: ['noi', 'ncf'], debt_yield_balance: ['loan-at-close', 'balance-at-period'],
+} as const;
+for (const choices of Object.values(CONVENTION_VALUES)) Object.freeze(choices);
+Object.freeze(CONVENTION_VALUES);
+
+export type FrontmatterConventions = {
+  [K in keyof typeof CONVENTION_VALUES]?: typeof CONVENTION_VALUES[K][number];
+};
+export const COVERAGE_SELECTORS = Object.freeze({
+  dscr_noi: 'dscr_debt_service', dscr_ncf: 'dscr_debt_service',
+  debt_yield_noi: 'balance', debt_yield_ncf: 'balance',
+} as const);
+
+export function conventionChoice(key: string, value: unknown): boolean {
+  return Object.hasOwn(CONVENTION_VALUES, key) &&
+    (CONVENTION_VALUES[key as keyof typeof CONVENTION_VALUES] as readonly unknown[]).includes(value);
+}
+
+function mapping(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function invalidRecordChoices(value: unknown): string[] {
+  if (!mapping(value)) return [''];
+  const errors = Object.keys(value).filter(key => !conventionChoice(key, value[key]));
+  const pair = ['debt_yield_income', 'debt_yield_balance'];
+  if (pair.some(key => Object.hasOwn(value, key))) errors.push(...pair.filter(key => !Object.hasOwn(value, key)));
+  return errors;
+}
+
+export function validConventions(value: unknown): boolean {
+  return mapping(value) && Object.entries(value).every(([key, choice]) => key === 'debt_yield_basis'
+    ? mapping(choice) && Object.keys(choice).length === 2 && Object.hasOwn(choice, 'income') && Object.hasOwn(choice, 'balance')
+      && conventionChoice('debt_yield_income', choice.income) && conventionChoice('debt_yield_balance', choice.balance)
+    : key !== 'debt_yield_income' && key !== 'debt_yield_balance' && conventionChoice(key, choice));
+}
+
+/** Validate each supplied layer before replacing whole choices. */
+export function effectiveConventions(frontmatter: unknown = {}, profile: unknown = {}, relationship: unknown = {}): Record<string, unknown> | null {
+  if (invalidRecordChoices(frontmatter).length || !validConventions(profile) || !validConventions(relationship)) return null;
+  const { debt_yield_income: income, debt_yield_balance: balance, ...choices } = frontmatter as FrontmatterConventions;
+  return { ...choices, ...(income === undefined ? {} : { debt_yield_basis: { income, balance } }),
+    ...profile as object, ...relationship as object };
+}

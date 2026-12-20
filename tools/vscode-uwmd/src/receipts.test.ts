@@ -113,13 +113,20 @@ describe('summaryLine', () => {
 });
 
 describe('formatReport', () => {
+  it('shows the verified record selector beside a path-qualified receipt result', async () => {
+    const source = deal().replace('quick_metrics:', 'quick_metrics:\n  dscr_noi: 1.26\n  dscr_noi_dscr_debt_service: actual');
+    const issued = await issueReceipt(source, { filename: DEAL_PATH, issued_at: '2026-08-09T00:00:00Z' });
+    const check = await checkReceipt(DEAL_PATH, source, '/r.json', serves(JSON.stringify(issued)));
+    expect(formatReport(check, DEAL_PATH)).toContain('dscr_noi@/frontmatter/quick_metrics/dscr_noi (actual)');
+  });
+
   it('carries the full assurance boundary and the stated results', async () => {
     const check = await checkReceipt(DEAL_PATH, deal(), '/r.json', serves(JSON.stringify(await receipt())));
     const report = formatReport(check, DEAL_PATH);
     expect(report).toMatch(/VERDICT: VERIFIED/);
     expect(report).toMatch(/attests NOTHING about whether the inputs are true/i);
     expect(report).toMatch(/org\.uwmd\.pack\.multifamily/);
-    expect(report).toMatch(/dscr/);
+    expect(report).toContain('dscr_noi');
     expect(report).toMatch(/unsigned/);
   });
 

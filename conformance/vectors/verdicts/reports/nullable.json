@@ -5,7 +5,7 @@
   "diagnostics": [
     {
       "code": "REQ-03",
-      "path": "/sections/debt_structure/content/annual_debt_service",
+      "path": "/sections/debt_structure/base/content/annual_debt_service",
       "params": {
         "expected_type": "number"
       },

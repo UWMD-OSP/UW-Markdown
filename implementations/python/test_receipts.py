@@ -96,3 +96,33 @@ class ReceiptTests(unittest.TestCase):
         report=verify_receipt(receipt,source,filename='deal.uwx.md')
         self.assertEqual([i['code'] for i in report['issues']],['RCP-05'])
         self.assertEqual(report['recomputed'],[])
+
+    def test_split_ratio_without_evidence_is_uncomputed(self):
+        receipt, source = self.fixture()
+        results = [dict(calc_id='dscr_ncf', value=1.35, unit='x', computed=True)]
+        receipt['computation'].update(results=results, results_digest=_hash(results))
+        report = verify_receipt(receipt, source, filename='deal.uwx.md')
+        self.assertIn('RCP-03', [item['code'] for item in report['issues']])
+        self.assertEqual(report['recomputed'], [dict(calc_id='dscr_ncf', value=None, unit='x', computed=False)])
+
+    def test_parallel_coverage_checks_are_independent(self):
+        receipt, source = self.fixture()
+        path = '/sections/debt_structure/senior/content/sizing_metrics/dscr_ncf'
+        checks = [
+            dict(check='dscr_ncf', path=path+'/0/value', state='verified', computed=1.35),
+            dict(check='dscr_ncf', path=path+'/1/value', state='unverifiable', computed=1.125),
+        ]
+        results = [dict(calc_id='dscr_ncf@'+path+'/0/value', value=1.35, unit='x', computed=True),
+                   dict(calc_id='dscr_ncf@'+path+'/1/value', value=None, unit='x', computed=False)]
+        receipt['computation'].update(results=results, results_digest=_hash(results))
+        with patch('uwmd_assessment.assess_record', return_value=dict(checks=checks)):
+            report = verify_receipt(receipt, source, filename='deal.uwx.md')
+            self.assertEqual(report['recomputed'], results)
+            results[1].update(value=1.125, computed=True)
+            receipt['computation']['results_digest'] = _hash(results)
+            report = verify_receipt(receipt, source, filename='deal.uwx.md')
+            self.assertIn('RCP-03', [item['code'] for item in report['issues']])
+            results[1] = results[0].copy()
+            receipt['computation']['results_digest'] = _hash(results)
+            report = verify_receipt(receipt, source, filename='deal.uwx.md')
+            self.assertEqual([item['code'] for item in report['issues']], ['RCP-03'])

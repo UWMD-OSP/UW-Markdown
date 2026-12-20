@@ -1,0 +1,763 @@
+[
+  {
+    "id": "coverage-office",
+    "replace": [],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ],
+      "/frontmatter/quick_metrics/debt_yield_noi": [
+        "verified",
+        0.14
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "verified",
+        0.123
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "verified",
+        1.23
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "verified",
+        1230000
+      ],
+      "/sections/noi_model/content/net_operating_income": [
+        "verified",
+        1400000
+      ]
+    }
+  },
+  {
+    "id": "coverage-reserves-only",
+    "replace": [
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-omitted-reserves",
+    "replace": [
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.28"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-twice",
+    "replace": [
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.18"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-noi-as-ncf",
+    "replace": [
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.40"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.23,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-false-subtotal",
+    "replace": [
+      [
+        "\"net_cash_flow\":1230000",
+        "\"net_cash_flow\":1350000"
+      ]
+    ],
+    "checks": {
+      "/sections/noi_model/content/net_cash_flow": [
+        "failed",
+        1230000,
+        "CHK-01"
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ]
+    }
+  },
+  {
+    "id": "coverage-sizing-not-io",
+    "replace": [
+      [
+        "1.0250",
+        "1.2300"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "verified",
+        1.23
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "failed",
+        1.025,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-balance",
+    "replace": [
+      [
+        "debt_yield_noi_balance: loan-at-close",
+        "debt_yield_noi_balance: balance-at-period"
+      ],
+      [
+        "debt_yield_noi: 0.140",
+        "debt_yield_noi: 0.155556"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/debt_yield_noi": [
+        "verified",
+        0.155556
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "verified",
+        0.123
+      ]
+    }
+  },
+  {
+    "id": "coverage-no-placement",
+    "replace": [
+      [
+        "  reserves_placement: below-noi\n",
+        ""
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    }
+  },
+  {
+    "id": "coverage-no-exit-basis",
+    "replace": [
+      [
+        "  exit_noi_basis: forward-12\n",
+        ""
+      ]
+    ],
+    "checks": {
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ],
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ]
+    }
+  },
+  {
+    "id": "coverage-trailing-exit",
+    "replace": [
+      [
+        "25000000",
+        "23333333.33"
+      ]
+    ],
+    "checks": {
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "failed",
+        25000000,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-zero-exit",
+    "replace": [
+      [
+        "\"exit_cap_rate\":0.06",
+        "\"exit_cap_rate\":0"
+      ]
+    ],
+    "checks": {
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "unverifiable",
+        null,
+        "NUM-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-zero-service",
+    "replace": [
+      [
+        "\"annual_debt_service\":1000000",
+        "\"annual_debt_service\":0"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "NUM-01"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
+      ]
+    }
+  },
+  {
+    "id": "coverage-negative-service",
+    "replace": [
+      [
+        "\"annual_debt_service\":1000000",
+        "\"annual_debt_service\":-1"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "NUM-02"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
+      ]
+    }
+  },
+  {
+    "id": "coverage-null-service",
+    "replace": [
+      [
+        "\"annual_debt_service\":1000000",
+        "\"annual_debt_service\":null"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
+      ]
+    }
+  },
+  {
+    "id": "coverage-selector",
+    "replace": [
+      [
+        "  dscr_ncf_dscr_debt_service: actual\n",
+        ""
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-multifamily",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"total_units\":50"
+      ],
+      [
+        "120000}",
+        "0}"
+      ],
+      [
+        "1230000",
+        "1350000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ],
+      [
+        "\"value\":1.23,",
+        "\"value\":1.35,"
+      ],
+      [
+        "1.0250",
+        "1.1250"
+      ],
+      [
+        "0.123",
+        "0.135"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.35
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "verified",
+        0.135
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.125
+      ]
+    }
+  },
+  {
+    "id": "coverage-above",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"total_units\":50"
+      ],
+      [
+        "120000}",
+        "0}"
+      ],
+      [
+        "1230000",
+        "1350000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ],
+      [
+        "\"value\":1.23,",
+        "\"value\":1.35,"
+      ],
+      [
+        "1.0250",
+        "1.1250"
+      ],
+      [
+        "0.123",
+        "0.135"
+      ],
+      [
+        "below-noi",
+        "above-noi"
+      ],
+      [
+        "\"total_operating_expenses\":600000",
+        "\"total_operating_expenses\":650000"
+      ],
+      [
+        "1400000",
+        "1350000"
+      ],
+      [
+        "1.40",
+        "1.35"
+      ],
+      [
+        "0.140",
+        "0.135"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.35
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.35
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "verified",
+        1350000
+      ]
+    }
+  },
+  {
+    "id": "coverage-above-twice",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"total_units\":50"
+      ],
+      [
+        "120000}",
+        "0}"
+      ],
+      [
+        "1230000",
+        "1350000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ],
+      [
+        "\"value\":1.23,",
+        "\"value\":1.35,"
+      ],
+      [
+        "1.0250",
+        "1.1250"
+      ],
+      [
+        "0.123",
+        "0.135"
+      ],
+      [
+        "below-noi",
+        "above-noi"
+      ],
+      [
+        "\"total_operating_expenses\":600000",
+        "\"total_operating_expenses\":650000"
+      ],
+      [
+        "1400000",
+        "1350000"
+      ],
+      [
+        "1.40",
+        "1.35"
+      ],
+      [
+        "0.140",
+        "0.135"
+      ],
+      [
+        "dscr_ncf: 1.35",
+        "dscr_ncf: 1.30"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "failed",
+        1.35,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-missing-ti-lc",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"total_units\":50"
+      ],
+      [
+        "120000}",
+        "0}"
+      ],
+      [
+        "1230000",
+        "1350000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ],
+      [
+        "\"value\":1.23,",
+        "\"value\":1.35,"
+      ],
+      [
+        "1.0250",
+        "1.1250"
+      ],
+      [
+        "0.123",
+        "0.135"
+      ],
+      [
+        ",\"ti_lc\":{\"value\":0}",
+        ""
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    }
+  },
+  {
+    "id": "coverage-missing-recurring-capital-expenditures",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"total_units\":50"
+      ],
+      [
+        "120000}",
+        "0}"
+      ],
+      [
+        "1230000",
+        "1350000"
+      ],
+      [
+        "dscr_ncf: 1.23",
+        "dscr_ncf: 1.35"
+      ],
+      [
+        "\"value\":1.23,",
+        "\"value\":1.35,"
+      ],
+      [
+        "1.0250",
+        "1.1250"
+      ],
+      [
+        "0.123",
+        "0.135"
+      ],
+      [
+        ",\"recurring_capital_expenditures\":{\"value\":0}",
+        ""
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    }
+  },
+  {
+    "id": "coverage-signed-io-transition",
+    "replace": [
+      [
+        "\"annual_debt_service\":1000000",
+        "\"annual_debt_service\":999999,\"scheduled_service\":[{\"start\": \"2028-01-01\", \"end_exclusive\": \"2028-07-01\", \"interest\": -10000, \"scheduled_principal\": 0}, {\"start\": \"2028-07-01\", \"end_exclusive\": \"2029-01-01\", \"interest\": 510000, \"scheduled_principal\": 500000}]"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "failed",
+        1000000,
+        "CHK-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-zero-placement",
+    "replace": [
+      [
+        "  reserves_placement: below-noi\n",
+        ""
+      ],
+      [
+        "\"replacement_reserves\":{\"value\":50000}",
+        "\"replacement_reserves\":{\"value\":0}"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ]
+    }
+  },
+  {
+    "id": "coverage-no-quick-election",
+    "replace": [
+      [
+        "  exit_noi_basis:",
+        "  dscr_basis: noi\n  dscr_debt_service: amortizing-constant\n  exit_noi_basis:"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "verified",
+        1.23
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
+      ]
+    }
+  },
+  {
+    "id": "coverage-wrong-suffix",
+    "replace": [
+      [
+        "  exit_noi_basis:",
+        "  dscr_basis: noi\n  dscr_debt_service: actual\n  exit_noi_basis:"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"binding_constraint\":\"dscr_ncf\","
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/binding_constraint": [
+        "failed",
+        null,
+        "CHK-01"
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ]
+    }
+  },
+  {
+    "id": "coverage-wrong-period",
+    "replace": [
+      [
+        "\"_role\":\"senior\",\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\"",
+        "\"_role\":\"senior\",\"coverage_period\":{\"start\":\"2027-01-01\",\"end_exclusive\":\"2028-01-01\""
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    }
+  },
+  {
+    "id": "coverage-two-seniors",
+    "replace": [
+      [
+        "```json uw:section=debt_structure variant=base source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"debt_structure\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"_role\":\"senior\",\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\":1000000,\"amortizing_sizing_annual_debt_service\":1200000,\"loan_amount\":10000000,\"opening_balance\":9000000,\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}}\n```",
+        "```json uw:section=debt_structure variant=base source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"debt_structure\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"_role\":\"senior\",\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\":1000000,\"amortizing_sizing_annual_debt_service\":1200000,\"loan_amount\":10000000,\"opening_balance\":9000000,\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}}\n```\n```json uw:section=debt_structure variant=second source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"debt_structure\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"_role\":\"senior\",\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\":1000000,\"amortizing_sizing_annual_debt_service\":1200000,\"loan_amount\":10000000,\"opening_balance\":9000000,\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}}\n```"
+      ]
+    ],
+    "checks": {
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-04"
+      ]
+    }
+  }
+]

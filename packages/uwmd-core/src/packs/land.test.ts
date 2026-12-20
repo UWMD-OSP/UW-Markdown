@@ -71,8 +71,7 @@ describe('LAND_PACK', () => {
   it('deliberately omits cap_rate, dscr, and debt_yield', () => {
     const ids = new Set((LAND_PACK.calculations ?? []).map((c) => c.id));
     expect(ids.has('cap_rate')).toBe(false);
-    expect(ids.has('dscr')).toBe(false);
-    expect(ids.has('debt_yield')).toBe(false);
+    for (const id of ['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf']) expect(ids.has(id)).toBe(false);
   });
 
   it('no metric divides by net_operating_income or capitalizes it', () => {
@@ -151,9 +150,9 @@ describe('LAND_PACK', () => {
       .reduce((a, [, v]) => a + v, 0);
     expect(incomeLines).toBe(income['effective_gross_income']);
 
-    const expenseLines = Object.entries(expenses)
+    const expenseLines = Object.entries(expenses as Record<string, number | { value: number }>)
       .filter(([k]) => k !== 'total_operating_expenses')
-      .reduce((a, [, v]) => a + v, 0);
+      .reduce((a, [, v]) => a + (typeof v === 'number' ? v : v.value), 0);
     expect(expenseLines).toBe(expenses['total_operating_expenses']);
 
     expect(income['effective_gross_income']! - expenses['total_operating_expenses']!).toBe(
@@ -165,7 +164,7 @@ describe('LAND_PACK', () => {
     expect(noi.content['is_carry_model']).toBe(true);
   });
 
-  it('the fixture leaves cap rate, DSCR, and debt yield explicitly null, not zero', async () => {
+  it('the fixture leaves cap rates null and omits coverage', async () => {
     const raw = await readFile(EXAMPLE, 'utf8');
     const parsed = parseUWFile(raw);
     const valuation = parsed.sections['valuation'] as { content: Record<string, unknown> };
@@ -175,8 +174,7 @@ describe('LAND_PACK', () => {
     // and found to be zero". The distinction matters to every downstream reader.
     expect(valuation.content['going_in_cap_rate']).toBeNull();
     expect(valuation.content['exit_cap_rate']).toBeNull();
-    expect(debt.content['dscr']).toBeNull();
-    expect(debt.content['debt_yield']).toBeNull();
+    for (const id of ['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf']) expect(debt.content).not.toHaveProperty(`sizing_metrics.${id}`);
   });
 
   it('usable acreage is a subset of gross, and lots reconcile to platted density', async () => {
