@@ -45,7 +45,7 @@ function isLeapYear(y: number): boolean {
 
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
-function daysInMonth(y: number, m: number): number {
+export function daysInMonth(y: number, m: number): number {
   return m === 2 && isLeapYear(y) ? 29 : MONTH_DAYS[m - 1]!;
 }
 
@@ -106,11 +106,16 @@ export function yearfrac(
   d2: CalendarDate,
   convention: DayCountConvention,
 ): number {
+  const [days, basis] = dayFraction(d1, d2, convention);
+  return days / basis;
+}
+
+export function dayFraction(d1: CalendarDate, d2: CalendarDate, convention: DayCountConvention): [number, number] {
   switch (convention) {
     case 'actual/365f':
-      return actualDays(d1, d2) / 365;
+      return [actualDays(d1, d2), 365];
     case 'actual/360':
-      return actualDays(d1, d2) / 360;
+      return [actualDays(d1, d2), 360];
     case '30/360us': {
       // Excel DAYS360 U.S. method, exactly: clamp dd1 first, then dd2 only
       // when dd1 already sits at 30. No February adjustment, deliberately.
@@ -119,7 +124,7 @@ export function yearfrac(
       if (dd1 === 31) dd1 = 30;
       if (dd2 === 31 && dd1 === 30) dd2 = 30;
       const days = (d2.year - d1.year) * 360 + (d2.month - d1.month) * 30 + (dd2 - dd1);
-      return days / 360;
+      return [days, 360];
     }
     default: {
       // Unreachable through the public types; reachable from JSON at runtime.

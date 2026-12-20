@@ -4,6 +4,7 @@
 import type { ProtocolError } from '../protocol.js';
 
 export type CalcErrorCode =
+  | 'NUM-01' | 'NUM-02' | 'NUM-03' | 'REQ-02' | 'REQ-03' | 'REQ-05' | 'REQ-06'
   | 'CALC-PARSE-001'
   | 'CALC-RESOLVE-001'
   // A present variant-map section from which §VIII.2 selects no block (RFC

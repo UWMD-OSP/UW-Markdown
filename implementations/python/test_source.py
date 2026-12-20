@@ -7,6 +7,14 @@ from uwmd_source import BlockMalformedError, SourceError, parse_json_source, sca
 
 
 class SourceTests(unittest.TestCase):
+    def test_document_preserves_finite_numbers_outside_arithmetic_limits(self):
+        tokens = ["1.7976931348623157e308", "1.1368683772161603e-13", "9" * 39, "1." + "0" * 129]
+        body = '{"items":[' + ",".join(tokens) + ']}'
+        raw = f'---\nuw_version: "3.0"\n---\n```json uw:section=x_probe\n{body}\n```\n'.encode()
+        parsed = scan_source(raw).blocks[0].parsed
+        self.assertEqual([n.lexeme for n in parsed.numbers], tokens)
+        self.assertEqual([n.span.extract(raw).decode() for n in parsed.numbers], tokens)
+
     def test_numeric_tokens_survive_binary64_conversion(self):
         parsed = parse_json_source(b'{"a":[1.2300,1e-6,-0,9007199254740993],"x":null}')
         self.assertEqual([token.lexeme for token in parsed.numbers],

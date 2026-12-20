@@ -51,11 +51,27 @@ function firstJSONMember(json: string): string | undefined {
  * the last), an unpaired surrogate, and a number that overflows binary64 (it
  * reads `Infinity`). Any defect refuses the whole document.
  */
+const evidence = new WeakMap<object, Map<string, string>>();
+export function rememberNumericSource(parent: object, key: string, raw: string) {
+  let fields = evidence.get(parent);
+  if (!fields) {
+    fields = new Map();
+    evidence.set(parent, fields);
+  }
+  fields.set(key, raw);
+}
+
+export function numericSource(parent: object, key: string, current: number): string | undefined {
+  const raw = evidence.get(parent)?.get(key);
+  return raw !== undefined && Number(raw) === current ? raw : undefined;
+}
+
 function admitBlockJson(rawJson: string, sectionId: string, line: number): Record<string, unknown> {
   const refuse = (defect: string): never => {
     throw new UWMDParseError('SOURCE_BLOCK_MALFORMED',
       `Section '${sectionId}' block at line ${line} ${defect}.`, { line });
   };
+  const tokens = /"(?:\\.|[^"\\])*"|[{}[\]]|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
   let value: unknown;
   try {
     value = JSON.parse(rawJson);
@@ -67,14 +83,24 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
     return refuse('is not a JSON object');
   }
   const stack: (Set<string> | null)[] = [];
-  const tokens = /"(?:\\.|[^"\\])*"|[{}[\]]|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  const parents: { value: Record<string, unknown>; key: string; index: number }[] = [];
   for (const match of rawJson.matchAll(tokens)) {
     const token = match[0];
+    const parent = parents.at(-1);
+    const key = parent && Array.isArray(parent.value) ? String(parent.index) : parent?.key ?? '';
+    if (token === '{' || token === '[') {
+      parents.push({ value: (parent ? parent.value[key] : value) as Record<string, unknown>, key: '', index: 0 });
+      if (parent) parent.index++;
+    } else if (token === '}' || token === ']') parents.pop();
+    else if (parent && Array.isArray(parent.value)) parent.index++;
+    if (token === 'true' || token === 'false' || token === 'null') continue;
     if (token === '{') stack.push(new Set());
     else if (token === '[') stack.push(null);
     else if (token === '}' || token === ']') stack.pop();
     else if (token[0] !== '"') {
-      if (!Number.isFinite(Number(token))) refuse(`has a number outside finite binary64 (${token})`);
+      // Arithmetic limits apply only when a claim uses the retained spelling.
+      if (!Number.isFinite(Number(token))) refuse('has a number outside finite binary64 range');
+      if (parent) rememberNumericSource(parent.value, key, token);
     } else {
       const decoded = JSON.parse(token) as string;
       for (let k = 0; k < decoded.length; k++) {
@@ -91,6 +117,7 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
         const names = stack.at(-1);
         if (names?.has(decoded)) refuse(`has a duplicate member name ${JSON.stringify(decoded)}`);
         names?.add(decoded);
+        if (parent) parent.key = decoded;
       }
     }
   }
@@ -293,7 +320,9 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
       const arr: unknown[] = [];
       i++;
       while (i < lines.length && lines[i].trim().startsWith('- ')) {
-        arr.push(readFrontmatterScalar(lines[i].trim().slice(2), i).value);
+        const { value, raw } = readFrontmatterScalar(lines[i].trim().slice(2), i);
+        if (typeof value === 'number' && raw) rememberNumericSource(arr, String(arr.length), raw);
+        arr.push(value);
         i++;
       }
       if (keep) result[key] = arr;
@@ -309,7 +338,8 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
         if (nColon === -1) { i++; continue; }
         const nKey = frontmatterKey(nLine, nColon, i);
         onMember?.([key, nKey]);
-        const nValue = readFrontmatterScalar(nLine.slice(nColon + 1), i).value;
+        const { value: nValue, raw } = readFrontmatterScalar(nLine.slice(nColon + 1), i);
+        if (typeof nValue === 'number' && raw) rememberNumericSource(nested, nKey, raw);
         if (!isBlockedSegment(nKey)) nested[nKey] = nValue;
         i++;
       }
@@ -327,6 +357,7 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
           { line: next + 1, feature });
       }
       if (keep) result[key] = scalar.value;
+      if (keep && typeof scalar.value === 'number' && scalar.raw) rememberNumericSource(result, key, scalar.raw);
       i++;
     }
   }
@@ -350,18 +381,25 @@ function readFrontmatterScalar(rest: string, lineIndex: number): { value: unknow
     );
   }
   if (scalar.quoted) return { value: scalar.text, raw: null };
+  if (scalar.text === '[]') return { value: [], raw: scalar.text };
   return { value: parsePlainScalar(scalar.text), raw: scalar.text };
 }
 
-/** A plain scalar's text, typed as this reader always has. */
-function parsePlainScalar(raw: string): unknown {
+/** Shared by full and Lite frontmatter after quote and comment handling. */
+export function parsePlainScalar(raw: string): string | number | boolean | null {
   if (raw === '' || raw === 'null' || raw === '~') return null;
   if (raw === 'true') return true;
   if (raw === 'false') return false;
-  if (raw === '[]') return [];
-  // Number
-  const num = Number(raw);
-  if (!Number.isNaN(num) && raw !== '') return num;
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)) {
+    const value = Number(raw);
+    if (!Number.isFinite(value)) throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Non-finite YAML number');
+    return value;
+  }
+  // Refuse non-decimal YAML spellings instead of silently treating them as text.
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)
+    || /^(?:0[xob][\da-f]+|[+-]?\.inf|\.nan)$/i.test(raw)) {
+    throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Invalid YAML number');
+  }
   return raw;
 }
 
@@ -700,6 +738,8 @@ export function blockPayload(block: UWBlock): unknown {
   const body: unknown = block.content;
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return body;
   const { _meta, _role, _overrides, _notes, ...payload } = body as Record<string, unknown>;
+  const fields = evidence.get(body);
+  if (fields) evidence.set(payload, fields);
   return payload;
 }
 

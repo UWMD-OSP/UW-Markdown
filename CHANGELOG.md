@@ -8,6 +8,10 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- RFC 0135: admit bounded decimal tokens, evaluate `decimal-core-1` declarations
+  with reduced rationals, and post signed accruals using calendar day counts and
+  currency minor units. TypeScript and Python check the same read-only vectors.
+
 - Derive monthly and annual debt service independently to cents from the verifier's stabilized payment calculation. Conflicting numeric rate keys now return `ambiguous_rate` instead of selecting one rate.
 
 - Add `@uwmd/signing/browser` for document, block and receipt verification

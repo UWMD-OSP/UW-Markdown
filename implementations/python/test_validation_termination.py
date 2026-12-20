@@ -66,7 +66,7 @@ class TerminationAdmissionTests(unittest.TestCase):
         self.assertEqual([i["code"] for i in result["issues"] if i["code"].startswith("LSE-")], ["LSE-04", "LSE-06"])
 
     def test_notice_and_penalty_predicates_keep_exact_independent_fields(self):
-        for notice in (None, False, True, -1, .5, "1", [], {}, 9007199254740992, 1e100):
+        for notice in (None, False, True, -1, .5, "1", [], {}, 9007199254740992, 1e37):
             value = option(); value["notice_months"] = notice
             self.assertEqual(self.assess(value), [("LSE-04", BASE + ".notice_months")])
         value = option(); del value["notice_months"]

@@ -108,7 +108,7 @@ class OptionalMetadataSourceTests(unittest.TestCase):
         value = body(); value["_meta"]["provenance"].update(inherited_from={}, market_data_ref={})
         self.assertEqual(rows(self.assess(value)), [("META-06", "_meta.provenance." + path) for path in
             ("inherited_from.document_id", "inherited_from.digest", "inherited_from.distance", "market_data_ref.document_id", "market_data_ref.as_of", "market_data_ref.digest")])
-        for distance in (1, 1.0, 9007199254740992, 1e100):
+        for distance in (1, 1.0, 9007199254740992, 1e37):
             value = body(); value["_meta"]["provenance"]["inherited_from"] = dict(document_id="", digest=DIGEST, distance=distance, unknown=True)
             self.assertEqual(rows(self.assess(value)), [])
         for distance in (True, None, 0, .5, "1"):

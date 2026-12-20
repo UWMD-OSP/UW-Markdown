@@ -1,7 +1,7 @@
 // Tier-3 Calc Host — AST evaluator.
 // Variable resolution per §VIII.2; null propagation per §VIII.2.
 
-import { blockPayload, isBlockedSegment } from '../parser.js';
+import { numericSource, blockPayload, getPathSegment, isBlockedSegment } from '../parser.js';
 import type { CalcEvaluationContext } from '../protocol.js';
 import { resolveSectionBlock } from '../section-resolution.js';
 import type { BlockRole } from '../types.js';
@@ -20,6 +20,8 @@ export function isForbiddenProperty(segment: string): boolean {
 
 interface EvalState {
   nodes: number;
+  token?: string;
+  fromDocument?: boolean;
   /** The evaluated declaration's `section_roles` (RFC 0066); never caller-supplied. */
   roles?: Readonly<Record<string, BlockRole>>;
 }
@@ -99,7 +101,10 @@ function evalNode(expr: Expr, ctx: CalcEvaluationContext, state: EvalState): Cal
         if (cur === null || cur === undefined) return null;
         if (typeof cur !== 'object' && typeof cur !== 'function') return null;
         if (Object.prototype.hasOwnProperty.call(cur, seg)) {
-          cur = (cur as Record<string, unknown>)[seg];
+          const next: unknown = (cur as Record<string, unknown>)[seg];
+          if (typeof next === 'number') state.token = numericSource(cur, seg, next);
+          if (Array.isArray(cur) && seg === 'length') state.fromDocument = false;
+          cur = next;
         } else if (Array.isArray(cur)) {
           const key = parsePeriodSelector(seg);
           if (!key) return null;
@@ -145,7 +150,9 @@ function evalNode(expr: Expr, ctx: CalcEvaluationContext, state: EvalState): Cal
           if (key && key.kind === 'year') {
             const yearKey = `year_${key.index}`;
             if (Object.prototype.hasOwnProperty.call(cur, yearKey)) {
-              cur = (cur as Record<string, unknown>)[yearKey];
+              const next: unknown = (cur as Record<string, unknown>)[yearKey];
+              if (typeof next === 'number') state.token = numericSource(cur, yearKey, next);
+              cur = next;
             } else {
               return null;
             }
@@ -172,7 +179,15 @@ function evalNode(expr: Expr, ctx: CalcEvaluationContext, state: EvalState): Cal
       const dotPath = [expr.head, ...expr.series, expr.selector, ...expr.segments].join('.');
       const dotOverridden = lookupOverride(dotPath, ctx);
       if (dotOverridden !== undefined) return dotOverridden;
-      const value = resolvePeriodReference(ctx.parsed, expr, ctx);
+      // Resolve through the parent so the final key retains its source evidence.
+      const leaf = expr.segments.at(-1);
+      const parent = resolvePeriodReference(ctx.parsed, { ...expr, segments: expr.segments.slice(0, -1) }, ctx);
+      if (leaf === undefined) return null;
+      const value = getPathSegment(parent, leaf);
+      if (typeof value === 'number' && parent !== null && typeof parent === 'object') {
+        state.fromDocument = !(Array.isArray(parent) && leaf === 'length');
+        state.token = numericSource(parent, leaf, value);
+      }
       return typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean' ? value : null;
     }
 
@@ -264,6 +279,8 @@ function resolveIdentifier(name: string, ctx: CalcEvaluationContext, state: Eval
 
   const fm = ctx.parsed.frontmatter as unknown as Record<string, unknown>;
   if (fm && Object.prototype.hasOwnProperty.call(fm, name)) {
+    state.fromDocument = true;
+    if (typeof fm[name] === 'number') state.token = numericSource(fm, name, fm[name]);
     return coerceCalcValue(fm[name]);
   }
 
@@ -276,6 +293,7 @@ function resolveIdentifier(name: string, ctx: CalcEvaluationContext, state: Eval
       })
     : null;
   if (section) {
+    state.fromDocument = true;
     // Per §VIII.2: identifier maps to the canonical block's payload (the block
     // minus its reserved members; see blockPayload).
     return coerceCalcValue(blockPayload(section));
@@ -349,4 +367,17 @@ function evalBinary(op: string, l: CalcValue, r: CalcValue): CalcValue {
 function strictEqual(a: CalcValue, b: CalcValue): boolean {
   if (a === null || b === null) return a === b;
   return a === b;
+}
+
+export function resolveOperand(expr: Extract<Expr, { kind: 'ident' | 'path' | 'period_path' }>, ctx: CalcEvaluationContext, roles: EvalState['roles']) {
+  const state: EvalState = { nodes: 0, roles };
+  const value = evalNode(expr, ctx, state);
+  if (typeof value === 'number' && state.token === undefined) {
+    if (state.fromDocument && ctx.parsed.raw) {
+      throw new CalcError('REQ-06', 'Missing numeric source token');
+    }
+    // Overrides, reported prior values, lengths and source-free contexts have no authored spelling.
+    return { value, token: String(value) };
+  }
+  return { value, token: state.token };
 }

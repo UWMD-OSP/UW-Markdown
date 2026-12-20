@@ -6,10 +6,10 @@ const ratio = { round_to: 4, minimum_stated_decimals: 2 };
 const compare = (raw: number, token: string) => compareStatedMetric(raw, Number(token), getStatedDecimals(token), ratio);
 
 describe('RFC 0079 stated precision', () => {
-  it.each([['1.20', 2], ['1.2', 1], ['0.0550', 4], ['1.200e-2', 5], ['120e-2', 2], ['-0.00', 2], ['1E+2', 0], ['.50', 2]])('preserves source precision of %s', (token, places) => {
+  it.each([['1.20', 2], ['1.2', 1], ['0.0550', 4], ['1.200e-2', 5], ['120e-2', 2], ['-0.00', 2], ['1E+2', 0]])('preserves source precision of %s', (token, places) => {
     expect(getStatedDecimals(token)).toBe(places);
   });
-  it.each(['1.25x', '5.50%', 'null', 'NaN', 'Infinity', '1e999', '1.2.3', ' 1.20 '])('rejects nonnumeric token %s', token => {
+  it.each(['.50', '+1', '01', '1.', '1e-19', '1.25x', '5.50%', 'null', 'NaN', 'Infinity', '1e999', '1.2.3', ' 1.20 '])('rejects nonnumeric token %s', token => {
     expect(getStatedDecimals(token)).toBeUndefined();
   });
   it('does not double round the dictionary result', () => {

@@ -70,7 +70,7 @@ class SourceMetadataLeafTests(unittest.TestCase):
             with self.subTest(value=value):
                 body = payload(); body["_meta"]["lifecycle"]["revision"] = value
                 self.assertEqual([i["field"] for i in leaves(self.inspect(body))], [FIELDS[1]])
-        for value in (1, 1.0, 1e0, 2, 9007199254740992.0, 1e100, 1e308, OMITTED):
+        for value in (1, 1.0, 1e0, 2, 9007199254740992.0, 1e36, 1e37, OMITTED):
             body = payload()
             if value is OMITTED:
                 del body["_meta"]["lifecycle"]["revision"]

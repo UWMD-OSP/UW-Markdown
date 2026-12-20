@@ -1,5 +1,5 @@
 {
-  "source_digest": "sha256:bcc8bded195da06acf4e72fff1f503fff098807203cdbeb0d17826c9b8ca39bd",
+  "source_digest": "sha256:55bbe3c2a49686cf95ad01c3b71084b8c550c18026312910269087cdf6d0fc32",
   "currency_code": "USD",
   "coverage": "declared_complete",
   "selected_draws": [
@@ -27,10 +27,10 @@
       "category": "other_capex",
       "gross": true,
       "currency_code": "USD",
-      "funded_amount": 1e+308,
+      "funded_amount": 1e35,
       "source": {
         "document": "synthetic-reserve-and-invoices.pdf",
-        "locator": "Invoice 1: separately stated gross capital work; explicit reserve-funded share 1e+308"
+        "locator": "Invoice 1: separately stated gross capital work; explicit reserve-funded share 1e35"
       }
     },
     {
@@ -43,10 +43,10 @@
       "category": "other_capex",
       "gross": true,
       "currency_code": "USD",
-      "funded_amount": 1e+308,
+      "funded_amount": 1e35,
       "source": {
         "document": "synthetic-reserve-and-invoices.pdf",
-        "locator": "Invoice 2: separately stated gross capital work; explicit reserve-funded share 1e+308"
+        "locator": "Invoice 2: separately stated gross capital work; explicit reserve-funded share 1e35"
       }
     }
   ],

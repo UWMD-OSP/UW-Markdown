@@ -70,7 +70,11 @@ class ReserveTests(unittest.TestCase):
             encoded = block("x_opaque", payload).replace(b'"SURROGATE"', b'"\\ud800"')
             with self.assertRaises(BlockMalformedError):
                 parse(valid.source.raw + encoded)
-        overflow = verify_reserve_accounts(fixture("overflow-then-finite-periods"))
+        document = fixture("overflow-then-finite-periods")
+        # Test defensive handling of an out-of-domain in-memory caller.
+        period = document.source.blocks[0].parsed.value['accounts'][0]['periods'][0]
+        period['opening_balance'] = period['movements'][0]['amount'] = 1e308
+        overflow = verify_reserve_accounts(document)
         self.assertEqual((overflow["state"], overflow["reason"]), ("unverifiable", "nonfinite_arithmetic"))
         self.assertEqual([i["code"] for i in overflow["issues"]], ["RSV-08", "RSV-06"])
         self.assertEqual([e["period_id"] for e in overflow["evidence"]], ["feb", "mar"])

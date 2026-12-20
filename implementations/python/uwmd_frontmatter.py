@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import math
 import re
 
-from uwmd_source import NumberToken, SourceError, Span
+from uwmd_source import JSON_NUMBER, NumberToken, SourceError, Span
 
 
 class FrontmatterError(SourceError):
@@ -28,9 +28,8 @@ _ESCAPES = {
     "\\": "\\", "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029",
 }
 _DECIMAL = re.compile(r"[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?")
-# Appendix D retains YAML 1.2 scalar meaning. Its Core schema admits signs
-# on decimals, not on octal/hex prefixes (YAML 1.2.2 section 10.3.2).
-_INTEGER = re.compile(r"(?:0o[0-7]+|0x[0-9a-fA-F]+)")
+# Identify YAML numeric candidates; only the Format decimal subset is admitted.
+_INTEGER = re.compile(r"0[xob][0-9a-f]+", re.ASCII | re.IGNORECASE)
 
 
 def _quoted(text: str) -> tuple[str, int]:
@@ -84,17 +83,13 @@ def _scalar(text: str):
         return text.lower() == "true", None
     if text == "[]":
         return [], None
-    if _DECIMAL.fullmatch(text) or _INTEGER.fullmatch(text):
-        try:
-            if _INTEGER.fullmatch(text):
-                value = float(int(text[2:], 8 if text.startswith("0o") else 16))
-            else:
-                value = float(text)
-        except (OverflowError, ValueError) as error:
-            raise FrontmatterError("YAML number exceeds available numeric resources") from error
+    if JSON_NUMBER.fullmatch(text):
+        value = float(text)
         if not math.isfinite(value):
-            raise FrontmatterError("YAML number exceeds finite binary64 range")
+            raise FrontmatterError("non-finite YAML number")
         return value, text
+    if _DECIMAL.fullmatch(text) or _INTEGER.fullmatch(text):
+        raise FrontmatterError("invalid YAML number")
     if text.lower() in (".inf", "+.inf", "-.inf", ".nan"):
         raise FrontmatterError("non-finite YAML number")
     if (text[0] in "&*!|>{}[],%@`" or text in ("-", "?", ":") or text.endswith(":")

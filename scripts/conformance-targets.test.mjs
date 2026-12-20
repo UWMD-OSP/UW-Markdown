@@ -32,6 +32,15 @@ test('case and ownership schemas mirror protocol closed vocabularies', () => {
   assert.equal(validate({ ...cases[0], target: 'unknown' }), false);
   assert.equal(validate({ ...cases[0], target: 'tier-1-reader' }), false);
 });
+test('vector updates fail before any write', () => {
+  const path = new URL('../conformance/vectors/arithmetic.json', import.meta.url);
+  const before = readFileSync(path);
+  const result = spawnSync(process.execPath, ['scripts/run-conformance.mjs', '--suite=vectors', '--update']);
+  assert.equal(result.status, 2);
+  assert.match(String(result.stderr), /Refusing --update/);
+  assert.deepEqual(readFileSync(path), before);
+});
+
 test('coverage fails closed on omitted, duplicate, unexpected or unclassified cases', () => {
   const one = [corpus.cases[0]];
   assert.throws(() => assertCoverage(one, []), /Missing/);

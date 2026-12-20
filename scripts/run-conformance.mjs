@@ -126,6 +126,10 @@ catch (error) { console.error(error.message); process.exit(2); }
 const selectedIds = new Set(selected.map(c => key(c.suite, c.scenario)));
 const observed = [];
 const UPDATE = flag('update');
+if (UPDATE && selected.some(c => c.suite === 'vectors')) {
+  console.error('Refusing --update: arithmetic vectors are independently reviewed. Select a different suite.');
+  process.exit(2);
+}
 const JSON_OUT = flag('json');
 
 // ─── Result accumulator ───────────────────────────────────────────────────────
@@ -4284,6 +4288,7 @@ function runCrossChecks() {
 // ─── Main ────────────────────────────────────────────────────────────────────
 
 const dispatch = {
+  vectors: async () => (await import('./arithmetic-vectors.mjs')).arithmeticVectors(record),
   'document-facts': async () => {
     const { cases, checkDocumentFactsCase } = await import('../conformance/document-facts/checks.mjs');
     for (const c of cases) {

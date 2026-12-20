@@ -173,12 +173,13 @@ class ValidationFamilyTests(unittest.TestCase):
             "millage_rate":.1,"indicated_tax":1,"in_exit_noi":False}}})
         self.assertEqual(selected_codes(validate(terminal),("TAX-",)),[])
 
-    def test_wide_declared_tax_magnitude_uses_existing_decimal_shift(self):
-        self.assertEqual(_tax_quantize(15000000000000,-13),20000000000000)
-        self.assertEqual(_tax_quantize(-15000000000000,-13),-20000000000000)
-        self.assertEqual(_tax_quantize(1.2345,13),1.2345)
-        self.assertEqual(_tax_quantize(-1.2345,-13),0)
-        self.assertEqual(_tax_quantize(0,1000),0)
+    def test_declared_tax_magnitude_has_symmetric_limits(self):
+        for places in (-13, 13, 1000):
+            with self.assertRaisesRegex(ValueError, 'round_scale'):
+                _tax_quantize(0, places)
+        self.assertEqual(_tax_quantize(1500000000000, -12), 2000000000000)
+        self.assertEqual(_tax_quantize(-1500000000000, -12), -2000000000000)
+        self.assertEqual(_tax_quantize(1.2345, 12), 1.2345)
 
     def test_recovery_period_and_pool_use_stated_evidence_not_host_clock(self):
         tenant=dict(recovery_terms=dict(method="net",pro_rata_share=.5,recoverable_pool=["real_estate_taxes"]),

@@ -23,10 +23,13 @@ class ExpressionTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, code)
 
     def test_numeric_literal_lexemes_are_retained_without_evaluation(self):
-        for spelling in ("0", "00", "01.2300", "9007199254740993", "9" * 5000):
+        for spelling in ("0", "1.2300", "9007199254740993", "1e3", "1E-3"):
             self.assertEqual(parse_expression(spelling), ("number", spelling))
         self.assertEqual(parse_expression("-0"), ("unary", "-", ("number", "0")))
-        for bad in ("1e3", "1E-3", ".5", "1.", "+1", "0x10", "NaN +", "1_000"):
+        for bad in ('00', '01.2300'):
+            self.refusal('NUM-02', parse_expression, bad)
+        self.refusal('NUM-03', parse_expression, '9' * 5000)
+        for bad in (".5", "1.", "+1", "0x10", "NaN +", "1_000"):
             self.refusal("CALC-PARSE-001", parse_expression, bad)
 
     def test_multiplicative_additive_and_logical_precedence_is_structural(self):

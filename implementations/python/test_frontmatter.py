@@ -15,14 +15,31 @@ class FrontmatterTests(unittest.TestCase):
     def decode(self, text):
         return parse_frontmatter(text.encode("utf-8"))
 
+    def test_shared_yaml_numbers(self):
+        vectors = json.loads((Path(__file__).resolve().parents[2] /
+                              "conformance/vectors/yaml-numbers.json").read_text())
+        for raw in vectors["reject"]:
+            with self.subTest(raw=raw), self.assertRaises(FrontmatterError):
+                self.decode(f"probe: {raw} # comment\n")
+        for raw, expected in vectors["strings"].items():
+            result = self.decode(f"probe: {raw} # comment\n")
+            self.assertEqual(result.value["probe"], expected)
+            self.assertFalse(result.numbers)
+        for raw in vectors["numbers"]:
+            with self.subTest(raw=raw):
+                result = self.decode(f"probe: {raw} # comment\nitems:\n  - '2'\n  - {raw}\n")
+                self.assertEqual(result.value["probe"], float(raw))
+                self.assertEqual([(n.pointer, n.lexeme) for n in result.numbers],
+                                 [("/probe", raw), ("/items/1", raw)])
+
     def test_scalar_types_and_source_distinctions(self):
         result = self.decode("word: yes\nfalse_value: FALSE\ntrue_value: True\n"
-                             "nil: null\nempty:\nnumber: 0012\nfraction: 1.2300e-2\nflags: []\n")
+                             "nil: null\nempty:\nnumber: 12\nfraction: 1.2300e-2\nflags: []\n")
         self.assertEqual(result.value, {"word": "yes", "false_value": False, "true_value": True,
                                        "nil": None, "empty": None, "number": 12.0,
                                        "fraction": .0123, "flags": []})
         self.assertNotIn("absent", result.value)
-        self.assertEqual([token.lexeme for token in result.numbers], ["0012", "1.2300e-2"])
+        self.assertEqual([token.lexeme for token in result.numbers], ["12", "1.2300e-2"])
 
     def test_quotes_and_yaml_specific_escapes(self):
         result = self.decode("a: 'O''Brien # &x *y !z {a} [b]'\n"
@@ -67,8 +84,8 @@ class FrontmatterTests(unittest.TestCase):
                 self.decode(text)
 
     def test_yaml_integer_forms_follow_core_scalar_semantics(self):
-        self.assertEqual(self.decode("a: 0o10\nb: 0x10\nc: +2\nd: .5\ne: 1.\nf: -0o7\ng: +0x10\n").value,
-                         {"a": 8, "b": 16, "c": 2, "d": .5, "e": 1, "f": "-0o7", "g": "+0x10"})
+        for token in ('0012', '0o10', '0x10', '+2', '.5', '1.'):
+            with self.assertRaises(FrontmatterError): self.decode('a: ' + token + '\n')
 
     def test_authored_unicode_separators_remain_inside_one_line_scalars(self):
         decoded = self.decode('value: "a\x85b\u2028c\u2029d"\nnumber: 1.2300\n')
@@ -107,7 +124,7 @@ class FrontmatterTests(unittest.TestCase):
 
     def test_sequence_mapping_source_offsets_empty_item_and_quoted_keys(self):
         raw = ('"é/~":\r\n  - "": -1.200e-2 # retained spelling\r\n'
-               "    'a/b~c': 0x10\r\n  -\r\n    id: kept\r\n    flags: []\r\n").encode()
+               "    'a/b~c': 16\r\n  -\r\n    id: kept\r\n    flags: []\r\n").encode()
         parsed = parse_frontmatter(raw, byte_offset=11)
         self.assertEqual(parsed.value, {"é/~":[{"":-.012, "a/b~c":16}, {"id":"kept", "flags":[]}]})
         self.assertEqual([t.pointer for t in parsed.numbers], ["/é~1~0/0/", "/é~1~0/0/a~1b~0c"])

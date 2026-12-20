@@ -81,7 +81,7 @@ class ScannedSource:
     blocks: tuple[StructuredBlock, ...]
 
 
-_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 _SPACE = re.compile(r"[ \t\r\n]*")
 # Format §2.4 (RFC 0102): a structured block opens on a line that begins with
 # exactly three backticks, `json`, whitespace and the `uw:` annotation, and
@@ -186,7 +186,7 @@ def parse_json_source(raw: bytes, *, byte_offset: int = 0) -> JSONSource:
             if text.startswith(literal, cursor):
                 cursor += len(literal)
                 return decoded
-        match = _NUMBER.match(text, cursor)
+        match = JSON_NUMBER.match(text, cursor)
         if match is None:
             raise SourceError("unsupported or malformed JSON value")
         start, cursor = match.span()

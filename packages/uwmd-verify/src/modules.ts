@@ -64,7 +64,7 @@ const MANIFEST_KEYS: readonly string[] = [
   'declares_asset_classes',
 ];
 const SECTION_KEYS: readonly string[] = ['id', 'display_name', 'schema', 'required'];
-const CALC_KEYS: readonly string[] = ['id', 'label', 'formula', 'unit', 'round_to', 'deterministic', 'section_roles'];
+const CALC_KEYS: readonly string[] = ['id', 'label', 'formula', 'unit', 'model', 'round_to', 'deterministic', 'section_roles'];
 /** Roles a calculation may prefer (RFC 0066); a component is only ever selected explicitly. */
 const SELECTABLE_ROLES: readonly string[] = BLOCK_ROLES.filter((role) => role !== 'component');
 const VALIDATION_KEYS: readonly string[] = ['code', 'severity', 'message', 'rule'];
@@ -864,6 +864,9 @@ function validateCalculations(errors: ProtocolError[], manifest: ModuleManifest)
     }
     // §VIII.5: round_to is the precision contract a receipt digest depends on, so
     // a malformed one is refused rather than silently replaced by the unit default.
+    if (calc.model !== undefined && calc.model !== 'decimal-core-1' && calc.model !== 'binary64-fdlibm-1') {
+      errors.push(moduleError('PROTO-MOD-067', 'Unknown arithmetic model.', `${pointer}.model`));
+    }
     if (calc.round_to !== undefined) {
       if (
         typeof calc.round_to !== 'number'

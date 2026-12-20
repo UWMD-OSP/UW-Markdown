@@ -29,7 +29,7 @@ class Reference:
     selector_after: int | None = None
 
 
-_TOKEN = re.compile(r"\s*(?:([0-9]+(?:\.[0-9]+)?)|('(?:[^']*)')|([A-Za-z_][A-Za-z0-9_]*)|(==|!=|<=|>=|&&|\|\||[+*/%!?():,.\[\]@<>-]))")
+_TOKEN = re.compile(r"\s*(?:([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|('(?:[^']*)')|([A-Za-z_][A-Za-z0-9_]*)|(==|!=|<=|>=|&&|\|\||[+*/%!?():,.\[\]@<>-]))")
 _PERIOD = re.compile(r"\s*(Y[1-9][0-9]*|[0-9]{4}-(?:Q[1-4]|[0-9]{2}(?:-[0-9]{2})?))")
 _BINARY = (("||",), ("&&",), ("==", "!=", "<=", ">=", "<", ">"), ("+", "-"), ("*", "/", "%"))
 _BLOCKED = frozenset(("constructor", "prototype", "__proto__"))
@@ -116,6 +116,9 @@ class _Parser:
         kind, token = self.peek()
         if kind == "number":
             self.index += 1
+            from uwmd_exact import decimal, CalcError
+            try: decimal(token)
+            except CalcError as error: _refuse(str(error), error.code)
             return ("number", token)
         if kind == "string":
             self.index += 1

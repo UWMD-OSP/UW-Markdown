@@ -50,7 +50,16 @@ function boundary(item) {
   try { result.quantized = encoded(quantizeDecimal(value, item.places)); }
   catch (error) { result.quantization_refusal = error.code ?? error.proto?.code; }
   const source = `---\nuw_version: \"3.0\"\nr: ${Object.is(r, -0) ? '-0' : String(r)}\nn: ${item.n}\namount: ${String(amount)}\nother: ${String(other)}\n---\n`;
-  const parsed = parseUWFile(source);
+  // RFC 0135 rejects some research inputs as source tokens. Retain that
+  // observation separately from the unchanged binary64 calculation probe.
+  let parsed;
+  try { parsed = parseUWFile(source); }
+  catch (error) {
+    assert.match(error.message, /NUM-03/);
+    result.sourceRefusal = 'NUM-03';
+    parsed = parseUWFile('---\nuw_version: "3.0"\n---\n');
+    Object.assign(parsed.frontmatter, { r, n: item.n, amount, other });
+  }
   assert.equal(toBits(parsed.frontmatter.r), item.rate, item.id);
   const declaration = { id: 'research_scalar', label: 'Exact synthetic scalar input', formula: `${item.op}(r,n,amount${item.op === 'pmt' ? '' : ',other'})`, deterministic: true, round_to: item.places };
   const evaluated = evaluateCalc(declaration, { parsed, prior_results: {} });

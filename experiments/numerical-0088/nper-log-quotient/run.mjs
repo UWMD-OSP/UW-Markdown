@@ -53,11 +53,22 @@ function boundary(item) {
     catch (error) { result.quantization_refusal = error.code ?? error.proto?.code; }
   } catch (error) { result = { status: 'refused', code: error.code ?? error.proto?.code, message: error.message }; }
   const source = `---\nuw_version: "3.0"\n${args.map((arg, i) => `a${i}: ${Object.is(arg, -0) ? '-0' : String(arg)}`).join('\n')}\n---\n`;
-  const parsed = parseUWFile(source);
+  // These are kernel probes, including binary64 words outside RFC 0135's
+  // document domain. Keep the refusal observable and feed those words to
+  // the scalar host directly, never through a relaxed document reader.
+  let parsed;
+  let sourceRefusal;
+  try { parsed = parseUWFile(source); }
+  catch (error) {
+    assert.match(error.message, /NUM-03/);
+    sourceRefusal = 'NUM-03';
+    parsed = parseUWFile('---\nuw_version: "3.0"\n---\n');
+    args.forEach((arg, i) => { parsed.frontmatter[`a${i}`] = arg; });
+  }
   assert.deepEqual(args.map((_arg, i) => toBits(parsed.frontmatter[`a${i}`])), item.args, item.id);
   const evaluated = evaluateCalc({ id: 'research_nper', label: 'Fixed NPER scalar inputs', deterministic: true, round_to: item.places,
     formula: 'nper(a0,a1,a2,a3)' }, { parsed, prior_results: {} });
-  return { id: item.id, source, result, evaluated: { ok: evaluated.ok, ...(evaluated.ok ? { value: encoded(evaluated.value) } : { code: evaluated.error.code, message: evaluated.error.message }) } };
+  return { id: item.id, source, sourceRefusal, result, evaluated: { ok: evaluated.ok, ...(evaluated.ok ? { value: encoded(evaluated.value) } : { code: evaluated.error.code, message: evaluated.error.message }) } };
 }
 const destination = process.argv[2];
 assert(destination && !existsSync(destination), 'New output required; never overwrite');

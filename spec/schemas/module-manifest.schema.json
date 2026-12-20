@@ -167,6 +167,7 @@
             "type": "string",
             "description": "Display unit (e.g. '%', '$', 'x'). Also selects the default round_to when round_to is omitted \u2014 see UW_PROTOCOL.md \u00a7VIII.5."
           },
+          "model": { "enum": ["decimal-core-1", "binary64-fdlibm-1"] },
           "round_to": {
             "type": "integer",
             "minimum": 0,

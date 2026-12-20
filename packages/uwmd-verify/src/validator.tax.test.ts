@@ -119,8 +119,8 @@ describe('RFC 0053 reassessment basis', () => {
     }, { value: 1.01 }))).toEqual([]);
   });
   it.each([[-13, 0], [13, 57960]])(
-    'TAX-03 preserves stated rounding at %s decimals', (round_to_decimals, value) => {
-      expect(taxCodes(withBasis({ round_to_decimals }, { value }))).toEqual([]);
+    'TAX-03 refuses out-of-range rounding at %s decimals', (round_to_decimals, value) => {
+      expect(taxCodes(withBasis({ round_to_decimals }, { value }))).toContain('TAX-03');
     },
   );
 

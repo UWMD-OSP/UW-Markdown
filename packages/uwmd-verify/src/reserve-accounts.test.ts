@@ -47,7 +47,12 @@ describe('RFC 0064 stated custody balances', () => {
     );
   });
   it('retains later finite evidence and balance findings after nonfinite arithmetic', async () => {
-    const result = await verifyReserveAccounts(parseUWFile(fixture('overflow-then-finite-periods')));
+    // Out-of-domain magnitudes can only enter through an in-memory caller.
+    const parsed = parseUWFile(fixture('overflow-then-finite-periods'));
+    const period = content(parsed).accounts[0]!.periods[0]!;
+    Object.assign(period, { opening_balance: 1e308 });
+    Object.assign(period.movements[0]!, { amount: 1e308 });
+    const result = await verifyReserveAccounts(parsed);
     expect(result.state).toBe('unverifiable');
     expect(result.reason).toBe('nonfinite_arithmetic');
     expect(result.issues.map((i) => i.code)).toEqual(['RSV-08', 'RSV-06']);
