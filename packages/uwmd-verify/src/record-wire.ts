@@ -1,6 +1,6 @@
 import { ExactDecimal } from './calc/exact.js';
 import { numericSource, rememberNumericSource } from './parser.js';
-import { assertJSONValue } from './json-admission.js';
+import { assertJSONValue, snapshotJSONValue } from './json-admission.js';
 
 export type ScalarSpan = {start: number; end: number};
 export type DecimalEvidence = {lexeme: string; coefficient: string; scale: number; span?: ScalarSpan};
@@ -31,8 +31,7 @@ export function encodeRecord(model: object, tokens?: Record<string, DecimalEvide
 
 /** Enumerate real addresses; no lookup through inherited keys or array aliases. */
 export function decodeRecord(wire: Record<string, unknown>) {
-  assertJSONValue(wire);
-  const {decimal_paths: paths, ...model} = wire;
+  const {decimal_paths: paths, ...model} = snapshotJSONValue(wire);
   if (!Array.isArray(paths) || paths.some((p,i) => typeof p !== 'string' || (i && paths[i-1] >= p))) throw new TypeError('Invalid decimal_paths');
   const remaining = new Set(paths);
   function restore(container: object, path: string) {
