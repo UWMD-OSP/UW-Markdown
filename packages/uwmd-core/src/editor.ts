@@ -675,7 +675,7 @@ function matchSource(source: string, pattern: string): { matched: boolean; score
   return { matched: false, score: 0 };
 }
 
-function checkAuthority(
+export function checkAuthority(
   actorSource: string,
   policy: EditPolicy | null,
 ): { ok: true } | { ok: false; message: string } {
@@ -903,3 +903,5 @@ function serializeYamlScalar(value: unknown): string | null {
 function protoError(code: string, message: string, pointer?: string): ProtocolError {
   return { category: 'edit', code, message, ...(pointer ? { pointer } : {}) };
 }
+
+export { previewInputPatch, commitInputPatch } from './input-patch.js';

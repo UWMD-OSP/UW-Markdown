@@ -1386,6 +1386,7 @@ stated values with each other, never with the current date or file metadata.
   "tenants": [
     {
       "tenant_id": "string",
+      "lease_id": "L7",
       "tenant_name": "string",
       "suite": null,
       "floor": null,

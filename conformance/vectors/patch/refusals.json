@@ -1,0 +1,82 @@
+[
+  [
+    "flags: []",
+    "modules:\n  - constructor: evil"
+  ],
+  [
+    "flags: []",
+    "modules:\n  - prototype: evil"
+  ],
+  [
+    "flags: []",
+    "modules:\n  - __proto__: evil"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 constructor=evil confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 prototype=evil confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 __proto__=evil confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 foo=a=b confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 foo-bar=1 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 foo= confidence"
+  ],
+  [
+    "currency_code: USD",
+    "currency_code: USD\n\"currency_code\": GBP"
+  ],
+  [
+    "  dscr: 1.25",
+    "  dscr: 1.25\n  \"dscr\": 2"
+  ],
+  [
+    "flags: []",
+    "__proto__: xyz"
+  ],
+  [
+    "flags: []",
+    "constructor: xyz"
+  ],
+  [
+    "flags: []",
+    "prototype: xyz"
+  ],
+  [
+    "  dscr: 1.25",
+    "  constructor: xyz"
+  ],
+  [
+    "v=1 confidence",
+    "v=1abc confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1.5 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=0 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=01 confidence"
+  ],
+  [
+    "v=1 confidence",
+    "v=1 superseded=bogus confidence"
+  ]
+]

@@ -123,6 +123,7 @@ export function readManifestFile(
 export const COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
   parse: ['compact', 'strict'],
   validate: ['institution', 'json'],
+  'canonical-record': [],
   assess: ['stage', 'requests', 'intake', 'json'],
   verify: ['validate', 'integrity', 'policy', 'signing', 'keystore', 'document-signature', 'resolved', 'parts', 'json'],
   'sign-document': ['key', 'out', 'signed-at'],

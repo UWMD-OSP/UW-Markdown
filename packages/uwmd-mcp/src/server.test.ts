@@ -16,15 +16,21 @@ describe('the MCP server', () => {
   });
   afterAll(async () => { await client.close(); });
 
-  it('lists exactly four read-only tools', async () => {
+  it('lists exactly five read-only tools', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['uwmd_assess', 'uwmd_explain_code', 'uwmd_validate', 'uwmd_verify']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['uwmd_assess', 'uwmd_canonical_record', 'uwmd_explain_code', 'uwmd_validate', 'uwmd_verify']);
     for (const tool of tools) {
       expect(tool.inputSchema.additionalProperties, tool.name).toBe(false);
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
       expect(tool.annotations?.destructiveHint, tool.name).toBe(false);
       expect(tool.annotations?.openWorldHint, tool.name).toBe(false);
     }
+  });
+
+  it('exposes exact canonical text without parsing it through native numbers', async () => {
+    const source = readFileSync(resolve(__dirname, '../../../conformance/vectors/patch/before.uwx.md'), 'utf8');
+    const result = await client.callTool({name:'uwmd_canonical_record',arguments:{source}});
+    expect(result.structuredContent?.canonical).toEqual(readFileSync(resolve(__dirname, '../../../conformance/vectors/patch/canonical.json'), 'utf8'));
   });
 
   it('assesses screening independently of later stage gaps', async () => {
