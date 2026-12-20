@@ -79,10 +79,10 @@
         "input_paths",
         "unit",
         "section_roles",
-        "round_to",
         "null_semantics",
         "deterministic",
-        "minimum_stated_decimals"
+        "minimum_stated_decimals",
+        "model"
       ],
       "properties": {
         "id": {
@@ -166,16 +166,44 @@
           "minimum": 0,
           "maximum": 12,
           "description": "Comparison floor in stored units: compare at min(max(source decimals, this minimum), round_to); a coarser statement is checked at this floor, not refused."
+        },
+        "model": {
+          "const": "decimal-core-1"
         }
       },
       "allOf": [
         {
           "if": {
             "properties": {
+              "unit": {
+                "const": "$"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "round_to": false
+            }
+          },
+          "else": {
+            "required": [
+              "round_to"
+            ],
+            "properties": {
+              "round_to": true
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "round_to": {
                 "const": 0
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -192,7 +220,10 @@
               "round_to": {
                 "const": 1
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -209,7 +240,10 @@
               "round_to": {
                 "const": 2
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -226,7 +260,10 @@
               "round_to": {
                 "const": 3
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -243,7 +280,10 @@
               "round_to": {
                 "const": 4
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -260,7 +300,10 @@
               "round_to": {
                 "const": 5
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -277,7 +320,10 @@
               "round_to": {
                 "const": 6
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -294,7 +340,10 @@
               "round_to": {
                 "const": 7
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -311,7 +360,10 @@
               "round_to": {
                 "const": 8
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -328,7 +380,10 @@
               "round_to": {
                 "const": 9
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -345,7 +400,10 @@
               "round_to": {
                 "const": 10
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {
@@ -362,7 +420,10 @@
               "round_to": {
                 "const": 11
               }
-            }
+            },
+            "required": [
+              "round_to"
+            ]
           },
           "then": {
             "properties": {

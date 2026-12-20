@@ -17,7 +17,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -40,7 +41,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -60,7 +62,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -80,7 +83,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_unit",
@@ -94,11 +98,11 @@
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_unit",
@@ -112,13 +116,13 @@
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -132,13 +136,13 @@
         "property.total_nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -158,7 +162,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -176,7 +181,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -199,7 +205,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -219,7 +226,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -239,7 +247,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -259,7 +268,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -273,11 +283,11 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -291,13 +301,13 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -311,11 +321,11 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -333,7 +343,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -353,7 +364,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -371,7 +383,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -389,7 +402,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -412,7 +426,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -432,7 +447,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -452,7 +468,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -472,7 +489,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -486,11 +504,11 @@
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -504,13 +522,13 @@
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -524,11 +542,11 @@
         "property.gross_leasable_area"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -546,7 +564,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_recovery_ratio",
@@ -564,7 +583,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -584,7 +604,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -602,7 +623,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -620,7 +642,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -643,7 +666,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -663,7 +687,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -683,7 +708,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -703,7 +729,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -717,11 +744,11 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_sqft",
@@ -735,13 +762,13 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_sqft",
@@ -755,11 +782,11 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -777,7 +804,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_recovery_ratio",
@@ -795,7 +823,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -815,7 +844,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -833,7 +863,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -851,7 +882,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -874,7 +906,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -894,7 +927,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -914,7 +948,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -934,7 +969,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_nrsf",
@@ -948,11 +984,11 @@
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_nrsf",
@@ -966,13 +1002,13 @@
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_nrsf",
@@ -986,11 +1022,11 @@
         "property.net_rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -1008,7 +1044,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1028,7 +1065,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "physical_occupancy",
@@ -1046,7 +1084,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "economic_occupancy",
@@ -1064,7 +1103,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1082,7 +1122,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1105,7 +1146,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -1125,7 +1167,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1145,7 +1188,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1165,7 +1209,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_key",
@@ -1179,11 +1224,11 @@
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_key",
@@ -1197,13 +1242,13 @@
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_key",
@@ -1217,11 +1262,11 @@
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -1239,7 +1284,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1259,7 +1305,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -1277,7 +1324,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "adr",
@@ -1291,11 +1339,11 @@
         "rent_roll.occupied_room_nights"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpar",
@@ -1309,11 +1357,11 @@
         "rent_roll.available_room_nights"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "gop_margin",
@@ -1331,7 +1379,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "total_room_revenue",
@@ -1344,11 +1393,11 @@
         "noi_model.income.rooms_revenue"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "room_revenue_per_key",
@@ -1362,11 +1411,11 @@
         "property.keys"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpar_index",
@@ -1385,7 +1434,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "fb_gross_margin",
@@ -1403,7 +1453,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1421,7 +1472,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1444,7 +1496,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1464,7 +1517,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1484,7 +1538,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -1504,7 +1559,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "multifamily_noi_share",
@@ -1522,7 +1578,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "retail_noi_share",
@@ -1540,7 +1597,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "office_noi_share",
@@ -1558,7 +1616,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "industrial_noi_share",
@@ -1576,7 +1635,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "self_storage_noi_share",
@@ -1594,7 +1654,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "hospitality_noi_share",
@@ -1612,7 +1673,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "senior_housing_noi_share",
@@ -1630,7 +1692,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "student_housing_noi_share",
@@ -1648,7 +1711,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "multifamily_price_per_unit",
@@ -1663,11 +1727,11 @@
         "components.multifamily.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "retail_price_psf",
@@ -1682,11 +1746,11 @@
         "components.retail.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "office_price_psf",
@@ -1701,11 +1765,11 @@
         "components.office.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "industrial_price_psf",
@@ -1720,11 +1784,11 @@
         "components.industrial.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "self_storage_price_psf",
@@ -1739,11 +1803,11 @@
         "components.self_storage.nra_sqft"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "student_housing_price_per_bed",
@@ -1758,11 +1822,11 @@
         "components.student_housing.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "hospitality_gross_operating_profit",
@@ -1775,11 +1839,11 @@
         "components.hospitality.gross_operating_profit"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "senior_housing_total_labor_expense",
@@ -1792,11 +1856,11 @@
         "components.senior_housing.total_labor_expense"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "data_center_noi_share",
@@ -1814,7 +1878,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "data_center_price_per_kw",
@@ -1829,11 +1894,11 @@
         "components.data_center.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "manufactured_housing_noi_share",
@@ -1851,7 +1916,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "manufactured_housing_price_per_site",
@@ -1866,11 +1932,11 @@
         "components.manufactured_housing.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -1888,7 +1954,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -1911,7 +1978,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -1931,7 +1999,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -1951,7 +2020,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -1971,7 +2041,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_unit",
@@ -1985,11 +2056,11 @@
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_unit",
@@ -2003,13 +2074,13 @@
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_unit",
@@ -2023,11 +2094,11 @@
         "property.total_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -2045,7 +2116,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2065,7 +2137,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -2083,7 +2156,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revpor",
@@ -2097,11 +2171,11 @@
         "rent_roll.occupied_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "labor_ratio",
@@ -2119,7 +2193,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "care_revenue_ratio",
@@ -2137,7 +2212,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -2155,7 +2231,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2178,7 +2255,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2198,7 +2276,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -2218,7 +2297,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -2238,7 +2318,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_bed",
@@ -2252,11 +2333,11 @@
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_bed",
@@ -2270,13 +2351,13 @@
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_bed",
@@ -2290,11 +2371,11 @@
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "expense_ratio",
@@ -2312,7 +2393,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2332,7 +2414,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "occupancy",
@@ -2350,7 +2433,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "pre_lease_rate",
@@ -2368,7 +2452,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "revenue_per_bed",
@@ -2382,11 +2467,11 @@
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "rent_per_bed_monthly",
@@ -2400,11 +2485,11 @@
         "property.total_beds"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "land_carry_noi",
@@ -2418,11 +2503,11 @@
         "noi_model.expenses.total_operating_expenses"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_acre",
@@ -2436,11 +2521,11 @@
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_usable_acre",
@@ -2454,11 +2539,11 @@
         "property.usable_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_buildable_unit",
@@ -2472,11 +2557,11 @@
         "property.entitled_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "usable_land_ratio",
@@ -2494,7 +2579,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "density_per_usable_acre",
@@ -2512,7 +2598,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2535,7 +2622,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2555,7 +2643,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_acre",
@@ -2569,13 +2658,13 @@
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "basis_per_buildable_unit",
@@ -2589,11 +2678,11 @@
         "property.entitled_units"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "carry_ratio",
@@ -2611,7 +2700,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "carry_cost_per_acre",
@@ -2625,11 +2715,11 @@
         "property.gross_acres"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "land_to_sellout_ratio",
@@ -2647,7 +2737,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_sqft",
@@ -2661,11 +2752,11 @@
         "property.rentable_square_feet"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -2683,7 +2774,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -2706,7 +2798,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -2726,7 +2819,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -2746,7 +2840,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -2766,7 +2861,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -2786,7 +2882,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "utilization",
@@ -2804,7 +2901,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "commissioned_share",
@@ -2822,7 +2920,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "facility_load_kw",
@@ -2840,7 +2939,8 @@
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_facility_kwh",
@@ -2861,7 +2961,8 @@
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_power_cost",
@@ -2881,11 +2982,11 @@
         "dc_power.utility_rate_per_kwh"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "power_cost_per_kw_month",
@@ -2905,11 +3006,11 @@
         "dc_power.utility_rate_per_kwh"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_rent_revenue",
@@ -2923,11 +3024,11 @@
         "dc_capacity.contracted_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "blended_revenue_per_kw_month",
@@ -2943,11 +3044,11 @@
         "dc_revenue.services_revenue_annual"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "mark_to_market",
@@ -2965,7 +3066,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_commissioned_kw",
@@ -2979,11 +3081,11 @@
         "dc_capacity.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_commissioned_kw",
@@ -2997,11 +3099,11 @@
         "dc_capacity.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_kw",
@@ -3015,11 +3117,11 @@
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_kw",
@@ -3033,11 +3135,11 @@
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_kw",
@@ -3051,13 +3153,13 @@
         "property.critical_it_load_kw"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cap_rate",
@@ -3075,7 +3177,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltv",
@@ -3098,7 +3201,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "ltc",
@@ -3118,7 +3222,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "dscr",
@@ -3138,7 +3243,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "debt_yield",
@@ -3158,7 +3264,8 @@
         "debt_structure": "senior"
       },
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "cash_on_cash",
@@ -3178,7 +3285,8 @@
       "minimum_stated_decimals": 3,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "physical_occupancy",
@@ -3196,7 +3304,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_pad_rent_potential",
@@ -3210,11 +3319,11 @@
         "mhc_sites.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "poh_share",
@@ -3232,7 +3341,8 @@
       "minimum_stated_decimals": 2,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "annual_poh_home_rent_potential",
@@ -3246,11 +3356,11 @@
         "mhc_sites.park_owned_homes"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "expression",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "price_per_site",
@@ -3264,11 +3374,11 @@
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "noi_per_site",
@@ -3282,11 +3392,11 @@
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {},
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     },
     {
       "id": "loan_per_site",
@@ -3300,13 +3410,13 @@
         "property.total_sites"
       ],
       "unit": "$",
-      "round_to": 2,
       "minimum_stated_decimals": 0,
       "section_roles": {
         "debt_structure": "senior"
       },
       "null_semantics": "positive_size_denominator",
-      "deterministic": true
+      "deterministic": true,
+      "model": "decimal-core-1"
     }
   ],
   "size_intensives": [

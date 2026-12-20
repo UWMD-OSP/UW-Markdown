@@ -35,7 +35,7 @@ const metric = (id: string, cls = 'multifamily') => {
 const block = (section: string, content: Record<string, unknown>): UWBlock =>
   ({ annotation: { section }, meta: {}, content }) as unknown as UWBlock;
 const deal = (sections: Record<string, UWBlock>): ParsedUWFile =>
-  ({ ...parseUWFile(['---', 'uw_version: "3.0"', 'asset_class: multifamily', '---', ''].join('\n')), sections });
+  ({ ...parseUWFile(['---', 'uw_version: "3.0"', 'asset_class: multifamily', 'currency_code: USD', '---', ''].join('\n')), sections });
 const simple = (): ParsedUWFile => deal({
   property: block('property', { total_units: 1 }),
   valuation: block('valuation', { purchase_price: 100000.21 }),
@@ -96,7 +96,7 @@ describe('verifyStatedMetrics — the builtin examples', () => {
     // quick_metrics tokens are read from the source, which states none here.
     expect(report.counts).toEqual({ verified: 1, failed: 0, unverifiable: 2 });
     expect(report.evidence.filter((e) => e.state === 'unverifiable').map((e) => e.reason))
-      .toEqual(['missing_stated_precision', 'missing_stated_precision']);
+      .toEqual(['REQ-06', 'REQ-06']);
   });
 });
 
@@ -115,7 +115,7 @@ describe('verifyStatedMetric — one statement', () => {
   it('reports calc refusals by code', () => {
     const p = simple();
     (p.sections['debt_structure'] as UWBlock).content['annual_debt_service'] = 0;
-    expect(verifyStatedMetric(metric('dscr'), p, 2, undefined, 4).reason).toBe('CALC-DIV-ZERO');
+    expect(verifyStatedMetric(metric('dscr'), p, 2, undefined, 4).reason).toBe('NUM-01');
   });
 
   it('treats missing source precision as a caller error', () => {
@@ -171,7 +171,7 @@ describe('sizeDenominators — RFC 0100', () => {
         .toEqual({ state: 'unverifiable', reason: 'negative_size_denominator', computed: null });
       expect(JSON.stringify(p)).toBe(before);
       (p.sections.components as UWBlock).content = { [slot!]: { [field!]: 0, allocation_pct: 1 } };
-      expect(verifyStatedMetric(definition, p, 123, undefined, 2).reason).toBe('CALC-DIV-ZERO');
+      expect(verifyStatedMetric(definition, p, 123, undefined, 2).reason).toBe('NUM-01');
       (p.sections.components as UWBlock).content = { [slot!]: { [field!]: 1, allocation_pct: 1 } };
       expect(verifyStatedMetric(definition, p, 123, undefined, 2).state).toBe('failed');
     }
@@ -205,7 +205,7 @@ describe('verifyStatedMetrics — stated precision', () => {
     const bare = verifyStatedMetrics(decoded);
     expect(bare.counts).toEqual({ verified: 4, failed: 0, unverifiable: 5 });
     for (const item of bare.evidence.filter((e) => e.state === 'unverifiable')) {
-      expect(item).toMatchObject({ id: item.id, path: item.path, stated: item.stated, state: 'unverifiable', reason: item.id === 'ltv' ? 'missing_or_null_input' : 'missing_stated_precision', computed: null });
+      expect(item).toMatchObject({ id: item.id, path: item.path, stated: item.stated, state: 'unverifiable', reason: item.id === 'ltv' ? 'missing_or_null_input' : 'REQ-06', computed: null });
     }
 
     // Supplying the source decimals by address restores the source verdicts.
@@ -223,7 +223,7 @@ describe('verifyStatedMetrics — stated precision', () => {
     expect(jsonStatedDecimals(debt, 'dscr', 2)).toBeUndefined();
     expect(() => jsonNumericTokens(debt.rawJson)).toThrow(SyntaxError);
     const [statement] = verifyStatedMetrics(p).evidence;
-    expect(statement).toMatchObject({ path: 'debt_structure.dscr', state: 'unverifiable', reason: 'missing_stated_precision' });
+    expect(statement).toMatchObject({ path: 'debt_structure.dscr', state: 'unverifiable', reason: 'REQ-06' });
   });
 
   it('reads each statement at its own token when one block states several', () => {
@@ -363,7 +363,7 @@ it('retains lexical value positions independently of numeric token spelling', ()
 describe('seeded source verification adversarial properties', () => {
   it('keeps stated copies invariant under JSON member order and detects changed statements', () => {
     fc.assert(fc.property(fc.integer({ min: 1, max: 1000000 }), units => {
-      const front = '---\nuw_version: "3.0"\nasset_class: multifamily\n---\n';
+      const front = '---\nuw_version: "3.0"\ncurrency_code: USD\nasset_class: multifamily\n---\n';
       const make = (stated: number, reverse: boolean) => {
         const content = { _meta: { section: 'property' }, total_units: 1 };
         const body = JSON.stringify(reverse ? Object.fromEntries(Object.entries(content).reverse()) : content);

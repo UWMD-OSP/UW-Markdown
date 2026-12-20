@@ -9,7 +9,7 @@ from uwmd_binding_sources import finite
 from uwmd_builtin_field_homes import removed_hospitality_fields
 from uwmd_expressions import parse_expression
 from uwmd_numeric import quantize
-from uwmd_calc import _binary as _calc_binary
+from uwmd_calc import _binary as _calc_binary, evaluate_calc
 from uwmd_spec_data import metric_dictionary, schema as spec_schema
 from uwmd_periods import select_period_row, PeriodError
 from uwmd_validation_selection import current_blocks, select_section, field
@@ -217,15 +217,11 @@ def builtin_rules(ledger):
     prior = {}
     for definition in dictionary["calculations"]:
         if asset not in definition["asset_classes"] or definition["id"] not in _CALCULATIONS[asset]:continue
-        try:
-            value = _evaluate(parse_expression(definition["formula"]), _resolver(document, prior, definition["section_roles"]))
-            if value is not None:
-                value = quantize(_number(value), definition["round_to"])
-            prior[definition["id"]] = value
-        except _OperationError as error:
-            prior[definition["id"]] = None
+        result = evaluate_calc(definition, document)
+        prior[definition["id"]] = result["value"]
+        if not result["ok"]:
             ledger.issue("MOD-CALC-ERROR", "error", "", "", "Builtin calculation cannot evaluate from the stated operands",
-                         value={"code":error.code})
+                         value={"code": result["error"]["code"]})
     for code, severity, formula in _RULES[asset]:
         try:
             value = _evaluate(parse_expression(formula), _resolver(document, prior, {}))

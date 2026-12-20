@@ -9,7 +9,7 @@ from uwmd_calc import evaluate_expression
 from uwmd_calc_errors import CalcError, CalcUnavailable
 from uwmd_expressions import ExpressionError
 from uwmd_periods import PeriodError
-from uwmd_numeric import quantize
+from uwmd_exact import decimal, fixed, minor_units, Fraction
 from uwmd_spec_data import metric_dictionary
 from uwmd_validation_selection import current_blocks, field
 
@@ -47,8 +47,8 @@ def metric_value(document,entry,context=None):
                     value=field(inputs.section(section),tail)
                     if finite(value) and value<0:
                         return None,'negative_size_denominator'
-        value=evaluate_expression(entry['formula'],document,context=context,roles=entry.get('section_roles',{}))
-        return (value,None) if finite(value) else (None,'missing_usable_inputs')
+        value=evaluate_expression(entry['formula'],document,context=context,roles=entry.get('section_roles',{}),exact=True,metric=entry['id'])
+        return (value,None) if isinstance(value,Fraction) else (None,'missing_usable_inputs')
     except (CalcError,ExpressionError,PeriodError) as error:
         return None,error.code
     except CalcUnavailable as error:
@@ -104,12 +104,16 @@ def verify_stated_metrics(document):
             if value is None:
                 item['reason']=reason
             else:
-                r=entry['round_to']
-                d=0 if r is None else min(max(s,entry['minimum_stated_decimals']),r)
-                computed=value if r is None else quantize(value,d)
-                comparison=stated if r is None or s<=r else quantize(stated,r)
-                item.update(computed=computed,comparison=comparison,comparison_decimals=d,
-                            state='verified' if computed==comparison else 'failed')
+                try:
+                    r = entry['round_to'] if 'round_to' in entry else minor_units(document.frontmatter.value.get('currency_code'))
+                    statement = decimal(token)[0]
+                    d = 0 if r is None else min(max(s, entry['minimum_stated_decimals']), r)
+                    computed = value if r is None else fixed(value, d)
+                    comparison = statement if r is None else fixed(statement, d)
+                    item.update(computed=float(computed), comparison=float(comparison), comparison_decimals=d,
+                                state='verified' if computed == comparison else 'failed')
+                except CalcError as error:
+                    item['reason'] = error.code
             counts[item['state']]+=1
             evidence.append(item)
     return dict(rule_set=document.frontmatter.value['uw_version'],asset_class=asset_class,counts=counts,evidence=evidence)

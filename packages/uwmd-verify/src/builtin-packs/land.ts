@@ -44,6 +44,7 @@ export const LAND_PACK: ModuleManifest = {
       "label": "Land carry NOI",
       "formula": "noi_model.income.effective_gross_income - noi_model.expenses.total_operating_expenses",
       "unit": "$",
+      "model": "decimal-core-1",
       "deterministic": true
     },
     {
@@ -51,6 +52,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Price / Gross Acre',
       formula: 'valuation.purchase_price / property.gross_acres',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -58,6 +60,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Price / Usable Acre',
       formula: 'valuation.purchase_price / property.usable_acres',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -65,6 +68,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Price / Buildable Unit',
       formula: 'valuation.purchase_price / property.entitled_units',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -72,6 +76,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Usable Land Ratio',
       formula: 'property.usable_acres / property.gross_acres',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -79,6 +84,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Density / Usable Acre',
       formula: 'property.entitled_units / property.usable_acres',
       unit: 'x',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -86,6 +92,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'LTV',
       formula: "debt_structure.loan_amount / (debt_structure.ltv_basis == 'purchase-price' ? valuation.purchase_price : (debt_structure.ltv_basis == 'underwritten-value' ? valuation.underwritten_value : (debt_structure.ltv_basis == 'total-project-cost' ? sources_uses.total_project_cost : null)))",
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -94,6 +101,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'LTC',
       formula: 'debt_structure.loan_amount / sources_uses.uses.total',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -102,6 +110,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Loan / Gross Acre',
       formula: 'debt_structure.loan_amount / property.gross_acres',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
       section_roles: { debt_structure: 'senior' },
     },
@@ -110,6 +119,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'All-In Basis / Buildable Unit',
       formula: 'sources_uses.uses.total / property.entitled_units',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -118,6 +128,7 @@ export const LAND_PACK: ModuleManifest = {
       formula:
         'noi_model.expenses.total_operating_expenses / valuation.purchase_price',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -125,6 +136,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Annual Carry Cost / Gross Acre',
       formula: 'noi_model.expenses.total_operating_expenses / property.gross_acres',
       unit: '$',
+      model: 'decimal-core-1',
       deterministic: true,
     },
     {
@@ -132,6 +144,7 @@ export const LAND_PACK: ModuleManifest = {
       label: 'Land Basis / Projected Sellout',
       formula: 'valuation.purchase_price / valuation.projected_gross_sellout',
       unit: '%',
+      model: 'decimal-core-1',
       deterministic: true,
     },
   ],

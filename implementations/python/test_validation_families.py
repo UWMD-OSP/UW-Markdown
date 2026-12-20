@@ -28,6 +28,8 @@ def selected_codes(result, prefixes):
 
 def document(asset="multifamily", **sections):
     raw = HEADER.replace(b"asset_class: multifamily", ("asset_class: "+asset).encode())
+    if asset == "manufactured_housing":
+        raw = raw.replace(b"deal_id:", b"currency_code: USD\ndeal_id:")
     for section, payload in sections.items():
         raw += well_formed(section, **payload)
     return parse(raw)

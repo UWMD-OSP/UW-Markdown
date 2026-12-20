@@ -24,7 +24,7 @@ function extractedCalculations(): Omit<MetricDictionary['calculations'][number],
     return (pack!.calculations ?? []).map(c => ({
       id: c.id, label: c.label!, asset_classes: [assetClass], formula: c.formula,
       input_paths: getExprDependencies(parseExpression(c.formula)), unit: c.unit!,
-      round_to: resolveRoundTo(c), section_roles: c.section_roles ?? {},
+      model: c.model as 'decimal-core-1', ...(c.unit === '$' ? {} : { round_to: resolveRoundTo(c) }), section_roles: c.section_roles ?? {},
       // RFC 0100: a per-size metric is positive_size_denominator.
       null_semantics: sizeDenominators(c.formula, [assetClass]).length > 0 ? 'positive_size_denominator' as const : 'expression' as const,
       deterministic: c.deterministic as true,
@@ -77,9 +77,19 @@ describe('normative metric dictionary parity', () => {
 
   it('matches every calculation in every builtin pack in both directions', () => {
     for (const m of dictionary.calculations) {
-      expect(m.minimum_stated_decimals).toBeLessThanOrEqual(m.round_to);
-      expect(m.round_to).toBe(resolveRoundTo(getPackForAssetClass(m.asset_classes[0]!)!.calculations!.find(c => c.id === m.id)!));
-      expect(evaluateCalc(m, { parsed: parseUWFile('---\nuw_version: "3.0"\n---\n'), prior_results: {}, locale: 'en-US' }).round_to).toBe(m.round_to);
+      const decl = getPackForAssetClass(m.asset_classes[0]!)!.calculations!.find(c => c.id === m.id)!;
+      expect(decl.model).toBe('decimal-core-1');
+      if (m.unit === '$') {
+        expect(m.round_to).toBeUndefined();
+        expect(decl.round_to).toBeUndefined();
+      } else {
+        expect(m.minimum_stated_decimals).toBeLessThanOrEqual(m.round_to!);
+        expect(m.round_to).toBe(resolveRoundTo(decl));
+      }
+      for (const [currency, scale] of [['JPY', 0], ['USD', 2], ['KWD', 3]] as const) {
+        const parsed = parseUWFile(`---\nuw_version: "3.0"\ncurrency_code: ${currency}\n---\n`);
+        expect(evaluateCalc(m, { parsed, prior_results: {}, locale: 'en-US' }).round_to).toBe(m.round_to ?? scale);
+      }
     }
     unique(dictionary.calculations);
     // Minimum statement precision is dictionary verification metadata, not a
