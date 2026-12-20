@@ -320,7 +320,14 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
       const arr: unknown[] = [];
       i++;
       while (i < lines.length && lines[i].trim().startsWith('- ')) {
-        const { value, raw } = readFrontmatterScalar(lines[i].trim().slice(2), i);
+        const item = lines[i].trim().slice(2).trimStart();
+        // Expose bare sequence mapping keys to source-admission checks even
+        // though the logical reader retains the item as a scalar.
+        if (onMember && !item.startsWith('"') && !item.startsWith("'")) {
+          const colon = frontmatterColon(item, i);
+          if (colon >= 0) onMember([key, String(arr.length), frontmatterKey(item, colon, i)]);
+        }
+        const { value, raw } = readFrontmatterScalar(item, i);
         if (typeof value === 'number' && raw) rememberNumericSource(arr, String(arr.length), raw);
         arr.push(value);
         i++;
