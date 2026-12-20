@@ -437,6 +437,8 @@ export interface UWQuickMetrics {
 }
 
 export interface UWFrontmatter {
+  financing_scope?: 'all_equity' | 'financed';
+  distribution_scope?: 'single_owner' | 'waterfall';
   uw_version: string;
   deal_id: string;
   deal_name: string;

@@ -4,8 +4,7 @@ Format 2.1/2.4 describes the structured Markdown carrier; Protocol VIII.5.1
 requires retaining authored numeric precision. This module preserves the UTF-8
 source and JSON number lexemes before float conversion. It does not parse YAML,
 route variants, validate records, compute hashes, or claim ``parse`` conformance.
-Errors here are implementation-local exceptions, except one: a block body that
-is not an I-JSON object is the registered ``SOURCE_BLOCK_MALFORMED`` (RFC 0106).
+Malformed bodies and reserved variants carry registered admission codes.
 """
 from dataclasses import dataclass
 import json
@@ -14,8 +13,15 @@ import re
 from typing import Any
 
 
+RESERVED_VARIANTS = ("annotation", "content", "prose")
+
+
 class SourceError(ValueError):
     """Source cannot be scanned without guessing or losing distinctions."""
+
+
+class ReservedVariantError(SourceError):
+    code = "RESERVED_SELECTION_KEY"
 
 
 class BlockMalformedError(SourceError):
@@ -258,6 +264,8 @@ def scan_source(raw: bytes) -> ScannedSource:
             key, item = attribute.groups()
             if key in attributes:
                 raise SourceError("repeated fence annotation key")
+            if key == "variant" and item in RESERVED_VARIANTS:
+                raise ReservedVariantError("reserved variant name")
             attributes[key] = item
         body = Span(offsets[index + 1], offsets[end])
         where = "block at line " + str(index + 1)

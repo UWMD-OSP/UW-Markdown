@@ -13,6 +13,18 @@ from uwmd_envelope import (validate, load_json, project_source, dump, digest, pr
 HERE = Path(__file__).resolve().parent
 folder = Path(sys.argv[1])
 packet = json.loads((HERE.parent / 'cases.json').read_text(encoding='utf-8'))
+# RFC 0136: preserve the frozen subject; exercise its lawful peer on both hosts.
+peer = packet['direct_models'][0]
+assert peer['name'] == 'all-values-and-collections'
+assert peer['expected_digest'] == 'sha256:ce569ba182ea964876ed04fa3c8d7ae481993b546c5ac4397a48627e34ed32a2'
+peer['name'] += '-lawful'
+for index, key in ((3, 'annotation'), (4, 'content')):
+    row = peer['expected_model']['extensions']['x_labels']['blocks'][index]
+    assert row['variant'] == row['block']['annotation']['variant'] == key
+    row['variant'] = row['block']['annotation']['variant'] = key + '_'
+    peer['expected_preimage'] = peer['expected_preimage'].replace(
+        '"variant":"' + key + '"', '"variant":"' + key + '_"')
+peer['expected_digest'] = 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16'
 observations = []
 for item in packet['source_cases'] + packet['direct_models']:
     name = item['name']

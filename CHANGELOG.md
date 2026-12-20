@@ -8,6 +8,12 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- RFC 0136: Separate stage readiness from structural admission. Screening no longer
+  requires debt or a validation block. Explicit all-equity and single-owner
+  exclusions cannot conceal contradictory statements. Diagnostic actions,
+  parameters and Envelope pointers are machine-readable; `annotation`,
+  `content` and `prose` are reserved variant names.
+
 - Use exact arithmetic for the builtin metric dictionary and starter packs.
   Monetary cards report at document currency precision rather than fixed cents.
 

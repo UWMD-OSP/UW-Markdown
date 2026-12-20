@@ -27,7 +27,7 @@ def part(section, values=None, **identity):
 
 
 def record(*sections, asset="hospitality"):
-    return header(asset) + well_formed("property", address="A", asset_class=asset, keys=1) + b"".join(sections)
+    return header(asset) + well_formed("property", address="123 Main St", asset_class=asset, keys=1) + b"".join(sections)
 
 
 def home_issues(result):

@@ -26,7 +26,7 @@ def fence(body, *, historical=False):
 
 
 def property_source():
-    return HEADER+well_formed("property",address="A",asset_class="multifamily",
+    return HEADER+well_formed("property",address="123 Main St",asset_class="multifamily",
                              units=12,total_units=12,asking_price=100)
 
 
@@ -59,7 +59,7 @@ class ValidationCLITests(unittest.TestCase):
         self.assertEqual((status,manifest["capabilities"],manifest["profiles"]),(0,['parse', 'calc-evaluate', 'validate', 'verify-reserve-accounts', 'verify-reserve-draws', 'verify-metrics', 'verify-cash-flows', 'verify-property-cash-flows', 'verify-waterfall', 'verify-capital-stack', 'verify-lease-up', 'verify-receipts'],[]))
 
     def test_registered_whole_missing_metadata_warning_is_consumed_not_suppressed(self):
-        body=dict(address="A",asset_class="multifamily",units=12,total_units=12)
+        body=dict(address="123 Main St",asset_class="multifamily",units=12,total_units=12)
         raw=HEADER+fence(body)
         source=parse(raw);before=copy.deepcopy(source)
         inventory=inspect_source_roles(source)
@@ -260,7 +260,7 @@ class ValidationCLITests(unittest.TestCase):
             self.assertEqual((result,status),({"error":{"message":"Unallocated selection refusal"}},1))
         # A real duplicate JSON member is the registered parse refusal (RFC 0106),
         # never a validation result state.
-        raw=property_source().replace(b'"address": "A"',b'"address": "A", "address": "B"')
+        raw=property_source().replace(b'"address": "123 Main St"',b'"address": "123 Main St", "address": "B"')
         self.assertNotEqual(raw,property_source())
         result,status=self.command(raw)
         self.assertEqual(status,1)

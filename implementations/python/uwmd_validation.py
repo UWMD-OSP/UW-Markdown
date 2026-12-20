@@ -23,10 +23,10 @@ from uwmd_validation_lease_up import _lease_up_assessment
 from uwmd_rule_sets import rule_set_for
 
 
-async def validate_document(document, *, now=None, gap_staleness_days=14,
+async def validate_document(document, *, now=None, stage=None, gap_staleness_days=14,
                             incomplete_policies=(), thresholds=None, financial_validity_errors=()):
     """Assess the current canonical Document model, never stale source bytes."""
-    return await _validate_document(document, now=now, gap_staleness_days=gap_staleness_days,
+    return await _validate_document(document, now=now, stage=stage, gap_staleness_days=gap_staleness_days,
         incomplete_policies=incomplete_policies, thresholds=thresholds,
         financial_validity_errors=financial_validity_errors)
 
@@ -47,7 +47,7 @@ async def _validate_source(raw, *, filename=None, parts=None, **options):
     return result
 
 
-async def _validate_document(document, *, now=None, gap_staleness_days=14,
+async def _validate_document(document, *, now=None, stage=None, gap_staleness_days=14,
                              incomplete_policies=(), thresholds=None, financial_validity_errors=(),
                              _source_order=False):
     """Snapshot once before any await; return detached structural/binding results.
@@ -63,6 +63,7 @@ async def _validate_document(document, *, now=None, gap_staleness_days=14,
     ledger = Ledger(snapshot)
     metadata = basic_rules(ledger, now=now, gap_staleness_days=gap_staleness_days,
                 incomplete_policies=incomplete_policies, _source_order=_source_order)
+    readiness = stage_readiness(snapshot, stage=stage, ledger=ledger)
     cross_checks(ledger,defer_summaries=True)
     # RFC 0109: Format 5.2 findings are deal flags, never issues, unless an
     # institution escalates a code's error band; they never affect the status.
@@ -97,7 +98,7 @@ async def _validate_document(document, *, now=None, gap_staleness_days=14,
     # non-empty list or string); a number or mapping is not a flag list.
     if isinstance(flags, (list, str)) and len(flags) > 0:
         status = "blocking"
-    return dict(rule_set=rule_set, overall_status=status, stage_readiness=stage_readiness(snapshot),
+    return dict(rule_set=rule_set, overall_status=status, stage_readiness=readiness,
                 issues=issues, errors=partitions["error"], warnings=partitions["warning"],
                 info=partitions["info"], deal_flags=copy.deepcopy(deal_flags),
                 coverage=copy.deepcopy(ledger.coverage),

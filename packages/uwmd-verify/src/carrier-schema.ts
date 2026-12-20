@@ -65,6 +65,7 @@ function accepts(value: any, schema: Schema | boolean, root: Schema): boolean {
     if (schema.required?.some((k: string) => !Object.hasOwn(value,k))) return false;
     if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) return false;
     for (const key of Object.keys(value)) {
+      if (schema.propertyNames && !accepts(key, schema.propertyNames, root)) return false;
       const member = schema.properties && Object.hasOwn(schema.properties,key) ? schema.properties[key] : undefined;
       if (member !== undefined ? !accepts(value[key], member, root) : schema.additionalProperties !== undefined && !accepts(value[key], schema.additionalProperties, root)) return false;
     }

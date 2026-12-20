@@ -819,6 +819,9 @@ export { RULE_SETS, getRuleSet, ruleSetFor } from './rule-sets.js';
 export type { UWRuleSet } from './rule-sets.js';
 
 // Stated-metric verification against the metric dictionary (RFC 0083 §2).
+export { resolvePointer } from './pointers.js';
+export { lookupDiagnostic } from './diagnostics.js';
+export type { Diagnostic } from './diagnostics.js';
 export { verifyStatedMetrics } from './metric-verification.js';
 export type {
   StatedMetricBindings,

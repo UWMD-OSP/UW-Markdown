@@ -30,7 +30,7 @@ created_by: "test-fixture"
 # Minimal Screening Fixture
 
 This is the smallest possible conformant file at the screening stage —
-property and quick_metrics only.
+property and quick_metrics only. Address and class come from frontmatter.
 
 ```json uw:section=property source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium
 {

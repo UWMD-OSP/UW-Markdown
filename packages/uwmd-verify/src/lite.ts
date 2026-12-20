@@ -1,5 +1,5 @@
 import { canonicalize } from './integrity-canonical.js';
-import { isBlockedSegment, parsePlainScalar, rememberNumericSource, unsupportedFormatVersionError, UWMDParseError } from './parser.js';
+import { assertFrontmatterScopes, isBlockedSegment, parsePlainScalar, rememberNumericSource, unsupportedFormatVersionError, UWMDParseError } from './parser.js';
 import { SUPPORTED_FORMAT_VERSIONS } from './types.js';
 import { UW_LITE_REPRESENTATION_VERSION } from './source-representation.js';
 import { readYamlScalar, YAML_SCALAR_FAILURE_FEATURE } from './yaml-scalar.js';
@@ -92,6 +92,7 @@ const ATTRIBUTE = /([A-Za-z][A-Za-z0-9_-]*)=("[^"]*"|'[^']*'|[^\s]+)/g;
 export function assertLiteRuleSet(frontmatter: Readonly<Record<string, unknown>>): string {
   const declared = frontmatter.uw_version;
   if (declared !== SUPPORTED_FORMAT_VERSIONS[0]) throw unsupportedFormatVersionError(declared);
+  assertFrontmatterScopes(frontmatter);
   return declared;
 }
 

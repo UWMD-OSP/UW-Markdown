@@ -13,7 +13,8 @@ import { DOC, VALUE, BLOCK, readCSV, writeCSV, encodeCSV, decodeCSV, encodeZIP, 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const folder = resolve(root, 'node_modules/.cache/rfc0089-production-evidence');
 mkdirSync(folder, { recursive: true });
-const model = JSON.parse(readFileSync(new URL('../cases.json', import.meta.url))).direct_models[0].expected_model;
+import { lawfulTwin } from '../variant-controls.mjs';
+const model = lawfulTwin(JSON.parse(readFileSync(new URL('../cases.json', import.meta.url))).direct_models[0]).expected_model;
 const cases = [];
 const add = (name, kind, value, layer, pattern, options) => cases.push({ name, kind, value, layer, pattern, options });
 const inventory = files => {

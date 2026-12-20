@@ -2,7 +2,7 @@
 import hashlib
 import math
 import re
-from uwmd_frontmatter import parse_frontmatter,_scalar
+from uwmd_frontmatter import check_scopes,parse_frontmatter,_scalar
 from uwmd_jcs import canonicalize
 from uwmd_source import SourceError
 
@@ -15,6 +15,7 @@ def lite_subject(raw):
     frontmatter=parse_frontmatter(('\n'.join(lines[1:end])+'\n').encode('utf8')).value
     if any(isinstance(value,(dict,list)) for value in frontmatter.values()):raise SourceError('Lite frontmatter admits scalars only')
     if frontmatter.get('uw_version')!='3.0' or not (frontmatter.get('uw_lite_version')=='1.0' or type(frontmatter.get('uw_lite_version')) in (int,float) and frontmatter['uw_lite_version']==1.0):raise SourceError('Explicit kept Format and Lite versions are required')
+    check_scopes(frontmatter)
     if re.search(r'^```json[ \t]+uw:section=',text,re.MULTILINE):raise SourceError('Mixed structured and Lite source')
     fields=[];seen=set()
     for line in lines[end+1:]:

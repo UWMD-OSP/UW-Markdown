@@ -1,0 +1,8 @@
+[
+  [", Phoenix, AZ", "100 Test Lane", true],
+  ["   ", "100 Test Lane, AZ", true],
+  ["100 Test Lane", ", Phoenix, AZ", true],
+  ["", "100 Test Lane, AZ", false],
+  ["100 Test Lane , AZ", "100 Test Lane", false],
+  ["100 Test Lane, AZ", "100 Test Lane, CA", true]
+]

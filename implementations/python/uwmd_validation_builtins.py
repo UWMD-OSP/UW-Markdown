@@ -80,7 +80,7 @@ def _field_valid(value, schema):
 
 
 def builtin_rules(ledger):
-    document, asset = ledger.document, ledger.document.frontmatter.value.get("asset_class")
+    document, asset = ledger.document, ledger.asset
     if not isinstance(asset, str) or asset not in _SCHEMAS:return
     for section, filename in _SCHEMAS[asset].items():
         blocks = current_blocks(document, section)

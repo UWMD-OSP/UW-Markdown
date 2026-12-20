@@ -1,5 +1,5 @@
 {
-  "overall_status": "errors",
+  "overall_status": "warnings",
   "stage_readiness": {
     "scope": false,
     "screening": false,
@@ -16,7 +16,7 @@
     },
     {
       "code": "DQ-04",
-      "severity": "error"
+      "severity": "info"
     },
     {
       "code": "DQ-05",

@@ -5,6 +5,7 @@
 // diagnostic: CC-14 suppresses both CC-13 (its precondition 4) and DQ-06's
 // own property entry.
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_REMEDIATIONS,
@@ -18,7 +19,7 @@ import type { ParsedUWFile, UWBlock, ValidationMessage } from './types.js';
 function block(section: string, content: Record<string, unknown>, annotation: Record<string, unknown> = {}): UWBlock {
   return {
     annotation: { section, ...annotation },
-    content: { address: 'A', asset_class: 'office', rentable_square_feet: 1, total_units: 1, critical_it_load_kw: 1, total_sites: 1, gross_acres: 1, stated: true, ...content },
+    content: { address: 'A', ...(section === 'borrower_sponsor' ? { principals: [{ name: 'A' }] } : {}), rentable_square_feet: 1, total_units: 1, critical_it_load_kw: 1, total_sites: 1, gross_acres: 1, stated: true, ...content },
     meta: { section, lifecycle: { revision: 1, superseded: false }, provenance: { source: 'manual', agent_id: null, agent_version: null, actor: 'test', timestamp: '2026-08-26T00:00:00Z', notes: null }, quality: { confidence: 'high', human_review_required: false, flags: [] }, integrity: { input_hash: null } },
     prose: '', rawJson: JSON.stringify(content), lineStart: 1, lineEnd: 1,
   };
@@ -40,13 +41,16 @@ const codes = (parsed: ParsedUWFile, code: string): ValidationMessage[] =>
 
 describe('RFC 0116 stated sections and cumulative readiness', () => {
   it('does not count reserved values, empty containers, or all-null nested leaves', () => {
-    const validation = block('validation', {});
-    validation.content = { _notes: 'narrative', _role: 'primary', nested: [{ value: null }, {}] };
-    const parsed = file({ property: block('property', {}), debt_structure: block('debt_structure', {}), validation }, { deal_stage: 'screening' });
-    expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(['validation']);
-    expect(validateUWFile(parsed).stage_readiness.screening).toBe(false);
-    validation.content.nested = [{ value: false }];
-    expect(validateUWFile(parsed).stage_readiness.screening).toBe(true);
+    const debt = block('debt_structure', {});
+    debt.content = { _notes: 'narrative', _role: 'primary', nested: [{ value: null }, {}] };
+    const parsed = file({
+      property: block('property', {}), debt_structure: debt,
+      borrower_sponsor: block('borrower_sponsor', {}), rent_roll: block('rent_roll', {}),
+    }, { deal_stage: 'term_sheet' });
+    expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(['debt_structure']);
+    expect(validateUWFile(parsed).stage_readiness.term_sheet).toBe(false);
+    debt.content.nested = [{ value: false }];
+    expect(validateUWFile(parsed).stage_readiness.term_sheet).toBe(true);
   });
 
   it('inherits a missing scope field through every later stage', () => {
@@ -130,16 +134,16 @@ describe('validateUWFile — CC-14 property section missing (RFC 0028)', () => {
 });
 
 describe('validateUWFile — DQ-06 declared-stage section gaps (RFC 0028)', () => {
-  it('names each missing required section of the declared stage, at info', () => {
+  it('names each missing required section at its first stage, at info', () => {
     const parsed = file(
       { property: block('property', { address: '1 Main St' }) },
-      { deal_stage: 'screening' },
+      { deal_stage: 'term_sheet' },
     );
     const found = codes(parsed, 'DQ-06');
-    expect(found.map((i) => i.section).sort()).toEqual(['debt_structure', 'validation']);
+    expect(found.map((i) => i.section).sort()).toEqual(['borrower_sponsor', 'debt_structure', 'rent_roll']);
     for (const issue of found) {
       expect(issue.severity).toBe('info');
-      expect(issue.message).toContain('screening requires');
+      expect(issue.message).toContain('term_sheet requires');
     }
     // info never degrades the verdict past what warnings already say
     expect(validateUWFile(parsed).overall_status).not.toBe('errors');
@@ -150,7 +154,7 @@ describe('validateUWFile — DQ-06 declared-stage section gaps (RFC 0028)', () =
     expect(codes(parsed, 'CC-14')).toHaveLength(1);
     const sections = codes(parsed, 'DQ-06').map((i) => i.section);
     expect(sections).not.toContain('property');
-    expect(sections).toContain('debt_structure');
+    expect(sections).toEqual([]);
   });
 
   it('still lists property when CC-14 was silenced by a precondition', () => {
@@ -342,4 +346,96 @@ describe('DQ-06 treats the RFC 0080 builtins exactly like multifamily', () => {
       expect(validateUWFile(parsed).stage_readiness.full_underwrite).toBe(true);
     });
   }
+});
+
+describe('RFC 0136 partial records', () => {
+  it('accepts frontmatter identity and zero quick price only with a stated property and absent valuation', () => {
+    const property = block('property', {});
+    property.content = { year_built: 1975 };
+    const parsed = file({ property }, { property_address: 'A', quick_metrics: { purchase_price: 0 }, deal_stage: 'screening' });
+    expect(validateUWFile(parsed).stage_readiness).toMatchObject({ scope: true, screening: true, term_sheet: false });
+    expect(codes(parsed, 'DQ-06')).toEqual([]);
+    property.content = { _notes: 'empty' };
+    expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(['property']);
+    property.content = { year_built: 1975 };
+    parsed.sections.valuation = block('valuation', { purchase_price: null });
+    expect(validateUWFile(parsed).stage_readiness.screening).toBe(false);
+  });
+
+  it('resolves block-only class for both scope size and screening overlays', () => {
+    const property = block('property', {});
+    property.content = { address: { street: 'A' }, asset_class: 'data_center', critical_it_load_kw: 1 };
+    const parsed = file({ property }, { asset_class: undefined, property_address: 'A', deal_stage: 'screening' });
+    expect(validateUWFile(parsed).stage_readiness).toMatchObject({ scope: true, screening: false });
+    expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(['dc_capacity']);
+    expect(codes(parsed, 'CHK-02')).toEqual([]);
+  });
+
+  it('rejects conflicting identities without choosing either class overlay', () => {
+    const parsed = file({ property: block('property', { asset_class: 'data_center' }) },
+      { asset_class: 'manufactured_housing', property_address: 'B', deal_stage: 'screening' });
+    const result = validateUWFile(parsed);
+    expect(result.errors.filter(i => i.code === 'CHK-02').map(i => i.field).sort()).toEqual(['address', 'asset_class']);
+    expect(result.stage_readiness.scope).toBe(false);
+    expect(codes(parsed, 'DQ-06')).toEqual([]);
+  });
+
+  it('reports inherited field gaps once at info, including missing principals in a stated section', () => {
+    const parsed = file({ property: block('property', { address: null }),
+      borrower_sponsor: block('borrower_sponsor', { principals: [{}] }) }, { deal_stage: 'closing' });
+    const gaps = codes(parsed, 'DQ-04');
+    expect(gaps.map(i => i.field)).toEqual(['address', 'principals']);
+    expect(gaps.every(i => i.severity === 'info')).toBe(true);
+    expect(codes(parsed, 'DQ-06').filter(i => i.section === 'debt_structure').map(i => i.message))
+      .toEqual([expect.stringContaining('term_sheet')]);
+  });
+
+  it('keeps declared and caller gaps when either stage is later', () => {
+    const parsed = file({ property: block('property', {}) }, { deal_stage: 'screening' });
+    for (const stage of ['term_sheet', 'scope'] as const) {
+      const result = validateUWFile(parsed, undefined, undefined, { stage });
+      expect(result.info.filter(i => i.code === 'DQ-06')).toHaveLength(3);
+      parsed.frontmatter.deal_stage = 'term_sheet';
+    }
+  });
+
+  it('exempts debt through monitoring only for explicit all_equity', () => {
+    const sections = Object.fromEntries(STAGE_REQUIREMENTS.monitoring.required_sections
+      .filter(id => !['debt_structure', 'validation', 'preliminary_sizing'].includes(id)).map(id => [id, block(id, {})]));
+    for (const financing_scope of [undefined, 'financed', 'all_equity']) {
+      const parsed = file(sections, { financing_scope, deal_stage: 'monitoring' });
+      expect(validateUWFile(parsed).stage_readiness.monitoring).toBe(financing_scope === 'all_equity');
+      expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(financing_scope === 'all_equity' ? [] : ['debt_structure']);
+    }
+  });
+});
+
+it('reports missing scope evidence independently of an empty property scaffold', () => {
+  const property = block('property', {});
+  property.content = {};
+  const parsed = file({ property }, { deal_stage: 'screening' });
+  expect(codes(parsed, 'DQ-04').map(i => i.field)).toEqual([
+    'address', 'property.rentable_square_feet|valuation.purchase_price|frontmatter.quick_metrics.purchase_price',
+  ]);
+  expect(codes(parsed, 'DQ-06').map(i => i.section)).toEqual(['property']);
+});
+
+it('requires an unambiguous property even with complete frontmatter evidence', () => {
+  const parsed = file({}, { property_address: 'A', quick_metrics: { purchase_price: 1 } });
+  parsed.sections.property = { a: block('property', {}), b: block('property', {}) };
+  expect(validateUWFile(parsed).stage_readiness.scope).toBe(false);
+  expect(codes(parsed, 'DQ-04')).toEqual([]);
+});
+
+it('compares streets with streets and complete addresses with complete addresses', () => {
+  const check = (address: unknown, summary: string) => codes(file({ property: block('property', { address }) }, { property_address: summary }), 'CHK-02');
+  const vectors: [string, string, boolean][] = JSON.parse(readFileSync(
+    new URL('../../../conformance/vectors/address-comparison.json', import.meta.url), 'utf8'));
+  for (const [local, summary, conflict] of vectors) {
+    expect(check(local, summary)).toHaveLength(conflict ? 1 : 0);
+  }
+  expect(check('A, Phoenix AZ', 'A')).toEqual([]);
+  expect(check({ street: 'A', city: 'Phoenix' }, 'A, Phoenix')).toEqual([]);
+  expect(check('A, Tucson', 'A, Phoenix')).toHaveLength(1);
+  expect(check('AB, Phoenix', 'A')).toHaveLength(1);
 });

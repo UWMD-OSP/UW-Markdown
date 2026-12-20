@@ -19,7 +19,7 @@ FIELDS = (("section", "SECTION"), ("lifecycle.revision", "VERSION"),
 
 
 def body():
-    return parse(HEADER + well_formed("property", address="A", asset_class="multifamily",
+    return parse(HEADER + well_formed("property", address="123 Main St", asset_class="multifamily",
                                      units=1, total_units=1)).source.blocks[0].parsed.value
 
 

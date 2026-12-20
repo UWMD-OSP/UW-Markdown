@@ -403,9 +403,23 @@ export function parsePlainScalar(raw: string): string | number | boolean | null 
   return raw;
 }
 
+const scopes = {
+  financing_scope: ['all_equity', 'financed'],
+  distribution_scope: ['single_owner', 'waterfall'],
+};
+
+export function assertFrontmatterScopes(frontmatter: Readonly<Record<string, unknown>>): void {
+  for (const [key, allowed] of Object.entries(scopes)) {
+    const value = frontmatter[key];
+    if (Object.hasOwn(frontmatter, key) && (typeof value !== 'string' || !allowed.includes(value))) {
+      throw new UWMDParseError('INVALID_FRONTMATTER_SCOPE', `Invalid frontmatter.${key}.`);
+    }
+  }
+}
+
 // ─── Fence annotation parser ──────────────────────────────────────────────────
 
-function parseFenceAnnotation(sectionId: string, rest: string): UWFenceAnnotation {
+function parseFenceAnnotation(sectionId: string, rest: string, line: number): UWFenceAnnotation {
   const annotation: UWFenceAnnotation = { section: sectionId };
   KV_RE.lastIndex = 0;
   let match = KV_RE.exec(rest);
@@ -414,6 +428,10 @@ function parseFenceAnnotation(sectionId: string, rest: string): UWFenceAnnotatio
     const key = match[1];
     const value = match[2];
 
+    // Check each occurrence before a later attribute can shadow it.
+    if (key === 'variant' && ['annotation', 'content', 'prose'].includes(value)) {
+      throw new UWMDParseError('RESERVED_SELECTION_KEY', `Block at line ${line} uses reserved variant '${value}'.`, { line });
+    }
     switch (key) {
       case 'v':
         annotation.v = Number.parseInt(value, 10);
@@ -509,6 +527,7 @@ export function parseUWFile(content: string, options: ParseOptions = {}): Parsed
   if (!(SUPPORTED_FORMAT_VERSIONS as readonly unknown[]).includes(declaredVersion)) {
     throw unsupportedFormatVersionError(declaredVersion);
   }
+  assertFrontmatterScopes(result.frontmatter);
   const scanned: UWBlock[] = [];
 
   while (i < lines.length) {
@@ -524,8 +543,8 @@ export function parseUWFile(content: string, options: ParseOptions = {}): Parsed
     // ── We hit a section block ─────────────────────────────────────────────────
     const sectionId = fenceMatch[1];
     const restAnnotation = fenceMatch[2] ?? '';
-    const annotation = parseFenceAnnotation(sectionId, restAnnotation);
     const lineStart = i + 1; // 1-indexed
+    const annotation = parseFenceAnnotation(sectionId, restAnnotation, lineStart);
 
     const capturedProse = proseLines.join('\n').trim();
     proseLines = [];

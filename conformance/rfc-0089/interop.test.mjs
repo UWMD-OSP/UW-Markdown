@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';import {test} from 'node:test';import {r
 import * as api from '../../packages/uwmd-verify/dist/index.js';import {canonicalize as jcs} from '../../packages/uwmd-verify/dist/integrity-canonical.js';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const folder=resolve(root,'node_modules/.cache/rfc0089-production-evidence');mkdirSync(folder,{recursive:true});
-const packet=JSON.parse(readFileSync(new URL('./cases.json',import.meta.url),'utf8'));const cases=[...packet.source_cases,...packet.direct_models];
+const packet=JSON.parse(readFileSync(new URL('./cases.json',import.meta.url),'utf8'));
+import { lawfulTwin } from './variant-controls.mjs';
+packet.direct_models[0] = lawfulTwin(packet.direct_models[0]);
+const cases=[...packet.source_cases,...packet.direct_models];
 test('Windows/Linux native Node ↔ independent Python full carrier matrix',async()=>{
   for(const item of cases){
     const directory=resolve(folder,item.name);mkdirSync(directory,{recursive:true});const model={...item.expected_model,semantic_digest:item.expected_digest};

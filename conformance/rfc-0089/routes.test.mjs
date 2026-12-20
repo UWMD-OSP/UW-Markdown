@@ -6,6 +6,7 @@ import {loadUWSourceFile} from '../../packages/uwmd-core/dist/source-file.js';
 import {packageMemberSemanticDigest} from '../../packages/uwmd-core/dist/cli-packages.js';
 import * as excel from '../../packages/uwmd-excel/dist/index.js';import ExcelJS from 'exceljs';
 import * as batch from '../../packages/uwmd-batch/dist/index.js';import * as lake from '../../packages/uwmd-lake/dist/index.js';import * as signing from '../../packages/uwmd-signing/dist/index.js';
+import { lawfulTwin, reservedPayloads, schemaError, xmlError, csvError } from './variant-controls.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const folder=resolve(root,'node_modules/.cache/rfc0089-production-evidence/routes');mkdirSync(folder,{recursive:true});
 const packet=JSON.parse(readFileSync(new URL('./cases.json',import.meta.url),'utf8'));
@@ -29,17 +30,48 @@ test('actual CLI source→three carrier files→loader and portable parse retain
  }
  save('cli-carriers.json',{node:process.version,platform:process.platform,rows});
 });
+async function packageFor(item,media,ext,bytes){
+   const manifest={package_version:'1.0',package_id:'synthetic',members:[{id:'synthetic',path:`model${ext}`,role:'model_encoding',media_type:media,sha256:hash(bytes),semantic_digest:item.expected_digest}],links:[]};
+   const archive=await api.encodeUWDealPackageZip({manifest,payloads:{[manifest.members[0].path]:bytes}});const received=api.decodeUWDealPackageZip(archive);
+   return {archive,received};
+}
 test('actual binary HTTP/MCP and package archive callback recompute complete selected identities',async()=>{
  const rows=[];
- for(const item of [...packet.source_cases,...packet.direct_models]){
+ for(const frozen of [...packet.source_cases,...packet.direct_models]){
+  const item = frozen.name === 'all-values-and-collections' ? lawfulTwin(frozen) : frozen;
+  if (item !== frozen) {
+   const original = {...frozen.expected_model, semantic_digest:frozen.expected_digest};
+   const wire = await reservedPayloads(frozen, item);
+   const invalid = {'uw-json':[wire.json,schemaError], 'uw-xml':[wire.xml,xmlError], 'uw-csv-bundle':[wire.deflate,csvError]};
+   for (const [id,ext,media] of formats) {
+    const [body,error] = invalid[id];
+    await assert.rejects(api.createUWHTTPResponse(original,{accept:media}), schemaError);
+    await assert.rejects(api.createUWMCPResource(original,original.frontmatter.deal_id,{representation:id}), schemaError);
+    await assert.rejects(api.decodeUWHTTPRequest(media,Buffer.from(body)), error);
+    const {received} = await packageFor(frozen,media,ext,Buffer.from(body));
+    let calls = 0;
+    const result = await api.verifyUWDealPackage(received,{semanticDigestOf:async(memberId,payload)=>{
+     calls++;
+     assert.equal(memberId,'synthetic');
+     const digest = await packageMemberSemanticDigest(media,payload);
+     assert.equal(digest,null);
+     return digest;
+    }});
+    assert.equal(calls,1);
+    assert.equal(result.status,'unverifiable');
+    assert.deepEqual(result.unverifiable_members,['synthetic']);
+    assert.deepEqual(result.errors,[]);
+    rows.push({case:frozen.name,id,status:'refused'});
+   }
+  }
   const model={...item.expected_model,semantic_digest:item.expected_digest};const dealId=model.frontmatter.deal_id;
-  for(const [id,,media] of formats){
+  for(const [id,ext,media] of formats){
    const response=await api.createUWHTTPResponse(model,{accept:media});assert.equal(response.representation_id,id);assert.equal(response.headers.ETag,`"${item.expected_digest}"`);
    const bytes=typeof response.body==='string'?Buffer.from(response.body):response.body;
    const decoded=await api.decodeUWHTTPRequest(media,bytes);assert.equal(await api.computeEnvelopeDigest(decoded),item.expected_digest);
    const resource=await api.createUWMCPResource(model,dealId,{representation:id});const body=resource.text??Buffer.from(resource.blob,'base64');assert.equal(await packageMemberSemanticDigest(media,typeof body==='string'?Buffer.from(body):body),item.expected_digest);
-   const manifest={package_version:'1.0',package_id:'synthetic',members:[{id:'synthetic',path:`model${formats.find(x=>x[0]===id)[1]}`,role:'model_encoding',media_type:media,sha256:hash(bytes),semantic_digest:item.expected_digest}],links:[]};
-   const archive=await api.encodeUWDealPackageZip({manifest,payloads:{[manifest.members[0].path]:bytes}});const received=api.decodeUWDealPackageZip(archive);let calls=0;
+   const {archive,received} = await packageFor(item,media,ext,bytes);
+   let calls=0;
    const result=await api.verifyUWDealPackage(received,{semanticDigestOf:async(memberId,payload)=>{calls++;assert.equal(memberId,'synthetic');return packageMemberSemanticDigest(media,payload);}});
    assert.equal(result.status,'verified');assert.equal(calls,1);
    const stale=structuredClone(received);stale.manifest.members[0].semantic_digest=`sha256:${'0'.repeat(64)}`;

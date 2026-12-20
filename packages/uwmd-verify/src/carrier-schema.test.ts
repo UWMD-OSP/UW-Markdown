@@ -1,3 +1,8 @@
+import { parseUWJson } from './uwjson.js';
+import { parseUWFile } from './parser.js';
+import { parseUWLite } from './lite.js';
+import { stringifyUWXml } from './uwxml.js';
+import { encodeUWCSVBundle } from './uwcsv.js';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
@@ -21,14 +26,14 @@ describe('full carrier schema admission',()=>{
   });
   it('embeds the current normative schemas exactly',()=>expect(carrierSchemas).toEqual([envelope,block]));
   it('refuses silent growth beyond the executable schema vocabulary',()=>{
-    const known=new Set(['$schema','$id','$ref','$defs','title','description','default','examples','type','const','enum','required','properties','additionalProperties','minProperties','minLength','minimum','pattern','format','allOf','anyOf','oneOf','not','if','then','else','contains','items','minItems']);
+    const known=new Set(['$schema','$id','$ref','$defs','title','description','default','examples','type','const','enum','required','properties','propertyNames','additionalProperties','minProperties','minLength','minimum','pattern','format','allOf','anyOf','oneOf','not','if','then','else','contains','items','minItems']);
     function inspect(schema: any): void {
       if(typeof schema==='boolean')return;
       for(const [key,value] of Object.entries(schema)) {
         expect(known.has(key),key).toBe(true);
         if(['properties','$defs'].includes(key))Object.values(value as object).forEach(inspect);
         else if(['allOf','anyOf','oneOf'].includes(key))(value as any[]).forEach(inspect);
-        else if(['additionalProperties','not','if','then','else','contains','items'].includes(key))inspect(value);
+        else if(['propertyNames','additionalProperties','not','if','then','else','contains','items'].includes(key))inspect(value);
         else if(key==='format')expect(value).toBe('date-time');
       }
     }
@@ -48,5 +53,49 @@ describe('full carrier schema admission',()=>{
     ]) {const changed=structuredClone(normal);mutate(changed);cases.push(changed);}
     for(const field of ['generated_at','generator']) for(const value of [null,0,'','2026-02-29T00:00:00Z','2024-02-29T00:00:00Z','2026-10-23T12:00:00+03:00','2000-01-01 23:59:60Z']) cases.push({...normal,[field]:value});
     for(const value of cases) expect(admitsCarrierSchema(value)).toBe(shape(value));
+  });
+});
+
+describe('RFC 0136 record admission', () => {
+  const model = () => structuredClone(packet.source_cases.find((x: any) => x.name === 'named-default-single').expected_model);
+  function check(value: unknown, valid: boolean) {
+    expect(shape(value)).toBe(valid);
+    expect(admitsCarrierSchema(value)).toBe(valid);
+  }
+  it.each(['annotation', 'content', 'prose'])('reserves %s only in variant positions', async name => {
+    const doc = model();
+    const peer = doc.extensions.x_probe.block;
+    peer.content[name] = 'literal';
+    check(doc, true);
+    doc.sections.x_probe = { [name]: peer };
+    check(doc, false);
+    const escapedName = `\\u00${name.charCodeAt(0).toString(16)}${name.slice(1)}`;
+    const escaped = JSON.stringify(doc).replace(`"x_probe":{"${name}":`, `"x_probe":{"${escapedName}":`);
+    expect(escaped).toContain(escapedName);
+    expect(() => parseUWJson(escaped)).toThrow(/ENVELOPE_INVALID_SCHEMA/);
+    delete doc.sections.x_probe;
+    peer.annotation.variant = name;
+    check(doc, false);
+    await expect(stringifyUWXml(doc)).rejects.toThrow();
+    await expect(encodeUWCSVBundle(doc)).rejects.toThrow();
+    delete peer.annotation.variant;
+    doc.extensions.x_probe = { mode: 'variants', blocks: [{ variant: name, block: peer }] };
+    check(doc, false);
+    expect(() => parseUWFile(`---\nuw_version: "3.0"\n---\n\`\`\`json uw:section=x_probe superseded=true variant=${name}\n{}\n\`\`\``)).toThrow(/RESERVED_SELECTION_KEY/);
+  });
+  it('admits only declared scope values in full, Lite and Envelope inputs', () => {
+    for (const [key, allowed] of Object.entries({ financing_scope: ['all_equity', 'financed'], distribution_scope: ['single_owner', 'waterfall'] })) {
+      for (const value of [...allowed, 'other', null, false]) {
+        const doc = model();
+        doc.frontmatter[key] = value;
+        const raw = `---\nuw_version: "3.0"\nuw_lite_version: "1.0"\n${key}: ${JSON.stringify(value)}\n---\n`;
+        const valid = typeof value === 'string' && allowed.includes(value);
+        check(doc, valid);
+        for (const parse of [parseUWFile, parseUWLite]) {
+          if (valid) expect(parse(raw).frontmatter[key]).toBe(value);
+          else expect(() => parse(raw)).toThrow(/INVALID_FRONTMATTER_SCOPE/);
+        }
+      }
+    }
   });
 });

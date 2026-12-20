@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT / 'implementations/python'))
 from uwmd_jcs import canonicalize
 from uwmd_reader import parse, APPEND, PARALLEL
 from uwmd_jcs import CanonicalizationError
+from uwmd_source import RESERVED_VARIANTS
+from uwmd_frontmatter import check_scopes
 from uwmd_source_lifecycle import source_superseded
 from uwmd_text import trim
 
@@ -210,6 +212,7 @@ def blocks(model):
         a, body = block['annotation'], block['content']
         need(isinstance(section, str) and bool(section) and a.get('section') == section and isinstance(body.get('_meta'), dict) and body['_meta'].get('section') == section, 'section identity')
         need('variant' not in a or isinstance(a['variant'], str), 'variant annotation')
+        need(variant not in RESERVED_VARIANTS and a.get('variant') not in RESERVED_VARIANTS, 'reserved variant name')
         need(all(kind(v) in ('string', 'number', 'boolean') for v in a.values()), 'annotation scalar')
         if malformed_input_hash(body):
             raise InputHashError("INT-16: malformed _meta.integrity.input_hash")
@@ -294,6 +297,7 @@ def validate(model, stamped=True):
     need(isinstance(model, dict) and set(RESERVED) - {'generated_at', 'generator', 'semantic_digest'} <= model.keys(), 'model fields')
     need(model['envelope_version'] == VERSION and model['format_version'] == '3.0', 'model regime')
     need(isinstance(model['frontmatter'], dict) and model['frontmatter'].get('uw_version') == '3.0' and all(isinstance(model['frontmatter'].get(k), str) for k in ('deal_id', 'deal_name')), 'frontmatter shape')
+    check_scopes(model['frontmatter'])
     need('asset_class' not in model['frontmatter'] or isinstance(model['frontmatter']['asset_class'], str), 'frontmatter asset class')
     need(all(isinstance(model[key], dict) for key in ('sections', 'extensions', 'superseded')) and all(isinstance(model[key], list) for key in ARRAYS), 'collections')
     need(all(isinstance(value, list) for value in model['superseded'].values()), 'history array')

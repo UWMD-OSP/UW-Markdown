@@ -41,8 +41,7 @@ describe('document source accounting', () => {
   });
   it('allows explicit statement variants while refusing duplicate active keys', async () => {
     await expect(resolveDocumentSigningSubject(FRONT + section('operating_statement', ' variant=t12') + section('operating_statement', ' variant=budget'))).resolves.toBeDefined();
-    // `annotation` is a lawful variant key, not the single-block discriminator.
-    await expect(resolveDocumentSigningSubject(FRONT + section('operating_statement', ' variant=annotation') + section('operating_statement', ' variant=t12'))).resolves.toBeDefined();
+    await expect(resolveDocumentSigningSubject(FRONT + section('operating_statement', ' variant=annotation') + section('operating_statement', ' variant=t12'))).rejects.toThrow(/RESERVED_SELECTION_KEY/);
     await expect(resolveDocumentSigningSubject(FRONT + section('operating_statement', ' variant=t12') + section('operating_statement', ' variant=t12 v=9'))).rejects.toThrow(/Duplicate active/);
     await expect(resolveDocumentSigningSubject(SOURCE + section('property', ' variant=other'))).rejects.toThrow(/Duplicate active/);
   });

@@ -80,6 +80,8 @@ const validationEmitted = new Set();
 // (RFC 0083). Scanning only one would let the other's codes drift unchecked.
 const SOURCE_ROOTS = ['packages/uwmd-verify/src', 'packages/uwmd-core/src'];
 for (const file of SOURCE_ROOTS.flatMap((root) => sourceFiles(root))) {
+  // The registry declares tombstones as well as live entries; neither is an emission.
+  if (file === join('packages', 'uwmd-verify', 'src', 'diagnostics.ts')) continue;
   const text = read(file);
   const isValidationSurface = text.includes('ValidationMessage');
   for (const match of text.matchAll(new RegExp(`[\"'](${CODE.source})[\"']`, 'g'))) {

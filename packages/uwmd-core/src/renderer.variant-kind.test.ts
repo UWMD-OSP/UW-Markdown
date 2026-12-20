@@ -8,7 +8,7 @@ import { runProcess } from '../../../test/cli.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
 function source(reverse: boolean): string {
-  const peers = ['annotation', 'content'].map((variant, index) => `\n\`\`\`json uw:section=operating_statement variant=${variant}\n${JSON.stringify({ _meta: { section: 'operating_statement', lifecycle: { revision: 1, superseded: false } }, value: index + 111 })}\n\`\`\`\n`);
+  const peers = ['annotations', 'contents'].map((variant, index) => `\n\`\`\`json uw:section=operating_statement variant=${variant}\n${JSON.stringify({ _meta: { section: 'operating_statement', lifecycle: { revision: 1, superseded: false } }, value: index + 111 })}\n\`\`\`\n`);
   return `---\nuw_version: "3.0"\nasset_class: multifamily\n---\n${(reverse ? peers.reverse() : peers).join('')}`;
 }
 describe('lawful variant labels through renderer and actual CLI', () => {
@@ -17,9 +17,9 @@ describe('lawful variant labels through renderer and actual CLI', () => {
     const parsed = parseUWFile(raw);
     const before = structuredClone(parsed);
     const output = JSON.parse(render(parsed, { format: 'json' }).content);
-    expect(Object.keys(output.sections.operating_statement).sort()).toEqual(['annotation', 'content']);
-    expect(output.sections.operating_statement.annotation.value).toBe(111);
-    expect(output.sections.operating_statement.content.value).toBe(112);
+    expect(Object.keys(output.sections.operating_statement).sort()).toEqual(['annotations', 'contents']);
+    expect(output.sections.operating_statement.annotations.value).toBe(111);
+    expect(output.sections.operating_statement.contents.value).toBe(112);
     expect(parsed).toEqual(before);
     expect(parsed.raw).toBe(raw);
   });
@@ -33,10 +33,10 @@ describe('lawful variant labels through renderer and actual CLI', () => {
       expect(result.status).toBe(0);
       expect(result.stderr).toBe('');
       const output = JSON.parse(result.stdout);
-      expect(Object.keys(output.sections.operating_statement).sort()).toEqual(['annotation', 'content']);
-      expect(output.sections.operating_statement.annotation.content.value).toBe(111);
-      expect(output.sections.operating_statement.content.content.value).toBe(112);
-      expect(output.sections.operating_statement.annotation.meta.section).toBe('operating_statement');
+      expect(Object.keys(output.sections.operating_statement).sort()).toEqual(['annotations', 'contents']);
+      expect(output.sections.operating_statement.annotations.content.value).toBe(111);
+      expect(output.sections.operating_statement.contents.content.value).toBe(112);
+      expect(output.sections.operating_statement.annotations.meta.section).toBe('operating_statement');
       expect(output.superseded).toEqual({});
       expect(readFileSync(file, 'utf8')).toBe(raw);
     } finally { unlinkSync(file); rmdirSync(directory); }

@@ -7,7 +7,7 @@
     },
     {
       "code": "DQ-04",
-      "severity": "error"
+      "severity": "info"
     },
     {
       "code": "INT-16",

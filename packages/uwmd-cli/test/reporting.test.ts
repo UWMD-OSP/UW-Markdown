@@ -45,11 +45,11 @@ describe('CLI validation and receipt reporting', () => {
     expect(human.status).toBe(0);
     expect(json.status).toBe(0);
     expect(JSON.parse(json.stdout)).toMatchObject({
-      overall_status: 'clean', stage_readiness: { screening: false, full_underwrite: false },
+      overall_status: 'clean', stage_readiness: { scope: true, screening: true, full_underwrite: false },
     });
     expect(human.stdout).toContain('Validation result: CLEAN');
     expect(human.stdout).toContain('Stage Readiness (workflow completeness):');
-    expect(human.stdout).toContain('screening: incomplete');
+    expect(human.stdout).toContain('screening: complete');
     expect(human.stdout).toContain('full_underwrite: incomplete');
     expect(human.stdout).not.toContain('✗');
     expect(human.stdout).toMatch(/Cross-checks: \d+ evaluated, [1-9]\d* skipped/);
