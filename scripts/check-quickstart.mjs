@@ -77,12 +77,26 @@ for (const mode of ['published', 'source']) {
   const trackedFixture = execFileSync('git', ['show', 'HEAD:docs/downloads/tutorials/quickstart.uwx.md'], { cwd: root });
   assert.deepEqual(readFileSync(join(cwd, 'quickstart.uwx.md')), trackedFixture, 'Pinned fixture bytes must equal the tracked Git blob, independent of checkout line endings');
   const receipt = JSON.parse(readFileSync(join(cwd, 'quickstart.receipt.json'), 'utf8'));
-  assert.equal(receipt.computation.results.length, 8);
-  assert.ok(receipt.computation.results.every(result => result.computed));
+  const results = receipt.computation.results;
+  if (mode === 'published') {
+    assert.equal(results.length, 8);
+    assert.ok(results.every(result => result.computed));
+  } else {
+    // The frozen pre-0138 input supplies no split elections. Six unrelated
+    // outputs remain computable; never reinterpret either generic quote.
+    const split = ['debt_yield_ncf', 'debt_yield_noi', 'dscr_ncf', 'dscr_noi'];
+    assert.deepEqual(results.filter(r => r.computed).map(r => r.calc_id).sort(),
+      ['cap_rate', 'cash_on_cash', 'loan_per_sqft', 'loan_per_unit', 'ltv', 'price_per_unit']);
+    assert.deepEqual(results.filter(r => !r.computed).map(r => r.calc_id).sort(), split);
+    for (const result of results.filter(r => split.includes(r.calc_id))) {
+      assert.equal(result.computed, false);
+      assert.equal(result.value, null);
+    }
+  }
   assert.equal(JSON.parse(readFileSync(join(cwd, 'quickstart.uw.json'), 'utf8')).frontmatter.deal_id, 'uw_SYNTHETIC_QUICKSTART');
   assert.match(readFileSync(join(cwd, 'quickstart.uw.md'), 'utf8'), /Synthetic Ten-Unit Example/);
   const projection = JSON.parse(readFileSync(join(cwd, 'lite-omissions.json'), 'utf8'));
   assert.ok(projection.lossy && projection.omitted_paths.length > 0);
-  console.log(`[PASS] ${mode}: all ${commands.length} documented commands; eight computed receipt outputs; full JSON and loss-reported Lite conversion`);
+  console.log(`[PASS] ${mode}: all ${commands.length} documented commands; ${results.filter(r => r.computed).length}/${results.length} computed receipt outputs; full JSON and loss-reported Lite conversion`);
 }
 console.log(`Quickstart evidence: ${resolve(study)}`);

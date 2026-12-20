@@ -14,7 +14,10 @@ revision is `80c68c3d0950948c85a1d3a90c02cd05f3a650a4`. The teaching record is
 pinned to fixture revision `b32f93d39899139dd39f03ec12cae4bbec4a591a`. Every command
 below uses that CLI version and the same `quickstart.uwx.md` file. CI downloads
 the pinned bytes and executes this walkthrough with both the published CLI and
-the current source CLI.
+the current source CLI. The published version computes all eight receipt
+outputs. With RFC 0138, the source CLI computes six of ten: the pinned record
+has no selectors for the four split DSCR and debt-yield results. Those results
+remain uncomputed rather than borrowing the generic quotes.
 
 ## 1. Download the synthetic record
 

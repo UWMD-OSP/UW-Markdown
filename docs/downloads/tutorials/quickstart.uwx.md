@@ -23,11 +23,9 @@ quick_metrics:
   purchase_price: 1000000
   loan_amount: 600000
   noi_underwritten: 74000
-  dscr_noi: 1.85
-  dscr_noi_dscr_debt_service: actual
+  dscr: 1.85
   ltv: 0.6
-  debt_yield_noi: 0.123333
-  debt_yield_noi_balance: loan-at-close
+  debt_yield: 0.123333
   cap_rate: 0.074
   irr_projected: null
   equity_required: 400000
