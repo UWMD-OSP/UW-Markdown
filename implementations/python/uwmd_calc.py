@@ -336,7 +336,7 @@ class _Execution:
         self.exact = exact
         self.inputs, self.visited = inputs, 0
 
-    def run(self, node):
+    def run(self, node, *, section_guard=False):
         self.visited += 1
         if self.visited > self.MAX_NODES:
             raise CalcError("CALC-LIMIT-001", "Expression exceeds host node limit")
@@ -349,7 +349,7 @@ class _Execution:
             value = self.inputs.resolve(ref)
             # Class rules may guard an entire section against null. Its member
             # operands, however, must be scalar even in equality comparisons.
-            if self.exact and ref.members and isinstance(value, (dict, list)):
+            if self.exact and not section_guard and isinstance(value, (dict, list)):
                 _type("Expected scalar")
             if not self.exact or type(value) not in (int, float): return value
             if self.inputs.is_prior:
@@ -391,7 +391,10 @@ class _Execution:
                 _type("Conditional requires a boolean or null")
             return self.run(node[2] if condition else node[3])
         if kind == "binary":
-            operator, left = node[1], self.run(node[2])
+            operator = node[1]
+            guard = (self.exact and operator in ("==", "!=") and node[2][0] == "reference"
+                     and not node[2][1].members and node[3][0] == "null")
+            left = self.run(node[2], section_guard=guard)
             if operator in ("&&", "||"):
                 if left is None:
                     return None

@@ -12,7 +12,7 @@
 // `EGI = SUM(signed income lines)` and `NOI = EGI − total opex` both foot to the
 // stored `effective_gross_income` / `net_operating_income`.
 
-import { emitCalcExcelFormula, getSizeIntensive, minorUnits } from '@uwmd/core';
+import { CalcError, emitCalcExcelFormula, getSizeIntensive, minorUnits } from '@uwmd/core';
 import type { ModuleManifest, ModuleCalcDecl } from '@uwmd/core';
 
 /** An operating-statement income line. */
@@ -194,7 +194,12 @@ export function buildDerivedMetrics(layout: WorkbookLayout, currency?: string): 
       // Excel's N(text) embeds the refusal in the formula bar without changing
       // the #N/A result or preventing unrelated rows from being emitted.
       if (currency == null) return '=NA()+N("REQ-02: currency_code")';
-      decl = { ...decl, round_to: minorUnits(currency) };
+      try {
+        decl = { ...decl, round_to: minorUnits(currency) };
+      } catch (error) {
+        if (error instanceof CalcError && error.proto.code === 'REQ-05') return '=NA()+N("REQ-05: currency_code")';
+        throw error;
+      }
     }
     return `=${emitCalcExcelFormula(decl, { namedRanges })}`;
   }

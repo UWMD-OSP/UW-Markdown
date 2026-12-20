@@ -70,8 +70,9 @@ export function evaluateProFormaIdentity(
     if (series.day_count !== 'actual/365f' || conventions.cash_flow_timing !== 'dated' ||
       (identity === 'xirr' && conventions.irr_frequency !== 'xirr')) return unavailableIdentity('unsupported_or_missing_convention');
     if (!expectUnit(identity === 'moic' ? 'x' : identity === 'xirr' ? '%' : '$')) return unavailableIdentity('unit_mismatch');
-    const scale = identity === 'total_net' ? minorUnits(parsed.frontmatter.currency_code) : CASH_FLOW_VERIFY_DECIMALS.ratio;
-    if ((identity === 'total_net' || identity === 'xnpv') && !monetary()) return unavailableIdentity('missing_or_mismatched_currency');
+    const money = identity === 'total_net' || identity === 'xnpv';
+    const scale = money ? minorUnits(parsed.frontmatter.currency_code) : CASH_FLOW_VERIFY_DECIMALS.ratio;
+    if (money && !monetary()) return unavailableIdentity('missing_or_mismatched_currency');
     if (rel.currency !== undefined && rel.currency !== parsed.frontmatter.currency_code) return unavailableIdentity('currency_mismatch');
     if (target.block === stream.block && target.address.pointer.startsWith('/series/')) return unavailableIdentity('self_reference');
     const flows = datedFlowsOf(series);

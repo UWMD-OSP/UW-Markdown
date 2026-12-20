@@ -25,3 +25,9 @@ it('keeps unrelated formulas live when a pack needs missing currency', () => {
   expect(metrics.find(m => m.format === 'currency')?.formula).toContain('REQ-02');
   expect(metrics.find(m => m.id === 'ltv')?.formula).toContain('ROUND(');
 });
+it.each(['XAU', 'XYZ', ''])('isolates unsupported currency %s to default monetary rows', currency => {
+  const metrics = buildDerivedMetrics(layout, currency);
+  expect(metrics.find(m => m.format === 'currency')?.formula).toBe('=NA()+N("REQ-05: currency_code")');
+  expect(metrics.find(m => m.id === 'ltv')?.formula).toContain('ROUND(');
+  expect(formula('$', currency, 0)).toBe('=ROUND(1,0)');
+});

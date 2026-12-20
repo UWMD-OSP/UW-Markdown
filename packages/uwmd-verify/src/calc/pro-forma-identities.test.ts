@@ -4,9 +4,9 @@ import { proFormaAddressResolver } from '../pro-forma-address.js';
 import { evaluateProFormaIdentity } from './pro-forma-identities.js';
 import type { ProFormaRelationship } from '../pro-forma-types.js';
 const addr = (section: string, pointer = '') => ({ section, variant: null, pointer });
-function run(identity: string, stated: number, extras: Record<string, unknown>, bindings: Array<[string,string,string]>, options: Partial<ProFormaRelationship> = {}) {
+function run(identity: string, stated: number, extras: Record<string, unknown>, bindings: Array<[string,string,string]>, options: Partial<ProFormaRelationship> = {}, currency = 'USD') {
   const source = `---\nuw_version: "3.0"\nasset_class: office\ncurrency_code: USD\n---\n${Object.entries({ dcf: { result: stated }, ...extras }).map(([section, value]) => `\n\`\`\`json uw:section=${section} source=manual\n${JSON.stringify(value)}\n\`\`\`\n`).join('')}`;
-  const parsed = parseUWFile(source);
+  const parsed = parseUWFile(source.replace('currency_code: USD\n', currency ? `currency_code: ${currency}\n` : ''));
   const resolver = proFormaAddressResolver(parsed, true);
   const target = resolver.resolve(addr('dcf', '/result'));
   const rel: ProFormaRelationship = { identity, procedure_version: '1', target: addr('dcf', '/result'), inputs: bindings.map(([role, section, pointer]) => ({ role, address: addr(section, pointer) })), unit: '%', currency: 'USD', ...options };
@@ -108,4 +108,12 @@ it('reports exact cash identities at the native quantum', () => {
   cash_flow_series.series[1]!.amount = 4.005;
   expect(run('total_net', 1.01, { cash_flow_series }, bindings, { unit: '$' }))
     .toMatchObject({ state: 'verified', computed: 1.01 });
+});
+it.each(['total_net', 'xnpv'])('requires a supported document currency before comparing %s', identity => {
+  const inputs: Array<[string,string,string]> = [['stream','cash_flow_series','']];
+  if (identity === 'xnpv') inputs.push(['rate','assumptions','/rate']);
+  for (const [currency, code] of [['', 'REQ-02'], ['XAU', 'REQ-05']] as const) {
+    expect(() => run(identity, 0, { cash_flow_series: stream, assumptions: { rate: 0.2 } }, inputs,
+      { unit: '$', currency }, currency)).toThrow(code);
+  }
 });

@@ -105,6 +105,7 @@ def builtin_rules(ledger):
     dictionary = metric_dictionary()
     prior = {}
     prior_decimals = {}
+    revpar_currency_refused = False
     for definition in dictionary["calculations"]:
         if asset not in definition["asset_classes"] or definition["id"] not in _CALCULATIONS[asset]:continue
         try:
@@ -119,6 +120,8 @@ def builtin_rules(ledger):
             prior_decimals[definition["id"]] = result["decimal"]
         if not result["ok"]:
             if definition.get('unit') == '$' and result['error']['code'] in ('REQ-02', 'REQ-05'):
+                if definition['id'] == 'revpar':
+                    revpar_currency_refused = True
                 continue
             ledger.issue("MOD-CALC-ERROR", "error", "", "", "Builtin calculation cannot evaluate from the stated operands",
                          value={"code": result["error"]["code"]})
@@ -146,6 +149,6 @@ def builtin_rules(ledger):
     if asset == "hospitality":
         metrics = select_section(document, "hotel_metrics")
         market = field(metrics.block.parsed.value,"market_revpar") if metrics.block is not None else None
-        if market is not None and prior.get("revpar") is None:
+        if market is not None and prior.get("revpar") is None and not revpar_currency_refused:
             ledger.issue("CC-HOSP-04","warning","rent_roll","available_room_nights",
                          "Market RevPAR cannot be compared without usable actual rooms revenue/available room nights")

@@ -79,6 +79,7 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
   }
   const prior: Record<string, number | string | boolean | null> = {};
   const prior_decimals: Record<string, string> = {};
+  let revparCurrencyRefused = false;
   for (const decl of (ruleSet ?? ruleSetFor(parsed)).packFor(assetClass)?.calculations ?? []) {
     const result = evaluateCalc(decl, { parsed, prior_results: {}, locale: 'en-US' });
     if (result.ok) {
@@ -87,7 +88,10 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
       continue;
     }
     // A missing posting scale makes a money claim unavailable, not a class error.
-    if (decl.unit === '$' && (result.error?.code === 'REQ-02' || result.error?.code === 'REQ-05')) continue;
+    if (decl.unit === '$' && (result.error?.code === 'REQ-02' || result.error?.code === 'REQ-05')) {
+      if (decl.id === 'revpar') revparCurrencyRefused = true;
+      continue;
+    }
     if (!content.calculation_ids.includes(decl.id)) continue;
     issues.push({ code: 'MOD-CALC-ERROR', severity: 'error', message: `Builtin ${assetClass} calculation ${decl.id} failed: ${result.error?.message}` });
   }
@@ -97,7 +101,7 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
   // is inferred (RFC 0080 decision: one RevPAR definition).
   const revparUncomputable = assetClass === 'hospitality' &&
     hotelMarketRevparStated(parsed) && typeof prior.revpar !== 'number';
-  if (revparUncomputable) {
+  if (revparUncomputable && !revparCurrencyRefused) {
     issues.push({ code: 'CC-HOSP-04', severity: 'warning', section: 'hotel_metrics', field: 'market_revpar',
       message: 'hotel_metrics.market_revpar is stated but RevPAR is uncomputable, so the CC-HOSP-01 comp-set check did not run; state noi_model.income.rooms_revenue and rent_roll.available_room_nights (nonzero). RevPAR is not inferred from ADR × occupancy.' });
   }
@@ -117,8 +121,7 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
     const b = detail ? (blockPayload(detail) as Record<string, unknown>)[size] : undefined;
     if (typeof a === 'number' && Number.isFinite(a) && typeof b === 'number' && Number.isFinite(b)) {
       const section = assetClass === 'data_center' ? 'dc_capacity' : 'mhc_sites';
-      // Different finite projections prove inequality, but equal projections do not prove equality.
-      const same = a !== b ? { ok: true, value: false, error: undefined } : evaluateCalc({ id: 'size', label: 'Size', deterministic: true, model: 'decimal-core-1',
+      const same = evaluateCalc({ id: 'size', label: 'Size', deterministic: true, model: 'decimal-core-1',
         formula: `property.${size} == ${section}.${size}` }, { parsed, prior_results: {}, locale: 'en-US' });
       if (!same.ok) issues.push({ code: 'MOD-RULE-ERROR', severity: 'error', message: `Size comparison failed: ${same.error?.code}` });
       if (same.value === false) issues.push({ code: assetClass === 'data_center' ? 'CC-DC-08' : 'CC-MH-08', severity: 'error',

@@ -186,6 +186,10 @@ function checkStatement(
   token?: string,
 ): StatedMetricOutcome {
   try {
+    if (typeof stated !== 'number' || !Number.isFinite(stated)) {
+      return { state: 'unverifiable', reason: 'no_numeric_statement', computed: null };
+    }
+    const statement = ExactDecimal.parse(token ?? String(stated));
     if (metric.null_semantics === 'finite_stated_number') {
       const block = resolveSectionBlock(parsed, 'property', { sectionVariants });
       const raw = block ? get(blockPayload(block), metric.path) : undefined;
@@ -211,10 +215,6 @@ function checkStatement(
     if (!(value instanceof ExactDecimal)) {
       return { state: 'unverifiable', reason: 'nonfinite_or_nonnumeric_result', computed: null };
     }
-    if (typeof stated !== 'number' || !Number.isFinite(stated)) {
-      return { state: 'unverifiable', reason: 'no_numeric_statement', computed: null };
-    }
-    const statement = ExactDecimal.parse(token ?? String(stated));
     if (metric.round_to === null) {
       // Primary sizes are raw source fields, not quantized calculations.
       if (value.canonical === undefined) return { state: 'unverifiable', reason: 'REQ-06', computed: null };
