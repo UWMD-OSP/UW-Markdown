@@ -1327,6 +1327,19 @@ provenance is written only by a human writer.
 | `section_supersede` | The previous block is marked `_meta.lifecycle.superseded: true`; a new block is appended with `_meta.lifecycle.revision = previous.revision + 1`. |
 | `pipeline_log_append` | Append-only. Existing entries are immutable. |
 
+### V.2a Guarded commercial inputs (RFC 0137)
+
+An optional patch host MUST implement the [transaction](../docs/rfcs/0137-canonical-record-patches.md#patch-transaction)
+as one approval-bound change. Only commercial `tenants[].base_rent_annual`
+is writable. Optional `lease_id` is a nonempty string unique within the roll;
+when absent require a unique `tenant_id`. Match currency and `/year`, revision,
+row position, value and scale on the immutable original. Reject overlapping
+operations. Preserve every source byte outside the approved half-open UTF-8
+spans, including line endings. A persistent host MUST compare the live source
+under lock and verify the approved bytes after atomic replacement. No tool
+call or digest alone grants permission. An in-memory preview does not commit
+storage. Refuse unrepresentable bookkeeping, never fall back to reformatting.
+
 ### V.3 Source authority
 
 RFC0093 metadata admission uses the canonical source/model authority and exact

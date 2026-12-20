@@ -1,4 +1,4 @@
-// The MCP server: four read-only tools over the functions in tools.ts.
+// The MCP server: five read-only tools over the functions in tools.ts.
 // Results follow the UW MCP binding's result rule (spec/bindings/UW_MCP_BINDING_v1.md
 // §3): structured content plus the same value as one compact JSON text block;
 // errors are `isError: true` with a structured code and no stack trace.
@@ -6,7 +6,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { STAGE_REQUIREMENTS, type DealStage } from '@uwmd/verify';
-import { assessSource, ConnectorError, explainCode, validateSource, verifySource } from './tools.js';
+import { canonicalSource, assessSource, ConnectorError, explainCode, validateSource, verifySource } from './tools.js';
 import { CONNECTOR_VERSION } from './version.js';
 
 type ToolResult = {
@@ -33,7 +33,14 @@ const SOURCE = z.string().describe('The complete text of a .uwx.md record, front
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'uwmd', version: CONNECTOR_VERSION });
 
-  server.registerTool('uwmd_assess', {
+  server.registerTool('uwmd_canonical_record', {
+    title:'Canonical UW record', description:'Return canonical text and the raw source hash, without editing.',
+    inputSchema:z.strictObject({source:SOURCE}),annotations:READ_ONLY,
+  }, async ({source}) => {
+    try { return ok(await canonicalSource(source)); } catch (error) { return refused(error); }
+  });
+
+  server.registerTool('uwmd_assess' , {
     title: 'Assess a UW Markdown record',
     description: 'Report record validity, stage readiness, inventory, check results and diagnostics. Supply a target stage, requested checks or intake units when known.',
     inputSchema: z.strictObject({

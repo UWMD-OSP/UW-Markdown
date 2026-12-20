@@ -11,7 +11,7 @@ import {
   verifyWaterfallDocument,
   type SectionVerificationOptions,
   verifyReplacementFundingBindings,
-  assessRecord,
+  assessRecord, parseExactRecord, canonicalRecordBytes,
   type RecordAssessment,
   verifyStatedMetrics,
   parseUWFile,
@@ -1468,6 +1468,12 @@ switch (command) {
     if (!positional[0]) { console.error('Usage: uwmd parse <file> [--compact] [--strict]'); process.exit(1); }
     await cmdParse(positional[0], flags);
     break;
+
+  case 'canonical-record': {
+    if (positional.length !== 1) throw Error('Usage: uwmd canonical-record <file.uwx.md>');
+    process.stdout.write(canonicalRecordBytes(parseExactRecord(readFileSync(resolve(positional[0]!)))));
+    break;
+  }
 
   case 'assess': {
     const stage = flags['stage'];

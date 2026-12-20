@@ -667,7 +667,7 @@ def project_source(raw, *, generated_at="2000-01-01T00:00:00Z", generator="@uwmd
     return dict(model, generated_at=generated_at, generator=generator)
 
 
-def semantic_envelope(document):
+def semantic_envelope(document, *, exact=False):
     """Complete source commitment; deliberately separate from carrier admission."""
     raw = document.source.raw
     source = document.source
@@ -690,13 +690,13 @@ def semantic_envelope(document):
             if key in annotation:
                 raise EnvelopeError('annotation mapping collision')
             annotation[key] = value
-        projected = dict(annotation=annotation, content=block.parsed.value)
+        projected = dict(annotation=annotation, content=attach_tokens(block.parsed) if exact else block.parsed.value)
         prose = trim(raw[cursor:block.fence_span.start].decode('utf-8').replace('\r\n', '\n').replace('\r', '\n'))
         if prose:
             projected['prose'] = prose
         cursor = block.fence_span.end
         physical.append((block.section, source_superseded(block), projected))
-    model = dict(envelope_version=VERSION, format_version='3.0', frontmatter=document.frontmatter.value, sections={}, pipeline_log=[], custom_calculations=[], custom_scenarios=[], extensions={}, superseded={})
+    model = dict(envelope_version=VERSION, format_version='3.0', frontmatter=attach_tokens(document.frontmatter) if exact else document.frontmatter.value, sections={}, pipeline_log=[], custom_calculations=[], custom_scenarios=[], extensions={}, superseded={})
     active = [(id, block) for id, history, block in physical if not history]
     role_sections = {id for id, block in active if '_role' in block['content']}
     variant_sections = {id for id, block in active if 'variant' in block['annotation']}
@@ -789,3 +789,65 @@ if __name__ == '__main__':
             print(json.dumps({'error':str(error)},ensure_ascii=True));sys.exit(1)
     print(json.dumps(value,ensure_ascii=True,allow_nan=False))
 
+
+
+class RecordNumber(float):
+    """Logical numeric view carrying source evidence through tree copies."""
+    def __new__(cls, raw, span=None):
+        value = super().__new__(cls, raw)
+        value.lexeme, value.span = raw, span
+        return value
+
+
+def attach_tokens(parsed):
+    evidence = {t.pointer: t for t in parsed.numbers}
+
+    def visit(value, path):
+        if path in evidence:
+            token = evidence[path]
+            need(float(token.lexeme) == value, 'REQ-06')
+            return RecordNumber(token.lexeme, token.span)
+        if isinstance(value, dict):
+            return {key: visit(item, path + '/' + esc(key)) for key, item in value.items()}
+        if isinstance(value, list):
+            return [visit(item, path + '/' + str(i)) for i, item in enumerate(value)]
+        return value
+    return visit(parsed.value, '')
+
+
+def plain_decimal(raw):
+    from uwmd_exact import decimal
+    value, scale = decimal(raw)
+    digits = str(abs(int(value * 10**scale))).zfill(scale + 1)
+    return ('-' if value < 0 else '') + (digits[:-scale] + '.' + digits[-scale:] if scale else digits)
+
+
+def wire_record(model, spans=None):
+    need('decimal_paths' not in model, 'reserved decimal_paths')
+    paths = []
+
+    def visit(value, path):
+        if isinstance(value, dict):
+            return {key: visit(item, path + '/' + esc(key)) for key, item in value.items()}
+        if isinstance(value, list):
+            return [visit(item, path + '/' + str(i)) for i, item in enumerate(value)]
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            paths.append(path)
+            if isinstance(value, RecordNumber):
+                if spans is not None and value.span is not None:
+                    spans[path] = value.span
+                return plain_decimal(value.lexeme)
+            need(value == int(value) and abs(value) < 2**53, 'REQ-06')
+            return plain_decimal(str(int(value)))
+        return value
+    wire = visit(model, '')
+    wire['decimal_paths'] = sorted(paths, key=lambda p: p.encode('utf-16-be'))
+    return wire
+
+
+def exact_record(raw):
+    document = parse(raw, require_structured=True)
+    model = semantic_envelope(document, exact=True)
+    model['envelope_version'] = '3.0'
+    spans = {}
+    return wire_record(model, spans), spans

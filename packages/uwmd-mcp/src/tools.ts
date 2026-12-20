@@ -11,7 +11,7 @@ import {
   isDocumentFactsProfile,
   lookupDiagnostic,
   parseUWFile,
-  assessRecord,
+  assessRecord, parseExactRecord, canonicalRecordBytes, sha256BytesHex,
   verifyChain,
   verifyProvenance,
   verifyReplacementFundingBindings,
@@ -63,6 +63,11 @@ function parse(source: string): ParsedUWFile {
 }
 
 /** Preserve source order and report admission failures in the assessment. */
+export async function canonicalSource(source: unknown) {
+  const record = parseExactRecord(admit(source));
+  return {canonical:new TextDecoder().decode(canonicalRecordBytes(record)),base:`sha256:${await sha256BytesHex(record.bytes)}`};
+}
+
 export function assessSource(source: unknown, options?: AssessmentOptions): RecordAssessment {
   const text = admit(source);
   try { parse(text); }

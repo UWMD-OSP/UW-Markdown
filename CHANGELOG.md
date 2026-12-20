@@ -8,6 +8,9 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+- RFC 0137: add an exact source projection, `canonical-record`, read-only MCP
+  canonical text and guarded rent-input previews with byte-bound approval.
+
 - RFC 0136: `assessRecord` and the `assess` command report structural admission,
   stage readiness, current inventory and arithmetic assurance separately. The
   Python verifier and MCP expose the same assessment. Receipt warning counts

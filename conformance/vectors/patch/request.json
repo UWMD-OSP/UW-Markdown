@@ -1,0 +1,17 @@
+{
+  "patch_version": "1",
+  "base": "sha256:9cb6b283f9659b5865622933f5559c1f1efd12bc9d58c1dbedaed92fe4d7d76d",
+  "ops": [
+    {
+      "op": "replace_input",
+      "path": "/sections/rent_roll/content/tenants/0/base_rent_annual",
+      "row": {
+        "lease_id": "L7"
+      },
+      "revision": 1,
+      "test": "120000.00",
+      "value": "1260000.00",
+      "unit": "USD/year"
+    }
+  ]
+}

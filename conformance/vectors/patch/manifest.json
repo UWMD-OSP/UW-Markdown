@@ -1,0 +1,65 @@
+[
+  {
+    "start": 130,
+    "end": 152,
+    "replacement": "\"2026-12-20T00:00:00.000Z\"",
+    "category": "host",
+    "reason": "last_modified"
+  },
+  {
+    "start": 1737,
+    "end": 1743,
+    "replacement": "manual",
+    "category": "host",
+    "reason": "annotation/source"
+  },
+  {
+    "start": 1747,
+    "end": 1767,
+    "replacement": "2026-12-20T00:00:00.000Z",
+    "category": "host",
+    "reason": "annotation/ts"
+  },
+  {
+    "start": 1770,
+    "end": 1771,
+    "replacement": "2",
+    "category": "host",
+    "reason": "annotation/v"
+  },
+  {
+    "start": 1869,
+    "end": 1877,
+    "replacement": "\"manual\"",
+    "category": "host",
+    "reason": "provenance/source"
+  },
+  {
+    "start": 1894,
+    "end": 1908,
+    "replacement": "\"test-fixture\"",
+    "category": "host",
+    "reason": "provenance/actor"
+  },
+  {
+    "start": 1982,
+    "end": 2004,
+    "replacement": "\"2026-12-20T00:00:00.000Z\"",
+    "category": "host",
+    "reason": "provenance/timestamp"
+  },
+  {
+    "start": 2232,
+    "end": 2233,
+    "replacement": "2",
+    "category": "host",
+    "reason": "lifecycle/revision"
+  },
+  {
+    "start": 2377,
+    "end": 2386,
+    "replacement": "1260000.00",
+    "category": "input",
+    "reason": "/sections/rent_roll/content/tenants/0/base_rent_annual"
+  }
+]

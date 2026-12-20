@@ -823,7 +823,8 @@ export { resolvePointer } from './pointers.js';
 export { assessRecord } from './assessment.js';
 export type { RecordAssessment, AssessmentOptions, InventoryEntry } from './assessment.js';
 export type { AssessmentCheck, AssessmentRequest } from './claim-checks.js';
-export { lookupDiagnostic } from './diagnostics.js';
+export { parseExactRecord, projectWithSpans, canonicalRecordBytes, type ExactRecord } from './exact-record.js';
+export { lookupDiagnostic, diagnostic } from './diagnostics.js';
 export type { Diagnostic } from './diagnostics.js';
 export { verifyStatedMetrics } from './metric-verification.js';
 export type {
@@ -896,7 +897,7 @@ export { extensionBlocks, mapExtensionEntry } from './extension-entry.js';
 
 export { UW_ENVELOPE_CANONICALIZATION_VERSION } from './protocol.js';
 
-export { JSONValueError } from './json-admission.js';
+export { JSONValueError, snapshotJSONValue } from './json-admission.js';
 
 export { projectUWParse } from './portable-projection.js';
 export type { UWPortableBlock } from './portable-projection.js';

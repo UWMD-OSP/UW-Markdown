@@ -25,6 +25,7 @@ export { applyUWMDSourceEdit, createUWMCPApplyEditResult } from './bindings-edit
 export { writeAgentBlock, writeErrorEntry } from './runner.js';
 export type { AgentOutput, RunOptions, RunResult } from './runner.js';
 
+export { previewInputPatch, commitInputPatch, type InputPreview } from './input-patch.js';
 export { applyEdit, resolvePolicy } from './editor.js';
 export type { EditContext, EditResult } from './editor.js';
 
