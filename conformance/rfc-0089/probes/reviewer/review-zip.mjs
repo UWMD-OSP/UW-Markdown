@@ -7,7 +7,7 @@ import { deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { encodeCSV, decodeZIP } from '../csv.mjs';
 import { extractZipSafely } from '../../../../packages/uwmd-verify/dist/zip-safety.js';
-const model = { envelope_version: '2.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-zip-review', deal_name: 'Synthetic ZIP review' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} };
+const model = { envelope_version: '3.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-zip-review', deal_name: 'Synthetic ZIP review' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} };
 const crc = b => {
     let a = 0xffffffff;
     for (const v of b) {

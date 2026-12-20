@@ -24,7 +24,8 @@ describe('RFC 0136 receipt policy', () => {
     expect(codes).toEqual(expect.arrayContaining(['NUM-03', 'REQ-05']));
     const options = { filename: 'deal.uwx.md', issued_at: '2026-08-09T00:00:00Z' };
     const before = await issueReceipt(source, options);
-    const after = await issueReceipt(blocked, options);
+    await expect(issueReceipt(blocked,options)).rejects.toThrow(/NUM-03/);
+    const after = await issueReceipt(blocked.replace('1e-19','1e-18'), options);
     expect(after.policy.validation).toEqual(before.policy.validation);
   });
 });

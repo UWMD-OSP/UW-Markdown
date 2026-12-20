@@ -1,3 +1,4 @@
+import {indexed} from '../decimal-oracle.mjs';
 // Retained independent probes; production import/parsed-entry/output paths and async API adaptation only.
 // Synchronous model hash facade is documented in ../model.mjs; actual async stamps are separately tested.
 import assert from 'node:assert/strict';
@@ -37,8 +38,8 @@ test('F1 source accounting, V13 authentication and receipt issuance retain disti
     for (const [name, source, carrierAdmitted] of sources) {
         const model = projectSource(source).model;
         const expected = oracle(source).model;
-        assert.equal(preimage(model), canon(expected));
-        pythonCases.sources.push({ name, source, preimage: canon(expected), carrierAdmitted });
+        assert.equal(preimage(model), canon(indexed(expected)));
+        pythonCases.sources.push({ name, source, preimage: canon(indexed(expected)), carrierAdmitted });
         if (carrierAdmitted) {
             validateModel(model);
             await decodeXML(await encodeXML(model));
@@ -50,9 +51,9 @@ test('F1 source accounting, V13 authentication and receipt issuance retain disti
         }
         const nativeSubject = await nativeSigning.resolveDocumentSigningSubject(source);
         const subject = await candidate.signing.resolveDocumentSigningSubject(source);
-        assert.equal(nativeSubject.canonicalization_version, '2.0');
-        assert.equal(subject.canonicalization_version, '2.0');
-        assert.equal(subject.digest, independentHash(canon(expected)));
+        assert.equal(nativeSubject.canonicalization_version, '3.0');
+        assert.equal(subject.canonicalization_version, '3.0');
+        assert.equal(subject.digest, independentHash(canon(indexed(expected))));
         const nativeReceipt = await nativeReceipts.issueReceipt(source, options);
         const receipt = await candidate.receipts.issueReceipt(source, options);
         assert.deepEqual(receipt.policy.validation, nativeReceipt.policy.validation);
@@ -86,7 +87,7 @@ test('F1 source accounting, V13 authentication and receipt issuance retain disti
         await assert.rejects(() => nativeSigning.resolveDocumentSigningSubject(source));
         await assert.rejects(() => candidate.signing.resolveDocumentSigningSubject(source));
         const artifact = { kind: 'uwmd-document-signature', signature_version: '1',
-            subject: { representation: 'uwx-markdown', representation_version: '1.0', canonicalization: 'uw-envelope-semantic', canonicalization_version: '2.0', digest: independentHash(canon(oracle(source).model)) },
+            subject: { representation: 'uwx-markdown', representation_version: '1.0', canonicalization: 'uw-envelope-semantic', canonicalization_version: '3.0', digest: independentHash(canon(indexed(oracle(source).model))) },
             alg: 'ed25519', kid: 'synthetic-key', signed_at: options.issued_at, sig: '' };
         artifact.sig = sign(null, Buffer.from(candidate.signing.documentSigningPayload(artifact)), privateKey).toString('base64url');
         let calls = 0;

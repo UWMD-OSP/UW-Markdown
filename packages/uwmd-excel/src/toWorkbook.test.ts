@@ -1,3 +1,4 @@
+import { bindRecordDecimal } from '@uwmd/verify';
 // Workbook conversion + calc-integrity tests across all supported asset classes.
 //
 // The headline contract: every derived-metric formula in the workbook, when
@@ -611,6 +612,11 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
     payload['income'] = { gross_potential_rent: { value: 0.1 }, other_income: { value: 0.2 }, effective_gross_income: 0.3 };
     payload['expenses'] = { total_operating_expenses: 0 };
     payload['net_operating_income'] = 0.3;
+    const income = payload.income as Record<string,object>;
+    bindRecordDecimal(income.gross_potential_rent!,'value','0.1');
+    bindRecordDecimal(income.other_income!,'value','0.2');
+    bindRecordDecimal(income,'effective_gross_income','0.3');
+    bindRecordDecimal(payload,'net_operating_income','0.3');
     const wb = await toWorkbook(parsed);
     const egi = cellAt(wb, wb.definedNames.getRanges(SUBTOTAL_RANGES.egi).ranges[0]!)!;
     expect(0.1 + 0.2).not.toBe(0.3);
@@ -624,6 +630,9 @@ describe('toWorkbook — Excel ↔ evaluateCalc parity on a stated document', ()
     payload['income'] = { effective_gross_income: 0.3 };
     payload['expenses'] = { total_operating_expenses: 0.1 };
     payload['net_operating_income'] = 0.2;
+    bindRecordDecimal(payload.income as object,'effective_gross_income','0.3');
+    bindRecordDecimal(payload.expenses as object,'total_operating_expenses','0.1');
+    bindRecordDecimal(payload,'net_operating_income','0.2');
     const wb = await toWorkbook(parsed);
     const noi = cellAt(wb, wb.definedNames.getRanges('noi').ranges[0]!)!;
     expect(0.3 - 0.1).not.toBe(0.2);

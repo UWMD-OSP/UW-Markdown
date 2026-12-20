@@ -5,7 +5,7 @@
       "name": "empty",
       "physical_count": 0,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -21,8 +21,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:a229bbb17a659267c26d1bfb5f1fa586312b8266b709b2fdf03a2f918aeb919d",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:684a65ead7d20968112747def8527e434dc974ebe3fdb09ebcc3b1bd0a8c983e",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -30,7 +30,7 @@
       "name": "named-default-single",
       "physical_count": 1,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -75,8 +75,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:a4be1075c5516352c381a0707edea14d798cfad65bfc379f260dc54af4732ef8",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:bc6a4aabd4719172363045b46010ddfd790f16e89dea568f90d7ae4863ba6b0c",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -84,7 +84,7 @@
       "name": "named-default-role-one-peer",
       "physical_count": 1,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -135,8 +135,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:1a578e218d7e869ada09e07b59d7bddd9c9bfbc92dff8ea481a53ae07c44ef30",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:ca5b014358670bdcbbfe961adbde45f2a8be270916fd2c82a4a6b98085bef417",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -144,7 +144,7 @@
       "name": "peers-base-detail",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -223,8 +223,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}},\"variant\":\"base\"},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"detail\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}},\"variant\":\"detail\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:a6280898dd00d33b7fff64ec976ba9e50a8a2063980c01ff10ec5f5f185a9c4c",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\",\"/extensions/x_probe/blocks/1/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/1/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}},\"variant\":\"base\"},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"detail\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}},\"variant\":\"detail\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:c399f3211a2b06e0e17a64dcaee912a2635ba413d4ad465356531edea5b681d8",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -232,7 +232,7 @@
       "name": "peers-detail-base",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -311,8 +311,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}},\"variant\":\"base\"},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"detail\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}},\"variant\":\"detail\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:a6280898dd00d33b7fff64ec976ba9e50a8a2063980c01ff10ec5f5f185a9c4c",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\",\"/extensions/x_probe/blocks/1/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/1/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}},\"variant\":\"base\"},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"detail\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}},\"variant\":\"detail\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:c399f3211a2b06e0e17a64dcaee912a2635ba413d4ad465356531edea5b681d8",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -320,7 +320,7 @@
       "name": "null-then-default",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -398,8 +398,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}},\"variant\":null},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:c8182c6059f820e6240f9f3f679f762fdf46a711eb94f6d4bb4b193a21660f1d",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\",\"/extensions/x_probe/blocks/1/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/1/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}},\"variant\":null},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:97e9f774eaa90a78882dd2337933e31b0d35e16731ec05eb213fd63a3a4fe80c",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -407,7 +407,7 @@
       "name": "default-then-null",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -485,8 +485,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}},\"variant\":null},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
-      "expected_digest": "sha256:c8182c6059f820e6240f9f3f679f762fdf46a711eb94f6d4bb4b193a21660f1d",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\",\"/extensions/x_probe/blocks/1/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/1/block/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}},\"variant\":null},{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}},\"variant\":\"default\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{}}",
+      "expected_digest": "sha256:97e9f774eaa90a78882dd2337933e31b0d35e16731ec05eb213fd63a3a4fe80c",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -494,7 +494,7 @@
       "name": "history-only",
       "physical_count": 1,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -538,8 +538,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":0}}]}}",
-      "expected_digest": "sha256:9e69b6538516b2b7bb9db2925448e7f5bb1b8dd284fe7c4f43b5e19c1f1c8957",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"0\"}}]}}",
+      "expected_digest": "sha256:369621b437b74c587896edc8dccca76396f9438bb1c0378b22be863b5279cbfa",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -547,7 +547,7 @@
       "name": "role-only-in-history",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -622,8 +622,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true,\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":0}}]}}",
-      "expected_digest": "sha256:d4b1b93453d99ea65301e5bb85f29f8eed6648c24bbeb5d99a4cd8108791b154",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/block/content/marker\",\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"default\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true,\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"0\"}}]}}",
+      "expected_digest": "sha256:d22568db3050d54d4c4d58968f008b27d48196d7ea59634a59adce547ab8a6fe",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -631,7 +631,7 @@
       "name": "revision-nine-then-one",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -712,8 +712,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":2}},\"variant\":\"base\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"v\":9,\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":9,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":1}}]}}",
-      "expected_digest": "sha256:6e263910ae7b54bc12d47d5a326dae4741039edbf43f8eb247d5ea0d6013c7e6",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/blocks/0/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/blocks/0/block/content/marker\",\"/superseded/x_probe/0/annotation/v\",\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"blocks\":[{\"block\":{\"annotation\":{\"section\":\"x_probe\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"2\"}},\"variant\":\"base\"}],\"mode\":\"variants\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"v\":\"9\",\"variant\":\"base\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"9\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"_role\":\"primary\",\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:182c99bf71ab181c47483f33747587327144c14b0fe7baf2214a0bb18af49193",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -721,7 +721,7 @@
       "name": "explicit-before-implicit-prior",
       "physical_count": 3,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -817,8 +817,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":3}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}},{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}}]}}",
-      "expected_digest": "sha256:72c0ef01baa428cee8475b234906af162eff36ae6f08d37b305fbf3f385b6f06",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/block/content/marker\",\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\",\"/superseded/x_probe/1/content/_meta/lifecycle/revision\",\"/superseded/x_probe/1/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"3\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}},{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:3d4eaffc46803b3a7bfde38c23e11c3131379abea0711503944b00937535f650",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -826,7 +826,7 @@
       "name": "implicit-prior-before-explicit",
       "physical_count": 3,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -922,8 +922,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":3}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}},{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":2}}]}}",
-      "expected_digest": "sha256:7765a81a70e1cbe9dd65e5ddcd138ffee7642ee92196d0d4f802fdd957ed01e8",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/block/content/marker\",\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\",\"/superseded/x_probe/1/content/_meta/lifecycle/revision\",\"/superseded/x_probe/1/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"3\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}},{\"annotation\":{\"section\":\"x_probe\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"2\"}}]}}",
+      "expected_digest": "sha256:d38826d93ee68f373b2145c8888cc3a48d41f0e29c2e9a59343c61d907b4470a",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -931,7 +931,7 @@
       "name": "equal-physical-extensions",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1002,8 +1002,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":1}}]}}",
-      "expected_digest": "sha256:973777090f26bef5af85dd41df5759c50199d6c4c3cbc375e8b3d4231d6d7918",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/extensions/x_probe/block/content/_meta/lifecycle/revision\",\"/extensions/x_probe/block/content/marker\",\"/superseded/x_probe/0/content/_meta/lifecycle/revision\",\"/superseded/x_probe/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_probe\":{\"block\":{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{},\"superseded\":{\"x_probe\":[{\"annotation\":{\"section\":\"x_probe\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_probe\"},\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:2d46e8b9d2fec6ced5231610d3053bec8760a43964e2b180973c946cba72013e",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -1011,7 +1011,7 @@
       "name": "builtin-mixed-history",
       "physical_count": 3,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1104,8 +1104,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":3}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":2}},{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}}]}}",
-      "expected_digest": "sha256:2ba1517433a3d3981edc16ac519a6a57e86b581218d338d0d65141a2c9c61634",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/sections/property/content/_meta/lifecycle/revision\",\"/sections/property/content/marker\",\"/superseded/property/0/content/_meta/lifecycle/revision\",\"/superseded/property/0/content/marker\",\"/superseded/property/1/content/_meta/lifecycle/revision\",\"/superseded/property/1/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"3\"}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"2\"}},{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:addb9a6bf4aa0ca2415964e40ea55d9545234070a04f0ccf62c34b7d7f1a6278",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -1113,7 +1113,7 @@
       "name": "builtin-reverse-history",
       "physical_count": 3,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1206,8 +1206,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":3}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}},{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":2}}]}}",
-      "expected_digest": "sha256:9496cf0a7558eb4a8b3a8ab5d8a1bbb9760db9caa6510ed4f47203f2880ef29b",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/sections/property/content/_meta/lifecycle/revision\",\"/sections/property/content/marker\",\"/superseded/property/0/content/_meta/lifecycle/revision\",\"/superseded/property/0/content/marker\",\"/superseded/property/1/content/_meta/lifecycle/revision\",\"/superseded/property/1/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"3\"}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}},{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"2\"}}]}}",
+      "expected_digest": "sha256:0719af0bd939aa5063a924bca2da7ea0ad952b58ff42bc29720f485d992930c9",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -1215,7 +1215,7 @@
       "name": "equal-physical-builtins",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1283,8 +1283,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}}]}}",
-      "expected_digest": "sha256:901947593a3e7de5b51b2e772fdbd59d34f7c55400664e33c9c0916f0ccb510d",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/sections/property/content/_meta/lifecycle/revision\",\"/sections/property/content/marker\",\"/superseded/property/0/content/_meta/lifecycle/revision\",\"/superseded/property/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:ef7229453450340b21c7ed57bc84b395890aa0bce346f297f57e99d54e9668f2",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -1292,7 +1292,7 @@
       "name": "builtin-revision-nine-then-one",
       "physical_count": 2,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1361,8 +1361,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"envelope_version\":\"2.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":2}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"v\":9},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":9,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}}]}}",
-      "expected_digest": "sha256:f5a65a617dc0db8b5f4afef1be1f8988d3d012190f95aba59832eacbc08434b5",
+      "expected_preimage": "{\"custom_calculations\":[],\"custom_scenarios\":[],\"decimal_paths\":[\"/sections/property/content/_meta/lifecycle/revision\",\"/sections/property/content/marker\",\"/superseded/property/0/annotation/v\",\"/superseded/property/0/content/_meta/lifecycle/revision\",\"/superseded/property/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[],\"sections\":{\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"2\"}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"v\":\"9\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"9\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}}]}}",
+      "expected_digest": "sha256:40d61208318bf8503938290cbe9ce69f19944a1ad71309944a2a43c6a4da95e8",
       "candidate_equal": true,
       "builder_expected_equal": true
     },
@@ -1370,7 +1370,7 @@
       "name": "all-source-collections",
       "physical_count": 8,
       "expected_model": {
-        "envelope_version": "2.0",
+        "envelope_version": "3.0",
         "format_version": "3.0",
         "frontmatter": {
           "uw_version": "3.0",
@@ -1594,8 +1594,8 @@
         "generated_at": "2000-01-01T00:00:00Z",
         "generator": "candidate"
       },
-      "expected_preimage": "{\"custom_calculations\":[{\"annotation\":{\"section\":\"custom_calculations\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"custom_calculations\"},\"marker\":1}}],\"custom_scenarios\":[{\"annotation\":{\"section\":\"custom_scenarios\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"custom_scenarios\"},\"marker\":1}}],\"envelope_version\":\"2.0\",\"extensions\":{\"x_all\":{\"block\":{\"annotation\":{\"section\":\"x_all\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_all\"},\"marker\":1}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[{\"annotation\":{\"section\":\"pipeline_log\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"pipeline_log\"},\"marker\":1}}],\"sections\":{\"operating_statement\":{\"t12\":{\"annotation\":{\"section\":\"operating_statement\",\"variant\":\"t12\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"operating_statement\"},\"marker\":1}},\"uw\":{\"annotation\":{\"section\":\"operating_statement\",\"variant\":\"uw\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"operating_statement\"},\"marker\":2}}},\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":1}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":1,\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":0}}]}}",
-      "expected_digest": "sha256:81344042bbc6bd1c3280361fc4ed7fffbdfc6a30c1d3222e6354ba188e70de0e",
+      "expected_preimage": "{\"custom_calculations\":[{\"annotation\":{\"section\":\"custom_calculations\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"custom_calculations\"},\"marker\":\"1\"}}],\"custom_scenarios\":[{\"annotation\":{\"section\":\"custom_scenarios\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"custom_scenarios\"},\"marker\":\"1\"}}],\"decimal_paths\":[\"/custom_calculations/0/content/_meta/lifecycle/revision\",\"/custom_calculations/0/content/marker\",\"/custom_scenarios/0/content/_meta/lifecycle/revision\",\"/custom_scenarios/0/content/marker\",\"/extensions/x_all/block/content/_meta/lifecycle/revision\",\"/extensions/x_all/block/content/marker\",\"/pipeline_log/0/content/_meta/lifecycle/revision\",\"/pipeline_log/0/content/marker\",\"/sections/operating_statement/t12/content/_meta/lifecycle/revision\",\"/sections/operating_statement/t12/content/marker\",\"/sections/operating_statement/uw/content/_meta/lifecycle/revision\",\"/sections/operating_statement/uw/content/marker\",\"/sections/property/content/_meta/lifecycle/revision\",\"/sections/property/content/marker\",\"/superseded/property/0/content/_meta/lifecycle/revision\",\"/superseded/property/0/content/marker\"],\"envelope_version\":\"3.0\",\"extensions\":{\"x_all\":{\"block\":{\"annotation\":{\"section\":\"x_all\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"x_all\"},\"marker\":\"1\"}},\"mode\":\"single\"}},\"format_version\":\"3.0\",\"frontmatter\":{\"deal_id\":\"synthetic-complete-record\",\"deal_name\":\"Synthetic complete record\",\"uw_version\":\"3.0\"},\"pipeline_log\":[{\"annotation\":{\"section\":\"pipeline_log\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"pipeline_log\"},\"marker\":\"1\"}}],\"sections\":{\"operating_statement\":{\"t12\":{\"annotation\":{\"section\":\"operating_statement\",\"variant\":\"t12\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"operating_statement\"},\"marker\":\"1\"}},\"uw\":{\"annotation\":{\"section\":\"operating_statement\",\"variant\":\"uw\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"operating_statement\"},\"marker\":\"2\"}}},\"property\":{\"annotation\":{\"section\":\"property\"},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":false},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"1\"}}},\"superseded\":{\"property\":[{\"annotation\":{\"section\":\"property\",\"superseded\":true},\"content\":{\"_meta\":{\"lifecycle\":{\"revision\":\"1\",\"superseded\":true},\"provenance\":{\"actor\":\"synthetic\",\"source\":\"manual\",\"timestamp\":\"2026-10-23T00:00:00Z\"},\"quality\":{\"confidence\":\"high\",\"human_review_required\":false},\"section\":\"property\"},\"marker\":\"0\"}}]}}",
+      "expected_digest": "sha256:c97c5f53e680ad403b6e0d0c1632f306ecf249fae04b99d1f083a92a0bd80d90",
       "candidate_equal": true,
       "builder_expected_equal": true
     }

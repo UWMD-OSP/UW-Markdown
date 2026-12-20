@@ -47,7 +47,7 @@ async function receiptObservation(name, receipt, source = singleSource, held = [
 
 test('D5 actual supported new-subject document signatures and exact admission precedence', async () => {
   const original = await documentSignature(singleSource);
-  assert.equal(original.subject.canonicalization_version, '2.0');
+  assert.equal(original.subject.canonicalization_version, '3.0');
   assert.equal(original.subject.digest, digest(projectSource(singleSource).model));
   let calls = 0;
   const backend = { verify: async (payload, artifact) => {
@@ -92,7 +92,7 @@ test('D3/D5 changed parsed models cannot borrow a source signature verdict', asy
 
 test('D5 actual new-subject receipt issuance, source identity and current Receipt 5.5', async () => {
   const issued = await candidate.receipts.issueReceipt(singleSource, options);
-  assert.equal(issued.subject.canonicalization_version, '2.0');
+  assert.equal(issued.subject.canonicalization_version, '3.0');
   assert.equal(issued.subject.digest, digest(projectSource(singleSource).model));
   const original = signedReceipt(clone(issued));
   let rejectedCalls = 0;

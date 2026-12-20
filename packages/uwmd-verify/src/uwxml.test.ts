@@ -23,9 +23,9 @@ const envelope = toUWEnvelope({
   superseded: {},
   raw: '',
 });
-envelope['x unsafe/key'] = { nullValue: null, values: [true, 2.5, 'a < b'] };
+envelope['x unsafe/key'] = { nullValue: null, values: [true, 2, 'a < b'] };
 
-describe('UW XML 2.0', () => {
+describe('UW XML 3.0', () => {
   it('round-trips the envelope and restores unsafe JSON keys', async () => {
     const xml = await stringifyUWXml(envelope);
     expect(xml).toContain('<uw:member name-json="&quot;x unsafe/key&quot;"><uw:value type="object">');
@@ -105,6 +105,10 @@ describe('seeded XML carrier adversarial properties', () => {
   it('round-trips Unicode, quote/control characters, unsafe keys and finite number extremes', async () => {
     await fc.assert(fc.asyncProperty(fc.fullUnicodeString({ maxLength: 32 }), fc.double({ noNaN: true, noDefaultInfinity: true }), async (text, number) => {
       const input = structuredClone(envelope);
+      if (!Number.isSafeInteger(number)) {
+        await expect(stringifyUWXml({...input,unbound:number})).rejects.toThrow(/REQ-06/);
+        number = Number.MAX_SAFE_INTEGER;
+      }
       input['x_synthetic_fuzz'] = { [text]: [text, number, null, true, '\u0000\n\r\t"<&', '\u00e9', 'e\u0301'] };
       const before = JSON.stringify(input);
       const output = await parseUWXml(await stringifyUWXml(input));

@@ -1,3 +1,4 @@
+import { cloneWithDecimals } from './record-wire.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -46,7 +47,7 @@ describe('RFC 0064 stated custody balances', () => {
         .map((i) => i.code),
     );
   });
-  it('retains later finite evidence and balance findings after nonfinite arithmetic', async () => {
+  it('refuses a whole-record digest for an out-of-domain native balance', async () => {
     // Out-of-domain magnitudes can only enter through an in-memory caller.
     const parsed = parseUWFile(fixture('overflow-then-finite-periods'));
     const period = content(parsed).accounts[0]!.periods[0]!;
@@ -54,11 +55,7 @@ describe('RFC 0064 stated custody balances', () => {
     Object.assign(period.movements[0]!, { amount: 1e308 });
     const result = await verifyReserveAccounts(parsed);
     expect(result.state).toBe('unverifiable');
-    expect(result.reason).toBe('nonfinite_arithmetic');
-    expect(result.issues.map((i) => i.code)).toEqual(['RSV-08', 'RSV-06']);
-    expect(result.evidence.map((e) => e.period_id)).toEqual(['feb', 'mar']);
-    expect(result.evidence.every((e) => Number.isFinite(e.computed_ending_balance))).toBe(true);
-    expect(result.source_digest).toBeTypeOf('string');
+    expect(result).toMatchObject({reason:'digest_unavailable',source_digest:null,issues:[],evidence:[]});
   });
   it('preserves gross expenditure, source pointers, raw balances and the full semantic digest', async () => {
     const p = fresh();
@@ -85,17 +82,17 @@ describe('RFC 0064 stated custody balances', () => {
     ]);
     expect(result.evidence[0]!.movements.map((m) => m.amount)).toEqual([80, 30]);
   });
-  it('accepts very large finite balances using the existing shared quantizer', async () => {
+  it('does not attest an out-of-budget native amount', async () => {
     const p = fresh();
     const account = content(p).accounts[0]!;
     account.periods = [
       { ...account.periods[0]!, opening_balance: 1e307, ending_balance: 1e307, movements: [] },
     ];
-    expect((await verifyReserveAccounts(p)).state).toBe('verified');
+    expect(await verifyReserveAccounts(p)).toMatchObject({state:'unverifiable',reason:'digest_unavailable'});
   });
   it('snapshots before await and does not observe later caller mutations', async () => {
     const p = fresh();
-    const before = structuredClone(p);
+    const before = cloneWithDecimals(p);
     const pending = verifyReserveAccounts(p);
     content(p).accounts[0]!.periods[0]!.movements[0]!.amount = 999;
     p.frontmatter.currency_code = 'EUR';

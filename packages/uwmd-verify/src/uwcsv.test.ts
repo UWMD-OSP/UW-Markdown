@@ -1,3 +1,4 @@
+import { cloneWithDecimals } from './record-wire.js';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -26,15 +27,15 @@ const envelope = toUWEnvelope(parseUWFile(source), {
   generator: '@uwmd/core-test',
 });
 
-describe('UW CSV Bundle 2.0', () => {
+describe('UW CSV Bundle 3.0', () => {
   it('preserves populated auxiliary collections, nullable extension variants and empty history slots', async () => {
-    const extended = structuredClone(envelope);
-    const property = structuredClone(extended.sections['property']) as UWEnvelopeBlock;
+    const extended = cloneWithDecimals(envelope);
+    const property = cloneWithDecimals(extended.sections['property']) as UWEnvelopeBlock;
     for (const key of ['pipeline_log', 'custom_calculations', 'custom_scenarios'] as const) {
-      extended[key] = [structuredClone(property), structuredClone(property)];
+      extended[key] = [cloneWithDecimals(property), cloneWithDecimals(property)];
     }
     const extension = (variant: string | null): UWEnvelopeBlock => {
-      const value = structuredClone(property);
+      const value = cloneWithDecimals(property);
       value.annotation.section = 'x_qa_archive';
       (value.content['_meta'] as Record<string, unknown>)['section'] = 'x_qa_archive';
       if (variant === null) delete value.annotation.variant;
@@ -49,7 +50,7 @@ describe('UW CSV Bundle 2.0', () => {
     ] };
     extended.superseded['property'] = [];
     extended.superseded['debt_structure'] = [];
-    const history = structuredClone(extended.sections['valuation']) as UWEnvelopeBlock;
+    const history = cloneWithDecimals(extended.sections['valuation']) as UWEnvelopeBlock;
     const meta = history.content['_meta'] as Record<string, unknown>;
     (meta['lifecycle'] as Record<string, unknown>)['superseded'] = true;
     extended.superseded['valuation'] = [history];
@@ -88,7 +89,7 @@ describe('UW CSV Bundle 2.0', () => {
   });
 
   it('preserves prototype-named content members while keeping metadata first', async () => {
-    const extended = structuredClone(envelope);
+    const extended = cloneWithDecimals(envelope);
     const block = extended.sections['valuation'] as { content: Record<string, unknown> };
     Object.defineProperty(block.content, '__proto__', {
       value: { csv_member: true }, enumerable: true, configurable: true,
@@ -229,7 +230,11 @@ describe('source admission and received descriptor precedence', () => {
 describe('seeded CSV carrier adversarial properties', () => {
   it('retains quoted multiline Unicode values and number extremes through bundle and ZIP', async () => {
     await fc.assert(fc.asyncProperty(fc.fullUnicodeString({ maxLength: 24 }), fc.double({ noNaN: true, noDefaultInfinity: true }), async (text, number) => {
-      const input = structuredClone(envelope);
+      const input = cloneWithDecimals(envelope);
+      if (!Number.isSafeInteger(number)) {
+        await expect(encodeUWCSVBundle({...input,unbound:number})).rejects.toThrow(/REQ-06/);
+        number = Number.MAX_SAFE_INTEGER;
+      }
       input['x_synthetic_fuzz'] = { [`key/"~,${text}`]: [text, number, '\r\n"quoted",\n', null] };
       const original = JSON.stringify(input);
       const bundle = await encodeUWCSVBundle(input);

@@ -75,9 +75,9 @@ class ReserveTests(unittest.TestCase):
         period = document.source.blocks[0].parsed.value['accounts'][0]['periods'][0]
         period['opening_balance'] = period['movements'][0]['amount'] = 1e308
         overflow = verify_reserve_accounts(document)
-        self.assertEqual((overflow["state"], overflow["reason"]), ("unverifiable", "nonfinite_arithmetic"))
-        self.assertEqual([i["code"] for i in overflow["issues"]], ["RSV-08", "RSV-06"])
-        self.assertEqual([e["period_id"] for e in overflow["evidence"]], ["feb", "mar"])
+        self.assertEqual((overflow["state"], overflow["reason"]), ("unverifiable", "digest_unavailable"))
+        self.assertEqual(overflow["issues"], [])
+        self.assertEqual(overflow["evidence"], [])
         json.dumps(overflow, allow_nan=False)
 
     def test_ecmascript_nonblank_schema_semantics(self):

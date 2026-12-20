@@ -48,7 +48,7 @@ def verify_receipt(receipt,raw,*,filename=None,inputs=None,signature_verifier=No
             subject=lite_subject(raw);digest=subject['digest'];version='1.1';rule='3.0';document=None
         else:
             document=parse(raw,filename=filename,require_structured=True)
-            digest=source_digest(document);version='2.0';rule=document.frontmatter.value['uw_version']
+            digest=source_digest(document);version='3.0';rule=document.frontmatter.value['uw_version']
     except (ValueError,TypeError,UnicodeError,OverflowError) as error:
         return report('unverifiable',[issue('RCP-09','Record cannot canonicalize: '+str(error))])
     base=dict(rule_set=rule)

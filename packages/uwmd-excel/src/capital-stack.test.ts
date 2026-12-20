@@ -1,3 +1,4 @@
+import { bindRecordDecimal } from '@uwmd/verify';
 // Capital-stack sheet tests (RFC 0026) — one row per tranche with a native SUM
 // total, live debt-service and sizing formulas that parity the core verifier at
 // its own quantum, "unverifiable" rendered as text (never a blank-referencing
@@ -82,6 +83,15 @@ function fixture(opts: { valuation?: boolean; sizing?: readonly SizingFigure[] }
 // ─── Workbook helpers ────────────────────────────────────────────────────────
 
 async function roundTrip(parsed: ParsedUWFile): Promise<ExcelJS.Workbook> {
+  // Authored decimal literals for this fixture, not inferred precision.
+  const literals = ['0.06','0.1','0.09','1.39','0.91','0.08','0.8333','0.7813','0.0704','0.04','0.12','10000000000000000'];
+  const stack = (parsed.sections.capital_stack as UWBlock | undefined)?.content;
+  for (const item of [...(stack?.tranches as object[] ?? []), ...(stack?.sizing as object[] ?? [])]) {
+    for (const [key,value] of Object.entries(item)) {
+      const literal = literals.find(token => Number(token) === value);
+      if (literal) bindRecordDecimal(item,key,literal);
+    }
+  }
   const wb = await toWorkbook(parsed);
   const buf = await wb.xlsx.writeBuffer();
   const reloaded = new ExcelJS.Workbook();

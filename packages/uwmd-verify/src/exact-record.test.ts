@@ -23,3 +23,21 @@ test.each(refusals)('refuses ambiguous source %s → %s', (before,after) => {
   expect(raw).toContain(before);
   expect(() => api.parseExactRecord(raw.replace(before,after))).toThrow();
 });
+
+test('wire carriers share the reviewed exact preimage and restore numeric types', async () => {
+  const model = api.toUWEnvelope(api.parseUWFile(raw));
+  const expected = readFileSync(new URL('../../../conformance/vectors/patch/canonical.json', import.meta.url),'utf8');
+  expect(api.canonicalizeUWEnvelope(model)).toBe(expected);
+  for (const restored of [api.parseUWJson(api.stringifyUWEnvelope(model)),
+    await api.parseUWXml(await api.stringifyUWXml(model)),
+    await api.decodeUWCSVBundle(await api.encodeUWCSVBundle(model))]) {
+    expect(api.canonicalizeUWEnvelope(restored)).toBe(expected);
+    expect(api.canonicalizeUWEnvelope(api.toUWEnvelope(api.fromUWEnvelope(restored)))).toBe(expected);
+  }
+  const wire = JSON.parse(expected);
+  for (const paths of [null, [...wire.decimal_paths, '/missing'], ['/decimal_paths/0'], [...wire.decimal_paths].reverse()]) {
+    expect(() => api.parseUWJson(JSON.stringify({...wire,decimal_paths:paths}))).toThrow();
+  }
+  expect(() => api.parseUWJson(JSON.stringify({...wire,unindexed:1}))).toThrow();
+  expect(() => api.canonicalizeUWEnvelope({...model,extra:0.1})).toThrow(/REQ-06/);
+});

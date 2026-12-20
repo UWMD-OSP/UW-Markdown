@@ -13,7 +13,7 @@ import * as x from '../xml.mjs';
 import { candidate } from '../build-runtime.mjs';
 import * as ns from '../../../../packages/uwmd-verify/dist/document-signatures.js';
 import * as nr from '../../../../packages/uwmd-verify/dist/receipts.js';
-const empty = () => ({ envelope_version: '2.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-rereview', deal_name: 'Synthetic rereview' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
+const empty = () => ({ envelope_version: '3.0', format_version: '3.0', frontmatter: { uw_version: '3.0', deal_id: 'synthetic-rereview', deal_name: 'Synthetic rereview' }, sections: {}, pipeline_log: [], custom_calculations: [], custom_scenarios: [], extensions: {}, superseded: {} });
 const meta = id => ({ section: id, provenance: { source: 'manual', actor: 'synthetic', timestamp: '2026-10-23T00:00:00Z' }, quality: { confidence: 'high', human_review_required: false }, lifecycle: { revision: 1, superseded: false } });
 const b = (id, variant) => ({ annotation: { section: id, ...(variant !== undefined ? { variant } : {}) }, content: { _meta: meta(id), marker: 'synthetic' } });
 const out = [];
@@ -123,7 +123,7 @@ for (const kind of ['complete', 'sparse', 'invalid-role', 'missing-name']) {
     assert.deepEqual(receipt.policy.validation, old.policy.validation);
     await ns.resolveDocumentSigningSubject(s);
     const subject = await candidate.signing.resolveDocumentSigningSubject(s);
-    assert.equal(subject.canonicalization_version, '2.0');
+    assert.equal(subject.canonicalization_version, '3.0');
     const artifact = { kind: 'uwmd-document-signature', signature_version: '1', subject, alg: 'ed25519', kid: 'synthetic-key', signed_at: opts.issued_at, sig: '' };
     artifact.sig = sign(null, Buffer.from(candidate.signing.documentSigningPayload(artifact)), privateKey).toString('base64url');
     receipt.signature = { algorithm: 'ed25519', key_id: 'synthetic-key', value: sign(null, Buffer.from(candidate.receipts.receiptSigningPayload(receipt)), privateKey).toString('base64') };

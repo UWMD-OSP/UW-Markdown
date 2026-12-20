@@ -1,3 +1,4 @@
+import {cloneWithDecimals} from './record-wire.js';
 // RFC 0064 / Protocol §VIII.11: read-only balance identity verification.
 import type { ParsedUWFile } from './types.js';
 import type { ReserveAccountsVerification, ReservePeriodEvidence } from './protocol.js';
@@ -8,7 +9,7 @@ import { computeEnvelopeDigest, toUWEnvelope } from './envelope.js';
 export async function verifyReserveAccounts(
   parsed: ParsedUWFile,
 ): Promise<ReserveAccountsVerification> {
-  const snapshot = structuredClone(parsed); // Snapshot before the first await.
+  const snapshot = cloneWithDecimals(parsed); // Snapshot before the first await.
   const structure = checkReserveAccountsStructure(snapshot);
   const base = { source_digest: null, evidence: [], issues: [] };
   if (!structure.present) return { ...base, state: 'not_checked', reason: 'not_applicable' };

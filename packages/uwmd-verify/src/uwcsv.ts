@@ -5,7 +5,7 @@ import { encodeCSV, decodeCSV, flatten } from './csv-mapping.js';
 import { descriptors, sourceDescriptors } from './carrier-values.js';
 import { UWEnvelopeError, assertUWEnvelope, toUWEnvelope, type UWDocumentEnvelope } from './envelope.js';
 import type { ParsedUWFile } from './types.js';
-export const UW_CSV_BUNDLE_VERSION = '2.0.0' as const;
+export const UW_CSV_BUNDLE_VERSION = '3.0.0' as const;
 export const UW_CSV_BUNDLE_MEDIA_TYPE = 'application/vnd.uwmd.csv-bundle+zip' as const;
 export interface UWCSVBundle { files: Record<string, string>; }
 export interface UWCSVDecodeOptions { maxCompressedBytes?: number; maxUncompressedBytes?: number; maxFiles?: number; maxCompressionRatio?: number; }

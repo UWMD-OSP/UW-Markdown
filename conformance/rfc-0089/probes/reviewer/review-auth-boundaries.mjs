@@ -1,3 +1,4 @@
+import {indexed} from '../../decimal-oracle.mjs';
 // Retained independent probes; production import/parsed-entry/output paths and async API adaptation only.
 // Synchronous model hash facade is documented in ../model.mjs; actual async stamps are separately tested.
 import { mkdirSync } from 'node:fs';
@@ -17,13 +18,13 @@ const signReceipt = r => { r.signature = { algorithm: 'ed25519', key_id: 'synthe
 const observations = [];
 for (const [name, source] of [['valid', normal], ['sparse', sparse]]) {
     const current = await native.issueReceipt(source, opts);
-    const doc = { kind: 'uwmd-document-signature', signature_version: '1', subject: { representation: 'uwx-markdown', representation_version: '1.0', canonicalization: 'uw-envelope-semantic', canonicalization_version: '2.0', digest: sha(canon(oracle(source).model)) }, alg: 'ed25519', kid: 'synthetic-key', signed_at: opts.issued_at, sig: '' };
+    const doc = { kind: 'uwmd-document-signature', signature_version: '1', subject: { representation: 'uwx-markdown', representation_version: '1.0', canonicalization: 'uw-envelope-semantic', canonicalization_version: '3.0', digest: sha(canon(indexed(oracle(source).model))) }, alg: 'ed25519', kid: 'synthetic-key', signed_at: opts.issued_at, sig: '' };
     doc.sig = sign(null, Buffer.from(candidate.signing.documentSigningPayload(doc)), privateKey).toString('base64url');
     let calls = 0;
     const d = await candidate.signing.verifyDocumentSignature(source, doc, { signatureVerifier: { verify: async (payload, a) => { calls++; return verify(null, Buffer.from(payload), publicKey, Buffer.from(a.sig, 'base64url')) ? { ok: true } : { ok: false, reason: 'bad_signature' }; } } });
     observations.push({ name: `document-${name}`, state: d.state, codes: d.issues.map(x => x.code), backend_calls: calls });
-    current.subject.canonicalization_version = '2.0';
-    current.subject.digest = sha(canon(oracle(source).model));
+    current.subject.canonicalization_version = '3.0';
+    current.subject.digest = sha(canon(indexed(oracle(source).model)));
     signReceipt(current);
     calls = 0;
     const r = await candidate.receipts.verifyReceipt(current, source, { packs: [pack], signatureVerifier: { verify: async (a, payload) => { calls++; return verify(null, Buffer.from(payload), publicKey, Buffer.from(a.signature.value, 'base64')); } } });

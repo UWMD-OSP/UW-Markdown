@@ -23,7 +23,7 @@ test('F1 native source/carrier separation with actual signatures/receipts and ex
     const {flattenUWSourceBlockValues,flattenEnvelopeBlockValues}=await import('../../packages/uwmd-verify/dist/index.js');
     assert.ok(flattenUWSourceBlockValues(p.parser.parseUWFile(c.source)).some(row=>row.pointer==='/marker'));
     if(!c.carrier)assert.throws(()=>flattenEnvelopeBlockValues(model));
-    const subject=await p.signing.resolveDocumentSigningSubject(c.source);assert.equal(subject.digest,digest(expected));assert.equal(subject.canonicalization_version,'2.0');
+    const subject=await p.signing.resolveDocumentSigningSubject(c.source);assert.equal(subject.digest,digest(expected));assert.equal(subject.canonicalization_version,'3.0');
     const receipt=await p.receipts.issueReceipt(c.source,options);assert.deepEqual([receipt.policy.validation.errors,receipt.policy.validation.warnings],c.counts);
     receipt.signature={algorithm:'ed25519',key_id:'synthetic-key',value:sign(null,Buffer.from(p.receipts.receiptSigningPayload(receipt)),privateKey).toString('base64')};
     const artifact={kind:'uwmd-document-signature',signature_version:'1',subject,alg:'ed25519',kid:'synthetic-key',signed_at:options.issued_at,sig:''};

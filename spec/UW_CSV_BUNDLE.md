@@ -1,15 +1,15 @@
-# UW CSV Bundle 2.0
+# UW CSV Bundle 3.0
 
 **Status:** Release candidate
 **Representation ID:** `uw-csv-bundle`
-**Representation version:** `2.0.0`
+**Representation version:** `3.0.0`
 **Media type:** `application/vnd.uwmd.csv-bundle+zip`
 **File extension:** `.uw.csv.zip`
 
 ## 1. Scope
 
 UW CSV Bundle is a deterministic, model-fidelity encoding of UW Document
-Envelope 2.0. It uses normalized long-form CSV tables so nested values,
+Envelope 3.0. It uses normalized long-form CSV tables so nested values,
 provenance, variants, prose, extensions, and superseded history round-trip
 without asset-class-specific columns. Optional wide CSV files are explicitly
 lossy views and are never reconstruction inputs.
@@ -49,7 +49,7 @@ to the encoding and is not a durable business identifier.
 
 ## 3a. Complete descriptors
 
-`document.csv` has exactly `envelope_version,format_version,generated_at_json,generator_json,semantic_digest,deal_id_json,deal_name_json,extra_json,empty_collections_json`. `extra_json` is an object disjoint from all known outer model members. `empty_collections_json` is an array of closed `{path,kind}` records, strictly sorted by canonical JSON Pointer path, with no duplicate decoded addresses, aliases or overlapping populated descendants. The admitted locations are `/superseded/<section>` with kind `array` and `/sections/<section>` with kind `object`; an empty builtin variant map still fails full model schema admission. Grammar refusal precedes semantic digest comparison. Refreshing a byte inventory cannot make an overlapping descriptor lawful.
+`document.csv` has exactly `envelope_version,format_version,generated_at_json,generator_json,semantic_digest,deal_id_json,deal_name_json,extra_json,empty_collections_json,decimal_paths_json`. The last cell is the JCS array of Envelope 3.0 decimal pointers (`[]` if empty); never put the index in `extra_json`. Numeric leaves in the model are indexed plain strings; inventory counts remain numbers. `extra_json` is an object disjoint from all known outer model members. `empty_collections_json` is an array of closed `{path,kind}` records, strictly sorted by canonical JSON Pointer path, with no duplicate decoded addresses, aliases or overlapping populated descendants. The admitted locations are `/superseded/<section>` with kind `array` and `/sections/<section>` with kind `object`; an empty builtin variant map still fails full model schema admission. Grammar refusal precedes semantic digest comparison. Refreshing a byte inventory cannot make an overlapping descriptor lawful.
 
 `blocks.csv` has exactly `block_ref,collection,section_json,variant_json,ordinal,state,extension_mode`. For a single extension, `block_ref` is `/extensions/<escaped id>/block`, mode is `single`, ordinal empty and variant is the exact nullable annotation identity. For variant extensions it is `/extensions/<escaped id>/blocks/<index>/block`, mode is `variants`, ordinal is that canonical contiguous array index and variant is the record identity. Other collections leave extension mode empty. Superseded/append-only block ordinals are contiguous canonical decimal indices. Descriptors must agree with the reconstructed model. Received row order has no semantic meaning; ordinals and identities do.
 
@@ -59,8 +59,8 @@ Every block has annotation, meta, content and block-extra scope roots. `meta` re
 
 The manifest contains:
 
-- `bundle_version: "2.0.0"`, `envelope_version: "2.0"`, `canonicalization_version: "2.0"`, and `format_version: "3.0"`;
-- the Envelope 2.0 `semantic_digest`;
+- `bundle_version: "3.0.0"`, `envelope_version: "3.0"`, `canonicalization_version: "3.0"`, and `format_version: "3.0"`;
+- the Envelope 3.0 `semantic_digest`;
 - a sorted inventory of every payload file with path, media type, UTF-8 byte
   length, SHA-256 digest, fidelity, and optional view profile;
 - view descriptors with profile, source sections, column schema version, and
@@ -70,7 +70,7 @@ The manifest contains:
 
 `manifest.json` does not hash itself. A decoder MUST reject missing, unlisted,
 duplicate, size-mismatched, or hash-mismatched payload files. After rebuilding
-the envelope, it MUST validate Envelope 2.0 and verify that the reconstructed
+the envelope, it MUST validate Envelope 3.0 and verify that the reconstructed
 semantic digest equals both the document and manifest digest.
 
 ## 5. Wide views

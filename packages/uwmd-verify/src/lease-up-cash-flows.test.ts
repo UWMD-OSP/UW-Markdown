@@ -1,3 +1,4 @@
+import {rememberNumericSource} from './parser.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -140,6 +141,7 @@ describe('RFC 0044 explicit projection', () => {
       concessions: 0,
       ti_lc_capex: 0,
     });
+    for (const key of ['rent_revenue','net_cash_flow']) rememberNumericSource(schedule[1]!,key,'1.234567890123');
     expect(
       (await projectLeaseUpCashFlows(parsed, plan())).bindings.map((row) => row.amount)
     ).toEqual([0, 1.234567890123]);
@@ -312,6 +314,8 @@ describe('lease-up projection quantization gate', () => {
     const parsed = document();
     Object.assign(rows(parsed)[0]!, { rent_revenue: 0, concessions: 0,
       ti_lc_capex: -1.125, net_cash_flow: amount });
+    rememberNumericSource(rows(parsed)[0]!,'ti_lc_capex','-1.125');
+    rememberNumericSource(rows(parsed)[0]!,'net_cash_flow',amount === -1.13 ? '-1.13' : '-1.125');
     const result = await projectLeaseUpCashFlows(parsed, plan());
     expect(result.series.series[0]!.amount).toBe(amount);
     expect(result.bindings[0]!.amount).toBe(amount);

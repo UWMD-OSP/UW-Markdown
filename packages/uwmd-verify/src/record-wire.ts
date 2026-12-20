@@ -49,3 +49,35 @@ export function decodeRecord(wire: Record<string, unknown>) {
   if (remaining.size) throw new TypeError('Unresolved decimal_paths');
   return model;
 }
+
+/** A spread copies own values, not precision evidence keyed on the parent. */
+export function transferNumbers<T extends object>(from: object | undefined, to: T): T {
+  if (from) for (const [key,value] of Object.entries(to)) {
+    if (typeof value !== 'number') continue;
+    const token = numericSource(from,key,value);
+    if (token) rememberNumericSource(to,key,token);
+  }
+  return to;
+}
+
+/** Preserve numeric evidence through a private clone. Never recover from stale raw text. */
+export function cloneWithDecimals<T>(source: T): T {
+  const copy = structuredClone(source);
+  const seen = new Set<object>();
+  function visit(original: unknown, target: unknown) {
+    if (!original || typeof original !== 'object' || !target || typeof target !== 'object' || seen.has(original)) return;
+    seen.add(original);
+    transferNumbers(original,target);
+    for (const [key,value] of Object.entries(original)) visit(value,(target as Record<string,unknown>)[key]);
+  }
+  visit(source,copy);
+  return copy;
+}
+
+/** Explicit producer evidence for an object leaf, never inferred from a float. */
+export function bindRecordDecimal(parent: object, key: string, token: string) {
+  const field = Object.getOwnPropertyDescriptor(parent,key);
+  const canonical = ExactDecimal.parse(token).canonical!;
+  if (!field || !Object.hasOwn(field,'value') || field.value !== Number(canonical)) throw new TypeError('REQ-06: inconsistent decimal evidence');
+  rememberNumericSource(parent,key,token);
+}

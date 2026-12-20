@@ -1,3 +1,4 @@
+import { bindRecordDecimal } from '@uwmd/verify';
 import { describe, it, expect } from 'vitest';
 import ExcelJS from 'exceljs';
 import { readFileSync } from 'node:fs';
@@ -183,6 +184,10 @@ describe('RFC 0043 contextual workbook export', () => {
       { year: 3, 'tax.rate': 0.03, tax: { rate: 0.04 }, 'x@y': 7 },
     ];
     dcf.content['scalar'] = 0.1234567890123;
+    const first = (dcf.content.annual_cash_flows as {tax:object}[])[0]!;
+    bindRecordDecimal(first,'tax.rate','0.03');
+    bindRecordDecimal(first.tax,'rate','0.04');
+    bindRecordDecimal(dcf.content,'scalar','0.1234567890123');
     const before = JSON.stringify(parsed);
     const wb = await toWorkbook(parsed, options(formulas));
     expect(wb.getWorksheet('Periods DCF')!.getCell('B6').value).toBe(0.03);

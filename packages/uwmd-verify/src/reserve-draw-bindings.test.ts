@@ -1,3 +1,4 @@
+import {cloneWithDecimals} from './record-wire.js';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -49,7 +50,7 @@ describe('RFC 0065 source-addressed reserve draw binding', () => {
     const changedDigest = await envelope.computeEnvelopeDigest(envelope.toUWEnvelope(changed));
     expect(changedDigest).not.toBe(plan!.source_digest);
     expect((await verifyReserveDrawBindings(first, plan)).state).toBe('verified');
-    for (const input of [changed, structuredClone(changed)]) {
+    for (const input of [changed, cloneWithDecimals(changed)]) {
       const result = await verifyReserveDrawBindings(input, plan);
       expect(result).toMatchObject({ state: 'failed', source_digest: changedDigest });
       expect(result.issues.map(issue=>issue.code)).toEqual(['RDB-02']);

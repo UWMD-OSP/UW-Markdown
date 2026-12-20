@@ -17,7 +17,7 @@ try {
    row.block.annotation.variant = row.variant;
    peer.expected_preimage = peer.expected_preimage.replaceAll(`"variant":"${name}"`, `"variant":"${name}_"`);
  }
- peer.expected_digest = 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16';
+ peer.expected_digest = 'sha256:d9bba641ee65b8b8fde0d1aa9b938a74e3d4f6996e81ad6d54d2af184e4b6147';
  for(const item of [...packet.source_cases,...packet.direct_models]){
   const model={...item.expected_model,semantic_digest:item.expected_digest};
   for(const descriptor of api.CORE_CODEC_REGISTRY.list()){
@@ -34,7 +34,7 @@ try {
  for(const frozen of [false,true]){const value=structuredClone(base);if(frozen)Object.freeze(value);const stamped=await api.stampEnvelopeDigest(value);check((await api.verifyEnvelopeDigest(stamped)).valid,'returned stamp');}
  const extension=packet.source_cases.find(x=>x.name==='named-default-single').source.split(/---\n/).at(-1);
  const source=(await fetch('./fixtures/complete-current.uwx.md').then(r=>r.text()))+extension;const changed=source.replace('"marker":1','"marker":2');
- const issued=await issueForSource(source,'synthetic.uwx.md');check(issued.ok,'editor receipt issuance');check(issued.held.receipt.subject.canonicalization_version==='2.0','editor current identity');
+ const issued=await issueForSource(source,'synthetic.uwx.md');check(issued.ok,'editor receipt issuance');check(issued.held.receipt.subject.canonicalization_version==='3.0','editor current identity');
  check((await assess(issued.held,source,'synthetic.uwx.md')).status==='verified','editor verified');check((await assess(issued.held,changed,'synthetic.uwx.md')).status==='stale','editor changed source stale');
  const loaded=loadReceiptJson(serializeReceipt(issued.held.receipt));check(loaded.ok,'editor receipt read');check((await assess(loaded.held,changed,'synthetic.uwx.md')).status==='failed','foreign changed subject fails');
  observations.push({editor_receipt:'verified',edited:'stale',loaded_changed:'failed',subject:issued.held.receipt.subject});

@@ -2,9 +2,9 @@ import type { UWCodec } from './codec.js';
 import { encodeXML, decodeXML } from './xml-mapping.js';
 import { UWEnvelopeError } from './envelope.js';
 import type { UWDocumentEnvelope } from './envelope.js';
-export const UW_XML_REPRESENTATION_VERSION = '2.0.0' as const;
+export const UW_XML_REPRESENTATION_VERSION = '3.0.0' as const;
 export const UW_XML_MEDIA_TYPE = 'application/vnd.uwmd.document+xml' as const;
-export const UW_XML_NAMESPACE = 'https://uwmd.org/ns/document/2' as const;
+export const UW_XML_NAMESPACE = 'https://uwmd.org/ns/document/3' as const;
 export interface UWXmlOptions { maxBytes?: number; maxDepth?: number; }
 export class UWXmlError extends Error {
   readonly code: string;

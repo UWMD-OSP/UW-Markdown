@@ -7,7 +7,7 @@ import platform
 import sys
 import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[2] / 'implementations/python'))
-from uwmd_envelope import (validate, load_json, project_source, dump, digest, preimage,
+from uwmd_envelope import (wire_record, restore_record, validate, load_json, project_source, dump, digest, preimage,
                          encode_xml, decode_xml, encode_csv, decode_csv, encode_zip, decode_zip)
 
 HERE = Path(__file__).resolve().parent
@@ -16,7 +16,7 @@ packet = json.loads((HERE / 'cases.json').read_text(encoding='utf-8'))
 # RFC 0136: preserve the frozen subject; exercise its lawful peer on both hosts.
 peer = packet['direct_models'][0]
 assert peer['name'] == 'all-values-and-collections'
-assert peer['expected_digest'] == 'sha256:ce569ba182ea964876ed04fa3c8d7ae481993b546c5ac4397a48627e34ed32a2'
+assert peer['expected_digest'] == 'sha256:fdd06b724118653bce3dc450d466c5ec2f28698344ed30fe99e61892e56df07a'
 peer['name'] += '-lawful'
 for index, key in ((3, 'annotation'), (4, 'content')):
     row = peer['expected_model']['extensions']['x_labels']['blocks'][index]
@@ -24,7 +24,7 @@ for index, key in ((3, 'annotation'), (4, 'content')):
     row['variant'] = row['block']['annotation']['variant'] = key + '_'
     peer['expected_preimage'] = peer['expected_preimage'].replace(
         '"variant":"' + key + '"', '"variant":"' + key + '_"')
-peer['expected_digest'] = 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16'
+peer['expected_digest'] = 'sha256:d9bba641ee65b8b8fde0d1aa9b938a74e3d4f6996e81ad6d54d2af184e4b6147'
 observations = []
 for item in packet['source_cases'] + packet['direct_models']:
     name = item['name']
@@ -36,7 +36,7 @@ for item in packet['source_cases'] + packet['direct_models']:
     assert digest(expected) == item['expected_digest'], ('frozen digest', name)
     expected['semantic_digest'] = item['expected_digest']
     target = folder / name
-    node_json = validate(load_json((target / 'node.json').read_text(encoding='utf-8')))
+    node_json = validate(restore_record(load_json((target / 'node.json').read_text(encoding='utf-8'))))
     node_xml = decode_xml((target / 'node.xml').read_text(encoding='utf-8'))
     node_csv = decode_csv(json.loads((target / 'node-csv.json').read_text(encoding='utf-8')))
     node_store = decode_zip((target / 'node-store.zip').read_bytes())
@@ -44,7 +44,7 @@ for item in packet['source_cases'] + packet['direct_models']:
     for actual in (node_json, node_xml, node_csv, node_store, node_deflate):
         assert dump(actual) == dump(expected), ('complete model', name)
         assert preimage(actual) == item['expected_preimage'], ('complete subject', name)
-    (target / 'python.json').write_text(dump(expected), encoding='utf-8')
+    (target / 'python.json').write_text(dump(wire_record(expected)),  encoding='utf-8')
     (target / 'python.xml').write_text(encode_xml(expected), encoding='utf-8')
     (target / 'python-csv.json').write_text(json.dumps(encode_csv(expected), ensure_ascii=True), encoding='utf-8')
     (target / 'python-store.zip').write_bytes(encode_zip(expected, zipfile.ZIP_STORED))

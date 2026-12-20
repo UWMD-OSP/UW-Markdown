@@ -5,11 +5,11 @@
     "representation": "uwx-markdown",
     "representation_version": "1.0",
     "canonicalization": "uw-envelope-semantic",
-    "canonicalization_version": "2.0",
-    "digest": "sha256:ca8b30accdf68b3009aff1432901a0d5fb63b732b729835f3dabd1d6cb1a9bcf"
+    "canonicalization_version": "3.0",
+    "digest": "sha256:10a63df4a7d30b53c4f833bcb2fbf06e33736f30a1bed7c57edd05107566c232"
   },
   "alg": "ed25519",
   "kid": "uwmd-conformance-ed25519",
   "signed_at": "2026-10-15T00:00:00Z",
-  "sig": "DOvo72QC4Rncl4hnQ8M0Gq_nkZlDRqNsTw_wcEW0wMN6yzhIVKL_gDg7oC9JcOHBOIKh0LLwxeO1Dfk0SzFPBQ"
+  "sig": "pa2SSQX9PGXaHEzvnm8jgVj8fGy-BjRxPoUOCYEOmCwR7MeUfgCRQfHZx2TiFVkRy-o51B4VeSNWws2ACsb7AQ"
 }
