@@ -14,6 +14,9 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const evidence = resolve(root, 'node_modules/.cache/rfc0089-production-evidence');
 mkdirSync(evidence, { recursive: true });
 const packet = JSON.parse(readFileSync(new URL('../cases.json', import.meta.url), 'utf8'));
+
+import { lawfulTwin } from '../variant-controls.mjs';
+packet.direct_models[0] = lawfulTwin(packet.direct_models[0]);
 const cases = [...packet.source_cases, ...packet.direct_models];
 const model = packet.direct_models[0].expected_model;
 const json = value => validateModel(readJSON(value), true);

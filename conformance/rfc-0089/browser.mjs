@@ -4,6 +4,20 @@ import {issueForSource,assess,loadReceiptJson,serializeReceipt} from '../../tool
 const observations=[];const check=(condition,label)=>{if(!condition)throw new Error(label);};
 try {
  const packet=await fetch('./cases.json').then(r=>r.json());
+ const peer = packet.direct_models[0];
+ check(peer.name === 'all-values-and-collections', 'frozen carrier subject');
+ let rejected = false;
+ try { await api.CORE_CODEC_REGISTRY.encode('uw-json', {...peer.expected_model, semantic_digest:peer.expected_digest}); } catch (error) { rejected = error.code === 'ENVELOPE_INVALID_SCHEMA'; }
+ check(rejected, 'reserved variant rejected');
+ peer.name += '-lawful';
+ for (const [index, name] of [[3, 'annotation'], [4, 'content']]) {
+   const row = peer.expected_model.extensions.x_labels.blocks[index];
+   check(row.variant === name && row.block.annotation.variant === name, 'original variant');
+   row.variant = `${name}_`;
+   row.block.annotation.variant = row.variant;
+   peer.expected_preimage = peer.expected_preimage.replaceAll(`"variant":"${name}"`, `"variant":"${name}_"`);
+ }
+ peer.expected_digest = 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16';
  for(const item of [...packet.source_cases,...packet.direct_models]){
   const model={...item.expected_model,semantic_digest:item.expected_digest};
   for(const descriptor of api.CORE_CODEC_REGISTRY.list()){

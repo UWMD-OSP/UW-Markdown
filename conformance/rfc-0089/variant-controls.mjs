@@ -24,6 +24,7 @@ export function lawfulTwin(item) {
   }
   assert.equal(api.canonicalizeUWEnvelope(item.expected_model), item.expected_preimage);
   assert.equal(api.canonicalizeUWEnvelope(model), preimage);
+  assert.equal(sha(preimage), 'sha256:d6913ddcf84a4c0024da001a5e2907253570040911974904eae2fcf2d9339c16');
   return { name: `${item.name}-lawful`, expected_model: model,
     expected_preimage: preimage, expected_digest: sha(preimage) };
 }
