@@ -12,7 +12,9 @@ protocol, and each package each carry an independent semver).
   and amortizing service side by side, reconcile operating expenses and
   below-NOI provisions, and check sizing choices separately from ratios.
   Verify in-place and stressed ratios from their own inputs, reconstruct
-  standalone numerators and place multifamily workbook reserves as declared.
+  standalone numerators. Check both stated in-place and stress subtotals and
+  select available loans before preferring seniors. Round-trip reserve placement
+  in multifamily, hotel, senior housing and student housing workbooks.
 
 - RFC 0137: Envelope 3.0 replaces 2.0 for JSON, XML, CSV, document signatures and structured receipt subjects. Decimal scale is part of identity; Lite financial identity is unchanged.
 

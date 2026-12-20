@@ -816,6 +816,170 @@
     }
   },
   {
+    "id": "coverage-local-subtotals-correct",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"net_operating_income\":1200000,\"net_cash_flow\":1100000,\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"dscr_ncf\":[{\"value\":1.1,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"net_operating_income\":1200000,\"net_cash_flow\":1100000,\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.12}]},"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "verified",
+        0.12
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/dscr_ncf/0/value": [
+        "verified",
+        1.1
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/net_operating_income": [
+        "verified",
+        1200000
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/net_cash_flow": [
+        "verified",
+        1100000
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/net_operating_income": [
+        "verified",
+        1200000
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/net_cash_flow": [
+        "verified",
+        1100000
+      ]
+    },
+    "metrics": {
+      "debt_structure[base].sizing_metrics.inplace.debt_yield_noi[0].value": [
+        "verified",
+        0.12
+      ],
+      "debt_structure[base].stress_dscr.plus_100bps.dscr_ncf[0].value": [
+        "verified",
+        1.1
+      ]
+    }
+  },
+  {
+    "id": "coverage-local-subtotals-wrong",
+    "replace": [
+      [
+        "\"sizing_metrics\":",
+        "\"stress_dscr\":{\"plus_100bps\":{\"net_operating_income\":1150000,\"net_cash_flow\":1050000,\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"dscr_ncf\":[{\"value\":1.1,\"dscr_debt_service\":\"actual\"}]}},\"sizing_metrics\":"
+      ],
+      [
+        "\"sizing_metrics\":{",
+        "\"sizing_metrics\":{\"inplace\":{\"net_operating_income\":1150000,\"net_cash_flow\":1050000,\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.12}]},"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "verified",
+        0.12
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/dscr_ncf/0/value": [
+        "verified",
+        1.1
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/net_operating_income": [
+        "failed",
+        1200000,
+        "CHK-01"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/net_cash_flow": [
+        "failed",
+        1100000,
+        "CHK-01"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/net_operating_income": [
+        "failed",
+        1200000,
+        "CHK-01"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/net_cash_flow": [
+        "failed",
+        1100000,
+        "CHK-01"
+      ]
+    },
+    "metrics": {
+      "debt_structure[base].sizing_metrics.inplace.debt_yield_noi[0].value": [
+        "verified",
+        0.12
+      ],
+      "debt_structure[base].stress_dscr.plus_100bps.dscr_ncf[0].value": [
+        "verified",
+        1.1
+      ]
+    }
+  },
+  {
+    "id": "coverage-inplace-takeout",
+    "replace": [
+      [
+        "\"_role\":\"senior\"",
+        "\"_role\":\"senior\",\"point_in_time\":\"closing\""
+      ],
+      [
+        "```json uw:section=dcf",
+        "```json uw:section=debt_structure variant=takeout source=manual ts=2026-01-15T10:00:00Z v=1 confidence=medium\n{\"_meta\":{\"section\":\"debt_structure\",\"provenance\":{\"source\":\"manual\",\"actor\":\"test-fixture\",\"agent_id\":null,\"agent_version\":null,\"timestamp\":\"2026-01-15T10:00:00Z\",\"notes\":null},\"quality\":{\"confidence\":\"medium\",\"human_review_required\":false,\"flags\":[],\"partial\":false,\"provisional\":false},\"lifecycle\":{\"revision\":1,\"superseded\":false}},\"_role\":\"primary\",\"point_in_time\":\"stabilization\",\"sizing_metrics\":{\"inplace\":{\"income\":{\"effective_gross_income\":1800000},\"expenses\":{\"operating_ex_reserves\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":50000},\"recurring_capital_expenditures\":{\"value\":0}},\"annual_debt_service\":1000000,\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"stabilization\"},\"loan_amount\":10000000,\"debt_yield_noi\":[{\"balance\":\"loan-at-close\",\"value\":0.12}]}}}\n```\n```json uw:section=dcf"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/takeout/content/sizing_metrics/inplace/debt_yield_noi/0/value": [
+        "verified",
+        0.12
+      ]
+    }
+  },
+  {
+    "id": "coverage-null-point",
+    "replace": [
+      [
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"annual_debt_service\"",
+        "{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":null},\"annual_debt_service\""
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ]
+    },
+    "invalid": "COVERAGE-001",
+    "direct": true
+  },
+  {
+    "id": "coverage-property-multifamily",
+    "replace": [
+      [
+        "asset_class: office\n",
+        ""
+      ],
+      [
+        "\"rentable_square_feet\":50000",
+        "\"asset_class\":\"multifamily\",\"units\":100"
+      ],
+      [
+        "\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},",
+        ""
+      ]
+    ],
+    "checks": {
+      "/sections/noi_model/content/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ]
+    },
+    "direct": true
+  },
+  {
     "id": "coverage-local-correct",
     "replace": [
       [

@@ -28,6 +28,7 @@ import type { ParsedUWFile, CalcEvaluationContext, ModuleCalcDecl, UWBlock } fro
 import {
   buildDerivedMetrics,
   coverageInputs,
+  statementExpenses,
   excelFormatFor,
   SUBTOTAL_RANGES,
   SUBTOTAL_STATUS,
@@ -404,11 +405,10 @@ function writeOperatingStatementSheet(
   wb: ExcelJS.Workbook,
   reader: SectionReader,
   layout: WorkbookLayout,
-  belowNoi: boolean,
+  placement?: string,
 ): void {
   const ws = wb.addWorksheet('Operating Statement');
-  const reserve = belowNoi ? layout.expenseLines.find(line => line.path === 'replacement_reserves.value') : undefined;
-  const operating = layout.expenseLines.filter(line => line !== reserve);
+  const { operating, reserve } = statementExpenses(layout, placement);
   ws.columns = [{ width: 36 }, { width: 18 }];
 
   // A live subtotal must reproduce the source input read by the pack. When
@@ -817,7 +817,7 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
   wb.created = new Date();
 
   writeUnderwritingSheet(wb, parsed, reader, layout, derivedMetrics);
-  writeOperatingStatementSheet(wb, reader, layout, parsed.frontmatter.conventions?.reserves_placement === 'below-noi');
+  writeOperatingStatementSheet(wb, reader, layout, parsed.frontmatter.conventions?.reserves_placement);
   // After the operating statement, so the NOI named range its inputs reference
   // exists. No-op for a document without a `capital_stack` section (RFC 0026).
   writeCapitalStackSheet(wb, parsed);

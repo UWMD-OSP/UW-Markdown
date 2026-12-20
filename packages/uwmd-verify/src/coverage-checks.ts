@@ -192,7 +192,7 @@ class Evidence {
     return c;
   }
 }
-function operations(doc: ParsedUWFile, base: string, checks: AssessmentCheck[]) {
+function operations(doc: ParsedUWFile, base: string, checks: AssessmentCheck[], asset?: unknown) {
   const expenses = `${base}/expenses`;
   const detail = new Evidence(doc);
   let sum = zero;
@@ -207,7 +207,7 @@ function operations(doc: ParsedUWFile, base: string, checks: AssessmentCheck[]) 
     else if (e.issues.length)
       checks.push({ path, check: path.split('/').at(-1)!, state: 'unverifiable', diagnostics: e.issues });
   }
-  if (complete || doc.frontmatter.asset_class === 'multifamily') report(detail, b, complete ? sum : undefined);
+  if (complete || asset === 'multifamily') report(detail, b, complete ? sum : undefined);
   const placement = operating.choice(`${conventions}/reserves_placement`, placements);
   const reserve = `${expenses}/replacement_reserves/value`;
   const above = placement === 'above-noi';
@@ -522,7 +522,9 @@ export function coverageChecks(
     const path = `${quick}/${check}`;
     if (reader.value(path) != null) targets.push({ check, path, selector: `${path}_${selector(check)}` });
   }
+  const localModels: string[] = [];
   function arrays(loan: string, base: string, local?: string, inplace = false) {
+    if (local && reader.value(local) != null) localModels.push(local);
     for (const check of splitIds) {
       if (local && !inplace && !check.startsWith('dscr_')) continue;
       const path = `${base}/${check}`;
@@ -578,7 +580,7 @@ export function coverageChecks(
   function income(base: string, basis: Basis, e: Evidence) {
     let result = incomes.get(base);
     if (!result) {
-      result = operations(doc, base, checks);
+      result = operations(doc, base, checks, asset);
       incomes.set(base, result);
     }
     const path = `${base}/${incomeFields[basis]}`;
@@ -593,12 +595,13 @@ export function coverageChecks(
       e.issues.push(...errors);
     return e.number(path);
   }
-  for (const base of models) {
+  // Local quotes own both stated subtotals, independent of the chosen ratio.
+  for (const base of [...models, ...localModels]) {
     if (
       reader.value(`${base}/expenses/operating_ex_reserves`) != null ||
       reader.value(`${base}/expenses/total_operating_expenses`) != null
     ) {
-      incomes.set(base, operations(doc, base, checks));
+      incomes.set(base, operations(doc, base, checks, asset));
     }
     for (const b of ['noi', 'ncf'] as const) {
       if (reader.value(`${base}/${incomeFields[b]}`) != null) income(base, b, new Evidence(doc));

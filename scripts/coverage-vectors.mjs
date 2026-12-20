@@ -26,9 +26,12 @@ export function coverageVectors(record, comparePeer) {
         source = source.replace(from, () => to);
       }
       const result = assessRecord(source);
-      const loan = parseUWFile(source).sections.debt_structure?.base?.content;
-      if (loan?.sizing_metrics?.inplace || loan?.stress_dscr) {
-        assert.equal(validateLoan(loan), !invalid, JSON.stringify(validateLoan.errors));
+      comparePeer?.(source, result, id, direct);
+      const loans = Object.values(parseUWFile(source).sections.debt_structure ?? {});
+      for (const {content: loan} of loans) {
+        if (loan?.sizing_metrics?.inplace || loan?.stress_dscr) {
+          assert.equal(validateLoan(loan), !invalid, JSON.stringify(validateLoan.errors));
+        }
       }
       assert(validate(result), JSON.stringify(validate.errors));
       assert.equal(result.valid, !invalid, JSON.stringify(result.diagnostics));
@@ -51,7 +54,7 @@ export function coverageVectors(record, comparePeer) {
         if (computed != null) assert.equal(check.computed, computed, path);
         if (code) assert(check.diagnostics.some(d => d.code === code), JSON.stringify(check));
       }
-      comparePeer?.(source, result, id);
+
       record('vectors', id, 'pass');
     } catch (error) {
       record('vectors', id, 'fail', error.message);

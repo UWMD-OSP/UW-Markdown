@@ -6,7 +6,7 @@
 import type ExcelJS from 'exceljs';
 import { PERIOD_EXPORT_MARKER } from './custom-calculations.js';
 import type { WorkbookLayout } from './layout.js';
-import { coverageInputs, SUBTOTAL_RANGES, SUBTOTAL_STATUS } from './layout.js';
+import { coverageInputs, statementExpenses, SUBTOTAL_RANGES, SUBTOTAL_STATUS } from './layout.js';
 import { getLayoutForAssetClass } from './layouts.js';
 import { MIXED_USE_PROPERTY_PATHS, mixedUseName } from './mixed-use.js';
 import { readWorkbookContract } from './mcpSheet.js';
@@ -179,7 +179,7 @@ function subtotalForm(cell: ExcelJS.Cell, formula: string | null, label: string)
  * the workbook retains as editable inputs. Live formulas are formula-derived and
  * never imported; `#N/A` carries no value.
  */
-function readSubtotalRows(wb: ExcelJS.Workbook, layout: WorkbookLayout): Array<{ path: string; value: number }> {
+function readSubtotalRows(wb: ExcelJS.Workbook, layout: WorkbookLayout, rows: ReturnType<typeof statementExpenses>): Array<{ path: string; value: number }> {
   const sheet = wb.getWorksheet('Operating Statement');
   if (!sheet) {
     throw new WorkbookImportError(
@@ -191,10 +191,8 @@ function readSubtotalRows(wb: ExcelJS.Workbook, layout: WorkbookLayout): Array<{
   const incomeFirst = 2;
   const incomeLast = incomeFirst + layout.incomeLines.length - 1;
   const egiRow = incomeLast + 1;
-  const expenseFirst = egiRow + 3;
-  const expenseLast = expenseFirst + layout.expenseLines.length - 1;
-  const opexRow = expenseLast + 1;
-  const noiRow = opexRow + 2;
+  const { expenseFirst, opexRow, noiRow } = rows;
+  const expenseLast = opexRow - 1;
   const subtotals = [
     { label: 'Effective Gross Income', row: egiRow, formula: `SUM(B${incomeFirst}:B${incomeLast})`, name: SUBTOTAL_RANGES.egi, path: 'income.effective_gross_income' },
     { label: 'Total Operating Expenses', row: opexRow, formula: `SUM(B${expenseFirst}:B${expenseLast})`, name: SUBTOTAL_RANGES.opex, path: 'expenses.total_operating_expenses' },
@@ -358,7 +356,8 @@ export function fromWorkbook(wb: ExcelJS.Workbook): WorkbookImport {
   const selectors = Object.keys(conventions).length ? { conventions } : {};
   if (layout.mixedUse) return { ...selectors, asset_class: assetClass, contract: contract ?? null, sections: fromMixedUseWorkbook(wb, layout) };
 
-  const retainedSubtotals = readSubtotalRows(wb, layout);
+  const rows = statementExpenses(layout, conventions.reserves_placement);
+  const retainedSubtotals = readSubtotalRows(wb, layout, rows);
 
   const sections: Record<string, Record<string, unknown>> = {};
   for (const input of layout.namedInputs) {
@@ -379,12 +378,11 @@ export function fromWorkbook(wb: ExcelJS.Workbook): WorkbookImport {
     incomeRow++;
   }
 
-  const egiRow = incomeRow;
-  let expenseRow = egiRow + 3;
+  let expenseRow = rows.expenseFirst;
   for (const line of layout.expenseLines) {
+    const row = line === rows.reserve ? rows.noiRow + 1 : expenseRow++;
     const section = sectionFor(sections, 'noi_model');
-    setPath(section, `expenses.${line.path}`, scalarNumberOrNull(operatingStatement.getCell(`B${expenseRow}`), line.label));
-    expenseRow++;
+    setPath(section, `expenses.${line.path}`, scalarNumberOrNull(operatingStatement.getCell(`B${row}`), line.label));
   }
 
   // A stated subtotal the exporter retained as an editable input (a totals-only

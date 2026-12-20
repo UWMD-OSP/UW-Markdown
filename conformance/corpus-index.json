@@ -7433,6 +7433,31 @@
     },
     {
       "suite": "vectors",
+      "scenario": "coverage-local-subtotals-correct",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-local-subtotals-wrong",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-inplace-takeout",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-null-point",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-property-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "coverage-local-correct",
       "target": "verifier"
     },

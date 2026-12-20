@@ -111,8 +111,8 @@ class _Evidence:
             return None
         start = self.require(path+'/start', 'string')
         end = self.require(path+'/end_exclusive', 'string')
-        point = self.engine.get(path+'/point_in_time')
-        if point not in ('closing', 'stabilization'):
+        point = self.require(path+'/point_in_time', 'string')
+        if point is not None and point not in ('closing', 'stabilization'):
             self.issue('REQ-02', path+'/point_in_time', expected_type='string')
             return None
         if None in (start, end, point):
@@ -196,6 +196,7 @@ class _Coverage:
     def __init__(self, model, tokens, homes, diagnostic, requests=()):
         self.model, self.tokens, self.diagnostic = model, tokens, diagnostic
         self.homes = {key: [base+'/content' for base, _ in sources] for key, sources in homes.items()}
+        self.asset = None
         self.supported = True
         self.requests = requests
         self.checks = {}
@@ -217,7 +218,7 @@ class _Coverage:
         subtotal = None if detail.issues else sum(lines, Fraction())
         operating = _Evidence(self)
         operating.inherit_limits(detail)
-        if subtotal is not None or self.get('/frontmatter/asset_class') == 'multifamily':
+        if subtotal is not None or self.asset == 'multifamily':
             detail.compare(exp+'operating_ex_reserves', subtotal)
 
         if subtotal is None:
@@ -347,11 +348,12 @@ class _Coverage:
             evidence.issue('REQ-02', path, expected_type='object')
         return None
 
-    def seniors(self, period):
+    def seniors(self, period, *, inplace=False):
         loans = self.homes.get('debt_structure', [])
         matching = [p for p in loans if self.get(p+'/_role') in (None, 'primary', 'senior')
                     and (not period or self.get(p+'/point_in_time') in (None, period.get('point_in_time')))]
-        if period:
+        # Filter availability before preferring seniors. In-place quotes own their window.
+        if period and not inplace:
             matching = [p for p in matching if self.get(p+'/coverage_period') == period]
         return [p for p in matching if self.get(p+'/_role') == 'senior'] or matching
 
@@ -387,11 +389,7 @@ class _Coverage:
         if window:
             if self.get(loan+'/point_in_time') not in (None, window[2]):
                 evidence.issue('REQ-05', loan+'/point_in_time', rule='coverage_period')
-            if context == loan:
-                eligible = self.seniors(period)
-            else:
-                eligible = [p for p in self.seniors(None)
-                            if self.get(p+'/point_in_time') in (None, window[2])]
+            eligible = self.seniors(period, inplace=context != loan)
             if loan not in eligible:
                 evidence.issue('REQ-05', loan, rule='senior')
             elif len(eligible) != 1:
@@ -430,6 +428,9 @@ class _Coverage:
         evidence.compare(path, value, name)
 
     def arrays(self, base, loan, local=False, shock=False):
+        if local and self.supported and any(self.get(base+'/'+key) is not None
+                                            for key in ('expenses', 'net_operating_income', 'net_cash_flow')):
+            self.income(base)
         for name in SPLIT[:2] if shock else SPLIT:
             entries = self.get(base+'/'+name)
             if isinstance(entries, list):
@@ -623,5 +624,6 @@ def reconstructed_income(document):
 
 def coverage_checks(model, tokens, homes, diagnostic, requests, asset):
     engine = _Coverage(model, tokens, homes, diagnostic, requests)
+    engine.asset = asset
     engine.supported = income_class(asset)
     return engine.run()
