@@ -477,7 +477,7 @@ function dictionaryReceiptResults(stated: readonly UWReceiptResult[], parsed: Pa
     // The existing dictionary evaluator owns selectors, prerequisites and all
     // expression dependencies. A dummy numeric statement obtains the quantized
     // value; comparison happens below against the actual receipt, exactly once.
-    const outcome = verifyStatedMetric(metric, parsed, 0, undefined, metric.round_to);
+    const outcome = verifyStatedMetric(metric, parsed, 0, undefined, metric.round_to ?? 12);
     if (outcome.state === 'unverifiable' && outcome.reason !== 'missing_or_null_input') {
       throw new ReceiptError('RCP_COMPUTATION_FAILED', `${metric.id}: ${outcome.reason}`);
     }

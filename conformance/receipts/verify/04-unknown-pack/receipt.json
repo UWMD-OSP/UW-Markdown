@@ -5,7 +5,7 @@
     "representation_version": "1.0",
     "canonicalization": "uw-envelope-semantic",
     "canonicalization_version": "2.0",
-    "digest": "sha256:3a694bf6e460636b59803e3fbba3a99d896f651c329e0d24116fada82bf7ba6e"
+    "digest": "sha256:b555c0de020df312af6725b1842972e0bf8fbf259340ea653407ff55f2c1d693"
   },
   "computation": {
     "pack": "com.example.pack.bespoke",

@@ -49,7 +49,7 @@ const PARKVIEW = resolve(__dirname, '../../../examples/Parkview-Apts-Glendale-AZ
 const UNREGISTERED_CLASS = '__unregistered_test_class__';
 const LITE_DEAL = resolve(
   __dirname,
-  '../../../conformance/lite/fixtures/02-full-deal-summary.uw.md',
+  '../../../conformance/receipts/issue/02-lite-industrial/deal.uw.md',
 );
 
 const ISSUED_AT = '2026-08-09T00:00:00Z';

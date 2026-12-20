@@ -21,7 +21,7 @@ describe('RFC0094 receipt policy controls', () => {
   });
 
   it('keeps Lite on its accepted compiled-model receipt path', async () => {
-    const lite = readFileSync(new URL('../../../conformance/lite/fixtures/02-full-deal-summary.uw.md', import.meta.url), 'utf8');
+    const lite = readFileSync(new URL('../../../conformance/receipts/issue/02-lite-industrial/deal.uw.md', import.meta.url), 'utf8');
     const receipt = await issueReceipt(lite, { ...options, filename: 'lite.uw.md' });
     expect(receipt.subject.representation).toBe('uw-lite-markdown');
     expect((await verifyReceipt(receipt, lite, { filename: 'lite.uw.md' })).verdict).toBe('verified');

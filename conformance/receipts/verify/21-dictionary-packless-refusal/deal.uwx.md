@@ -1,5 +1,6 @@
 ---
 uw_version: "3.0"
+currency_code: USD
 deal_id: TEST-RCP-001
 deal_name: "Cedar Court Apartments"
 created: "2026-08-09T00:00:00Z"
