@@ -40,8 +40,8 @@ and loss-reported Lite. It runs inside the required Node 20 CI job (#614).
 > excludes `src/**/*.test.ts` from the build, and Vitest transpiles with
 > esbuild, which strips types without checking them. Every workspace carries a
 > `tsconfig.test.json` to close that hole: same compiler options, `noEmit`,
-> tests included. The root script fans out across all five
-> (`--workspaces --if-present`) and runs in CI on the Node 20 leg of
+> tests included. The root script checks every package
+> that has one in a single process, and runs in CI on the Node 20 leg of
 > `build-and-test`. `@uwmd/cli` is the odd one — it has no build of its own,
 > so its config stands alone rather than extending anything, and covers
 > `test/**` rather than `src/**`.
@@ -151,21 +151,10 @@ seven readiness values. RFC 0117 adds two component-size cases and three portabl
 metric-boundary cases. RFC 0118 adds five invalid frontmatter documents
 (20 reference and portable cases), keeping Reader admission separate from
 Verifier vocabulary refusal. RFC 0119 adds sixteen paired NOI boundary/coverage
-records and 32 portable validate/coverage cases. The index now holds **1,320** reference checks and **646**
-portable CLI projections:
-
-| Owner | Reference | Portable |
-|---|---:|---:|
-| reader | 42 | 27 |
-| verifier | 860 | 547 |
-| module | 76 | 1 |
-| integrity | 32 | 14 |
-| representations | 150 | 0 |
-| portfolio | 14 | 0 |
-| sensitivity | 5 | 0 |
-| stochastic | 7 | 0 |
-| starter-products | 134 | 57 |
-| **Total** | **1,320** | **646** |
+records and 32 portable validate/coverage cases. The current counts by owner,
+indexed and portable, are in the
+[corpus README](../../conformance/README.md); a test holds that table to the
+index and the generated cases.
 
 A case testing something §II.2 lists as a Verifier requirement is a Verifier
 case, even when it needs an expression evaluator: those keep
@@ -315,19 +304,21 @@ baselines need no volatile-field stripping.
 ## The language-agnostic driver (RFC 0004)
 
 `npm run conformance:v2` → [`conformance/runner/runner.py`](../../conformance/runner/README.md)
-runs the generated CLI projections against **any** implementation that speaks the CLI
-protocol in protocol §II.6a. It shells out; it knows nothing about TypeScript
+runs the generated portable cases against **any** implementation that speaks the CLI
+protocol in protocol §II.6a. For the optional profiles it also calls an
+**adapter** (`--adapter`), a small program an implementer writes around their
+own library to answer what no §II.6a subcommand returns; the runner README is
+its contract, and `reference-adapter.mjs` is the reference one. It shells out;
+it knows nothing about TypeScript
 or `@uwmd/core`, so the reference implementation is tested exactly the way a
 Python, Go, or Rust one would be. Python 3.10+, standard library only — a
 driver that needs a package index is one an air-gapped implementer cannot run.
 
 **It is not the gate, and is not meant to be.** `npm run conformance` still
-runs all 1,320 indexed checks across its suites, and most of what has been added
-since the corpus was four tiers is not "run a command, compare the output":
-receipt re-issuance stability, composition DAG resolution, ZIP packaging,
-signature key stores, invariants asserted with no baseline at all. The portable
-driver checks its 646-case subset using shared comparison logic, while the
-reference runner checks the full indexed corpus. A result claims only the
+runs every indexed check across its suites. Every check of the optional
+profiles is portable or has one written reason why not (`NOT_PORTABLE` in
+`scripts/portable-profile-cases.mjs`); some Reader, Verifier and starter checks
+stay with the reference runner, such as receipt re-issuance stability. A result claims only the
 checks actually run. Replacing one with the other would
 trade breadth for portability.
 
@@ -343,8 +334,13 @@ The `cases/*.case.json` files are **generated** —
 already on disk (which fixture, which command, which baseline), and
 hand-maintaining fifty invites one to go stale silently. The known gaps are
 listed in the runner README rather than hidden: two editor starter fixtures need
-`applyEditAsync` and a volatile hash the synchronous CLI cannot express, the layer-profile
-check has no CLI surface, and the named suites are TypeScript-only.
+`applyEditAsync` and a volatile hash the synchronous CLI cannot express, and 30
+optional-profile checks ask an implementation nothing or need a schema validator.
+
+The driver itself is tested against wrong implementations:
+`conformance/runner/test_faulty_implementations.py` drives the reference
+implementation with one planted fault per scenario, for every profile, and
+requires the cases to fail. A new profile needs its own faults there.
 
 Since RFC 0115 every Verifier obligation has a portable subcommand and
 capability flag (`verify-metrics`, `verify-cash-flows`,
@@ -858,6 +854,19 @@ optional locations agree), plus typed parser-refusal codes. Both sides share a
 fixed test clock. CI runs it on Node 20 with the existing Python runtime. This
 is development evidence alongside the portable CLI driver; messages, evidence
 payloads, issue order, institution configuration and tier claims are outside it.
+
+## Differential hunt
+
+`npm run hunt` generates seeded documents for all twelve builtin classes, valid
+and slightly damaged, and gives each to both hosts kept alive as workers. It
+compares the ten portable commands, shrinks every disagreement to a small
+document, groups them by cause and checks single-host laws (written form,
+representations, edits, workbook formulas, unrelated changes, wrong figures).
+The short run takes under a minute; `npm run hunt:long` runs longer by hand and
+`npm run hunt:bench` measures the rate against the command line. Differences
+not yet decided are listed in `scripts/hunt/known-differences.json`; a
+difference outside that list fails the run. See the
+[tool notes](../../scripts/hunt/README.md).
 
 ## RFC 0120
 

@@ -1,0 +1,45 @@
+{
+  "id": "stochastic__stochastic__03-triangular-from-default-ranges__evaluate-stochastic",
+  "target": "stochastic",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-stochastic"
+  ],
+  "command": "evaluate-stochastic",
+  "args": [
+    "deal.uwx.md",
+    "stochastic.json"
+  ],
+  "fixture_dir": "conformance/stochastic/03-triangular-from-default-ranges",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/repeat/summary",
+        "op": "equals",
+        "response": "/summary"
+      },
+      {
+        "path": "/summary/min",
+        "op": "within",
+        "baseline": "/assert_within/min"
+      },
+      {
+        "path": "/summary/max",
+        "op": "within",
+        "baseline": "/assert_within/max"
+      },
+      {
+        "path": "/summary",
+        "op": "equals",
+        "baseline": "/summary"
+      }
+    ]
+  }
+}

@@ -6,28 +6,32 @@ import {loadUWSourceFile} from '../../packages/uwmd-core/dist/source-file.js';
 import {packageMemberSemanticDigest} from '../../packages/uwmd-core/dist/cli-packages.js';
 import * as excel from '../../packages/uwmd-excel/dist/index.js';import ExcelJS from 'exceljs';
 import * as batch from '../../packages/uwmd-batch/dist/index.js';import * as lake from '../../packages/uwmd-lake/dist/index.js';import * as signing from '../../packages/uwmd-signing/dist/index.js';
+import { mapLimit, processLimit, runProcess } from '../../scripts/pool.mjs';
 import { lawfulTwin, reservedPayloads, schemaError, xmlError, csvError } from './variant-controls.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const folder=resolve(root,'node_modules/.cache/rfc0089-production-evidence/routes');mkdirSync(folder,{recursive:true});
 const packet=JSON.parse(readFileSync(new URL('./cases.json',import.meta.url),'utf8'));
 const hash=bytes=>`sha256:${createHash('sha256').update(bytes).digest('hex')}`;const save=(name,value)=>writeFileSync(resolve(folder,name),`${JSON.stringify(value,null,2)}\n`);
 function cli(args){const child=spawnSync(process.execPath,[resolve(root,'packages/uwmd-cli/bin/uwmd.mjs'),...args],{cwd:root,encoding:'utf8',timeout:60000,maxBuffer:8_000_000});assert.equal(child.status,0,`${JSON.stringify(args)}\n${child.stderr}\n${child.stdout}`);return child.stdout;}
+async function cliAsync(args){const child=await runProcess(process.execPath,[resolve(root,'packages/uwmd-cli/bin/uwmd.mjs'),...args],{cwd:root,timeout:60000});assert.equal(child.status,0,`${JSON.stringify(args)}\n${child.error?.message??''}${child.stderr}\n${child.stdout}`);return child.stdout;}
 const formats=[['uw-json','.uw.json','application/vnd.uwmd.document+json'],['uw-xml','.uw.xml','application/vnd.uwmd.document+xml'],['uw-csv-bundle','.uw.csv.zip','application/vnd.uwmd.csv-bundle+zip']];
 test('actual CLI source→three carrier files→loader and portable parse retains all18 physical-source models',async()=>{
- const rows=[];
- for(const item of packet.source_cases){
+ // Each case writes its own files, so several cases run at once; rows keep case order.
+ const rows=(await mapLimit(packet.source_cases,processLimit(),async item=>{
+  const rows=[];
   const source=resolve(folder,`${item.name}.uwx.md`);writeFileSync(source,item.source);
   const sourceParsed=api.projectUWParse(api.parseUWFile(item.source));
   if(item.physical_count===0||item.name==='empty') {
-   const refused=spawnSync(process.execPath,[resolve(root,'packages/uwmd-cli/bin/uwmd.mjs'),'parse',source],{cwd:root,encoding:'utf8'});assert.equal(refused.status,1);assert.match(refused.stderr,/SOURCE_CONTENT_MISMATCH/);
-  } else assert.deepEqual(JSON.parse(cli(['parse',source,'--compact'])).extensions,sourceParsed.extensions);
+   const refused=await runProcess(process.execPath,[resolve(root,'packages/uwmd-cli/bin/uwmd.mjs'),'parse',source],{cwd:root});assert.equal(refused.status,1);assert.match(refused.stderr,/SOURCE_CONTENT_MISMATCH/);
+  } else assert.deepEqual(JSON.parse(await cliAsync(['parse',source,'--compact'])).extensions,sourceParsed.extensions);
   for(const [id,ext] of formats){
-   const path=resolve(folder,item.name+ext);cli(['convert',source,'--to',id,'--output',path]);
+   const path=resolve(folder,item.name+ext);await cliAsync(['convert',source,'--to',id,'--output',path]);
    const loaded=await loadUWSourceFile(path);assert.equal(await api.computeEnvelopeDigest(loaded.envelope),item.expected_digest);
-   const parsed=JSON.parse(cli(['parse',path,'--compact']));assert.deepEqual(parsed.extensions,sourceParsed.extensions);assert.deepEqual(parsed.superseded,sourceParsed.superseded);
+   const parsed=JSON.parse(await cliAsync(['parse',path,'--compact']));assert.deepEqual(parsed.extensions,sourceParsed.extensions);assert.deepEqual(parsed.superseded,sourceParsed.superseded);
    rows.push({case:item.name,representation:id,sha256:hash(readFileSync(path)),digest:item.expected_digest,portable:'equal'});
   }
- }
+  return rows;
+ })).flat();
  save('cli-carriers.json',{node:process.version,platform:process.platform,rows});
 });
 async function packageFor(item,media,ext,bytes){

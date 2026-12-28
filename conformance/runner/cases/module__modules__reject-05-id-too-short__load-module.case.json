@@ -1,0 +1,30 @@
+{
+  "id": "module__modules__reject-05-id-too-short__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "05-id-too-short.module.json"
+  ],
+  "fixture_dir": "conformance/modules/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/modules/reject/05-id-too-short.expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

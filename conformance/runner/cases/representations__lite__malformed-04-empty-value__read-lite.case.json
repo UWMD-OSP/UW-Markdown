@@ -1,0 +1,23 @@
+{
+  "id": "representations__lite__malformed-04-empty-value__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "04-empty-value.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/malformed/04-empty-value.expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

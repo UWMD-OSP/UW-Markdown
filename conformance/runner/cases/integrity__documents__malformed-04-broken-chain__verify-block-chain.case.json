@@ -1,0 +1,25 @@
+{
+  "id": "integrity__documents__malformed-04-broken-chain__verify-block-chain",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "integrity"
+  ],
+  "command": "verify-block-chain",
+  "args": [
+    "04-broken-chain.uwx.md"
+  ],
+  "fixture_dir": "conformance/documents/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/documents/malformed/04-broken-chain.expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1170 @@
+{
+  "differences": [
+    {
+      "signature": "assess /out/checks/*/check ts=\"annual_pad_rent_potential\" py=\"total_operating_expenses\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"annual_pad_rent_potential\" py=\"total_operating_expenses\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"cap_rate\" py=\"expense_ratio\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"cap_rate\" py=\"expense_ratio\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"cap_rate\" py=\"occupancy\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"cap_rate\" py=\"occupancy\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"operating_ex_reserves\" py=\"annual_debt_service\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"operating_ex_reserves\" py=\"annual_debt_service\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"price_per_bed\" py=\"total_operating_expenses\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"price_per_bed\" py=\"total_operating_expenses\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"total_operating_expenses\" py=\"annual_debt_service\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"total_operating_expenses\" py=\"annual_debt_service\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/check ts=\"total_operating_expenses\" py=\"ltv\"",
+      "note": "Unresolved assess observation at /out/checks/*/check: ts=\"total_operating_expenses\" py=\"ltv\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/computed ts=absent py=number",
+      "note": "Unresolved assess observation at /out/checks/*/computed: ts=absent py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/computed ts=number py=absent",
+      "note": "Unresolved assess observation at /out/checks/*/computed: ts=number py=absent. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/computed ts=number py=number",
+      "note": "Unresolved assess observation at /out/checks/*/computed: ts=number py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* NUM-02/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* REQ-01/info only in py",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* REQ-01/info only in ts",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* REQ-02/info only in py",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* REQ-02/info only in ts",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/diagnostics/* REQ-05/info only in py",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "assess /out/checks/*/path ts=path py=path",
+      "note": "Unresolved assess observation at /out/checks/*/path: ts=path py=path. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/state ts=\"unverifiable\" py=\"verified\"",
+      "note": "Unresolved assess observation at /out/checks/*/state: ts=\"unverifiable\" py=\"verified\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/state ts=\"verified\" py=\"unverifiable\"",
+      "note": "Unresolved assess observation at /out/checks/*/state: ts=\"verified\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/stated ts=number py=absent",
+      "note": "Unresolved assess observation at /out/checks/*/stated: ts=number py=absent. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/checks/*/stated ts=number py=number",
+      "note": "Unresolved assess observation at /out/checks/*/stated: ts=number py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/diagnostics/* CC-02/warning only in py",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "assess /out/diagnostics/* CC-16/info only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* COVERAGE-001/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* CUR-01/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* DQ-04/info only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* DQ-06/info only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* DQ-07/warning only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* DQ-07/warning only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* INVALID-TIER-001/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* MU-04/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/diagnostics/* NUM-02/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess /out/inventory/*/assessment ts=\"not_checkable\" py=absent",
+      "note": "inventory of a block whose fence both hosts read differently"
+    },
+    {
+      "signature": "assess /out/inventory/*/reason ts=\"no_applicable_formula\" py=absent",
+      "note": "inventory of a block whose fence both hosts read differently"
+    },
+    {
+      "signature": "assess /out/inventory/*/state ts=\"not_present\" py=\"present\"",
+      "note": "inventory of a block whose fence both hosts read differently"
+    },
+    {
+      "signature": "assess /out/inventory/*/stated ts=false py=true",
+      "note": "inventory of a block whose fence both hosts read differently"
+    },
+    {
+      "signature": "assess /out/inventory/*/stated ts=true py=false",
+      "note": "inventory of a block whose fence both hosts read differently"
+    },
+    {
+      "signature": "assess /out/readiness/full_underwrite ts=false py=true",
+      "note": "Unresolved assess observation at /out/readiness/full_underwrite: ts=false py=true. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/readiness/full_underwrite ts=true py=false",
+      "note": "Unresolved assess observation at /out/readiness/full_underwrite: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/readiness/scope ts=true py=false",
+      "note": "Unresolved assess observation at /out/readiness/scope: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/readiness/screening ts=true py=false",
+      "note": "Unresolved assess observation at /out/readiness/screening: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/readiness/term_sheet ts=false py=true",
+      "note": "Unresolved assess observation at /out/readiness/term_sheet: ts=false py=true. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/readiness/term_sheet ts=true py=false",
+      "note": "Unresolved assess observation at /out/readiness/term_sheet: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/skipped/CC-01/resolutions/operating_statement/variant ts=\"default\" py=absent",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-02 ts=object py=absent",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "assess /out/skipped/CC-05/reason ts=\"section_absent\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-08/reason ts=\"section_absent\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-12 ts=absent py=object",
+      "note": "Unresolved assess observation at /out/skipped/CC-12: ts=absent py=object. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "assess /out/skipped/CC-12/reason ts=\"not_applicable\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-12/reason ts=\"variant_unresolvable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-12/resolutions ts=absent py=object",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-13/reason ts=\"not_applicable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-15/reason ts=\"not_applicable\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess /out/skipped/CC-15/resolutions ts=absent py=object",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "assess finding NUM-02 member \"path\" ts=path py=path",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "assess finding REQ-02 member \"params/expected_type\" ts=\"number\" py=\"array\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "assess finding REQ-02 member \"params/expected_type\" ts=\"number\" py=\"object\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "assess finding REQ-02 member \"path\" ts=path py=path",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "assess valid ts=false py=true (CUR-01 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (DQ-04 only in py, INVALID-ASSET-CLASS-001 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (INVALID-DEAL-STAGE-001 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (INVALID-RECOMMENDATION-001 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (INVALID-STATUS-001 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (INVALID-TIER-001 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=false py=true (NUM-02 only in ts)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=true py=false (COVERAGE-001 only in py)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=true py=false (INVALID-STATUS-001 only in py)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=true py=false (MU-04 only in py)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "assess valid ts=true py=false (NUM-02 only in py)",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "crash in ts: TypeError: Invalid diagnostic parameters for REQ-N",
+      "note": "a host stopped with an untyped error"
+    },
+    {
+      "signature": "law excel-evaluator: evaluator refuses NUMN, formula N",
+      "note": "the emitted workbook formula gives a number where the evaluator refuses (no currency, a non-number or an out-of-range operand); whether the workbook must refuse too needs a ruling"
+    },
+    {
+      "signature": "law excel-evaluator: evaluator refuses REQN, formula N",
+      "note": "the emitted workbook formula gives a number where the evaluator refuses (no currency, a non-number or an out-of-range operand); whether the workbook must refuse too needs a ruling"
+    },
+    {
+      "signature": "parse /out/frontmatter/asset_class ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/asset_class ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/asset_subtype ts=\"midrise\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/asset_subtype ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/asset_subtype ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/conventions/reserves_placement ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/conventions/reserves_placement ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/created ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/created_by ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/created_by ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/currency ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/currency_code ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/currency_code ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/currency_code ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_id ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_id ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_id ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_name ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_stage ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_stage ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/deal_stage ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/flags ts=object py=list",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/last_modified ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/last_modified ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/last_modified ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/property_address ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/property_address ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/cap_rate ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/cap_rate ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/cap_rate ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/debt_yield_noi ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/debt_yield_noi ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/debt_yield_noi_balance ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/dscr_noi ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/dscr_noi ts=number py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/dscr_noi_dscr_debt_service ts=\"actual\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/equity_required ts=number py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/irr_projected ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/irr_projected ts=number py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/loan_amount ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/loan_amount ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/ltv ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/noi_underwritten ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/quick_metrics/noi_underwritten ts=number py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/recommendation ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/scenario ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/scenario ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/scenario ts=\"stabilized_acquisition\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/scenario ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/source_documents ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/source_documents/length ts=2 py=3",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/state ts=\"AZ\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/status ts=\"in_progress\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/status ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/status ts=\"True\" py=true",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/tier ts=\"analyst\" py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/tier ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/zip ts=\"Null\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/frontmatter/zip ts=\"NULL\" py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/prose/* ts=text py=absent",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/prose/* ts=text py=function",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/sections/* ts=absent py=object",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/sections/*/… ts=absent py=list",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/sections/*/… ts=absent py=null",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/sections/*/… ts=absent py=number",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/sections/*/… ts=absent py=text",
+      "note": "parse projection: members or YAML scalar spellings the text does not settle"
+    },
+    {
+      "signature": "parse /out/superseded/* ts=absent py=list",
+      "note": "Unresolved parse observation at /out/superseded/*: ts=absent py=list. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "parse /out/superseded/*/… ts=absent py=number",
+      "note": "Unresolved parse observation at /out/superseded/*/…: ts=absent py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "parse /out/superseded/*/… ts=absent py=text",
+      "note": "Unresolved parse observation at /out/superseded/*/…: ts=absent py=text. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "source: ts accepted, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts accepted, py refused SOURCE_BLOCK_MALFORMED",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts accepted, py refused UNSUPPORTED_YAML_FEATURE",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused RESERVED_SELECTION_KEY, py accepted",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused RESERVED_SELECTION_KEY, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused RESERVED_SELECTION_KEY, py refused SOURCE_BLOCK_MALFORMED",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused RESERVED_SELECTION_KEY, py refused UNSUPPORTED_YAML_FEATURE",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused SOURCE_BLOCK_MALFORMED, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNCLOSED_SECTION_FENCE, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_FORMAT_VERSION, py accepted",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_FORMAT_VERSION, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_FORMAT_VERSION, py refused SOURCE_BLOCK_MALFORMED",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_FORMAT_VERSION, py refused UNSUPPORTED_YAML_FEATURE",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_YAML_FEATURE, py accepted",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_YAML_FEATURE, py refused (no code)",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "source: ts refused UNSUPPORTED_YAML_FEATURE, py refused SOURCE_BLOCK_MALFORMED",
+      "note": "source admission: the text does not settle this input (byte order mark, bare CR, YAML spellings, reserved names, stray bytes) or one host refuses without a registered code"
+    },
+    {
+      "signature": "validate /out/coverage/CC-01/reason ts=\"section_absent\" py=\"field_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-01/resolutions/operating_statement/variant ts=\"default\" py=absent",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/reason ts=\"field_absent\" py=\"section_absent\"",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/reason ts=\"field_absent\" py=\"variant_unresolvable\"",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/reason ts=\"field_absent\" py=absent",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/reason ts=\"section_absent\" py=absent",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/resolutions ts=absent py=object",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-02/status ts=\"skipped\" py=\"evaluated\"",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/coverage/CC-03/reason ts=\"section_absent\" py=absent",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-03/status ts=\"skipped\" py=\"evaluated\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-05/reason ts=\"section_absent\" py=\"field_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-05/reason ts=\"section_absent\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-05/reason ts=\"section_absent\" py=absent",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-05/status ts=\"skipped\" py=\"evaluated\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-06/reason ts=\"section_absent\" py=\"field_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-08/reason ts=\"section_absent\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-09/reason ts=\"section_absent\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-11/reason ts=\"not_applicable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/reason ts=\"not_applicable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/reason ts=\"not_applicable\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/reason ts=\"variant_unresolvable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/reason ts=absent py=\"field_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/resolutions ts=absent py=object",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-12/status ts=\"evaluated\" py=\"skipped\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-13/reason ts=\"not_applicable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-15/reason ts=\"not_applicable\" py=\"section_absent\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-15/reason ts=\"not_applicable\" py=\"variant_unresolvable\"",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/coverage/CC-15/resolutions ts=absent py=object",
+      "note": "the text names four skip reasons but not which applies here"
+    },
+    {
+      "signature": "validate /out/issues/* CC-02/warning only in py",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate /out/issues/* CC-16/info only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* CLS-04/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* COVERAGE-001/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* CUR-01/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* DQ-04/info only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* DQ-06/info only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* DQ-07/warning only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* DQ-07/warning only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-ASSET-CLASS-001/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-DEAL-STAGE-001/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-RECOMMENDATION-001/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-STATUS-001/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-STATUS-001/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-TIER-001/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* INVALID-TIER-001/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* MU-04/error only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/issues/* MU-04/error only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "validate /out/replacement_funding_verification/context ts=null py=absent",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "validate /out/replacement_funding_verification/reason ts=\"invalid_structure\" py=\"not_applicable\"",
+      "note": "Unresolved validate observation at /out/replacement_funding_verification/reason: ts=\"invalid_structure\" py=\"not_applicable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/replacement_funding_verification/state ts=\"unverifiable\" py=\"not_checked\"",
+      "note": "Unresolved validate observation at /out/replacement_funding_verification/state: ts=\"unverifiable\" py=\"not_checked\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/replacement_funding_verification/structural_issues ts=list py=absent",
+      "note": "Unresolved validate observation at /out/replacement_funding_verification/structural_issues: ts=list py=absent. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/stage_readiness/full_underwrite ts=false py=true",
+      "note": "Unresolved validate observation at /out/stage_readiness/full_underwrite: ts=false py=true. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/stage_readiness/full_underwrite ts=true py=false",
+      "note": "Unresolved validate observation at /out/stage_readiness/full_underwrite: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/stage_readiness/scope ts=true py=false",
+      "note": "Unresolved validate observation at /out/stage_readiness/scope: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate /out/stage_readiness/term_sheet ts=false py=true",
+      "note": "Unresolved validate observation at /out/stage_readiness/term_sheet: ts=false py=true. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "validate finding CC-02 member \"value\" ts=number py=object",
+      "note": "CC-02 without a declared ltv_basis: the Format text reads as no fallback, the Python validation tests state one; needs a ruling"
+    },
+    {
+      "signature": "validate finding CC-04 member \"value\" ts=number py=object",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding CC-10 member \"value\" ts=number py=object",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding CC-17 member \"value\" ts=number py=object",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding DQ-07 member \"value\" ts=\"True\" py=true",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding INVALID-ASSET-CLASS-001 member \"value\" ts=\"True\" py=true",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding INVALID-DEAL-STAGE-001 member \"value\" ts=\"True\" py=true",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding INVALID-STATUS-001 member \"value\" ts=\"True\" py=true",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"context\" only in py",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"field\" only in py",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"section\" only in py",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"spec_ref\" only in ts",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"threshold\" only in py",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"title\" only in ts",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"value\" only in py",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "validate finding member \"value\" only in ts",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack /exit ts=1 py=0",
+      "note": "Unresolved verify-capital-stack observation at /exit: ts=1 py=0. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/status ts=\"failed\" py=\"unverifiable\"",
+      "note": "Unresolved verify-capital-stack observation at /out/status: ts=\"failed\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/status ts=\"verified\" py=\"unverifiable\"",
+      "note": "Unresolved verify-capital-stack observation at /out/status: ts=\"verified\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/issues/* CS-SIZING-DISAGREES/failure only in ts",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/issues/* CS-SIZING-UNEVALUABLE/indeterminate only in py",
+      "note": "one host reports a finding the other does not; the rule text needs a ruling for this shape"
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/sizing/*/agrees ts=true py=false",
+      "note": "Unresolved verify-capital-stack observation at /out/verification/sizing/*/agrees: ts=true py=false. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/sizing/*/recomputed ts=\"<NaN>\" py=null",
+      "note": "Unresolved verify-capital-stack observation at /out/verification/sizing/*/recomputed: ts=\"<NaN>\" py=null. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/sizing/*/recomputed ts=number py=null",
+      "note": "Unresolved verify-capital-stack observation at /out/verification/sizing/*/recomputed: ts=number py=null. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/verdict ts=\"failed\" py=\"unverifiable\"",
+      "note": "Unresolved verify-capital-stack observation at /out/verification/verdict: ts=\"failed\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack /out/verification/verdict ts=\"verified\" py=\"unverifiable\"",
+      "note": "Unresolved verify-capital-stack observation at /out/verification/verdict: ts=\"verified\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"-3.508771929824562e-8\" py=\"-3.508771929824562e-08\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"-4.020167762136694e-7\" py=\"-4.020167762136694e-07\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"-5.822557390864351e-7\" py=\"-5.822557390864351e-07\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"285\" py=\"285.0\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"285000000000000\" py=\"285000000000000.0\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"actual\" ts=\"3.164135620181696e-9\" py=\"3.164135620181696e-09\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"expected\" ts=\"1\" py=\"1.0\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-capital-stack finding CS-SIZING-DISAGREES member \"expected\" ts=\"1050\" py=\"1050.0\"",
+      "note": "finding members beyond code, severity, section and field are outside the declared comparison"
+    },
+    {
+      "signature": "verify-cash-flows reports an unreadable source as CALC-CF-SERIES in ts, as the source code in py",
+      "note": "how a command reports a source it cannot read"
+    },
+    {
+      "signature": "verify-metrics /exit ts=0 py=1",
+      "note": "Unresolved verify-metrics observation at /exit: ts=0 py=1. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/asset_class ts=\"Null\" py=null",
+      "note": "Unresolved verify-metrics observation at /out/asset_class: ts=\"Null\" py=null. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/asset_class ts=\"True\" py=true",
+      "note": "Unresolved verify-metrics observation at /out/asset_class: ts=\"True\" py=true. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/asset_class ts=absent py=null",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/comparison ts=number py=absent",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/comparison ts=number py=number",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/comparison_decimals ts=absent py=number",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/comparison_decimals ts=number py=absent",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/computed ts=number py=null",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/computed: ts=number py=null. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/computed ts=number py=number",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/computed: ts=number py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/id ts=\"dscr_noi\" py=\"debt_yield_noi\"",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/id: ts=\"dscr_noi\" py=\"debt_yield_noi\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/id ts=\"dscr_noi\" py=\"ltv\"",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/id: ts=\"dscr_noi\" py=\"ltv\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/id ts=\"ltc\" py=\"ltv\"",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/id: ts=\"ltc\" py=\"ltv\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/path ts=path py=path",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/path ts=path py=path[variant]",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/path ts=path[variant] py=path",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/path ts=path[variant] py=path[variant]",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/reason ts=\"missing_or_null_input\" py=absent",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/reason: ts=\"missing_or_null_input\" py=absent. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/reason ts=\"REQ-01\" py=\"missing_or_null_input\"",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/reason ts=\"REQ-05\" py=\"REQ-02\"",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/reason ts=absent py=\"REQ-01\"",
+      "note": "which missing-input diagnostic applies is not settled for this shape"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/state ts=\"unverifiable\" py=\"failed\"",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/state: ts=\"unverifiable\" py=\"failed\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/state ts=\"verified\" py=\"unverifiable\"",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/state: ts=\"verified\" py=\"unverifiable\". Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/stated ts=number py=number",
+      "note": "Unresolved verify-metrics observation at /out/evidence/*/stated: ts=number py=number. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/*/stated_decimals ts=number py=number",
+      "note": "report members beyond the shared projection, or evidence addressing not fixed by the text"
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=10 py=12",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=10 py=12. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=10 py=14",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=10 py=14. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=13 py=14",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=13 py=14. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=14 py=13",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=14 py=13. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=25 py=29",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=25 py=29. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    },
+    {
+      "signature": "verify-metrics /out/evidence/length ts=6 py=9",
+      "note": "Unresolved verify-metrics observation at /out/evidence/length: ts=6 py=9. Exact document, check identity and source tokens are not recorded; this observation is report-only, not a conformance exception.",
+      "suppress": false
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "representations__lite__malformed-16-structured-under-lite-name__detect-representation",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "detect-representation",
+  "args": [
+    "16-structured-under-lite-name.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/malformed/16-structured-under-lite-name.expected.json",
+    "checks": [
+      {
+        "path": "/error/code",
+        "op": "one-of",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

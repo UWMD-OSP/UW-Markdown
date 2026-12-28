@@ -1,0 +1,31 @@
+{
+  "id": "stochastic__stochastic__02-different-seed-differs-differs-from-01-uniform-determinism__evaluate-stochastic",
+  "target": "stochastic",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-stochastic"
+  ],
+  "command": "evaluate-stochastic",
+  "args": [
+    "deal.uwx.md",
+    "stochastic.json"
+  ],
+  "fixture_dir": "conformance/stochastic/02-different-seed-differs",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "evaluate-stochastic",
+      "args": [
+        "../01-uniform-determinism/deal.uwx.md",
+        "../01-uniform-determinism/stochastic.json"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/summary",
+        "op": "differs",
+        "companion": "/summary"
+      }
+    ]
+  }
+}

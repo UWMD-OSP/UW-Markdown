@@ -1,0 +1,36 @@
+{
+  "id": "module__modules__asset-classes-01-module-loaded__resolve-asset-class",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "resolve-asset-class",
+  "args": [
+    "deal.uwx.md",
+    "module.json",
+    "--load"
+  ],
+  "fixture_dir": "conformance/modules/asset-classes/01-module-loaded",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/expected_status"
+      },
+      {
+        "path": "/kind",
+        "op": "equals",
+        "baseline": "/expected_kind"
+      },
+      {
+        "path": "/declaration/display_name",
+        "op": "equals",
+        "baseline": "/expected_display_name"
+      }
+    ]
+  }
+}

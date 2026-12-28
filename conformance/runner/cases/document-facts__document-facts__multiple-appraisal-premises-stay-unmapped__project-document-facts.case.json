@@ -1,0 +1,71 @@
+{
+  "id": "document-facts__document-facts__multiple-appraisal-premises-stay-unmapped__project-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "projection.json",
+    "target.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/multiple-appraisal-premises-stay-unmapped",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/edits",
+        "pluck": "fact",
+        "op": "equals",
+        "value": [
+          "valuation.appraisal_report_date",
+          "valuation.appraised_as_of"
+        ]
+      },
+      {
+        "path": "/edits/0/value",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/valuation.appraisal_report_date/value"
+      },
+      {
+        "path": "/edits/0/source_ref",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/valuation.appraisal_report_date/source_ref"
+      },
+      {
+        "path": "/edits/1/value",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/valuation.appraised_as_of/value"
+      },
+      {
+        "path": "/edits/1/source_ref",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/valuation.appraised_as_of/source_ref"
+      },
+      {
+        "path": "/edits",
+        "pluck": "field",
+        "op": "excludes",
+        "value": [
+          "purchase_price",
+          "underwritten_value",
+          "ltv",
+          "net_operating_income"
+        ]
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "projection.json"
+      },
+      {
+        "path": "/target_after",
+        "op": "equals",
+        "response": "/target_before"
+      }
+    ]
+  }
+}

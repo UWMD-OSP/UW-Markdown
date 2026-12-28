@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__equivalence-decimal-exactness-percent-vs-fraction__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "06-decimal-exact-percents.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "read-lite",
+      "args": [
+        "07-decimal-exact-fractions.uw.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/canonical",
+        "op": "equals",
+        "companion": "/canonical"
+      }
+    ]
+  }
+}

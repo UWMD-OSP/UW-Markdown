@@ -1,7 +1,6 @@
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readTrackedTree } from './tracked-tree.mjs';
 
 // Generic tracked-content rules contain no personal patterns.
 export const identityRules = [
@@ -25,11 +24,8 @@ export function publicIdentityFindings(path, text, rules = identityRules) {
   return findings;
 }
 
-export function trackedPublicIdentityFindings(root) {
-  const files = execFileSync('git', ['-c', 'core.fsmonitor=false', 'ls-files', '-z'], {
-    cwd: root, encoding: 'utf8',
-  }).split('\0').filter(Boolean);
-  return files.flatMap(path => publicIdentityFindings(path, readFileSync(resolve(root, path), 'utf8')));
+export function trackedPublicIdentityFindings(root, files = readTrackedTree(root)) {
+  return files.flatMap(({ path, text }) => publicIdentityFindings(path, text));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

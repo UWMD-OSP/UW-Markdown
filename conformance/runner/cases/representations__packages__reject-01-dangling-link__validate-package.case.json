@@ -1,0 +1,23 @@
+{
+  "id": "representations__packages__reject-01-dangling-link__validate-package",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-package",
+  "args": [
+    "01-dangling-link.manifest.json"
+  ],
+  "fixture_dir": "conformance/packages/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/packages/reject/01-dangling-link.expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

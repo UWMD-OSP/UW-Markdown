@@ -279,6 +279,8 @@ same senior loan for single-loan consumers.
 
 ## Debt Structure {#debt_structure}
 
+The schedule in this section is an illustration, not an amortization table. It states one annual row for the 2027 coverage period: a full 30/360 year of interest on the opening balance, $24,000,000 × 5.95% = $1,428,000, plus $289,458 of scheduled principal, which together equal the stated annual debt service of $1,717,458. A level monthly payment over the 360-month amortization term would total $1,717,458.38 in the first year, of which about $1,419,974.30 is interest and $297,484.09 is principal, because the balance falls every month. The annual row therefore agrees with a monthly schedule in total to the dollar and shows $8,025.70 more interest and correspondingly less principal. Coverage reads the total: $2,600,000 ÷ $1,717,458 = 1.514×.
+
 ```json uw:section=debt_structure source=manual ts=2026-08-21T15:00:00Z v=1 confidence=high
 {
   "_meta": {

@@ -1,0 +1,25 @@
+{
+  "id": "representations__lite__06-decimal-exact-percents-render-roundtrip__reread-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "reread-lite",
+  "args": [
+    "06-decimal-exact-percents.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/reread/issues",
+        "op": "no-errors"
+      },
+      {
+        "path": "/reread/canonical",
+        "op": "equals",
+        "response": "/canonical"
+      }
+    ]
+  }
+}

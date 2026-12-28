@@ -1,0 +1,21 @@
+{
+  "id": "representations__lite__07-decimal-exact-fractions-projection__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "07-decimal-exact-fractions.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/content",
+        "op": "text-equals",
+        "text_file": "conformance/lite/expected/07-decimal-exact-fractions.projected.uw.md"
+      }
+    ]
+  }
+}

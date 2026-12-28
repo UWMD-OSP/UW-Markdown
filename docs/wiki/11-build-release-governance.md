@@ -20,8 +20,11 @@ exemptions. Regression controls run through `npm run verify-indexes`.
   Crypto; `playwright-core`).
 - **Lint:** Biome 1.9.4 (`biome.json`), lint-only.
 - **Tests:** Vitest 3.x per package.
-- **Build:** TypeScript `tsc` per package (root `build` fans out via
-  `--workspaces --if-present`, in the root `workspaces` order: `uwmd-verify`
+- **Build:** `scripts/build-packages.mjs` compiles every package in one process
+  with TypeScript's incremental state (kept under `node_modules/.cache`; add
+  `-- --clean` to ignore it). It writes what `tsc` writes, rebuilds a package
+  whose `dist/` was altered, and fails on a `dist/` file no source produces.
+  Packages build in the root `workspaces` order: `uwmd-verify`
   first, then `uwmd-core`, because every other package compiles against one or
   both of their `dist/`).
 - **Schema validation:** Ajv 8 + `ajv-formats` (root devDeps).
@@ -30,13 +33,16 @@ Root `package.json` scripts:
 
 Script | Does
 ---|---
-`npm run build` | `tsc` across all workspaces
+`npm run check` | the configured gate: package build, unit tests, test type checks, indexed conformance, listed guards, example arithmetic, hunter tests, portable-runner and independent-host tests, profile comparison, lint and docs; independent steps may run side by side
+`npm run check:quick` | the part of the gate that the changed files can affect ([below](#the-quick-check))
+`npm run build` | every package's `tsc` build, in one incremental process
 `npm test` | Vitest across all workspaces
 `npm run test:coverage` | `@uwmd/verify` then `@uwmd/core` coverage, each against its own floor
 `npm run cli -- <cmd>` | Run the CLI from source (`packages/uwmd-cli/bin/uwmd.mjs`)
 `npm run conformance` | `scripts/run-conformance.mjs` (every indexed Reader, Verifier, profile and starter-product check by default)
 `npm run validate-schemas` | `scripts/validate-schemas.mjs`
 `npm run verify-packages` | `scripts/verify-packages.mjs` — what `npm pack` would actually ship
+`npm run verify-gate` | the tests of the build, the selection and the gate itself
 `npm run verify-lockfile` | `scripts/verify-lockfile.mjs` — every `@uwmd/*` reference links to this tree, and cross-package pins match declared versions
 `npm run verify-versions` | `scripts/verify-versions.mjs` — the `VERSIONS.md` matrix matches every package manifest (`@uwmd/verify` included) and the `protocol.ts` constants (`packages/uwmd-verify/src/protocol.ts`)
 `npm run verify-indexes` | `scripts/verify-indexes.mjs` — the schema/RFC indexes match files on disk, and `CLAUDE.md` stays a pointer to `AGENTS.md`; tests cover automatic RFC discovery and site version metadata, and `scripts/spec-refs.mjs` checks that every `§` target in the Format and Protocol specs, every `spec_ref` in `protocol.ts`, and every spec link into `spec/` or `docs/starter/` resolves
@@ -55,6 +61,30 @@ Script | Does
 > (a matrix row), `verify-packages` (pack and type-check), and
 > `release-packages.mjs` with `check-release-readiness.mjs`. `@uwmd/verify`
 > was added to all of them in RFC 0083 Phase 2.
+
+## The quick check
+
+`npm run check:quick` compares the working tree, new files included, with `HEAD`
+(`-- --base=main` for a branch) and runs what those files can affect:
+
+- `scripts/affected.mjs` follows imports by name through the re-export lists and
+  evaluates the paths that tests, guards and conformance suites name. A doubt
+  adds a check, never removes one.
+- A file that configures the checks (a manifest, a `tsconfig`, the gate scripts),
+  or one that nothing is known to read, runs the full gate, with the reason.
+- Changed documentation pages are compiled and their links checked one by one. A
+  removed page or a change to the site itself builds the whole site.
+- It ends with a `NOT RUN` list. `-- --plan` prints the selection, with the reason
+  for each check, runs nothing and writes no dependency cache.
+
+A pass means that the selected configured checks passed. The selector follows
+JS/TS imports and uses conservative tree boundaries for Python, conformance and
+specification changes. It does not prove every possible effect of a change.
+The gate excludes long differential hunts, runtime/platform matrices, numerical
+research jobs and the editor, viewer and extension checks; run their dedicated
+commands when relevant. Run `npm run check` before a pull request. A test that builds a path in a way the evaluation cannot
+follow should name the directory it reads, for example
+`join(ROOT, 'conformance/calc', name)`.
 
 ## Merging pull requests
 

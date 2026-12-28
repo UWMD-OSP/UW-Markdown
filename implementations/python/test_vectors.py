@@ -43,10 +43,15 @@ class Arithmetic(unittest.TestCase):
                     evidence = verify_stated_metrics(parse(source.encode()))['evidence']
                     for path, pair in item['metrics'].items():
                         self.assertEqual([[c['state'], c['computed']] for c in evidence if c['path'] == path], [pair])
+                if 'invalid' in item:
+                    # Refused admission reports no check.
+                    self.assertEqual(result['checks'], [])
                 if item.get('direct'):
                     from uwmd_claims import claim_checks
                     from uwmd_assessment import diagnostic
                     result['checks'] = claim_checks(parse(source.encode()), [], diagnostic)
+                if item.get('complete'):
+                    self.assertCountEqual([c['path'] for c in result['checks']], item['checks'])
                 for path, expected in item['checks'].items():
                     matches = [c for c in result['checks'] if c['path'] == path]
                     self.assertEqual(len(matches), 1, path)

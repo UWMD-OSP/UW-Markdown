@@ -597,10 +597,8 @@ export function coverageChecks(
   }
   // Local quotes own both stated subtotals, independent of the chosen ratio.
   for (const base of [...models, ...localModels]) {
-    if (
-      reader.value(`${base}/expenses/operating_ex_reserves`) != null ||
-      reader.value(`${base}/expenses/total_operating_expenses`) != null
-    ) {
+    // Format §4.5 step 1 lists composition gaps even when B itself is unstated.
+    if (reader.value(`${base}/expenses`) != null) {
       incomes.set(base, operations(doc, base, checks, asset));
     }
     for (const b of ['noi', 'ncf'] as const) {

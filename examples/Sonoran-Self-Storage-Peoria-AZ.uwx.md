@@ -23,7 +23,7 @@ quick_metrics:
   purchase_price:    9600000
   loan_amount:       6240000
   noi_underwritten:  672000
-  dscr_noi: 1.3161
+  dscr_noi: 1.3837
   dscr_noi_dscr_debt_service: actual
   ltv:               0.65
   debt_yield_noi: 0.1076923077
@@ -262,17 +262,27 @@ growth and continued physical occupancy above 85%.
       "superseded": false
     }
   },
-  "_notes": null,
+  "_notes": " Monthly level payments at annual rate / 12 over the stated amortization term; no intermediate payment rounding. Annual debt service is displayed to the nearest dollar. Actual DSCR uses the unrounded annual payment.",
   "loan_amount": 6240000,
   "interest_rate": 0.0675,
   "loan_term_years": 7,
   "amortization_years": 30,
   "io_period_months": 0,
-  "annual_debt_service": 510606,
+  "annual_debt_service": 485670,
   "ltv": 0.65,
   "sizing_metrics": {
-    "dscr_noi": [{"value": 1.3161, "dscr_debt_service": "actual"}],
-    "debt_yield_noi": [{"value": 0.1076923077, "balance": "loan-at-close"}]
+    "dscr_noi": [
+      {
+        "value": 1.3837,
+        "dscr_debt_service": "actual"
+      }
+    ],
+    "debt_yield_noi": [
+      {
+        "value": 0.1076923077,
+        "balance": "loan-at-close"
+      }
+    ]
   },
   "recourse": "non_recourse"
 }
@@ -486,7 +496,7 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
   "sizing_basis": {
     "noi_underwritten": 672000,
     "value_basis": 9600000,
-    "annual_debt_constant": 0.0818
+    "annual_debt_constant": 0.0778
   },
   "constraints": [
     {
@@ -497,7 +507,7 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
     {
       "test": "min_dscr",
       "limit": 1.25,
-      "max_loan": 6569888
+      "max_loan": 6907205
     },
     {
       "test": "min_debt_yield",
@@ -505,11 +515,11 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
       "max_loan": 7466667
     }
   ],
-  "max_supportable_loan": 6569888,
+  "max_supportable_loan": 6907205,
   "governing_constraint": "dscr",
   "proposed_loan": 6240000,
   "proposed_within_constraints": true,
-  "cushion": 329888
+  "cushion": 667205
 }
 ```
 

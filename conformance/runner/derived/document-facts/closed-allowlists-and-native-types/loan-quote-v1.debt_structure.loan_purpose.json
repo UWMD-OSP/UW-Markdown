@@ -1,0 +1,42 @@
+{
+  "profile": "loan-quote-v1",
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-quote"
+    ],
+    "conflicting_source_ids": []
+  },
+  "document": {
+    "document_id": "quote:qa-001",
+    "artifact_kind": "quote",
+    "as_of": "2026-10-01",
+    "currency_code": "USD",
+    "governing_documents": [
+      "source:qa-quote"
+    ],
+    "facts": {
+      "debt_structure.loan_purpose": {
+        "value": "acquisition",
+        "source_ref": {
+          "source": "source:qa-quote",
+          "locator": "p1 synthetic fact"
+        }
+      }
+    },
+    "unmapped_facts": [
+      {
+        "label": "maximum_ltv",
+        "term": {
+          "value": 0.65,
+          "source_ref": {
+            "source": "source:qa-quote",
+            "locator": "p1 maximum LTV"
+          }
+        }
+      }
+    ],
+    "findings": [
+      "Unsigned quote; not an adopted loan. Expiry2026-11-01."
+    ]
+  }
+}

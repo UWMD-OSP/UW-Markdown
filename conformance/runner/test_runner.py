@@ -85,6 +85,27 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(report["summary"]["skipped"], 0)
                 self.assertEqual(report["by_target"]["module"]["unverifiable"], 1)
 
+    def test_the_four_outcomes_stay_distinct_and_a_skip_never_reads_as_a_pass(self):
+        rows = {"passes": ("reader", []), "fails": ("reader", []), "skips": ("reader", ["validate"]), "unclaimed": ("module", [])}
+        with tempfile.TemporaryDirectory() as directory:
+            for name, (target, capabilities) in rows.items():
+                (Path(directory) / f"{name}.case.json").write_text(json.dumps({"id": name, "target": target, "format_version": "3.0", "requires_capabilities": capabilities}), encoding="utf-8")
+            output = Path(directory) / "report.json"
+
+            def answer(impl, case, timeout, **_):
+                return 0.0, ["wrong"] if case["id"] == "fails" else []
+
+            args = ["runner.py", "--cases", directory, "--manifest-out", str(output)]
+            with patch("sys.argv", args), patch.object(runner, "read_manifest", return_value={"tier": "verifier", "capabilities": ["parse"]}), patch.object(runner, "run_case", side_effect=answer), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.main(), 1)
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual({r["id"]: r["outcome"] for r in report["results"]},
+                         {"passes": "passed", "fails": "failed", "skips": "skipped", "unclaimed": "unverifiable"})
+        # Only a case that ran and agreed carries ok: true.
+        self.assertEqual({r["id"]: r["ok"] for r in report["results"]}, {"passes": True, "fails": False, "skips": None, "unclaimed": None})
+        self.assertEqual({k: report["summary"][k] for k in ("total", "passed", "failed", "skipped", "unverifiable")},
+                         {"total": 4, "passed": 1, "failed": 1, "skipped": 1, "unverifiable": 1})
+
     def test_a_retired_manifest_tier_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "verifier.case.json").write_text(json.dumps({"id": "v", "target": "verifier", "format_version": "3.0"}), encoding="utf-8")
@@ -184,3 +205,40 @@ class ReceiptEngineIdentityTests(unittest.TestCase):
         self.assertTrue(all(case['command']=='verify-receipt' for case in adapted))
         refusal=next(case for case in cases if '21-dictionary-packless-refusal' in case['id'])
         self.assertNotIn('receipt_engine_sensitive',refusal['expect'])
+
+
+class NumericAdmissionRegressionTests(unittest.TestCase):
+    def test_close_requires_finite_operands_on_both_sides(self):
+        self.assertTrue(runner._close({'x': 1}, {'x': 1}, 1e-9))
+        for number in (float('inf'), -float('inf'), float('nan')):
+            with self.subTest(number=number):
+                self.assertFalse(runner._close({'x': number}, {'x': 1}, 1e-9))
+                self.assertFalse(runner._close({'x': 1}, {'x': number}, 1e-9))
+                self.assertFalse(runner._close({'x': number}, {'x': number}, 1e-9))
+
+    def test_generated_normal_checks_reject_overflowed_json_number(self):
+        from types import SimpleNamespace
+        case = json.loads((runner.CASES_DIR / 'stochastic__stochastic__04-normal-is-not-bit-exact__evaluate-stochastic.case.json').read_text())
+        baseline = json.loads((runner.REPO_ROOT / case['fixture_dir'] / 'expected.json').read_text())
+        summary = dict(baseline['summary'])
+        response = dict(ok=baseline['ok'], summary=summary, repeat=dict(summary=dict(summary)))
+        process = SimpleNamespace(returncode=0, stdout=json.dumps(response), stderr='')
+        with patch.object(runner, 'execute', return_value=process):
+            self.assertEqual(runner.run_case(['synthetic'], case, 1, adapter=['synthetic'])[1], [])
+        response['summary']['stddev'] = response['repeat']['summary']['stddev'] = 'overflow'
+        process.stdout = json.dumps(response).replace('"overflow"', '1e999')
+        with patch.object(runner, 'execute', return_value=process):
+            self.assertTrue(runner.run_case(['synthetic'], case, 1, adapter=['synthetic'])[1])
+
+    def test_json_exact_distinguishes_boolean_and_number_at_every_depth(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as directory:
+            baseline = Path(directory) / 'expected.json'
+            for wanted, actual in [(1, True), (True, 1), ({'x': [1]}, {'x': [True]})]:
+                with self.subTest(wanted=wanted, actual=actual):
+                    baseline.write_text(json.dumps(wanted))
+                    case = dict(id='synthetic', command='parse', args=[], fixture_dir=directory,
+                                expect=dict(kind='json-exact', file=str(baseline)))
+                    process = SimpleNamespace(returncode=0, stdout=json.dumps(actual), stderr='')
+                    with patch.object(runner, 'execute', return_value=process):
+                        self.assertTrue(runner.run_case(['synthetic'], case, 1)[1])

@@ -1,5 +1,11 @@
 # @uwmd/core
 
+Summary CSV selects identity, location, property size, year built, stage, currency, valuation,
+loan and equity amounts, NOI, LTV, cap rate, projected IRR and declared coverage
+metrics with their selectors, loan terms, exit assumptions, equity multiple,
+flags and recommendation. Other quick metrics are outside this summary;
+complete record exports retain all source fields.
+
 The UW Markdown (`.uw.md`) starter toolkit: editor, renderer, report, defaults
 and cascade, refinement, the Excel formula emitter, agents and the CLI. It is
 built on [`@uwmd/verify`](https://www.npmjs.com/package/@uwmd/verify), the

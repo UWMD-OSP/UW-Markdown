@@ -1,0 +1,21 @@
+{
+  "id": "representations__standalone__package-manifest__validate-package",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-package",
+  "args": [
+    "package/manifest.json"
+  ],
+  "fixture_dir": "examples/standalone",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "value": true
+      }
+    ]
+  }
+}

@@ -245,7 +245,7 @@ intensive metric divides its own allocated share instead.
       "superseded": false
     }
   },
-  "_notes": "One property-level loan covers all three uses (RFC 0019 §4). No component carries its own debt_structure (MU-06); component-level tranches are deferred to RFC 0026.",
+  "_notes": "One property-level loan covers all three uses (RFC 0019 §4). No component carries its own debt_structure (MU-06); component-level tranches are deferred to RFC 0026. Monthly level payments at annual rate / 12 over the stated amortization term; no intermediate payment rounding. Annual debt service is displayed to the nearest dollar. Service and actual DSCR represent year 3, the first fully amortizing year after 24 months IO; years 1 and 2 service is $1,625,000.",
   "loan_type": "permanent",
   "lender_type": "bank",
   "loan_amount": 26000000,
@@ -255,11 +255,21 @@ intensive metric divides its own allocated share instead.
   "term_months": 120,
   "amortization_months": 360,
   "io_months": 24,
-  "annual_debt_service": 1900000,
+  "annual_debt_service": 1921038,
   "underwritten_noi": 2572000,
   "sizing_metrics": {
-    "dscr_noi": [{"value": 1.354, "dscr_debt_service": "actual"}],
-    "debt_yield_noi": [{"value": 0.0989, "balance": "loan-at-close"}]
+    "dscr_noi": [
+      {
+        "value": 1.339,
+        "dscr_debt_service": "actual"
+      }
+    ],
+    "debt_yield_noi": [
+      {
+        "value": 0.0989,
+        "balance": "loan-at-close"
+      }
+    ]
   },
   "recourse": "non_recourse_with_carve_outs"
 }
@@ -415,7 +425,7 @@ Consolidated-property sizing against the three standard constraints; the governi
   "sizing_basis": {
     "noi_underwritten": 2572000,
     "value_basis": 40000000,
-    "annual_debt_constant": 0.0731
+    "annual_debt_constant": 0.0739
   },
   "constraints": [
     {
@@ -426,7 +436,7 @@ Consolidated-property sizing against the three standard constraints; the governi
     {
       "test": "min_dscr",
       "limit": 1.25,
-      "max_loan": 28156632
+      "max_loan": 27848283
     },
     {
       "test": "min_debt_yield",
@@ -434,11 +444,11 @@ Consolidated-property sizing against the three standard constraints; the governi
       "max_loan": 28577778
     }
   ],
-  "max_supportable_loan": 28156632,
+  "max_supportable_loan": 27848283,
   "governing_constraint": "dscr",
   "proposed_loan": 26000000,
   "proposed_within_constraints": true,
-  "cushion": 2156632
+  "cushion": 1848283
 }
 ```
 

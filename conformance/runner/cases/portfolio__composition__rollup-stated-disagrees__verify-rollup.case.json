@@ -1,0 +1,30 @@
+{
+  "id": "portfolio__composition__rollup-stated-disagrees__verify-rollup",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "verify-rollup",
+  "args": [
+    "case.json"
+  ],
+  "fixture_dir": "conformance/composition/rollup/stated-disagrees",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/verdict",
+        "op": "equals",
+        "baseline": "/verdict"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-ROLLUP-DISAGREES"
+        ]
+      }
+    ]
+  }
+}

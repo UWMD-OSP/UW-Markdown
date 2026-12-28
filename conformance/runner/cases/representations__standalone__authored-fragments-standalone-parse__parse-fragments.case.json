@@ -1,0 +1,25 @@
+{
+  "id": "representations__standalone__authored-fragments-standalone-parse__parse-fragments",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "parse-fragments",
+  "args": [
+    "parts/cash-flow-series-dated.uwpart.md",
+    "parts/operating-statement-t12.uwpart.md",
+    "parts/rent-roll-210.uwpart.md",
+    "parts/rent-roll-215.uwpart.md",
+    "parts/rent-roll-220.uwpart.md"
+  ],
+  "fixture_dir": "examples/standalone/authored-2026-10-17",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/part_ids",
+        "op": "distinct-count",
+        "value": 5
+      }
+    ]
+  }
+}

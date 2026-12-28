@@ -1,0 +1,42 @@
+{
+  "id": "integrity__signing__blocks-04-signed-no-hash__verify-block-chain",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "integrity",
+    "signing"
+  ],
+  "command": "verify-block-chain",
+  "args": [
+    "deal.uwx.md",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/blocks/04-signed-no-hash",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/signatures_present",
+        "op": "equals",
+        "baseline": "/signatures_present"
+      },
+      {
+        "path": "/signatures_verified",
+        "op": "equals",
+        "baseline": "/signatures_verified"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

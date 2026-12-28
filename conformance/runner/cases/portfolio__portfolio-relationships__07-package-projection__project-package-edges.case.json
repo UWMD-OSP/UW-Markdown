@@ -1,0 +1,36 @@
+{
+  "id": "portfolio__portfolio-relationships__07-package-projection__project-package-edges",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "project-package-edges",
+  "args": [
+    "package-manifest.json"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/07-package-projection",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/07-package-projection/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/edges",
+        "pluck": "id",
+        "op": "equals",
+        "baseline": "/projected_edge_ids"
+      },
+      {
+        "path": "/edges",
+        "pluck": "type",
+        "op": "equals",
+        "baseline": "/projected_types"
+      }
+    ]
+  }
+}

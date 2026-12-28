@@ -1,0 +1,75 @@
+{
+  "id": "module__modules__registry-11-override-reader-depends-on-overrider__load-registry-a-b-c",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "a.module.json",
+    "b.module.json",
+    "c.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/11-override-reader-depends-on-overrider",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "op": "absent"
+      },
+      {
+        "path": "/owners/calculations/shared_calc",
+        "op": "equals",
+        "value": "org.example.registry-b"
+      },
+      {
+        "path": "/owners/calculations/c_reads",
+        "op": "equals",
+        "value": "org.example.registry-c"
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "module_id",
+        "op": "equals",
+        "value": [
+          "org.example.registry-b",
+          "org.example.registry-c"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "equals",
+        "value": [
+          "shared_calc",
+          "c_reads"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "distinct"
+      },
+      {
+        "path": "/values/shared_calc",
+        "op": "equals",
+        "value": 2
+      },
+      {
+        "path": "/values/c_reads",
+        "op": "equals",
+        "value": 3
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/0/expected_codes"
+      }
+    ]
+  }
+}

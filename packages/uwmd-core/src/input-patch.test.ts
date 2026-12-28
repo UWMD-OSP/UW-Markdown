@@ -34,6 +34,18 @@ test('document source: supersede one occurrence, preserve sibling bytes', async 
   expect(result.content.match(/120000\.00/g)).toHaveLength(3);
 });
 
+test.each(['\n', '\r\n'])('a leading BOM keeps exact patch offsets and untouched bytes (%j)', async eol => {
+  const plain = source.replaceAll('\n', eol);
+  const marked = `\uFEFF${plain}`;
+  const preview = async (raw: string) => api.previewInputPatch(raw,
+    { ...request, base: `sha256:${await sha256BytesHex(Buffer.from(raw))}` }, host);
+  const baseline = await preview(plain);
+  const result = await preview(marked);
+  if (!baseline.ok || !result.ok) throw Error(JSON.stringify({ baseline, result }));
+  expect(result.content).toBe(`\uFEFF${baseline.content}`);
+  expect(await api.commitInputPatch(marked, result, result.approval)).toMatchObject({ ok: true, content: result.content });
+});
+
 test('map shape, fallback tenant ID, scale change and two simultaneous replacements', async () => {
   const raw = source.replace('"rent_roll_type":', '"_role":"primary", "rent_roll_type":').replace('"tenant_id":"A","lease_id":"L8"','"tenant_id":"B"');
   const base = `sha256:${await sha256BytesHex(Buffer.from(raw))}`;
@@ -137,4 +149,32 @@ test('invalid clock is host policy', async () => {
 });
 test('unencodable source is a validation refusal', async () => {
   expect(await previewRaw(`${source}\ud800`)).toMatchObject({diagnostic:{path:'/source',params:{constraint:'validation'}}});
+});
+
+// Byte-preservation controls: a source the patch cannot edit exactly is refused, never rewritten.
+test.each(['"2026-01-15 10:00:00 UTC"',"'2026-01-15 10:00:00Z'",'" 2026-01-15T10:00:00Z "'])('a quoted last_modified with spaces is refused whole: %s', async stamp => {
+  const raw = source.replace('last_modified: "2026-01-15T10:00:00Z"',`last_modified: ${stamp}`);
+  expect(raw).not.toBe(source);
+  const result = await previewRaw(raw);
+  expect(result).toMatchObject({ok:false,diagnostic:{code:'PATCH-03',params:{constraint:'mapping'}}});
+  expect(result).not.toHaveProperty('content');
+});
+
+const rollStart = source.indexOf('```json uw:section=rent_roll');
+const rollEnd = source.indexOf('\n```',rollStart)+4;
+const retired = source.slice(rollStart,rollEnd).replace('variant=commercial','variant=commercial superseded=true')
+  .replace('"superseded": false','"superseded": true');
+const retiredAfter = `${source.slice(0,rollEnd)}\n\nRetired roll kept for reference.\n\n${retired}${source.slice(rollEnd)}`;
+test('a retired rent_roll after the current one keeps every byte when the current one is replaced', async () => {
+  const result = await previewRaw(retiredAfter);
+  if (!result.ok) throw Error(JSON.stringify(result));
+  // The frozen successor of the same source without the retired block, with that block put back where it stood.
+  const after = read('after.uwx.md');
+  const end = after.indexOf('\n```',after.indexOf('```json uw:section=rent_roll'))+4;
+  expect(result.content).toBe(`${after.slice(0,end)}\n\nRetired roll kept for reference.\n\n${retired}${after.slice(end)}`);
+});
+test('a retired rent_roll after a document-sourced one is refused, not reordered', async () => {
+  const result = await previewRaw(retiredAfter.replaceAll('manual','document/roll'));
+  expect(result).toMatchObject({ok:false,diagnostic:{code:'PATCH-03',path:'/candidate',params:{constraint:'validation'}}});
+  expect(result).not.toHaveProperty('content');
 });

@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__07-decimal-exact-fractions-compile-report__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "07-decimal-exact-fractions.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/07-decimal-exact-fractions.compile.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": "/report"
+      }
+    ]
+  }
+}

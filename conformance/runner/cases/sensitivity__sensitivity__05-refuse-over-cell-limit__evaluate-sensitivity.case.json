@@ -1,0 +1,30 @@
+{
+  "id": "sensitivity__sensitivity__05-refuse-over-cell-limit__evaluate-sensitivity",
+  "target": "sensitivity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-sensitivity"
+  ],
+  "command": "evaluate-sensitivity",
+  "args": [
+    "deal.uwx.md",
+    "sensitivity.json"
+  ],
+  "fixture_dir": "conformance/sensitivity/05-refuse-over-cell-limit",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/error/code",
+        "op": "equals",
+        "baseline": "/expected_code"
+      }
+    ]
+  }
+}

@@ -2,10 +2,13 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from uwmd_calc import evaluate_expression
 from uwmd_calc_errors import CalcError
-from uwmd_metrics import verify_stated_metrics
+from uwmd_assessment import diagnostic
+from uwmd_claims import claim_checks
+from uwmd_metrics import dictionary_entries, verify_stated_metrics
 from uwmd_reader import parse
 from uwmd_validation_builtins import builtin_rules
 from uwmd_validation_core import Ledger
@@ -42,3 +45,19 @@ class ExactClaims(unittest.TestCase):
         assert isinstance(items, list)
         item = next(row for row in items if row['path'] == case['path'])
         self.assertEqual((item['state'], item['reason']), ('unverifiable', case['reason']))
+
+    def test_guard_evidence(self):
+        # No dictionary formula compares two paths in its guard; the vector supplies one.
+        guards = VECTORS['guards']
+
+        def entries(asset):
+            return [dict(m, formula=guards['formula']) if m['id'] == guards['metric'] else m
+                    for m in dictionary_entries(asset)]
+
+        for case in guards['cases']:
+            with self.subTest(case=case['id']), patch('uwmd_claims.dictionary_entries', entries):
+                claim = next(c for c in claim_checks(parse(case['source'].encode()), [], diagnostic)
+                             if c['path'] == guards['path'])
+                self.assertEqual(claim['state'], case['state'])
+                found = [{k: d[k] for k in ('code', 'path', 'params')} for d in claim['diagnostics']]
+                self.assertEqual(sorted(found, key=lambda d: d['path']), case['diagnostics'])

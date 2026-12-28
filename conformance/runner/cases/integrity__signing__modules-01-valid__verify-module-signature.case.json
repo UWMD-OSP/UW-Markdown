@@ -1,0 +1,35 @@
+{
+  "id": "integrity__signing__modules-01-valid__verify-module-signature",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-signature-verification"
+  ],
+  "command": "verify-module-signature",
+  "args": [
+    "module.json",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/modules/01-valid",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/verdict/ok"
+      },
+      {
+        "path": "/kid",
+        "op": "equals",
+        "baseline": "/verdict/kid"
+      },
+      {
+        "path": "/identity",
+        "op": "equals",
+        "baseline": "/verdict/identity"
+      }
+    ]
+  }
+}

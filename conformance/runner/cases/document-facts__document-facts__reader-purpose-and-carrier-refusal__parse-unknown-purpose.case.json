@@ -1,0 +1,23 @@
+{
+  "id": "document-facts__document-facts__reader-purpose-and-carrier-refusal__parse-unknown-purpose",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "parse"
+  ],
+  "command": "parse",
+  "args": [
+    "unknown-purpose.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/reader-purpose-and-carrier-refusal",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/frontmatter/document_profile",
+        "op": "equals",
+        "value": "vendor-purpose-v1"
+      }
+    ]
+  }
+}

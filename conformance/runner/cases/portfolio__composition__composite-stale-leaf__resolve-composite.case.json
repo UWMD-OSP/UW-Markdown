@@ -1,0 +1,43 @@
+{
+  "id": "portfolio__composition__composite-stale-leaf__resolve-composite",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composite",
+  "args": [
+    "case.json"
+  ],
+  "fixture_dir": "conformance/composition/composite/stale-leaf",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/status"
+      },
+      {
+        "path": "/stale",
+        "op": "count",
+        "value": 1
+      },
+      {
+        "path": "/stale",
+        "pluck": "parent",
+        "op": "members-equal",
+        "value": [
+          "deal-a"
+        ]
+      },
+      {
+        "path": "/stale",
+        "pluck": "child",
+        "op": "members-equal",
+        "value": [
+          "roll-a1"
+        ]
+      }
+    ]
+  }
+}

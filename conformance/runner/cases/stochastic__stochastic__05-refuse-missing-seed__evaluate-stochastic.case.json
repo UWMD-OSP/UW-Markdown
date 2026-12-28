@@ -1,0 +1,30 @@
+{
+  "id": "stochastic__stochastic__05-refuse-missing-seed__evaluate-stochastic",
+  "target": "stochastic",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-stochastic"
+  ],
+  "command": "evaluate-stochastic",
+  "args": [
+    "deal.uwx.md",
+    "stochastic.json"
+  ],
+  "fixture_dir": "conformance/stochastic/05-refuse-missing-seed",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/error/code",
+        "op": "equals",
+        "baseline": "/expected_code"
+      }
+    ]
+  }
+}

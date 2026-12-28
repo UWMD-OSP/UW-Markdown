@@ -1,0 +1,31 @@
+{
+  "id": "representations__composition__reject-duplicate-key__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "record.uwx.md",
+    "parts/lease-suite-210.uwpart.md",
+    "parts/lease-suite-210b.uwpart.md"
+  ],
+  "fixture_dir": "conformance/composition/reject/duplicate-key",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "differs",
+        "value": "resolved"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-DUP-KEY"
+        ]
+      }
+    ]
+  }
+}

@@ -168,3 +168,35 @@ describe('export then --import round trip (#484)', () => {
     ]));
   });
 });
+
+describe('omitted stated amounts on the command line', () => {
+  it('names the dropped line and unrounded amount on stderr', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'omitted-amount-'));
+    try {
+      const input = join(dir, 'synthetic.uwx.md');
+      writeFileSync(input, [
+        '---\nuw_version: "3.0"\ndeal_id: "uw_SYNTHETIC"\ndeal_name: "Synthetic"\nasset_class: multifamily\ncurrency_code: USD\n---',
+        '```json uw:section=noi_model source=manual v=1',
+        JSON.stringify({ income: { effective_gross_income: 0 }, expenses: { professional_fees: 17.25, total_operating_expenses: 0 }, net_operating_income: 0 }),
+        '```', '',
+      ].join('\n'));
+      // File descriptors also work where child-process output pipes are unavailable.
+      const stdout = join(dir, 'stdout.txt');
+      const stderr = join(dir, 'stderr.txt');
+      const execution = await spawnCli(process.execPath, ['--input-type=module', '-e', `
+        import { openSync, closeSync } from 'node:fs';
+        import { spawnSync } from 'node:child_process';
+        const [cli, input, out, err] = process.argv.slice(1);
+        const output = openSync(out, 'w');
+        const errors = openSync(err, 'w');
+        const child = spawnSync(process.execPath, [cli, input], { stdio: ['ignore', output, errors] });
+        closeSync(output); closeSync(errors);
+        process.exit(child.status ?? 1);
+      `, bin, input, stdout, stderr], { encoding: 'utf8' });
+      const result = { ...execution, stdout: readFileSync(stdout, 'utf8'), stderr: readFileSync(stderr, 'utf8') };
+      expect(result.status).toBe(0);
+      expect(result.stderr).toContain('Workbook omits stated statement lines: noi_model.expenses.professional_fees = 17.25.');
+      expect(result.stdout.trim()).toBe(join(dir, 'synthetic.xlsx'));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+});

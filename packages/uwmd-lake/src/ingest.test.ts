@@ -137,3 +137,15 @@ describe('readBatchFactJSONL', () => {
     expect(() => readBatchFactJSONL(`${line()}\n{oops}`)).toThrow(/line 2/);
   });
 });
+
+describe('ambiguous amount columns', () => {
+  it('refuses duplicate value columns instead of choosing and losing an amount', () => {
+    const csv = 'block_ref,scope,pointer,json_type,value_json,value_json\nsection:synthetic,content,/amount,number,17.25,0\n';
+    expect(() => readBlockValuesCSV(csv, { semantic_digest: DIGEST })).toThrow(/duplicate.*value_json/i);
+  });
+});
+
+it('refuses extra amount cells without a header instead of silently ignoring them', () => {
+  const csv = 'block_ref,scope,pointer,json_type,value_json\nsection:synthetic,content,/amount,number,17.25,99\n';
+  expect(() => readBlockValuesCSV(csv, { semantic_digest: DIGEST })).toThrow(/row 1.*6.*5/i);
+});

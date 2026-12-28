@@ -47,7 +47,12 @@ class ValidationTests(unittest.TestCase):
         # sidecar discovery, --institution paths and operation refusals, which
         # the direct API cannot express. The runner covers them through the CLI.
         config = [p for p in every if "__institution-config__" in p.name]
-        paths = [p for p in every if p not in config]
+        # The four module asset-class and four standalone representation profile
+        # cases use expect.kind="assertions", not a frozen API projection.
+        # Their module/profile setup and assertions are covered by the runner.
+        paths = [p for p in every if p not in config and
+                 json.loads(p.read_text(encoding="utf-8"))["expect"]["kind"] in
+                 ("json-exact", "json-subset")]
         # 111 plus RFC 0086's six cross-check projections (their coverage twins
         # are `__coverage` cases, compared below only through the CLI runner).
         self.assertEqual((len(paths), len(config)), (147, 33))  # RFC 0121 adds three exact CS ownership cases.

@@ -20,6 +20,8 @@ export interface IncomeLine {
   label: string;
   /** Dot-path inside `noi_model.income` for the value. */
   path: string;
+  /** Emit this row only when the selected source states its member, including null. */
+  optional?: boolean;
   /** +1 for revenue, -1 for a deduction (vacancy, concessions, loss-to-lease). Default +1. */
   sign?: 1 | -1;
   /** Optional workbook-scope named range placed at this line's cell. */

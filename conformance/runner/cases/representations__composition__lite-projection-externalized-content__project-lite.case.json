@@ -1,0 +1,27 @@
+{
+  "id": "representations__composition__lite-projection-externalized-content__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "record.uwx.md"
+  ],
+  "fixture_dir": "conformance/composition/lite-projection/externalized",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "project-lite",
+      "args": [
+        "inline.uwx.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/content",
+        "op": "equals",
+        "companion": "/content"
+      }
+    ]
+  }
+}

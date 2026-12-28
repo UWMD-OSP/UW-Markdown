@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__02-full-deal-summary-compile-report__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "02-full-deal-summary.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/02-full-deal-summary.compile.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": "/report"
+      }
+    ]
+  }
+}

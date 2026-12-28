@@ -136,8 +136,8 @@
         "stated": 0.62,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -145,8 +145,8 @@
         "stated": 0.62,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltc",
@@ -164,8 +164,8 @@
         "stated": 1.451,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -173,8 +173,8 @@
         "stated": 1.451,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -182,8 +182,8 @@
         "stated": 0.1129,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -191,8 +191,8 @@
         "stated": 0.1129,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_sqft",
@@ -271,8 +271,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltc",
@@ -290,8 +290,8 @@
         "stated": 1.5,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -299,8 +299,8 @@
         "stated": 0.1,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "cash_on_cash",
@@ -429,8 +429,8 @@
         "stated": 0.58,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -438,8 +438,8 @@
         "stated": 0.58,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltc",
@@ -457,8 +457,8 @@
         "stated": 1.458,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -466,8 +466,8 @@
         "stated": 1.458,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -475,8 +475,8 @@
         "stated": 0.1078,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -484,8 +484,8 @@
         "stated": 0.1078,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_sqft",
@@ -594,8 +594,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -603,8 +603,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -612,8 +612,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltc",
@@ -641,8 +641,8 @@
         "stated": 1.579,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -650,8 +650,8 @@
         "stated": 1.579,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -659,8 +659,8 @@
         "stated": 0.1167,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -668,8 +668,8 @@
         "stated": 0.116667,
         "stated_decimals": 6,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "cash_on_cash",
@@ -868,8 +868,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -877,8 +877,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -886,8 +886,8 @@
         "stated": 1.2976998918,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -895,8 +895,8 @@
         "stated": 1.2976998918,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -904,8 +904,8 @@
         "stated": 0.0958819373,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -913,8 +913,8 @@
         "stated": 0.0958819373,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_bed",
@@ -1013,8 +1013,8 @@
         "stated": 0.62,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -1022,8 +1022,8 @@
         "stated": 0.62,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -1031,8 +1031,8 @@
         "stated": 1.5030528173,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -1040,8 +1040,8 @@
         "stated": 1.5030528173,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1049,8 +1049,8 @@
         "stated": 0.1248820091,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1058,8 +1058,8 @@
         "stated": 0.1248820091,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_unit",
@@ -1168,7 +1168,7 @@
     "rule_set": "3.0",
     "asset_class": "multifamily",
     "counts": {
-      "verified": 9,
+      "verified": 10,
       "failed": 0,
       "unverifiable": 2
     },
@@ -1225,12 +1225,22 @@
       },
       {
         "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[1].value",
+        "stated": 1.34,
+        "stated_decimals": 3,
+        "state": "verified",
+        "computed": 1.34,
+        "comparison": 1.34,
+        "comparison_decimals": 3
+      },
+      {
+        "id": "dscr_noi",
         "path": "debt_structure.sizing_metrics.inplace.dscr_noi[0].value",
-        "stated": 1.153,
+        "stated": 1.152,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-02"
+        "reason": "REQ-02",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1258,8 +1268,8 @@
         "stated": 0.0818,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-02"
+        "reason": "REQ-02",
+        "computed": null
       },
       {
         "id": "price_per_unit",
@@ -1318,8 +1328,8 @@
         "stated": 0.65,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -1327,8 +1337,8 @@
         "stated": 0.65,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltc",
@@ -1346,8 +1356,8 @@
         "stated": 1.026,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -1355,8 +1365,8 @@
         "stated": 1.026,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1364,8 +1374,8 @@
         "stated": 0.0923,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1373,8 +1383,8 @@
         "stated": 0.0923,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_sqft",
@@ -1453,17 +1463,17 @@
         "stated": 0.65,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "dscr_noi",
         "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
-        "stated": 1.354,
+        "stated": 1.339,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1471,8 +1481,8 @@
         "stated": 0.0989,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "hospitality_gross_operating_profit",
@@ -1522,8 +1532,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -1531,8 +1541,8 @@
         "stated": 0.6,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -1540,8 +1550,8 @@
         "stated": 1.5287953137,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
@@ -1549,8 +1559,8 @@
         "stated": 1.5287953137,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1558,8 +1568,8 @@
         "stated": 0.1373669468,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1567,8 +1577,8 @@
         "stated": 0.1373669468,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_key",
@@ -1677,8 +1687,8 @@
         "stated": 0.65,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -1686,26 +1696,26 @@
         "stated": 0.65,
         "stated_decimals": 2,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "dscr_noi",
         "path": "quick_metrics.dscr_noi",
-        "stated": 1.3161,
+        "stated": 1.3837,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "dscr_noi",
         "path": "debt_structure.sizing_metrics.dscr_noi[0].value",
-        "stated": 1.3161,
+        "stated": 1.3837,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1713,8 +1723,8 @@
         "stated": 0.1076923077,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1722,8 +1732,8 @@
         "stated": 0.1076923077,
         "stated_decimals": 10,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-01"
+        "reason": "REQ-01",
+        "computed": null
       },
       {
         "id": "price_per_nrsf",
@@ -1761,8 +1771,8 @@
         "stated": 0.975,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "net_rentable_square_feet",
@@ -1831,8 +1841,8 @@
         "stated": 0.5,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "ltv",
@@ -1840,8 +1850,8 @@
         "stated": 0.5,
         "stated_decimals": 1,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "missing_or_null_input"
+        "reason": "missing_or_null_input",
+        "computed": null
       },
       {
         "id": "carry_cost_per_acre",
@@ -1891,7 +1901,7 @@
     "rule_set": "3.0",
     "asset_class": "multifamily",
     "counts": {
-      "verified": 9,
+      "verified": 10,
       "failed": 0,
       "unverifiable": 2
     },
@@ -1948,12 +1958,22 @@
       },
       {
         "id": "dscr_noi",
+        "path": "debt_structure.sizing_metrics.dscr_noi[1].value",
+        "stated": 1.34,
+        "stated_decimals": 3,
+        "state": "verified",
+        "computed": 1.34,
+        "comparison": 1.34,
+        "comparison_decimals": 3
+      },
+      {
+        "id": "dscr_noi",
         "path": "debt_structure.sizing_metrics.inplace.dscr_noi[0].value",
-        "stated": 1.153,
+        "stated": 1.152,
         "stated_decimals": 3,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-02"
+        "reason": "REQ-02",
+        "computed": null
       },
       {
         "id": "debt_yield_noi",
@@ -1981,8 +2001,8 @@
         "stated": 0.0818,
         "stated_decimals": 4,
         "state": "unverifiable",
-        "computed": null,
-        "reason": "REQ-02"
+        "reason": "REQ-02",
+        "computed": null
       },
       {
         "id": "price_per_unit",

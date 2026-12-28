@@ -12,6 +12,7 @@
 // `NOI = EGI − total opex` foots to the stored net_operating_income.
 
 import ExcelJS from 'exceljs';
+import { warnStatementOmissions } from './omitted-amounts.js';
 import { writeCustomCalculations, type ToWorkbookOptions } from './custom-calculations.js';
 import {
   blockPayload,
@@ -794,14 +795,34 @@ async function toMixedUseWorkbook(
   writeCustomCalculations(wb, parsed, options);
   writeMcpSheet(wb, await buildWorkbookContract(parsed, layout));
 
+  warnWorkbookOmissions(reader, layout);
   return wb;
+}
+
+/** Check only the statement blocks this layout presents, after input selection. */
+function warnWorkbookOmissions(reader: SectionReader, layout: WorkbookLayout): void {
+  const read = reader.content('noi_model');
+  const statements = 'refused' in read ? [] : [{ content: read.content, path: 'noi_model', printed: [
+    ...layout.incomeLines.map(line => `income.${line.path}`),
+    ...layout.expenseLines.map(line => `expenses.${line.path}`),
+  ] }];
+  if (layout.mixedUse) {
+    const components = reader.content('components');
+    if (!('refused' in components)) for (const spec of layout.mixedUse.components) {
+      const content = components.content[spec.componentClass];
+      if (content && typeof content === 'object' && !Array.isArray(content)) {
+        statements.push({ content: content as Record<string, unknown>, path: `components.${spec.componentClass}`, printed: [] });
+      }
+    }
+  }
+  warnStatementOmissions(statements);
 }
 
 // ─── Public entry point ──────────────────────────────────────────────────────
 
 export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOptions = {}): Promise<ExcelJS.Workbook> {
   const assetClass = String(parsed.frontmatter.asset_class ?? '');
-  const layout = getLayoutForAssetClass(assetClass);
+  let layout = getLayoutForAssetClass(assetClass);
   if (!layout) throw new UnsupportedAssetClassError(assetClass);
 
   // Mixed-use has a fundamentally different workbook shape (per-component
@@ -811,6 +832,18 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
 
   const derivedMetrics = buildDerivedMetrics(layout, parsed.frontmatter.currency_code);
   const reader = new SectionReader(parsed, (layout.pack.calculations ?? []) as ModuleCalcDecl[]);
+  if (layout.incomeLines.some(line => line.optional)) {
+    const source = reader.content('noi_model');
+    layout = { ...layout, incomeLines: layout.incomeLines.filter(line => {
+      if (!line.optional || 'refused' in source) return true;
+      let value: unknown = source.content.income;
+      for (const segment of line.path.split('.')) {
+        if (!value || typeof value !== 'object' || !Object.hasOwn(value, segment)) return false;
+        value = (value as Record<string, unknown>)[segment];
+      }
+      return true;
+    }) };
+  }
 
   const wb = new ExcelJS.Workbook();
   wb.creator = '@uwmd/excel';
@@ -827,5 +860,6 @@ export async function toWorkbook(parsed: ParsedUWFile, options: ToWorkbookOption
   writeCustomCalculations(wb, parsed, options);
   writeMcpSheet(wb, await buildWorkbookContract(parsed, layout));
 
+  warnWorkbookOmissions(reader, layout);
   return wb;
 }

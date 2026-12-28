@@ -67,7 +67,11 @@ export function readBlockValuesCSV(csv: string, identity: LakeDocumentIdentity):
   const rows = parseCSV(csv);
   if (rows.length === 0) return [];
   const header = rows[0];
-  const index = new Map(header.map((name, position) => [name, position]));
+  const index = new Map<string, number>();
+  for (const [position, name] of header.entries()) {
+    if (index.has(name)) throw new LakeError('LAKE_CSV_COLUMNS', `Duplicate column "${name}" in block_values.csv; no value was selected.`);
+    index.set(name, position);
+  }
   for (const column of BLOCK_VALUE_COLUMNS) {
     if (!index.has(column)) {
       throw new LakeError('LAKE_CSV_COLUMNS', `block_values.csv is missing the required "${column}" column.`);
@@ -77,6 +81,7 @@ export function readBlockValuesCSV(csv: string, identity: LakeDocumentIdentity):
   for (let line = 1; line < rows.length; line += 1) {
     const cells = rows[line];
     if (cells.length === 1 && cells[0] === '') continue;
+    if (cells.length !== header.length) throw new LakeError('LAKE_CSV_COLUMNS', `block_values.csv row ${line} has ${cells.length} cells for ${header.length} columns; no value was selected.`);
     const cell = (column: string) => cells[index.get(column) as number] ?? '';
     const scope = cell('scope');
     const json_type = cell('json_type');

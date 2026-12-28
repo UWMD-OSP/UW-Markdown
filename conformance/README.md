@@ -12,20 +12,30 @@ one target: `reader`, `verifier`, one of `module`, `integrity`, `representations
 `portfolio`, `sensitivity`, `stochastic`, `pro-forma`, `document-facts`, or `starter-products`. Fixture directories
 describe content; they do not confer a tier claim.
 
-| Target | Reference checks | Portable CLI cases |
-|---|---:|---:|
-| Reader | 59 | 44 |
-| Verifier | 882 | 568 |
-| Module | 76 | 1 |
-| Integrity | 34 | 16 |
-| Representations | 158 | 0 |
-| Portfolio | 14 | 0 |
-| Sensitivity | 5 | 0 |
-| Stochastic | 7 | 0 |
-| Pro-forma | 54 | 0 |
-| Document facts | 43 | 0 |
-| Starter products | 142 | 57 |
-| **Total** | **1,474** | **686** |
+| Target | Indexed checks | Portable checks | Portable cases |
+|---|---:|---:|---:|
+| Reader | 59 | 44 | 44 |
+| Verifier | 1,035 | 547 | 569 |
+| Module | 76 | 52 | 135 |
+| Integrity | 34 | 34 | 65 |
+| Representations | 158 | 152 | 152 |
+| Portfolio | 14 | 14 | 14 |
+| Sensitivity | 5 | 5 | 5 |
+| Stochastic | 7 | 7 | 7 |
+| Pro-forma | 54 | 54 | 54 |
+| Document facts | 43 | 43 | 107 |
+| Starter products | 142 | 57 | 57 |
+| **Total** | **1,627** | **1,009** | **1,209** |
+
+A portable check is one the [language-agnostic driver](../conformance/runner/README.md) can
+run against any implementation. One check may need several cases, one per step,
+order or policy. The driver's README names each optional-profile check that is
+not portable, and why.
+
+Shared admission regressions in `vectors/capital-stack-admission.json` contain
+47 synthetic vectors, exercised through direct and document verification in
+both hosts. These unit-level controls do not add indexed checks or generated
+portable cases; the table above remains unchanged.
 
 ## How to self-certify
 
@@ -45,9 +55,8 @@ The reference implementation ships a runner at
 [`scripts/run-conformance.mjs`](../scripts/run-conformance.mjs) that exercises
 the corpus against `@uwmd/core`. CI runs all indexed checks on every PR.
 The required **Build and test (Node 20)** Main CI job also runs
-`node scripts/run-conformance.mjs --profile=pro-forma` explicitly. The54
-pro-forma checks are native reference cases; they are not silently counted as
-portable driver cases. The [support scope](https://github.com/UWMD-OSP/UW-Markdown/blob/main/docs/wiki/03-core-library.md#rfc-0092-support-scope)
+`node scripts/run-conformance.mjs --profile=pro-forma` explicitly. All 54
+pro-forma checks are also portable driver cases. The [support scope](https://github.com/UWMD-OSP/UW-Markdown/blob/main/docs/wiki/03-core-library.md#rfc-0092-support-scope)
 records the independent frozen implementation and actual-CLI evidence.
 
 ```bash
@@ -70,7 +79,8 @@ values (hashes canonicalize over the timestamp, so they vary per run
 even when content is stable). These change every run and are not
 normative.
 
-Current counts come from the runtime ownership index and generated CLI cases.
+Current counts come from the runtime ownership index and generated portable
+cases; a test holds the table above to them.
 Accepted RFC 0088 adds 14 Verifier calc cases to the prior 1,106 default checks,
 with unchanged original expectations. They pin the selected primitive procedure,
 public versus internal exceptional values and retained IRR behavior. All 14 also

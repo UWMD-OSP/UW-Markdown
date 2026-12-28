@@ -1,0 +1,102 @@
+{
+  "id": "sensitivity__sensitivity__03-document-unchanged__evaluate-sensitivity",
+  "target": "sensitivity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-sensitivity"
+  ],
+  "command": "evaluate-sensitivity",
+  "args": [
+    "deal.uwx.md",
+    "sensitivity.json",
+    "dcf.exit_cap_rate",
+    "noi_model.net_operating_income"
+  ],
+  "fixture_dir": "conformance/sensitivity/03-document-unchanged",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/failed_cells",
+        "op": "equals",
+        "baseline": "/failed_cells"
+      },
+      {
+        "path": "/round_to",
+        "op": "equals",
+        "baseline": "/round_to"
+      },
+      {
+        "path": "/grid",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/0",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/0/0/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/0/0/value",
+        "op": "equals",
+        "baseline": "/grid/0/0"
+      },
+      {
+        "path": "/grid/0/1/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/0/1/value",
+        "op": "equals",
+        "baseline": "/grid/0/1"
+      },
+      {
+        "path": "/grid/1",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/1/0/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/1/0/value",
+        "op": "equals",
+        "baseline": "/grid/1/0"
+      },
+      {
+        "path": "/grid/1/1/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/1/1/value",
+        "op": "equals",
+        "baseline": "/grid/1/1"
+      },
+      {
+        "path": "/after/dcf.exit_cap_rate",
+        "op": "equals",
+        "baseline": "/assert_unchanged/dcf.exit_cap_rate"
+      },
+      {
+        "path": "/after/noi_model.net_operating_income",
+        "op": "equals",
+        "baseline": "/assert_unchanged/noi_model.net_operating_income"
+      }
+    ]
+  }
+}

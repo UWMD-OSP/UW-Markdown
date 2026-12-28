@@ -7393,6 +7393,26 @@
     },
     {
       "suite": "vectors",
+      "scenario": "coverage-partial-expenses-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-partial-expenses-office",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-no-expenses-multifamily",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
+      "scenario": "coverage-partial-expenses-local",
+      "target": "verifier"
+    },
+    {
+      "suite": "vectors",
       "scenario": "coverage-stated-cost-multifamily",
       "target": "verifier"
     },

@@ -1,0 +1,46 @@
+{
+  "id": "module__modules__registry-08-view-model-override__load-registry-a-b",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "a.module.json",
+    "b.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/08-view-model-override",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "op": "absent"
+      },
+      {
+        "path": "/owners/view_models/shared_section",
+        "op": "equals",
+        "value": "org.example.registry-b"
+      },
+      {
+        "path": "/view_model_display_names/shared_section",
+        "op": "equals",
+        "value": "B"
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "distinct"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/0/expected_codes"
+      }
+    ]
+  }
+}

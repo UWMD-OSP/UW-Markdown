@@ -1,0 +1,21 @@
+{
+  "id": "representations__standalone__authored-lease-abstract-api-shape__validate-lease-abstract",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-lease-abstract",
+  "args": [
+    "lease-abstract.json"
+  ],
+  "fixture_dir": "examples/standalone/authored-2026-10-17",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "value": true
+      }
+    ]
+  }
+}

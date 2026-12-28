@@ -1,0 +1,22 @@
+{
+  "id": "representations__packages__invariant-context-valid__project-package-context",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-package-context",
+  "args": [
+    "package/manifest.json",
+    "contents.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/packages/roundtrip",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "value": true
+      }
+    ]
+  }
+}

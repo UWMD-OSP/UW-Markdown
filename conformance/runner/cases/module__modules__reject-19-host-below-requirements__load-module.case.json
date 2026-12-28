@@ -1,0 +1,34 @@
+{
+  "id": "module__modules__reject-19-host-below-requirements__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "19-host-below-requirements.module.json",
+    "--host-conformance",
+    "reader",
+    "--host-profiles",
+    ""
+  ],
+  "fixture_dir": "conformance/modules/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/modules/reject/19-host-below-requirements.expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

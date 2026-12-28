@@ -1,0 +1,35 @@
+{
+  "id": "portfolio__portfolio-relationships__01-valid-multi-deal__validate-portfolio",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "validate-portfolio",
+  "args": [
+    "profile.json",
+    "borrower:acme"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/01-valid-multi-deal",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/01-valid-multi-deal/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/touching",
+        "op": "count",
+        "baseline": "/edges_touching/count"
+      },
+      {
+        "path": "/edges",
+        "op": "count",
+        "baseline": "/edge_count"
+      }
+    ]
+  }
+}

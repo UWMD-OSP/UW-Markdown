@@ -1,0 +1,31 @@
+{
+  "id": "integrity__signing__modules-03-unknown-kid__load-module-ignore",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load",
+    "module-signature-verification"
+  ],
+  "command": "load-module",
+  "args": [
+    "module.json",
+    "--host-conformance",
+    "verifier",
+    "--signature-policy",
+    "ignore",
+    "--keystore",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/modules/03-unknown-kid",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/policies/ignore/ok"
+      }
+    ]
+  }
+}

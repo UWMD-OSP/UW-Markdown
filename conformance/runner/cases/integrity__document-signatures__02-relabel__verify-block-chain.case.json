@@ -1,0 +1,25 @@
+{
+  "id": "integrity__document-signatures__02-relabel__verify-block-chain",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "integrity",
+    "signing"
+  ],
+  "command": "verify-block-chain",
+  "args": [
+    "deal.uwx.md",
+    "../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/document-signatures/02-relabel",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/signatures_verified",
+        "op": "equals",
+        "value": 3
+      }
+    ]
+  }
+}

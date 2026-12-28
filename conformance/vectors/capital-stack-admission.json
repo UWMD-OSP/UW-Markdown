@@ -1,0 +1,521 @@
+[
+  {
+    "name": "empty array",
+    "sizing": [],
+    "verdict": "verified"
+  },
+  {
+    "name": "null",
+    "sizing": null,
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "not array",
+    "sizing": {},
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "null item",
+    "sizing": [
+      null
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "array item",
+    "sizing": [
+      []
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "empty item",
+    "sizing": [
+      {}
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "empty id",
+    "sizing": [
+      {
+        "id": "",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "string selector",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": "1",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "fractional selector",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1.5,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "zero selector",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 0,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "boolean selector",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": true,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "null selector",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": null,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "both selectors",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1,
+        "over": "senior"
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "unknown member",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1,
+        "extra": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "boolean value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": true
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "unknown fn",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "unknown",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "object fn",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": {},
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "missing id",
+    "sizing": [
+      {
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "missing fn",
+    "sizing": [
+      {
+        "id": "s",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "missing value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "missing through",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "bad over \"\"",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": "",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "bad over null",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": null,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "bad over 1",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "bad over []",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": [],
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "bad over {}",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": {},
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector coverage",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector weighted_cost",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "weighted_cost",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector blended_coverage",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "blended_coverage",
+        "over": "senior",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector debt_yield_through",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "debt_yield_through",
+        "over": "senior",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector ltc_through",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "over": "senior",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "wrong selector ltv_through",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltv_through",
+        "over": "senior",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "valid through",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "verified"
+  },
+  {
+    "name": "valid coverage",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": "senior",
+        "value": 1
+      }
+    ],
+    "verdict": "verified"
+  },
+  {
+    "name": "valid weighted",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "weighted_cost",
+        "over": "*",
+        "value": 1
+      }
+    ],
+    "verdict": "verified"
+  },
+  {
+    "name": "unresolved over",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "coverage",
+        "over": "unknown",
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "absent sizing",
+    "absent": true,
+    "verdict": "verified"
+  },
+  {
+    "name": "null id",
+    "sizing": [
+      {
+        "id": null,
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "numeric id",
+    "sizing": [
+      {
+        "id": 1,
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "empty fn",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "",
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "list fn",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": [],
+        "through": 1,
+        "value": 1
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "string value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": "1"
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "null value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": null
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "list value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": []
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "object value",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": {}
+      }
+    ],
+    "verdict": "unverifiable"
+  },
+  {
+    "name": "finite signed value -1",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": -1
+      }
+    ],
+    "verdict": "failed"
+  },
+  {
+    "name": "finite signed value 0",
+    "sizing": [
+      {
+        "id": "s",
+        "fn": "ltc_through",
+        "through": 1,
+        "value": 0
+      }
+    ],
+    "verdict": "failed"
+  }
+]

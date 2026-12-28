@@ -1,0 +1,27 @@
+{
+  "package_version": "1.0",
+  "package_id": "pkg:roundtrip:1",
+  "members": [
+    {
+      "id": "deal:rt",
+      "path": "records/rt.uwx.md",
+      "role": "underwriting",
+      "media_type": "text/vnd.uwmd.extended+markdown",
+      "sha256": "sha256:645ba32fe42e0b398ce52af2e5e15b10f8b7ae2a1b8efd6506c6473d88936283"
+    },
+    {
+      "id": "src:rt",
+      "path": "sources/rt.pdf",
+      "role": "source_evidence",
+      "media_type": "application/pdf",
+      "sha256": "sha256:b00c25957391854af982b9d97e05360e2553623b4c8398827b73df2b0896f2ef"
+    }
+  ],
+  "links": [
+    {
+      "type": "abstracts",
+      "from": "deal:rt",
+      "to": "src:rt"
+    }
+  ]
+}

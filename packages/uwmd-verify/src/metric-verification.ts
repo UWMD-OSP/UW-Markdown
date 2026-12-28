@@ -502,7 +502,9 @@ export function jsonStatedDecimals(block: Pick<UWBlock, 'rawJson'>, path: string
 
 /** Source decimals of frontmatter `quick_metrics.<id>`, when its plain token spells `stated`. */
 export function quickMetricDecimals(source: string, id: string, stated: number): number | undefined {
-  const frontmatter = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(source)?.[1];
+  // Match the leading BOM already admitted by the reader. Keep the source
+  // intact: exact byte spans, edits and signing use the original text.
+  const frontmatter = /^\uFEFF?---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(source)?.[1];
   if (!frontmatter) return undefined;
   let inQuick = false;
   let token: string | undefined;

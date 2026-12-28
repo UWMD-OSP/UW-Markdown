@@ -1,0 +1,32 @@
+{
+  "id": "representations__composition__lite-projection-externalized__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "record.uwx.md"
+  ],
+  "fixture_dir": "conformance/composition/lite-projection/externalized",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/report/externalized_sections",
+        "op": "equals",
+        "baseline": "/externalized_sections"
+      },
+      {
+        "path": "/report/lossy",
+        "op": "equals",
+        "baseline": "/lossy"
+      },
+      {
+        "path": "/report/omitted_paths",
+        "op": "no-item-contains",
+        "value": ".external."
+      }
+    ]
+  }
+}

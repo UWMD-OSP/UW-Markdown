@@ -1,0 +1,22 @@
+{
+  "id": "document-facts__document-facts__package-predecessor-and-async-snapshot__read-linked-predecessor",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts-package",
+  "args": [
+    "history/manifest.json",
+    "current"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/package-predecessor-and-async-snapshot",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/document/supersedes",
+        "op": "equals",
+        "value": "quote:qa-prior"
+      }
+    ]
+  }
+}

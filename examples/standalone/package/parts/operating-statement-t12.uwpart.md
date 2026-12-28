@@ -41,8 +41,8 @@ section: operating_statement
     "repairs": 17400,
     "management": 11800
   },
-  "stated_noi": 200800,
-  "calculation_boundary": "Stated T-12 ledger fragment; this example does not recompute NOI."
+  "stated_noi": 141800,
+  "calculation_boundary": "T-12 ledger fragment; stated NOI is recomputed as income $215,400 less expenses $73,600 = $141,800."
 }
 ```
 

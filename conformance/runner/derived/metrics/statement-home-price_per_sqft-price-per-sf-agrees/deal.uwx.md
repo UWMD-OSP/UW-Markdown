@@ -33,7 +33,6 @@ quick_metrics:
   equity_required:   7842500
 
 flags:
-  - "anchor_lease_rolls_year_4"
 blocking_flags: []
 
 tier: "analyst"
@@ -88,7 +87,7 @@ Cactus Crossing is a 95,000 SF grocery-anchored neighborhood center in southeast
       "superseded": false
     }
   },
-  "_notes": "Anchor grocery lease has 8 years remaining with two 5-year options; inline WALT ~4.2 years. Power Road corridor has strong daytime population and household income growth.",
+  "_notes": "Anchor grocery lease has 8.1 years remaining with two 5-year options; inline WALT 4.73 years, weighted by annual base rent, to lease expiration, anchor and vacant space excluded (remaining calendar days / 365 at the 2026-05-01 rent-roll date). Power Road corridor has strong daytime population and household income growth.",
   "deal_summary": "95,000 SF grocery-anchored neighborhood center in Mesa, 94% leased. Stabilized NNN acquisition at a 7.0% in-place cap with mark-to-market upside on inline rollover.",
   "investment_thesis": "Daily-needs retail anchored by a credit grocer at $194/SF. In-place inline rents are ~8% below market; staggered rollover lets us capture that without a heavy capital event.",
   "value_creation_strategy": "Backfill the single 5,700 SF vacant inline suite within 9 months at $28/SF NNN, roll expiring inline shops to market, and hold for stable distributions.",
@@ -379,7 +378,7 @@ Retail tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "superseded": false
     }
   },
-  "_notes": "Fixed-rate permanent debt sized to a 1.45x DSCR / 11.3% debt yield. Conservative 62% LTV reflects lender caution on retail despite the credit anchor.",
+  "_notes": "Fixed-rate permanent debt sized to a 1.45x DSCR / 11.3% debt yield. Conservative 62% LTV reflects lender caution on retail despite the credit anchor. Monthly level payments at annual rate / 12 over the stated amortization term; no intermediate payment rounding. Annual debt service is displayed to the nearest dollar. Actual DSCR uses the unrounded annual payment.",
   "loan_type": "permanent",
   "lender_type": "cmbs",
   "loan_amount": 11470000,
@@ -391,11 +390,21 @@ Retail tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
   "amortization_months": 360,
   "amortization": "30yr_amortizing",
   "io_months": 0,
-  "annual_debt_service": 892710,
+  "annual_debt_service": 892730,
   "underwritten_noi": 1295000,
   "sizing_metrics": {
-    "dscr_noi": [{"value": 1.451, "dscr_debt_service": "actual"}],
-    "debt_yield_noi": [{"value": 0.1129, "balance": "loan-at-close"}]
+    "dscr_noi": [
+      {
+        "value": 1.451,
+        "dscr_debt_service": "actual"
+      }
+    ],
+    "debt_yield_noi": [
+      {
+        "value": 0.1129,
+        "balance": "loan-at-close"
+      }
+    ]
   },
   "recourse": "non_recourse_with_carve_outs",
   "prepayment": "defeasance"
@@ -575,7 +584,7 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
     {
       "test": "min_dscr",
       "limit": 1.25,
-      "max_loan": 13311064
+      "max_loan": 13310760
     },
     {
       "test": "min_debt_yield",
@@ -583,11 +592,11 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
       "max_loan": 14388889
     }
   ],
-  "max_supportable_loan": 13311064,
+  "max_supportable_loan": 13310760,
   "governing_constraint": "dscr",
   "proposed_loan": 11470000,
   "proposed_within_constraints": true,
-  "cushion": 1841064
+  "cushion": 1840760
 }
 ```
 

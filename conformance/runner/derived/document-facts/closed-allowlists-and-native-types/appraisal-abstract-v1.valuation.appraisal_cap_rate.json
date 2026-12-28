@@ -1,0 +1,30 @@
+{
+  "profile": "appraisal-abstract-v1",
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-appraisal"
+    ],
+    "conflicting_source_ids": []
+  },
+  "document": {
+    "document_id": "appraisal:qa-001",
+    "artifact_kind": "appraisal_report",
+    "as_of": "2026-09-30",
+    "currency_code": "USD",
+    "governing_documents": [
+      "source:qa-appraisal"
+    ],
+    "facts": {
+      "valuation.appraisal_cap_rate": {
+        "value": 0,
+        "source_ref": {
+          "source": "source:qa-appraisal",
+          "locator": "p1 synthetic fact"
+        }
+      }
+    },
+    "findings": [
+      "Extraordinary assumption at source:qa-appraisal p8; independent review required."
+    ]
+  }
+}

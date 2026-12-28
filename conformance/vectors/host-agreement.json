@@ -1,0 +1,66 @@
+{
+  "description": "Documents on which two independent hosts once answered differently, each with the answer the accepted text decides. Every document is made up. A case names one operation and the registered refusal code, the evidence row or the report status a host must return.",
+  "cases": [
+    {
+      "id": "repeated-member-name-after-array",
+      "decided_by": "Format §2.4 (RFC 0106): member names are unique at every depth; a Reader refuses with SOURCE_BLOCK_MALFORMED",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\n  \"sizing_metrics\": {\n    \"dscr_noi\": [\n      {\n        \"value\": 1.5\n      }\n    ],\n    \"dscr_noi\": \"\"\n  }\n}\n```\n",
+      "refusal": "SOURCE_BLOCK_MALFORMED"
+    },
+    {
+      "id": "repeated-member-name-after-nested-arrays",
+      "decided_by": "Format §2.4 (RFC 0106): member names are unique at every depth; a Reader refuses with SOURCE_BLOCK_MALFORMED",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=x_notes\n{\n  \"rows\": [[[1, {\"a\": 2}]]],\n  \"rows\": 3\n}\n```\n",
+      "refusal": "SOURCE_BLOCK_MALFORMED"
+    },
+    {
+      "id": "metric-with-an-absent-input",
+      "decided_by": "RFC 0135: a statement whose formula inputs are absent reports missing_or_null_input; conformance/metrics/expected.json states the same reason",
+      "operation": "verify-metrics",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: \"manufactured_housing\"\n---\n```json uw:section=valuation\n{\n  \"cap_rate\": 0.06\n}\n```\n",
+      "evidence": {
+        "id": "cap_rate",
+        "state": "unverifiable",
+        "reason": "missing_or_null_input",
+        "computed": null
+      }
+    },
+    {
+      "id": "reserve-accounts-unreadable-source",
+      "decided_by": "Format §2.4 (RFC 0106): a Reader refuses a malformed block with SOURCE_BLOCK_MALFORMED, whatever operation asked for the document",
+      "operation": "verify-reserve-accounts",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=valuation\n{\n  \"purchase_price\": 1,\n  \"purchase_price\": 2\n}\n```\n",
+      "refusal": "SOURCE_BLOCK_MALFORMED"
+    },
+    {
+      "id": "reserve-draws-unreadable-source",
+      "decided_by": "Format §2.4 (RFC 0106): a Reader refuses a malformed block with SOURCE_BLOCK_MALFORMED, whatever operation asked for the document",
+      "operation": "verify-reserve-draws",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=valuation\n{\n  \"purchase_price\": 1,\n  \"purchase_price\": 2\n}\n```\n",
+      "refusal": "SOURCE_BLOCK_MALFORMED"
+    },
+    {
+      "id": "through-figure-over-tranches-without-a-position",
+      "decided_by": "Format §4.24: each tranche states its position, and a figure that reads a tranche field the document does not supply is unverifiable, never 0",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=noi_model\n{\n  \"net_operating_income\": 2600000\n}\n```\n```json uw:section=capital_stack\n{\n  \"tranches\": [\n    {\n      \"position\": 1,\n      \"amount\": 24000000,\n      \"rate\": 0.0595,\n      \"amortization_months\": 360\n    },\n    {\n      \"amount\": 4500000,\n      \"rate\": 0.105\n    },\n    {\n      \"amount\": 3500000,\n      \"rate\": 0.085\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"x\",\n      \"fn\": \"blended_coverage\",\n      \"through\": 3,\n      \"value\": 1.05\n    }\n  ]\n}\n```\n",
+      "status": "unverifiable"
+    },
+    {
+      "id": "sizing-entry-that-is-not-an-object",
+      "decided_by": "Format §4.24 (CS-03, RFC 0096): present sizing is an array of objects; a figure that cannot be recomputed is unverifiable, never a silent pass",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=capital_stack\n{\n  \"sizing\": [\n    null\n  ]\n}\n```\n",
+      "status": "unverifiable"
+    },
+    {
+      "id": "sizing-that-is-not-an-array",
+      "decided_by": "Format §4.24 (CS-03, RFC 0096): present sizing is an array of objects; a figure that cannot be recomputed is unverifiable, never a silent pass",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=capital_stack\n{\n  \"sizing\": {}\n}\n```\n",
+      "status": "unverifiable"
+    }
+  ]
+}

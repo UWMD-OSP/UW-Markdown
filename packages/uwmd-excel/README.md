@@ -1,5 +1,16 @@
 # @uwmd/excel
 
+The workbook carries the selected layout's underwriting inputs and income/expense
+statement, component statements for mixed use, the capital stack, pipeline log,
+requested custom calculations and the machine-readable contract. One warning
+lists nonzero stated income/expense lines omitted from the selected statement
+layout, with source paths and unrounded amounts. Stated totals are retained
+where used, including omitted lines wherever those totals include them. Totals,
+subtotals, ratios, per-unit views, alternate views, zeros, facts, terms, front
+matter copies and sections outside that presentation are not omission warnings.
+Warnings use `console.warn` in the library and stderr on the command line;
+they do not change cells, source data or exit status.
+
 Excel converter for UW Markdown — emit an underwriting workbook from a
 structured `.uwx.md` file, using the registered asset-class layout.
 

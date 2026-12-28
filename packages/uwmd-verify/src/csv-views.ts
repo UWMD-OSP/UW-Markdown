@@ -5,7 +5,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const isEnvelopeBlock = (value: unknown): value is UWEnvelopeBlock => hasBlockShape(value);
 export function buildViews(envelope: UWDocumentEnvelope): Array<{ path: string; profile: string; sourceSections: string[]; csv: string }> {
   const views: Array<{ path: string; profile: string; sourceSections: string[]; csv: string }> = [];
-  views.push({ path: 'views/deal_summary.csv', profile: 'deal_summary', sourceSections: ['frontmatter'], csv: encodeWideRows([flattenViewObject(envelope.frontmatter)]) });
+  views.push({ path: 'views/deal_summary.csv', profile: 'deal_summary', sourceSections: ['frontmatter'], csv: encodeWideRows([flattenViewObject(envelope.frontmatter, '', {}, new Map(), 'frontmatter')]) });
   for (const [profile, section, preferredArray] of [
     ['rent_roll', 'rent_roll', 'units'],
     ['operating_statement', 'noi_model', null],
@@ -19,9 +19,9 @@ export function buildViews(envelope: UWDocumentEnvelope): Array<{ path: string; 
     let rows: Record<string, unknown>[];
     const list = preferredArray ? content[preferredArray] : null;
     if (Array.isArray(list) && list.length > 0) {
-      rows = list.map((item, rowIndex) => ({ row_index: rowIndex, ...flattenViewObject(item) }));
+      rows = list.map((item, rowIndex) => ({ row_index: rowIndex, ...flattenViewObject(item, '', {}, new Map(), `${section}/units/${rowIndex}`) }));
     } else {
-      rows = [flattenViewObject(content)];
+      rows = [flattenViewObject(content, '', {}, new Map(), section)];
     }
     views.push({ path: `views/${profile}.csv`, profile, sourceSections: [section], csv: encodeWideRows(rows) });
   }
@@ -36,13 +36,20 @@ function encodeWideRows(rows: Record<string, unknown>[]): string {
   ]);
 }
 
-function flattenViewObject(value: unknown, prefix = '', output: Record<string, unknown> = {}): Record<string, unknown> {
+function flattenViewObject(value: unknown, prefix = '', output: Record<string, unknown> = {}, origins = new Map<string, string>(), pointer = ''): Record<string, unknown> {
   if (isRecord(value)) {
     for (const key of Object.keys(value).sort()) {
       const path = prefix ? `${prefix}.${key}` : key;
       const child = value[key];
-      if (isRecord(child)) flattenViewObject(child, path, output);
-      else Object.defineProperty(output,path,{value:child,enumerable:true,writable:true,configurable:true});
+      const source = `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+      if (isRecord(child)) flattenViewObject(child, path, output, origins, source);
+      else {
+        if (Object.hasOwn(output, path)) {
+          console.warn(`Warning: CSV view omits stated value ${origins.get(path)} = ${displayCell(output[path])}; column ${JSON.stringify(path)} is replaced by ${source}. Both values remain in canonical tables.`);
+        }
+        Object.defineProperty(output,path,{value:child,enumerable:true,writable:true,configurable:true});
+        origins.set(path, source);
+      }
     }
   } else if (prefix) Object.defineProperty(output,prefix,{value,enumerable:true,writable:true,configurable:true});
   return output;

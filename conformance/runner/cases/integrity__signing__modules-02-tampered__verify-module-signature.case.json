@@ -1,0 +1,30 @@
+{
+  "id": "integrity__signing__modules-02-tampered__verify-module-signature",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-signature-verification"
+  ],
+  "command": "verify-module-signature",
+  "args": [
+    "module.json",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/modules/02-tampered",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/verdict/ok"
+      },
+      {
+        "path": "/reason",
+        "op": "equals",
+        "baseline": "/verdict/reason"
+      }
+    ]
+  }
+}

@@ -84,12 +84,18 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
   }
   const stack: (Set<string> | null)[] = [];
   const parents: { value: Record<string, unknown>; key: string; index: number }[] = [];
+  // `JSON.parse` keeps the last of two members with one name, so the tokens
+  // of the first may walk a value that is no longer a container. The walk
+  // goes on without it: the repeated name refuses when it is reached.
+  const container = (candidate: unknown): candidate is Record<string, unknown> =>
+    typeof candidate === 'object' && candidate !== null;
   for (const match of rawJson.matchAll(tokens)) {
     const token = match[0];
     const parent = parents.at(-1);
     const key = parent && Array.isArray(parent.value) ? String(parent.index) : parent?.key ?? '';
     if (token === '{' || token === '[') {
-      parents.push({ value: (parent ? parent.value[key] : value) as Record<string, unknown>, key: '', index: 0 });
+      const held = parent ? (container(parent.value) ? parent.value[key] : undefined) : value;
+      parents.push({ value: held as Record<string, unknown>, key: '', index: 0 });
       if (parent) parent.index++;
     } else if (token === '}' || token === ']') parents.pop();
     else if (parent && Array.isArray(parent.value)) parent.index++;
@@ -100,7 +106,7 @@ function admitBlockJson(rawJson: string, sectionId: string, line: number): Recor
     else if (token[0] !== '"') {
       // Arithmetic limits apply only when a claim uses the retained spelling.
       if (!Number.isFinite(Number(token))) refuse('has a number outside finite binary64 range');
-      if (parent) rememberNumericSource(parent.value, key, token);
+      if (parent && container(parent.value)) rememberNumericSource(parent.value, key, token);
     } else {
       const decoded = JSON.parse(token) as string;
       for (let k = 0; k < decoded.length; k++) {

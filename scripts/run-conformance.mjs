@@ -23,7 +23,8 @@ import { verifyReplacementFundingBindings } from '../packages/uwmd-core/dist/ind
 //
 // Exit codes: 0 = all passed, 1 = at least one failure.
 
-import { index, key, suiteFamily, selection, assertCoverage, assertDispatch, publicOwner } from './conformance-targets.mjs';
+import { index, key, suiteFamily, selection, selectedGroups, assertCoverage, assertDispatch, publicOwner } from './conformance-targets.mjs';
+import { mapLimit, processLimit, runProcess } from './pool.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { verifyExamples } from '../conformance/metrics/verifier.mjs';
 import { controls as metricControls } from '../conformance/metrics/controls.mjs';
@@ -31,7 +32,6 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSy
 import { resolve, join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
 
 import {
   parseUWFile,
@@ -2472,7 +2472,9 @@ async function runInstitutionConfig() {
   const { default: Ajv2020 } = await import('ajv/dist/2020.js');
   const admitError = new Ajv2020({ strict: true, validateFormats: false }).compile(
     JSON.parse(readFileSync(join(ROOT, 'spec/schemas/protocol-error.schema.json'), 'utf8')));
-  for (const entry of readdirSync(base, { withFileTypes: true }).filter(e => e.isDirectory()).sort((a,b) => a.name.localeCompare(b.name))) {
+  // Each case is one real CLI process; several run at once, reported in name order.
+  const entries = readdirSync(base, { withFileTypes: true }).filter(e => e.isDirectory()).sort((a,b) => a.name.localeCompare(b.name));
+  const outcomes = await mapLimit(entries, processLimit(), async (entry) => {
     const dir = join(base, entry.name);
     try {
       const descriptor = readCase(dir, 'case.json');
@@ -2485,8 +2487,8 @@ async function runInstitutionConfig() {
         ...args.filter(arg => existsSync(arg) && statSync(arg).isFile()),
         ...(existsSync(join(dir, '.uw.institution.json')) ? [join(dir, '.uw.institution.json')] : [])];
       const hashes = inputs.map(path => createHash('sha256').update(readFileSync(path)).digest('hex'));
-      const actualProcess = spawnSync(process.execPath, [join(ROOT, 'packages/uwmd-cli/bin/uwmd.mjs'), 'validate', ...args],
-        { cwd: ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
+      const actualProcess = await runProcess(process.execPath, [join(ROOT, 'packages/uwmd-cli/bin/uwmd.mjs'), 'validate', ...args],
+        { cwd: ROOT, timeout: 60_000 });
       if (actualProcess.error) throw actualProcess.error;
       if (actualProcess.status !== descriptor.expect.exit_code) throw new Error(`exit ${actualProcess.status}, expected ${descriptor.expect.exit_code}: ${actualProcess.stderr}`);
       const actual = JSON.parse(actualProcess.stdout);
@@ -2502,9 +2504,10 @@ async function runInstitutionConfig() {
         if (!deepEqual(projected, expected)) throw new Error(`Validation projection differs: ${JSON.stringify(projected)}`);
       }
       if (!hashes.every((hash, i) => hash === createHash('sha256').update(readFileSync(inputs[i])).digest('hex'))) throw new Error('Source/config/case/expectation bytes changed');
-      record('institution-config', entry.name, 'pass', actual.error?.code ?? actual.overall_status);
-    } catch (error) { record('institution-config', entry.name, 'fail', error.message); }
-  }
+      return ['pass', actual.error?.code ?? actual.overall_status];
+    } catch (error) { return ['fail', error.message]; }
+  });
+  entries.forEach((entry, i) => record('institution-config', entry.name, ...outcomes[i]));
 }
 
 async function runRecoveries() {
@@ -4287,6 +4290,23 @@ function runCrossChecks() {
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
+// The envelope groups are separate processes and the slowest cases, so they start
+// before the in-process suites; their suite collects them in its own place.
+const envelopeGroups=[
+  ['native-complete-carriers',['production.test.mjs']],
+  ['authentication-and-admission',['source-boundaries.test.mjs','authentication.test.mjs','closure-production.test.mjs','integration-review.test.mjs','csv-resource.test.mjs']],
+  ['retained-review-controls',['retained-probes.test.mjs']],
+  ['production-consumer-routes',['routes.test.mjs']],
+];
+let envelopeSelected;
+let envelopeRuns;
+function startEnvelopeGroups(){
+  envelopeSelected=selectedGroups('extension-envelope',envelopeGroups,selected).map(([name])=>name);
+  envelopeRuns=mapLimit(envelopeGroups.filter(([name])=>envelopeSelected.includes(name)),2,async([name,files])=>
+    [name,await runProcess(process.execPath,['--test','--test-concurrency=1',...files.map(file=>`conformance/rfc-0089/${file}`)],{cwd:ROOT,timeout:300000})]);
+  envelopeRuns.catch(()=>{}); // reported where it is awaited
+}
+
 const dispatch = {
   vectors: async () => (await import('./arithmetic-vectors.mjs')).arithmeticVectors(record),
   'document-facts': async () => {
@@ -4303,15 +4323,10 @@ const dispatch = {
       const actual=canonicalParsed(parseUWFile(item.source));
       record('extension-envelope',`${item.name} [parse]`,isDeepStrictEqual(actual,expected)?'pass':'fail','Fixed reviewed model projected to the Protocol minimum');
     }
-    for(const [name,files] of [
-      ['native-complete-carriers',['production.test.mjs']],
-      ['authentication-and-admission',['source-boundaries.test.mjs','authentication.test.mjs','closure-production.test.mjs','integration-review.test.mjs','csv-resource.test.mjs']],
-      ['retained-review-controls',['retained-probes.test.mjs']],
-      ['production-consumer-routes',['routes.test.mjs']],
-    ]) {
-      const result=spawnSync(process.execPath,['--test','--test-concurrency=1',...files.map(file=>`conformance/rfc-0089/${file}`)],{cwd:ROOT,encoding:'utf8',timeout:300000,maxBuffer:8_000_000});
-      record('extension-envelope',name,result.status===0?'pass':'fail',result.status===0?'Production controls passed':`${result.stdout}\n${result.stderr}`);
-    }
+    // An unselected group is indexed but neither run nor reported.
+    for(const [name] of envelopeGroups) if(!envelopeSelected.includes(name)) observed.push({suite:'extension-envelope',scenario:name});
+    for(const [name,result] of await envelopeRuns)
+      record('extension-envelope',name,result.status===0?'pass':'fail',result.status===0?'Production controls passed':`${result.error?.message??''}${result.stdout}\n${result.stderr}`);
   },
   'documents': async () => { runDocuments(); await runMalformedDocuments(); },
   'starter-editor': async () => { await runEditor(); },
@@ -4413,9 +4428,11 @@ const dispatchKey = suiteFamily;
 const dispatched = new Set(selected.map(c => dispatchKey(c.suite)));
 try {
   assertDispatch(Object.keys(dispatch));
+  if (dispatched.has('extension-envelope')) startEnvelopeGroups();
   for (const suite of dispatched) {
     if (!dispatch[suite]) throw new Error(`No runner for suite: ${suite}`);
     await dispatch[suite]();
+    await new Promise(done => setImmediate(done)); // let running processes report
   }
   // Mixed suites execute all their existing assertions. Check their complete
   // coverage before selecting report rows, so filtering cannot hide omissions.

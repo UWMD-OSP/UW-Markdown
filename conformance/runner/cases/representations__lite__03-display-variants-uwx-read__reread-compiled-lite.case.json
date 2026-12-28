@@ -1,0 +1,26 @@
+{
+  "id": "representations__lite__03-display-variants-uwx-read__reread-compiled-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "reread-compiled-lite",
+  "args": [
+    "03-display-variants.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/representation",
+        "op": "equals",
+        "value": "uwx-markdown"
+      },
+      {
+        "path": "/reread/canonical",
+        "op": "equals",
+        "response": "/canonical"
+      }
+    ]
+  }
+}

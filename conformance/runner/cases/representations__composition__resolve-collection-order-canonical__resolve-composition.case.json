@@ -1,0 +1,41 @@
+{
+  "id": "representations__composition__resolve-collection-order-canonical__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "record.uwx.md",
+    "parts/lease-suite-210.uwpart.md",
+    "parts/lease-suite-215.uwpart.md",
+    "parts/lease-suite-220.uwpart.md"
+  ],
+  "fixture_dir": "conformance/composition/resolve/collection-order",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "companion": {
+      "command": "envelope-identity",
+      "args": [
+        "inline.uwx.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/status"
+      },
+      {
+        "path": "/externalized",
+        "op": "equals",
+        "baseline": "/externalized"
+      },
+      {
+        "path": "/canonical",
+        "op": "equals",
+        "companion": "/canonical"
+      }
+    ]
+  }
+}

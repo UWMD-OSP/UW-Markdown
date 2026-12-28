@@ -210,6 +210,9 @@ function sumThrough(
 ): number | null {
   let total = 0;
   for (const t of tranches) {
+    // A cumulative figure reads every tranche's position (Format §4.24): one
+    // that states none makes the figure unverifiable, neither in nor out.
+    if (typeof t.position !== 'number' || !Number.isFinite(t.position)) return null;
     if (t.position > position) continue;
     const v = value(t);
     if (v === null) return null;
@@ -293,10 +296,37 @@ export function verifyCapitalStack(
 ): CapitalStackVerification {
   const issues: CapitalStackIssue[] = [];
   const results: SizingResult[] = [];
-  const tranches = stack.tranches ?? [];
+  // The payload is a document's, not yet a typed stack: a declaration that is
+  // not the Format §4.24 shape (CS-03) cannot be recomputed and is never a
+  // silent pass.
+  const unevaluable = (message: string): CapitalStackIssue =>
+    ({ code: 'CS-SIZING-UNEVALUABLE', severity: 'indeterminate', message });
+  const declared: unknown = Object.hasOwn(stack, 'sizing') ? stack.sizing : [];
+  if (!Array.isArray(declared)) {
+    return { verdict: 'unverifiable', issues: [unevaluable('Sizing must be an array, so no figure can be verified.')], sizing: [] };
+  }
+  const stated: unknown = stack.tranches ?? [];
+  const usable = Array.isArray(stated) && stated.every((t) => typeof t === 'object' && t !== null && !Array.isArray(t));
+  const tranches = usable ? (stated as Tranche[]) : [];
 
-  for (const fig of stack.sizing ?? []) {
-    const recomputed = recomputeSizing(fig, tranches, ctx);
+  for (const entry of declared as unknown[]) {
+    const candidate = (typeof entry === 'object' && entry !== null && !Array.isArray(entry) ? entry : {}) as Partial<SizingFigure>;
+    const over = Object.hasOwn(candidate, 'over');
+    const through = Object.hasOwn(candidate, 'through');
+    if (!['id', 'fn', 'value'].every((key) => Object.hasOwn(candidate, key))
+      || Object.keys(candidate).some((key) => !['id', 'fn', 'value', 'over', 'through'].includes(key))
+      || typeof candidate.id !== 'string' || candidate.id.length === 0
+      || typeof candidate.fn !== 'string' || !Object.hasOwn(CAPITAL_STACK_SIZING_DECIMALS, candidate.fn)
+      || typeof candidate.value !== 'number' || !Number.isFinite(candidate.value)
+      || over === through
+      || (over && (typeof candidate.over !== 'string' || candidate.over.length === 0))
+      || (through && (typeof candidate.through !== 'number' || !Number.isInteger(candidate.through) || candidate.through < 1))
+      || (candidate.fn === 'coverage' ? !over : candidate.fn === 'weighted_cost' ? candidate.over !== '*' : !through)) {
+      issues.push(unevaluable('A sizing declaration is malformed, so it cannot be verified.'));
+      continue;
+    }
+    const fig = candidate as SizingFigure;
+    const recomputed = usable ? recomputeSizing(fig, tranches, ctx) : null;
     if (recomputed === null) {
       results.push({ id: fig.id, fn: fig.fn, stated: fig.value, recomputed: null, agrees: false });
       issues.push({

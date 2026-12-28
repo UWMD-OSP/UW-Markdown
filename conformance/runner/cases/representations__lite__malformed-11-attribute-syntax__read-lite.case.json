@@ -1,0 +1,23 @@
+{
+  "id": "representations__lite__malformed-11-attribute-syntax__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "11-attribute-syntax.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/malformed/11-attribute-syntax.expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

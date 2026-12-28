@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
-import { corpus, index, key, suiteFamily, indexCases, selection, assertCoverage, assertDispatch, portableOwner, portableVocabulary } from './conformance-targets.mjs';
+import { corpus, index, key, suiteFamily, indexCases, selection, assertCoverage, assertDispatch, portableOwner, portableVocabulary, selectedGroups } from './conformance-targets.mjs';
 import { CONFORMANCE_TARGETS } from '../packages/uwmd-verify/dist/protocol.js';
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -65,6 +65,16 @@ test('Verifier includes Reader without profiles or starter checks', () => {
 test('the Python driver reads the generated closed vocabulary', () => {
   assert.deepEqual(json('../conformance/runner/vocabulary.json'), portableVocabulary);
   assert.deepEqual(portableVocabulary.tiers, ['reader', 'verifier']);
+});
+test('a group of checks runs exactly when one of its cases is selected', () => {
+  const groups = [['native-complete-carriers', []], ['production-consumer-routes', []]];
+  const names = (args) => selectedGroups('extension-envelope', groups, selection(args)).map(([name]) => name);
+  assert.deepEqual(names([]), ['native-complete-carriers', 'production-consumer-routes']);
+  assert.deepEqual(names(['--profile=representations']), ['native-complete-carriers', 'production-consumer-routes']);
+  assert.deepEqual(names(['--suite=extension-envelope']), ['native-complete-carriers', 'production-consumer-routes']);
+  assert.deepEqual(names(['--tier=reader']), []);
+  // A group the index does not name cannot be dropped as "not selected".
+  assert.throws(() => selectedGroups('extension-envelope', [['unindexed-group', []]], selection(['--tier=reader'])), /unindexed-group/);
 });
 test('unknown selectors and unsafe filtered updates are refused', () => {
   for (const args of [['--tier=unknown'], ['--profile=unknown'], ['--suite=unknown'], ['--tier=reader', '--update'], ['--profile=module', '--update']]) assert.throws(() => selection(args));

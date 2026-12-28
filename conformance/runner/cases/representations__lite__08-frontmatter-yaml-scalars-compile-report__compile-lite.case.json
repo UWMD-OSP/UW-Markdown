@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__08-frontmatter-yaml-scalars-compile-report__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "08-frontmatter-yaml-scalars.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/08-frontmatter-yaml-scalars.compile.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": "/report"
+      }
+    ]
+  }
+}

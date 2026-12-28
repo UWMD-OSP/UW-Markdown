@@ -17,6 +17,8 @@ python conformance/runner/runner.py --impl "./target/release/uwmd"
 python conformance/runner/runner.py --impl "python -m uwmd" --tier verifier --profile module
 ```
 
+`--jobs N` runs N cases at once; the report keeps the case order.
+
 Python 3.10+, standard library only. That constraint is deliberate: a driver
 that needs a package index is a driver an air-gapped implementer cannot run.
 
@@ -29,10 +31,11 @@ Without these options existing reference-engine baseline expectations apply.
 
 ## What it does not cover
 
-**`npm run conformance` remains the full CI gate:** 1,474 reference checks.
-This driver retains all 686 CLI projections, including Reader, Verifier,
-Module and separately reported starter-product cases. A portable result
-claims coverage of those cases, not the omitted cross-fixture contracts.
+**`npm run conformance` remains the full CI gate:** it runs every indexed
+check. This driver runs the portable ones, for Reader, Verifier, every optional
+profile and, reported separately, the starter products. The
+[coverage table](../../conformance/README.md) counts both by target. A portable result claims
+the cases it ran, not the checks left out below.
 
 Select `--tier reader` or `--tier verifier` (includes Reader), `--profile
 module,integrity,...`, or `--starter-products`. With no selector all cases
@@ -51,15 +54,29 @@ keeps. All cases are `3.0` today, the one rule set. A case with no
 A profile must be explicitly claimed in the implementation manifest. An
 unclaimed profile yields `unverifiable`, never pass/fail. Capability skips
 remain separate. `--no-skip` rejects a run containing either outcome;
-`summary` and `by_target` retain their distinct counts.
+`summary` and `by_target` retain their distinct counts. Each result row names
+exactly one `outcome`: `passed`, `failed`, `skipped` (a needed capability is not
+claimed) or `unverifiable` (the profile is not claimed). `ok` is `true` only for
+a case that ran and agreed; it is `null` for the last two.
 
-Known gaps inside the tiers it does cover, listed rather than hidden:
+Of the optional profiles, pro-forma, portfolio, sensitivity, stochastic,
+document-facts and integrity are portable in full. These 30 checks are not:
+
+| Profile | Checks | Why |
+|---|---:|---|
+| module | 23 `[schema-parity]` | They compare the loader's verdict with a JSON Schema validator's, and the driver has no schema validator (standard library only). The loader's own verdict is portable. |
+| module | `asset-classes/same-document-across-hosts` | It compares three corpus files with each other; no implementation is asked anything. |
+| representations | 2 `packages` `[schema]` | They hold a corpus file against a JSON Schema; no implementation is asked anything. |
+| representations | 4 `extension-envelope` programs | They are whole test programs written against the reference library, with no frozen answer to restate. |
+
+`NOT_PORTABLE` in `scripts/portable-profile-cases.mjs` is that list, and a test
+refuses a profile check that is neither portable nor on it.
+
+Known gaps inside the tiers and starter products, listed rather than hidden:
 
 - **`starter/editor/parent-hash-stamp` and `stale-parent-rejected`** need
   `applyEditAsync` and a volatile content hash, which the CLI's synchronous
   `edit` cannot express. Covered by the TypeScript runner only.
-- **The named suites** (`lite`, `market-data`, `modules`, `packages`,
-  `composition`, `size-intensive`, `signing`) are TypeScript-only today.
 - **Verifier obligations (RFC 0115).** Every Verifier obligation has portable
   cases, one subcommand each. What stays in the TypeScript runner: the
   validator-code fixtures of `cash-flow`, `waterfall`, `capital-stack` and
@@ -73,6 +90,75 @@ Known gaps inside the tiers it does cover, listed rather than hidden:
   (RFC 0115 D4). The RFC 0062 same-day selection rule is mirrored as
   calculation fixtures `period-09` to `period-12`, so this driver checks the
   rule itself.
+
+## The adapter contract
+
+Many optional-profile checks ask for something no §II.6a subcommand returns:
+resolve a composition, load a module registry, evaluate a grid. For those the
+driver runs a second command, the **adapter**:
+
+```bash
+python conformance/runner/runner.py --impl "./uwmd" --adapter "./uwmd-adapter" --profile portfolio
+```
+
+An adapter is a small program you write around your own library. This contract
+is test tooling, not part of the Protocol: no production command has to offer
+these operations. [`reference-adapter.mjs`](reference-adapter.mjs) is the
+reference one, about one library call per operation.
+
+- The driver runs `<adapter> <operation> <args...>`. Arguments naming corpus
+  files arrive as absolute paths; the rest are literal.
+- Standard output carries exactly one JSON document. Exit `0` when there is an
+  answer, and a coded refusal is an answer: `{"error": {"code": "..."}}`. Any
+  other exit fails the case. Standard error is free for logging.
+- **An adapter may rename or pick out a field. It may never compute a missing
+  answer**, read an expected file, or say whether it agrees. If your library
+  does not return a member, leave it out; the case then fails, which is the
+  true result. The driver does all comparing.
+- Extra members are allowed. An `issues` or `errors` entry needs `code`, and
+  `severity` where the finding has one.
+- `--impl` without `--adapter` never borrows the reference adapter. A claimed
+  profile whose cases need an adapter then **fails**: it is a claim without
+  proof, not a skip. An operation your adapter does not answer fails too. To
+  leave part of a profile out, do not claim its capability.
+
+| Operation and arguments | Answer |
+|---|---|
+| `evaluate-sensitivity <deal> <declaration> [path...]` | The `SensitivityResult`: `ok`, `error`, `failed_cells`, `round_to`, `grid` of cells `{ok, value}` or `{ok, error}`. `after`: each named path read from the same loaded document once the sweep is done. |
+| `evaluate-stochastic <deal> <declaration>` | The `StochasticResult`: `ok`, `error`, `summary`, `sampled`. `repeat.summary`: the same declaration evaluated again in the same process. |
+| `validate-portfolio <profile> [entity]` | `errors`, `uninterpreted` (`entity_types`, `edge_types`), all `edges`, the edges `touching` the entity, and `profile` as held after validation. |
+| `project-package-edges <manifest>` | The portfolio `edges` projected from a package's links, and the validation `errors` of a profile holding those edges with one `document` entity per endpoint. |
+| `resolve-composite <case>` | `status`, `issues`, `order`, `depth`, `member_count`, `stale` for the case's members, links, limits and digests. |
+| `verify-rollup <case>` | `verdict`, `issues`, and `aggregates`, each with `recomputed` (null when not recomputed). |
+| `validate-document-facts <request>` | Ordered `errors`, and the `request` as held afterwards. |
+| `project-document-facts <request> <target>` | `edits`, `report`, the `request` afterwards, and the parsed target as `target_before` and `target_after` in any one shape of your own. |
+| `parse-document-facts <request> <raw JSON text>` | `document`, or the refusal; and the `request` afterwards either way. |
+| `render-document-facts <request>` | The view's `content`, `compile` (`ok`, `issues`) for compiling that view as Lite, and the `request` afterwards. |
+| `read-document-facts <document> <request>` | `document`, or the refusal. |
+| `read-document-facts-package <manifest> <member> [--encoded] [--overwrite-after-call]` | `document`, or the refusal; the `manifest` and `payloads` (path to base64) the caller still holds. `--encoded`: write the package archive and read it back first. `--overwrite-after-call`: zero the caller's payload buffers as soon as the read has been called, before taking its answer. |
+| `list-document-facts` | For each document-facts profile, the list of fact keys it admits. |
+| `detect-representation <file>` | `representation`, judged by file name and content, or the refusal. |
+| `read-lite <file>` | `issues`; with no error among them, the financial `canonical` text and the canonical rendering `rendered`. |
+| `reread-lite <file>` | `canonical`, and `reread` (`issues`, `canonical`) from parsing your own rendering. |
+| `compile-lite <file>` | Parse `issues`, `ok`, `report`, and `uwx` text when compiled. |
+| `reread-compiled-lite <file>` | `canonical` of the compiled envelope; `representation` detected for its UWX text; `reread.canonical` from parsing that text. |
+| `project-lite <file>` | The UWX-to-Lite projection's `report` and `content`. A Lite input is compiled first. |
+| `envelope-identity <document>` | The envelope's `canonical` text and semantic `digest`. |
+| `resolve-composition <record> [fragment...]` | `status`, `externalized`, `issues`, the `sections` content afterwards, and `canonical` and `digest` when resolved. A fragment refused while parsing gives `status: "refused"` with its code in `issues`. |
+| `parse-fragments <fragment...>` | `part_ids`, or the refusal. |
+| `validate-lease-abstract <abstract>` | `errors`. |
+| `validate-package <manifest>` | `errors`. |
+| `roundtrip-package <manifest> [member path, replacement file]` | Encodes twice (`archive`, `repeat.archive`, base64), decodes, replaces the named payload if given, then verifies: `manifest`, `payloads`, `status`, `errors`. |
+| `project-package-context <manifest> <contents>` | `context`, given member texts by member id, and its validation `errors`. |
+| `load-module <manifest> [--host-conformance t] [--host-profiles a,b] [--signature-policy p --keystore k]` | `ok`, `errors`. |
+| `load-registry <deal> <manifest...>` | Loads on a Verifier host in the order given. Either `refused` (the errors), or `owners` (by `sections`, `calculations`, `view_models`: declaration id to the module id in effect), `view_model_display_names`, `evaluations` in order (`module_id`, `calc_id`, `value`), `values` by calculation id, and the modules' findings as `issues`. |
+| `resolve-asset-class <deal> <manifest> [--load] [--known-declaration]` | `status`, `kind`, `declaration`, `fallback`, `issue`. `--load`: the module is loaded. `--known-declaration`: the host only knows its declaration. |
+| `verify-block-chain <deal> [keystore]` | `ok`, `issues`, `signatures_present`, `signatures_verified`. Without a keystore there is no signature backend. |
+| `verify-module-signature <manifest> <keystore>` | `ok`, and `kid` and `identity`, or `reason`. |
+| `verify-document-signature <deal> <signature>` | `state` and `reason` with no signature backend. |
+
+`UWMD_ADAPTER_MODULES` points the reference adapter at an installed
+`node_modules` directory instead of this workspace.
 
 ## Output
 
@@ -138,6 +224,7 @@ paths; everything else is passed through as a literal flag or value.
 | `json-field-text` | One named `field` of the JSON response against a text baseline. |
 | `exit-only` | Nothing but the exit code. |
 | `verdict-codes` | RFC 0115. The projected response's `verdict` (or `refused_code`) equals the baseline's, and each code in the baseline's `expected_code` / `expected_codes` appears among the projected `codes`. Only the baseline fields named in `expect.fields` are read, from that closed list. |
+| `assertions` | One row per source assertion in `expect.checks`; see below. |
 | `statement-states` | RFC 0115. A `StatedMetricsReport` against an RFC 0099 statement-home case: each `expect` path is stated exactly once with that state, no `absent` path is stated, and `counts.failed` equals `failed` when given. |
 
 **Why subset is the default.** The baselines are frozen *projections*.
@@ -146,6 +233,31 @@ implementation may also report `round_to` and `display`. Exact equality would
 fail an implementation for being more informative. Lists are still compared
 length-sensitively — an omitted issue is a real difference, not extra
 information.
+
+### `expect.checks`
+
+An `assertions` case lists what the reference check asserts, one row each:
+
+```json
+{ "path": "/errors", "pluck": "code", "op": "includes", "baseline": "/expected_codes" }
+```
+
+`path` is an RFC 6901 pointer into the response. A path that is not there fails
+every operation except `absent`. `pluck` takes one member of each listed object;
+`only` keeps the entries starting with one of the given prefixes. The wanted
+value has exactly one source: `value` (literal), `baseline` (a pointer into
+`expect.file`), `response` (another place in the same answer), `companion` (a
+pointer into the answer of `expect.companion`, a second command), `json_file`
+(with `pointer`), `text_file` or `base64_file`.
+
+The operations are closed: `equals`, `differs`, `present`, `truthy`, `absent`,
+`empty`, `count`, `distinct`, `distinct-count`, `includes`, `excludes`,
+`set-equals`, `members-equal`, `subset-of`, `one-of`, `within`, `close` (every
+member, within the relative `tolerance` of the larger magnitude or 1),
+`no-errors`, `text-equals` (line ends and trailing space normalized),
+`contains-text`, `omits-text`, `no-item-contains`, `children-first` and `sha256`
+(the driver hashes the text itself). An unknown operation or a malformed row
+stops the run.
 
 ### `expect.baseline_field`
 

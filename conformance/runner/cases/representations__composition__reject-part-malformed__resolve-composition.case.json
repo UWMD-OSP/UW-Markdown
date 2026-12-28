@@ -1,0 +1,30 @@
+{
+  "id": "representations__composition__reject-part-malformed__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "record.uwx.md",
+    "parts/lease-suite-210.uwpart.md"
+  ],
+  "fixture_dir": "conformance/composition/reject/part-malformed",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "differs",
+        "value": "resolved"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-PART-MALFORMED"
+        ]
+      }
+    ]
+  }
+}

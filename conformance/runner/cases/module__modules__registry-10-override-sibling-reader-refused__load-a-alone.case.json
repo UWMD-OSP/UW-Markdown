@@ -1,0 +1,28 @@
+{
+  "id": "module__modules__registry-10-override-sibling-reader-refused__load-a-alone",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "a.module.json",
+    "--host-conformance",
+    "verifier"
+  ],
+  "fixture_dir": "conformance/modules/registry/10-override-sibling-reader-refused",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "subset-of",
+        "value": [
+          "PROTO-MOD-027"
+        ]
+      }
+    ]
+  }
+}

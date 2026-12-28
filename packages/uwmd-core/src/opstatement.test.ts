@@ -5,7 +5,9 @@ function field(d: ReturnType<typeof deriveOperatingStatement>, path: string): nu
   return d.fields.find((f) => f.path === path)?.value;
 }
 
-// Mirrors the Parkview worked example's operating_statement income/expense lines.
+// Corrected Parkview detail under this helper's default below-NOI reserve
+// convention: the example itself elects above-NOI reserves, so this test
+// deliberately retains and diagnoses the different authored total.
 const parkview = {
   income: {
     gross_potential_rent: 655200,
@@ -22,7 +24,7 @@ const parkview = {
     effective_gross_income: 640440,
   },
   expenses: {
-    real_estate_taxes: 52000,
+    real_estate_taxes: 36600,
     insurance: 24500,
     management_fees: 64044,
     management_fee_pct_egi: 0.1,
@@ -61,14 +63,14 @@ describe('deriveOperatingStatement', () => {
   });
 
   it('retains authored OpEx and reports its complete-detail disagreement', () => {
-    // 52000+24500+64044+26400+21600(util)+21600+8400+0+6000+4800+0 = 229344
+    // 36600+24500+64044+26400+21600(util)+21600+8400+0+6000+4800+0 = 213944
     // (replacement_reserves 14400 and capex 0 are below the line)
     expect(field(d, 'expenses.total_operating_expenses')).toBe(228344);
-    expect(d.diagnostics).toContainEqual({ path: 'expenses.total_operating_expenses', reason: 'aggregate_mismatch', stated: 228344, computed: 229344 });
+    expect(d.diagnostics).toContainEqual({ path: 'expenses.total_operating_expenses', reason: 'aggregate_mismatch', stated: 228344, computed: 213944 });
   });
 
   it('foots NOI and the ratios', () => {
-    expect(field(d, 'net_operating_income')).toBe(412096); // 640440 − 229344
+    expect(field(d, 'net_operating_income')).toBe(412096); // Retained authored total: 640440 − 228344
     expect(field(d, 'expense_ratio')).toBeCloseTo(0.3565, 4);
     expect(field(d, 'noi_margin')).toBeCloseTo(0.6435, 4);
   });

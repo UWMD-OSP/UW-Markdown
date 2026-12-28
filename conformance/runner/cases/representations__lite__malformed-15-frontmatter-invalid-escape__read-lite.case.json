@@ -1,0 +1,23 @@
+{
+  "id": "representations__lite__malformed-15-frontmatter-invalid-escape__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "15-frontmatter-invalid-escape.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/malformed/15-frontmatter-invalid-escape.expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

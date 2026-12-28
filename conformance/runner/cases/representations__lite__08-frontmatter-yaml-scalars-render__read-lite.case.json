@@ -1,0 +1,21 @@
+{
+  "id": "representations__lite__08-frontmatter-yaml-scalars-render__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "08-frontmatter-yaml-scalars.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/rendered",
+        "op": "text-equals",
+        "text_file": "conformance/lite/expected/08-frontmatter-yaml-scalars.rendered.uw.md"
+      }
+    ]
+  }
+}

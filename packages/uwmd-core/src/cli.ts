@@ -145,9 +145,27 @@ import {
 
 const [, , command, ...args] = process.argv;
 
+const PARSE_REFUSALS: ReadonlySet<string> = new Set([
+  'UNSUPPORTED_FORMAT_VERSION', 'UNSUPPORTED_YAML_FEATURE', 'SOURCE_CONTENT_MISMATCH', 'SOURCE_BLOCK_MALFORMED',
+]);
+
+/**
+ * Protocol §II.6a.2: exit 1 still leaves one parseable response on stdout.
+ * A failure without a registered code (a missing file) gets none invented.
+ */
+function printRefusal(message: string, code?: string): void {
+  if (!['validate', 'verify', 'assess'].includes(command ?? '') || !flags['json']) return;
+  console.log(JSON.stringify({ error: {
+    ...(code !== undefined && PARSE_REFUSALS.has(code) ? { category: 'parse' } : {}),
+    ...(code === undefined ? {} : { code }),
+    message,
+  } }, null, 2));
+}
+
 function readFile(path: string): string {
   const resolved = resolve(path);
   if (!existsSync(resolved)) {
+    printRefusal(`file not found: ${resolved}`);
     console.error(`Error: file not found: ${resolved}`);
     process.exit(1);
   }
@@ -2220,6 +2238,8 @@ Options (each command accepts only the flags listed for it; an unknown flag exit
   // error carrying a string `code`) is a message for the user, not a crash:
   // print it without a stack trace. Anything else is a bug; keep the stack.
   if (err instanceof Error && typeof (err as { code?: unknown }).code === 'string') {
+    const { code, syscall } = err as unknown as { code: string; syscall?: string };
+    printRefusal(err.message, syscall === undefined ? code : undefined);
     console.error(`uwmd: ${err.message}`);
   } else {
     console.error(err);

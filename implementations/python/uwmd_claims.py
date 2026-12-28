@@ -186,6 +186,7 @@ def _assess(document, model, tokens, request, metric, diagnostic):
             if test is None or arm[0] == 'null':
                 if node[1][:2] == ('binary', '>'):
                     visit(node[1][2], True)
+                    visit(node[1][3])
                 else:
                     visit(node[1])
                 if node[2][0] == 'null':

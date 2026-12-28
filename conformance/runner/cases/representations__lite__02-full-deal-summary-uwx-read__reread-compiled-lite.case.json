@@ -1,0 +1,26 @@
+{
+  "id": "representations__lite__02-full-deal-summary-uwx-read__reread-compiled-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "reread-compiled-lite",
+  "args": [
+    "02-full-deal-summary.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/representation",
+        "op": "equals",
+        "value": "uwx-markdown"
+      },
+      {
+        "path": "/reread/canonical",
+        "op": "equals",
+        "response": "/canonical"
+      }
+    ]
+  }
+}

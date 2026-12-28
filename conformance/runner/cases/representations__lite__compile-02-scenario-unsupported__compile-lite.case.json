@@ -1,0 +1,32 @@
+{
+  "id": "representations__lite__compile-02-scenario-unsupported__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "02-scenario-unsupported.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/compile",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/compile/02-scenario-unsupported.expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "op": "no-errors"
+      },
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/report/issues",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

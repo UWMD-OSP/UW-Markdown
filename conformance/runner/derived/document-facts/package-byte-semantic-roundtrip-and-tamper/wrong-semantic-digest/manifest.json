@@ -1,0 +1,29 @@
+{
+  "package_version": "1.0",
+  "package_id": "qa:document-facts",
+  "members": [
+    {
+      "id": "source:qa-quote",
+      "role": "source_evidence",
+      "path": "source.txt",
+      "media_type": "text/plain",
+      "sha256": "sha256:46b33e2f9e6113e21a2f50981e9e2fc673840959d4104fa5ead9ac80167a2d78"
+    },
+    {
+      "id": "current",
+      "role": "source_note",
+      "path": "current.uwx.md",
+      "media_type": "text/markdown",
+      "document_profile": "loan-quote-v1",
+      "sha256": "sha256:e6d4356699bc5f5ea6d43b18d3a6853137060c71f1f1ea5b57b24e457f1e2c45",
+      "semantic_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "links": [
+    {
+      "from": "current",
+      "to": "source:qa-quote",
+      "type": "abstracts"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "document-facts__document-facts__offering-memorandum-v1-null-not_reviewed__validate-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-document-facts",
+  "args": [
+    "request.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/offering-memorandum-v1-null-not_reviewed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/document-facts/cases.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "equals",
+        "baseline": "/7/expected_codes"
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "request.json"
+      }
+    ]
+  }
+}
