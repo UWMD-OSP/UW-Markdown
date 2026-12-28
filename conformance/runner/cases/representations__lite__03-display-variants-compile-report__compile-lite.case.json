@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__03-display-variants-compile-report__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "03-display-variants.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/03-display-variants.compile.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": "/report"
+      }
+    ]
+  }
+}

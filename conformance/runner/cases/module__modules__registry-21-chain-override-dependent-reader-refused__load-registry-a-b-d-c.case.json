@@ -1,0 +1,29 @@
+{
+  "id": "module__modules__registry-21-chain-override-dependent-reader-refused__load-registry-a-b-d-c",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "a.module.json",
+    "b.module.json",
+    "d.module.json",
+    "c.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/21-chain-override-dependent-reader-refused",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/0/expected_refusal"
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "module__modules__registry-13-override-scope-covering-allowed__load-registry-a-c",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "a.module.json",
+    "c.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/13-override-scope-covering-allowed",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "op": "absent"
+      },
+      {
+        "path": "/owners/calculations/shared_calc",
+        "op": "equals",
+        "value": "org.example.registry-c"
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "module_id",
+        "op": "equals",
+        "value": [
+          "org.example.registry-c"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "equals",
+        "value": [
+          "shared_calc"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "distinct"
+      },
+      {
+        "path": "/values/shared_calc",
+        "op": "equals",
+        "value": 3
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/1/expected_codes"
+      }
+    ]
+  }
+}

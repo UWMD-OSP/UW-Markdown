@@ -188,7 +188,7 @@ pre-lease premium, not on current coupon.
       "superseded": false
     }
   },
-  "_notes": "Gross potential rent is quoted per bed per month across all 600 beds. Turnover/make-ready is carried as its own line because student housing turns nearly the entire property on a single August date, which makes it a materially larger and less smoothable cost than in conventional multifamily.",
+  "_notes": "Gross potential rent is quoted per bed per month across all 600 beds. Turnover/make-ready is carried as its own line because student housing turns nearly the entire property on a single August date, which makes it a materially larger and less smoothable cost than in conventional multifamily. Vacancy uses the stated blended $900 monthly average rate per bed for every vacant bed; this planning convention does not use the vacant-bed mix.",
   "income": {
     "gross_potential_rent": {
       "value": 6480000,
@@ -207,9 +207,15 @@ pre-lease premium, not on current coupon.
   "expenses": {
     "payroll": 620000,
     "property_taxes": 585000,
-    "insurance": {"value": 178000},
-    "utilities": {"value": 512000},
-    "repairs_maintenance": {"value": 295000},
+    "insurance": {
+      "value": 178000
+    },
+    "utilities": {
+      "value": 512000
+    },
+    "repairs_maintenance": {
+      "value": 295000
+    },
     "turnover_make_ready": 268000,
     "marketing_leasing": 196000,
     "management_fee": 264144,

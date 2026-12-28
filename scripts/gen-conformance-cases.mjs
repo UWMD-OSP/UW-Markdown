@@ -9,7 +9,8 @@
 //
 // Run: node scripts/gen-conformance-cases.mjs  (or `npm run gen-conformance-cases`)
 
-import { portableOwner, portableVocabulary } from './conformance-targets.mjs';
+import { index, key, portableOwner, portableReference, portableVocabulary, scenarioSlug } from './conformance-targets.mjs';
+import { addProfileCases } from './portable-profile-cases.mjs';
 import { statementHomeSource } from '../conformance/metrics/verifier.mjs';
 import { parseUWFile } from '../packages/uwmd-verify/dist/index.js';
 import { readdirSync, statSync, existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -478,6 +479,27 @@ for (const id of dirs(DOCUMENT_SIGNATURES).filter(name => /^\d/.test(name))) {
     exit_code: expected.state === 'verified' ? 0 : 1 });
 }
 
+// ── Optional profiles ───────────────────────────────────────────────────────
+//
+// Most need the adapter contract (conformance/runner/README.md). The builders
+// name the reference check they restate; its spelling in the id is derived.
+addProfileCases({
+  add(suite, check, operation, command, args, fixtureDir, expect, capabilities = []) {
+    if (!index.has(key(suite, check))) throw new Error(`No such reference check: ${suite}/${check}`);
+    add(`${suite}/${scenarioSlug(check)}/${operation}`, command, args, fixtureDir, expect, capabilities);
+    const { suite: s, scenario } = portableReference(suite, scenarioSlug(check), operation);
+    if (s !== suite || scenario !== check) throw new Error(`Ambiguous portable identity: ${suite}/${check}`);
+  },
+  /** Write one generated input beside the case; returns its directory. */
+  derive(suite, scenario, name, body) {
+    const dir = join(DERIVED, suite, scenario);
+    const path = join(dir, name);
+    if (derived.has(path) && !Buffer.from(derived.get(path)).equals(Buffer.from(body))) throw new Error(`Two bodies for ${rel(path)}`);
+    derived.set(path, body);
+    return dir;
+  },
+});
+
 const ids = cases.map(c => c.id);
 if (new Set(ids).size !== ids.length) throw new Error('Duplicate portable case');
 const VOCABULARY = join(ROOT, 'conformance', 'runner', 'vocabulary.json');
@@ -500,9 +522,9 @@ if (process.argv.includes('--check')) {
   }
   for (const [path, body] of derived) {
     if (!existsSync(path)) problems.push(`missing: ${rel(path)}`);
-    else if (readFileText(path) !== body) problems.push(`stale: ${rel(path)}`);
+    else if (!readFileSync(path).equals(Buffer.from(body))) problems.push(`stale: ${rel(path)}`);
   }
-  const derivedOnDisk = existsSync(DERIVED) ? readdirSync(DERIVED, { recursive: true }).map(String).filter((f) => f.endsWith('.md')) : [];
+  const derivedOnDisk = existsSync(DERIVED) ? readdirSync(DERIVED, { recursive: true }).map(String).filter((f) => statSync(join(DERIVED, f)).isFile()) : [];
   for (const name of derivedOnDisk) {
     if (!derived.has(join(DERIVED, name))) problems.push(`orphaned: ${rel(join(DERIVED, name))}`);
   }
@@ -526,7 +548,7 @@ if (resolve(DERIVED) !== join(ROOT, 'conformance', 'runner', 'derived')) throw n
 rmSync(DERIVED, { recursive: true, force: true });
 for (const [path, body] of derived) {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, body, 'utf8');
+  writeFileSync(path, body);
 }
 
 const byTier = {};

@@ -1,0 +1,23 @@
+{
+  "id": "representations__standalone__profiles-lease-abstract-v1__validate",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "validate"
+  ],
+  "command": "validate",
+  "args": [
+    "lease-abstract-v1.uwx.md",
+    "--json"
+  ],
+  "fixture_dir": "examples/standalone/authored-2026-10-17",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/issues",
+        "op": "no-errors"
+      }
+    ]
+  }
+}

@@ -201,7 +201,7 @@ quick_metrics:
       expect(r.stdout).toContain('"purchase_price": 7200000');
       expect(r.stdout).toContain('"net_operating_income": 396635');
       expect(r.stdout).toContain('"loan_amount": 5040000');
-      expect(r.stdout).toContain('"annual_debt_service": 357612');
+      expect(r.stdout).toContain('"annual_debt_service": 296100');
       // The complete Lite source is retained, not discarded on compile.
       expect(r.stdout).toContain('```json uw:section=x_uw_lite_source');
     });
@@ -217,7 +217,7 @@ quick_metrics:
         ).toBe(0);
 
         const cases: Array<[string, string]> = [
-          ['noi_model.net_operating_income / debt_structure.annual_debt_service', '1.1091'],
+          ['noi_model.net_operating_income / debt_structure.annual_debt_service', '1.3395'],
           ['debt_structure.loan_amount / valuation.purchase_price', '0.7000'],
           ['noi_model.net_operating_income / valuation.purchase_price', '0.0551'],
           ['noi_model.net_operating_income / debt_structure.loan_amount', '0.0787'],

@@ -1,0 +1,115 @@
+{
+  "id": "sensitivity__sensitivity__01-exit-value-grid__evaluate-sensitivity",
+  "target": "sensitivity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-sensitivity"
+  ],
+  "command": "evaluate-sensitivity",
+  "args": [
+    "deal.uwx.md",
+    "sensitivity.json"
+  ],
+  "fixture_dir": "conformance/sensitivity/01-exit-value-grid",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/failed_cells",
+        "op": "equals",
+        "baseline": "/failed_cells"
+      },
+      {
+        "path": "/round_to",
+        "op": "equals",
+        "baseline": "/round_to"
+      },
+      {
+        "path": "/grid",
+        "op": "count",
+        "value": 3
+      },
+      {
+        "path": "/grid/0",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/0/0/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/0/0/value",
+        "op": "equals",
+        "baseline": "/grid/0/0"
+      },
+      {
+        "path": "/grid/0/1/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/0/1/value",
+        "op": "equals",
+        "baseline": "/grid/0/1"
+      },
+      {
+        "path": "/grid/1",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/1/0/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/1/0/value",
+        "op": "equals",
+        "baseline": "/grid/1/0"
+      },
+      {
+        "path": "/grid/1/1/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/1/1/value",
+        "op": "equals",
+        "baseline": "/grid/1/1"
+      },
+      {
+        "path": "/grid/2",
+        "op": "count",
+        "value": 2
+      },
+      {
+        "path": "/grid/2/0/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/2/0/value",
+        "op": "equals",
+        "baseline": "/grid/2/0"
+      },
+      {
+        "path": "/grid/2/1/ok",
+        "op": "equals",
+        "value": true
+      },
+      {
+        "path": "/grid/2/1/value",
+        "op": "equals",
+        "baseline": "/grid/2/1"
+      }
+    ]
+  }
+}

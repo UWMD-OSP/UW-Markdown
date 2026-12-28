@@ -66,5 +66,95 @@
     "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\nquick_metrics:\n  cap_rate: 1.1368683772161603e-13\n---\n```json uw:section=valuation\n{\"purchase_price\": 10}\n```\n",
     "path": "quick_metrics.cap_rate",
     "reason": "NUM-03"
+  },
+  "guards": {
+    "metric": "cap_rate",
+    "path": "/frontmatter/quick_metrics/cap_rate",
+    "formula": "valuation.purchase_price > noi_model.net_operating_income ? noi_model.net_operating_income / valuation.purchase_price : null",
+    "cases": [
+      {
+        "id": "both present",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{\"purchase_price\": 1000}\n```\n```json uw:section=noi_model\n{\"net_operating_income\": 50}\n```\n",
+        "state": "verified",
+        "diagnostics": []
+      },
+      {
+        "id": "missing right",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{\"purchase_price\": 1000}\n```\n```json uw:section=noi_model\n{}\n```\n",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "REQ-02",
+            "path": "/sections/noi_model/content/net_operating_income",
+            "params": {
+              "expected_type": "number"
+            }
+          }
+        ]
+      },
+      {
+        "id": "missing left",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{}\n```\n```json uw:section=noi_model\n{\"net_operating_income\": 50}\n```\n",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "REQ-02",
+            "path": "/sections/valuation/content/purchase_price",
+            "params": {
+              "expected_type": "number"
+            }
+          }
+        ]
+      },
+      {
+        "id": "null right",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{\"purchase_price\": 1000}\n```\n```json uw:section=noi_model\n{\"net_operating_income\": null}\n```\n",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "REQ-03",
+            "path": "/sections/noi_model/content/net_operating_income",
+            "params": {
+              "expected_type": "number"
+            }
+          }
+        ]
+      },
+      {
+        "id": "null left",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{\"purchase_price\": null}\n```\n```json uw:section=noi_model\n{\"net_operating_income\": 50}\n```\n",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "REQ-03",
+            "path": "/sections/valuation/content/purchase_price",
+            "params": {
+              "expected_type": "number"
+            }
+          }
+        ]
+      },
+      {
+        "id": "both missing",
+        "source": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nquick_metrics:\n  cap_rate: 0.05\n---\n```json uw:section=valuation\n{}\n```\n```json uw:section=noi_model\n{}\n```\n",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "REQ-02",
+            "path": "/sections/noi_model/content/net_operating_income",
+            "params": {
+              "expected_type": "number"
+            }
+          },
+          {
+            "code": "REQ-02",
+            "path": "/sections/valuation/content/purchase_price",
+            "params": {
+              "expected_type": "number"
+            }
+          }
+        ]
+      }
+    ]
   }
 }

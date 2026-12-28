@@ -1,0 +1,48 @@
+{
+  "package_version": "1.0",
+  "package_id": "qa:document-facts",
+  "members": [
+    {
+      "id": "source:qa-quote",
+      "role": "source_evidence",
+      "path": "source.txt",
+      "media_type": "text/plain",
+      "sha256": "sha256:46b33e2f9e6113e21a2f50981e9e2fc673840959d4104fa5ead9ac80167a2d78"
+    },
+    {
+      "id": "prior",
+      "role": "source_note",
+      "path": "prior.uwx.md",
+      "media_type": "text/markdown",
+      "document_profile": "loan-quote-v1",
+      "sha256": "sha256:edd53ef0fd7e937457904b0a59434d744601dc32fa5da86accabda89688268b4",
+      "semantic_digest": "sha256:bf15ec384c4853f7cd69d8fc71053a01a72a1052c71e6e4c79d0dd0434410f01"
+    },
+    {
+      "id": "current",
+      "role": "source_note",
+      "path": "current.uwx.md",
+      "media_type": "text/markdown",
+      "document_profile": "loan-quote-v1",
+      "sha256": "sha256:3f44d30725392569e61c6e84af71cdf5c276edc47241894e79ffa18877e9abb7",
+      "semantic_digest": "sha256:25a4825b3457de747711fc43f24404b6d6e632094a728616b3926ad7a7d5e19a"
+    }
+  ],
+  "links": [
+    {
+      "from": "prior",
+      "to": "source:qa-quote",
+      "type": "abstracts"
+    },
+    {
+      "from": "current",
+      "to": "source:qa-quote",
+      "type": "abstracts"
+    },
+    {
+      "from": "current",
+      "to": "prior",
+      "type": "supersedes"
+    }
+  ]
+}

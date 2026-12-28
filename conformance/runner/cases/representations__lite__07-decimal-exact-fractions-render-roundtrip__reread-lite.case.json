@@ -1,0 +1,25 @@
+{
+  "id": "representations__lite__07-decimal-exact-fractions-render-roundtrip__reread-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "reread-lite",
+  "args": [
+    "07-decimal-exact-fractions.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/reread/issues",
+        "op": "no-errors"
+      },
+      {
+        "path": "/reread/canonical",
+        "op": "equals",
+        "response": "/canonical"
+      }
+    ]
+  }
+}

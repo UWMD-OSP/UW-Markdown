@@ -61,6 +61,29 @@ handles the current Lite financial canonical form and its exact decimal-percent
 scaling. Envelope2.0 XML/CSV/ZIP library APIs remain in uwmd_envelope.py; their
 presence does not advertise the entire representation profile.
 
+## Optional profiles: second implementations, not claims
+
+Four modules were each written from `spec/`, `docs/rfcs/` and the fixtures'
+input files, and committed before any expectation or reference source for that
+profile was read: `uwmd_sensitivity.py` (Protocol VIII.7), `uwmd_stochastic.py`
+(VIII.8), `uwmd_portfolio.py` (Part XV, RFC 0018 section 5) and
+`uwmd_pro_forma_verify.py` (RFC 0092/0128). They ask one question: is the text
+enough to build from?
+
+```sh
+python -B implementations/python/uwmd.py sensitivity synthetic.uwx.md declaration.json --json
+python -B implementations/python/uwmd.py stochastic synthetic.uwx.md declaration.json --json
+python -B implementations/python/uwmd.py portfolio validate sidecar.json --json
+python -B implementations/python/uwmd.py verify-pro-forma synthetic.uwx.md --json
+python -B implementations/python/run_profile_cases.py --quiet
+```
+
+The first three transports are local: the Protocol defines no subcommand or
+result schema for them. `run_profile_cases.py` is the only file that reads an
+`expected.json`. It fails on a disagreement the text settles and prints a
+`# TODO gap:` line for one the text leaves open; this side does not copy the
+other reading. The manifest stays as it was: no optional profile is claimed.
+
 ## Evidence and boundaries
 
 ```sh

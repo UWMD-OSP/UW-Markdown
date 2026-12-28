@@ -224,6 +224,40 @@ describe('source admission and received descriptor precedence', () => {
     const packet = JSON.parse(readFileSync(resolve(process.cwd(), '../../conformance/rfc-0089/integration-controls/csv-descriptor-cases.json'), 'utf8'));
     for (const item of packet.cases) await expect(decodeUWCSVBundle({files: item.files})).rejects.toThrow(/CSV descriptor agreement/);
   });
+  it('agrees descriptors with the restored logical record', async () => {
+    const versioned = source.replace('variant=t12', 'variant=t12 v=1');
+    const bundle = await encodeUWCSVBundle(toUWEnvelope(parseUWFile(versioned)));
+    const t12 = '/sections/operating_statement/t12';
+    const v = `"${t12}","annotation","/v","string","""1"""`;
+    const variant = `"${t12}","annotation","/variant","string","""t12"""`;
+    const index = `""${t12}/annotation/v""`;
+    const decode = async (...edits: [file: string, from: string, to: string][]) => {
+      const files = { ...bundle.files };
+      const manifest = JSON.parse(files['manifest.json']!);
+      for (const [file, from, to] of edits) {
+        expect(files[file]!.split(from)).toHaveLength(2);
+        files[file] = files[file]!.replace(from, to);
+        const entry = manifest.files.find((item: { path: string }) => item.path === file);
+        entry.bytes = strToU8(files[file]!).length;
+        entry.sha256 = `sha256:${await sha256BytesHex(strToU8(files[file]!))}`;
+      }
+      files['manifest.json'] = JSON.stringify(manifest);
+      return decodeUWCSVBundle({ files });
+    };
+    const logical = (await decode()).sections['operating_statement'] as Record<string, UWEnvelopeBlock>;
+    expect(logical['t12']!.annotation.v).toBe(1);
+    expect(logical['t12']!.annotation.variant).toBe('t12');
+    // The stale digest is kept, so each refusal must come before its comparison.
+    const numericV = v.replace('"string","""1"""', '"number","1"');
+    const nullV = v.replace('"string","""1"""', '"null","null"');
+    const numericVariant = variant.replace('"""t12"""', '"""1"""');
+    await expect(decode(['block_values.csv', v, numericV])).rejects.toThrow(/numeric wire value/);
+    await expect(decode(['block_values.csv', v, nullV], ['document.csv', `${index},`, ''])).rejects.toThrow(/carrier schema/);
+    await expect(decode(
+      ['block_values.csv', variant, numericVariant],
+      ['document.csv', index, `${index},""${t12}/annotation/variant""`],
+    )).rejects.toThrow(/carrier schema/);
+  });
 });
 
 

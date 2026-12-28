@@ -1,0 +1,37 @@
+{
+  "id": "portfolio__portfolio-relationships__05-unknown-preservation__validate-portfolio",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "validate-portfolio",
+  "args": [
+    "profile.json"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/05-unknown-preservation",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/05-unknown-preservation/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/uninterpreted",
+        "op": "equals",
+        "baseline": "/uninterpreted"
+      },
+      {
+        "path": "/profile/entities/5/x_vintage",
+        "op": "present"
+      },
+      {
+        "path": "/profile/edges/4/x_weight",
+        "op": "present"
+      }
+    ]
+  }
+}

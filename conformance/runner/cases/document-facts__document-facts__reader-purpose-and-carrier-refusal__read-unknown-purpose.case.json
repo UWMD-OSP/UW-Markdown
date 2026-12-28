@@ -1,0 +1,22 @@
+{
+  "id": "document-facts__document-facts__reader-purpose-and-carrier-refusal__read-unknown-purpose",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts",
+  "args": [
+    "unknown-purpose.uwx.md",
+    "request.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/reader-purpose-and-carrier-refusal",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/error/code",
+        "op": "equals",
+        "value": "DF-001"
+      }
+    ]
+  }
+}

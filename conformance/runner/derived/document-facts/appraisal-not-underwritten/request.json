@@ -1,0 +1,30 @@
+{
+  "profile": "appraisal-abstract-v1",
+  "document": {
+    "document_id": "appraisal:qa-001",
+    "artifact_kind": "appraisal_report",
+    "as_of": "2026-09-30",
+    "currency_code": "USD",
+    "governing_documents": [
+      "source:qa-appraisal"
+    ],
+    "facts": {
+      "valuation.underwritten_value": {
+        "value": 2100000,
+        "source_ref": {
+          "source": "source:qa-appraisal",
+          "locator": "p4 opinion"
+        }
+      }
+    },
+    "findings": [
+      "Extraordinary assumption at source:qa-appraisal p8; independent review required."
+    ]
+  },
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-appraisal"
+    ],
+    "conflicting_source_ids": []
+  }
+}

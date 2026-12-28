@@ -1,5 +1,9 @@
 # @uwmd/verify
 
+CSV wide views warn through `console.warn` when dotted column names collide.
+The warning names the displaced source pointer and value. Both facts remain in
+the canonical tables; the column mapping and reconstruction rules are unchanged.
+
 The reference implementation of the UW Markdown (`.uw.md`) standard: everything
 a party needs to **read and verify** an underwriting document, and nothing it
 does not ([RFC 0083](https://github.com/UWMD-OSP/UW-Markdown/blob/main/docs/rfcs/0083-verify-package-split.md)).

@@ -18,7 +18,7 @@ const validateLoan = schemas.getSchema('https://uwmd.org/schemas/section-debt-st
 
 // Mutate the source, never a rounded JSON projection of it.
 export function coverageVectors(record, comparePeer) {
-  for (const {id, replace, checks, invalid, direct, metrics, flag, absent = []} of vectors) {
+  for (const {id, replace, checks, invalid, direct, metrics, flag, complete, absent = []} of vectors) {
     try {
       let source = base;
       for (const [from, to] of replace) {
@@ -45,7 +45,10 @@ export function coverageVectors(record, comparePeer) {
           assert.deepEqual([item?.state, item?.computed], [state, computed], JSON.stringify(item));
         }
       }
+      // Refused admission reports no check. `direct` cases call the claim engine past it.
+      if (invalid) assert.deepEqual(result.checks, []);
       const claims = direct ? claimChecks(parseUWFile(source), []) : result.checks;
+      if (complete) assert.deepEqual(claims.map(c => c.path).sort(), Object.keys(checks).sort());
       for (const [path, [state, computed, code]] of Object.entries(checks)) {
         const matches = claims.filter(c => c.path === path);
         assert.equal(matches.length, 1, path);

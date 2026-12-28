@@ -67,7 +67,10 @@ def sizing_value(stack,figure,ctx):
     else:
         through=figure.get('through')
         if not finite(through) or through<1 or not float(through).is_integer() or 'over' in figure: return None
-        chosen=[t for t in tranches if finite(t.get('position')) and t['position']<=through]
+        # A cumulative figure reads every tranche's position (Format 4.24): one
+        # that states none makes the figure unavailable, neither in nor out.
+        if any(not finite(t.get('position')) for t in tranches): return None
+        chosen=[t for t in tranches if t['position']<=through]
         denominator=0.0
         if fn=='blended_coverage':
             for t in chosen:
@@ -87,13 +90,28 @@ def sizing_value(stack,figure,ctx):
     return noi/denominator if finite(noi) and finite(denominator) and denominator!=0 else None
 
 
+def admitted_sizing(figure):
+    if (not isinstance(figure,dict) or not {'id','fn','value'} <= figure.keys()
+        or not figure.keys() <= {'id','fn','value','over','through'}
+        or not isinstance(figure['id'],str) or not figure['id']
+        or not isinstance(figure['fn'],str) or figure['fn'] not in DECIMALS
+        or not finite(figure['value'])):
+        return False
+    over,through='over' in figure,'through' in figure
+    if over == through:return False
+    if over and (not isinstance(figure['over'],str) or not figure['over']):return False
+    if through and (not finite(figure['through']) or not float(figure['through']).is_integer() or figure['through']<1):return False
+    if figure['fn']=='weighted_cost':return figure.get('over')=='*'
+    return over if figure['fn']=='coverage' else through
+
+
 def verify_capital_stack(stack,ctx):
     issues=[]
     sizing=[]
-    declarations=stack.get('sizing') or []
+    declarations=stack.get('sizing',[])
     if not isinstance(declarations,list):return result([finding('CS-SIZING-UNEVALUABLE','indeterminate','Sizing array required')],sizing=[])
     for figure in declarations:
-        if not isinstance(figure,dict) or not isinstance(figure.get('fn'),str) or figure['fn'] not in DECIMALS or not isinstance(figure.get('id'),str) or not finite(figure.get('value')):
+        if not admitted_sizing(figure):
             issues.append(finding('CS-SIZING-UNEVALUABLE','indeterminate','Malformed sizing declaration'))
             continue
         fn=figure['fn']

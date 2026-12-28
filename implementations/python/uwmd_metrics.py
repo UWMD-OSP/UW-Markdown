@@ -51,7 +51,7 @@ def metric_value(document,entry,context=None):
                     if finite(value) and value<0:
                         return None,'negative_size_denominator'
         value=evaluate_expression(entry['formula'],document,context=context,roles=entry.get('section_roles',{}),exact=True,metric=entry['id'])
-        return (value,None) if isinstance(value,Fraction) else (None,'missing_usable_inputs')
+        return (value,None) if isinstance(value,Fraction) else (None,'missing_or_null_input')
     except (CalcError,ExpressionError,PeriodError) as error:
         return None,error.code
     except CalcUnavailable as error:

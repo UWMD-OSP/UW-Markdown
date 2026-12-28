@@ -1,0 +1,30 @@
+{
+  "id": "integrity__document-signatures__14-no-backend__verify-document-signature",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "document-signature-verification"
+  ],
+  "command": "verify-document-signature",
+  "args": [
+    "deal.uwx.md",
+    "signature.json"
+  ],
+  "fixture_dir": "conformance/document-signatures/14-no-backend",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/state",
+        "op": "equals",
+        "baseline": "/state"
+      },
+      {
+        "path": "/reason",
+        "op": "equals",
+        "baseline": "/reason"
+      }
+    ]
+  }
+}

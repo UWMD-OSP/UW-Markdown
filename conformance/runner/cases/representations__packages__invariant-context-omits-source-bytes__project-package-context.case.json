@@ -1,0 +1,30 @@
+{
+  "id": "representations__packages__invariant-context-omits-source-bytes__project-package-context",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-package-context",
+  "args": [
+    "package/manifest.json",
+    "contents.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/packages/roundtrip",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/context",
+        "op": "omits-text",
+        "value": "MUST NOT APPEAR"
+      },
+      {
+        "path": "/context/contents",
+        "op": "present"
+      },
+      {
+        "path": "/context/contents/src:rt",
+        "op": "absent"
+      }
+    ]
+  }
+}

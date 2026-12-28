@@ -1,0 +1,30 @@
+{
+  "id": "integrity__signing__blocks-present-count-is-backend-independent__verify-block-chain",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "integrity",
+    "signing"
+  ],
+  "command": "verify-block-chain",
+  "args": [
+    "01-signed-valid/deal.uwx.md"
+  ],
+  "fixture_dir": "conformance/signing/blocks",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "verify-block-chain",
+      "args": [
+        "05-signed-no-backend/deal.uwx.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/signatures_present",
+        "op": "equals",
+        "companion": "/signatures_present"
+      }
+    ]
+  }
+}

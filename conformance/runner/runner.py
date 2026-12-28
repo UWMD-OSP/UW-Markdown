@@ -28,17 +28,24 @@ from standard claims. Directory names do not determine ownership.
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
+import math
 import re
 import shlex
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CASES_DIR = Path(__file__).resolve().parent / "cases"
 
+
+REFERENCE_IMPL = "node packages/uwmd-cli/bin/uwmd.mjs"
+REFERENCE_ADAPTER = "node conformance/runner/reference-adapter.mjs"
 
 VOCABULARY = json.loads((Path(__file__).parent / "vocabulary.json").read_text(encoding="utf-8"))
 
@@ -171,9 +178,20 @@ def json_subset(expected, actual, path=""):
         for index, (want, got) in enumerate(zip(expected, actual)):
             problems.extend(json_subset(want, got, f"{path}[{index}]"))
         return problems
-    if canonical(expected) != canonical(actual):
+    if not same_json(expected, actual):
         problems.append(f"{path or '<root>'}: {expected!r} != {actual!r}")
     return problems
+
+
+def same_json(a, b) -> bool:
+    """JSON equality. Python calls True and 1 equal; JSON does not."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_json(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same_json, a, b))
+    return a == b
 
 
 # Values that legitimately differ between two correct runs. Masking them is not
@@ -365,11 +383,210 @@ def json_pointer(document, pointer: str):
     return document
 
 
-# ── Execution ────────────────────────────────────────────────────────────────
+# ── Assertions ───────────────────────────────────────────────────────────────
+#
+# The optional profiles' reference checks compare one member exactly, require a
+# code to appear, bound a number, or relate two answers. `expect.kind:
+# assertions` states each of those as one row naming a response path, an
+# operation from the closed table below, and where the wanted value comes from.
+# The driver does the comparing: neither the implementation nor its adapter
+# reports whether it agreed.
 
 
 class Failure(Exception):
     pass
+
+
+MISSING = object()
+
+
+def lookup(document, pointer: str):
+    """The value at an RFC 6901 pointer, or MISSING."""
+    try:
+        return json_pointer(document, pointer)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return MISSING
+
+
+def plain_text(value: str) -> str:
+    """Newline- and trailing-space-normalized, as the reference runner compares text."""
+    return re.sub(r"[ \t]+$", "", value.replace("\r\n", "\n"), flags=re.MULTILINE).rstrip()
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _contains(items, wanted) -> bool:
+    return any(same_json(item, wanted) for item in items)
+
+
+def _subset(items, of) -> bool:
+    return all(_contains(of, item) for item in items)
+
+
+def _members_equal(items, wanted) -> bool:
+    left = list(wanted)
+    for item in items:
+        at = next((i for i, other in enumerate(left) if same_json(item, other)), None)
+        if at is None:
+            return False
+        del left[at]
+    return not left
+
+
+def _close(actual, wanted, tolerance: float) -> bool:
+    """Every statistic either side names: absent against present is a difference."""
+    for key in actual.keys() | wanted.keys():
+        a, b = actual.get(key, MISSING), wanted.get(key, MISSING)
+        if a is None and b is None:
+            continue
+        if not _is_number(a) or not _is_number(b) or not math.isfinite(a) or not math.isfinite(b) or abs(a - b) / max(abs(a), abs(b), 1) > tolerance:
+            return False
+    return True
+
+
+def _children_first(order, links) -> bool:
+    position = {member: i for i, member in enumerate(order)}
+    return all(link["from"] in position and link["to"] in position
+               and position[link["from"]] <= position[link["to"]] for link in links)
+
+
+# operation: (type the actual value must have, needs an operand, predicate)
+ASSERTIONS = {
+    "absent": (object, False, lambda a: False),  # holds only for a path that is not there
+    "present": (object, False, lambda a: True),
+    "truthy": (object, False, lambda a: a is not None and a is not False and a != "" and not (_is_number(a) and a == 0)),
+    "equals": (object, True, same_json),
+    "differs": (object, True, lambda a, w: not same_json(a, w)),
+    "count": (list, True, lambda a, w: len(a) == w),
+    "distinct-count": (list, True, lambda a, w: len({json.dumps(i, sort_keys=True) for i in a}) == w),
+    "distinct": (list, False, lambda a: len({json.dumps(i, sort_keys=True) for i in a}) == len(a)),
+    "empty": (list, True, lambda a, w: (len(a) == 0) is w),
+    "includes": (list, True, lambda a, w: _subset(w, a)),
+    "set-equals": (list, True, lambda a, w: _subset(w, a) and _subset(a, w)),
+    "members-equal": (list, True, _members_equal),
+    "subset-of": (list, True, _subset),
+    "excludes": (list, True, lambda a, w: not any(_contains(a, item) for item in w)),
+    "one-of": (object, True, lambda a, w: _contains(w, a)),
+    "within": ((int, float), True, lambda a, w: _is_number(a) and w[0] <= a <= w[1]),
+    "close": (dict, True, _close),
+    "no-errors": (list, False, lambda a: not any(isinstance(i, dict) and i.get("severity") == "error" for i in a)),
+    "text-equals": (str, True, lambda a, w: plain_text(a) == plain_text(w)),
+    "contains-text": (str, True, lambda a, w: w.replace("\r\n", "\n") in a.replace("\r\n", "\n")),
+    "omits-text": (object, True, lambda a, w: w not in json.dumps(a, ensure_ascii=False)),
+    "no-item-contains": (list, True, lambda a, w: not any(w in str(item) for item in a)),
+    "children-first": (list, True, _children_first),
+    "sha256": (str, True, lambda a, w: "sha256:" + hashlib.sha256(a.encode("utf-8")).hexdigest() == w.strip()),
+}
+OPERANDS = ("value", "baseline", "companion", "response", "json_file", "text_file", "base64_file")
+
+
+def corpus_path(name: str, fixture: Path | None) -> Path:
+    return REPO_ROOT / name if "/" in name or fixture is None else fixture / name
+
+
+def operand(check: dict, source: str, actual, baseline, companion, fixture):
+    named = check[source]
+    if source == "value":
+        return named
+    if source in ("baseline", "companion", "response"):
+        return lookup({"baseline": baseline, "companion": companion, "response": actual}[source], named)
+    path = corpus_path(named, fixture)
+    if source == "json_file":
+        return lookup(json.loads(path.read_text(encoding="utf-8")), check.get("pointer", ""))
+    raw = path.read_bytes()
+    return base64.b64encode(raw).decode("ascii") if source == "base64_file" else raw.decode("utf-8")
+
+
+def assertion_problems(checks: list[dict], actual, baseline, companion, fixture: Path | None = None) -> list[str]:
+    """Every row that does not hold. A malformed row stops the run: it proves nothing."""
+    if not checks:
+        raise Failure("an assertions case states no checks")
+    problems = []
+    for check in checks:
+        op = check.get("op")
+        sources = [name for name in OPERANDS if name in check]
+        if op not in ASSERTIONS:
+            raise Failure(f"unknown assertion '{op}'")
+        unknown = check.keys() - {"path", "op", "pluck", "only", "pointer", "tolerance", *OPERANDS}
+        kind, wants, holds = ASSERTIONS[op]
+        if unknown or len(sources) != int(wants):
+            raise Failure(f"malformed assertion {check!r}")
+        where = check["path"] or "<root>"
+        found = lookup(actual, check["path"])
+        if found is MISSING:
+            if op != "absent":
+                problems.append(f"{where}: missing")
+            continue
+        if "pluck" in check:
+            if not isinstance(found, list) or not all(isinstance(i, dict) and check["pluck"] in i for i in found):
+                problems.append(f"{where}: expected a list of objects with '{check['pluck']}'")
+                continue
+            found = [item[check["pluck"]] for item in found]
+            where = f"{where}[*].{check['pluck']}"
+        if "only" in check:
+            found = [item for item in found if str(item).startswith(tuple(check["only"]))]
+        arguments = []
+        if wants:
+            want = operand(check, sources[0], actual, baseline, companion, fixture)
+            if want is MISSING:
+                problems.append(f"{where}: nothing to compare with at {sources[0]} {check[sources[0]]!r}")
+                continue
+            arguments.append(want)
+        if op == "close":
+            arguments.append(check["tolerance"])
+        if not isinstance(found, kind) or not holds(found, *arguments):
+            problems.append(f"{where}: {_short(found)} not {op} {_short(arguments[0]) if arguments else ''}".rstrip())
+    return problems
+
+
+def _short(value) -> str:
+    text = repr(value)
+    return text if len(text) <= 200 else f"{text[:200]}…"
+
+
+# ── Execution ────────────────────────────────────────────────────────────────
+
+
+def execute(command: list[str], timeout: float):
+    return subprocess.run(
+        command,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        # Explicit UTF-8, not the platform default. Windows decodes with the
+        # ANSI codepage otherwise, which turns every em dash in a rendered
+        # fixture into a replacement character and fails 14 cases for a
+        # reason that has nothing to do with the implementation.
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+
+
+def resolve_args(args: list[str], fixture: Path) -> list[str]:
+    return [str((fixture / a).resolve()) if (fixture / a).is_file() else a for a in args]
+
+
+def command_for(name: str, impl: list[str], adapter: list[str] | None) -> list[str] | None:
+    """The CLI protocol goes to the implementation, the adapter contract to the adapter."""
+    base = adapter if name in VOCABULARY["adapter_operations"] else impl
+    return [*base, name] if base else None
+
+
+def run_companion(impl, adapter, companion: dict, fixture: Path, timeout: float):
+    """The second answer of a case that relates two: (response, problem)."""
+    base = command_for(companion["command"], impl, adapter)
+    if base is None:
+        return None, f"companion '{companion['command']}' is an adapter operation: supply --adapter"
+    proc = execute([*base, *resolve_args(companion["args"], fixture)], timeout)
+    if proc.returncode != 0:
+        return None, f"companion {companion['command']} exited {proc.returncode}"
+    try:
+        return json.loads(proc.stdout), None
+    except json.JSONDecodeError as exc:
+        return None, f"companion stdout is not one JSON document: {exc}"
 
 
 def receipt_engine_expectation(expected, differs):
@@ -383,30 +600,20 @@ def receipt_engine_expectation(expected, differs):
     return result
 
 
-def run_case(impl: list[str], case: dict, timeout: float, *, receipt_engine=None) -> tuple[float, list[str]]:
+def run_case(impl: list[str], case: dict, timeout: float, *, receipt_engine=None, adapter=None) -> tuple[float, list[str]]:
     """Run one case. Returns (elapsed_seconds, problems)."""
     fixture = REPO_ROOT / case["fixture_dir"] if case.get("fixture_dir") else REPO_ROOT
-    args = [
-        str((fixture / a).resolve()) if case.get("path_args", True) and (fixture / a).is_file() else a
-        for a in case.get("args", [])
-    ]
-    command = [*impl, case["command"], *args]
+    args = resolve_args(case.get("args", []), fixture) if case.get("path_args", True) else list(case.get("args", []))
+    base = command_for(case["command"], impl, adapter)
+    if base is None:
+        # The profile is claimed and nothing can answer for it. That is a claim
+        # without proof, so it fails; it is neither a skip nor "not claimed".
+        return 0.0, [f"'{case['command']}' is an adapter operation: supply --adapter (runner README)"]
+    command = [*base, *args]
 
     started = time.monotonic()
     try:
-        proc = subprocess.run(
-            command,
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            # Explicit UTF-8, not the platform default. Windows decodes with the
-            # ANSI codepage otherwise, which turns every em dash in a rendered
-            # fixture into a replacement character and fails 14 cases for a
-            # reason that has nothing to do with the implementation.
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-        )
+        proc = execute(command, timeout)
     except subprocess.TimeoutExpired:
         return time.monotonic() - started, [f"timed out after {timeout}s"]
     except FileNotFoundError as exc:
@@ -433,6 +640,25 @@ def run_case(impl: list[str], case: dict, timeout: float, *, receipt_engine=None
     kind = expect["kind"]
     if kind == "exit-only":
         return elapsed, []
+
+    if kind == "assertions":
+        try:
+            actual = json.loads(proc.stdout)
+        except json.JSONDecodeError as exc:
+            return elapsed, [f"stdout is not one JSON document: {exc}"]
+        baseline = json.loads(corpus_path(expect["file"], fixture).read_text(encoding="utf-8")) if "file" in expect else None
+        if "baseline_pointer" in expect:
+            baseline = json_pointer(baseline, expect["baseline_pointer"])
+        companion = None
+        if "companion" in expect:
+            try:
+                companion, problem = run_companion(impl, adapter, expect["companion"], fixture, timeout)
+            except subprocess.TimeoutExpired:
+                problem = f"companion timed out after {timeout}s"
+            if problem:
+                return time.monotonic() - started, [problem]
+            elapsed = time.monotonic() - started
+        return elapsed, assertion_problems(expect.get("checks", []), actual, baseline, companion, fixture)
 
     baseline_path = REPO_ROOT / expect["file"] if "/" in expect.get("file", "") else fixture / expect["file"]
     if not baseline_path.is_file():
@@ -475,7 +701,7 @@ def run_case(impl: list[str], case: dict, timeout: float, *, receipt_engine=None
     if kind == "statement-states":
         return elapsed, statement_states(expected, actual)
     if kind == "json-exact":
-        return elapsed, [] if canonical(expected) == canonical(actual) else json_subset(expected, actual) or [
+        return elapsed, [] if same_json(canonical(expected), canonical(actual)) else json_subset(expected, actual) or [
             "canonical forms differ"
         ]
     if kind == "json-subset":
@@ -565,9 +791,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
         "--impl",
-        default="node packages/uwmd-cli/bin/uwmd.mjs",
+        default="",
         help="Command that speaks the CLI protocol (default: the reference implementation).",
     )
+    parser.add_argument(
+        "--adapter",
+        default="",
+        help="Command that answers the adapter operations in the runner README, for the optional "
+        "profiles. Defaults to the reference adapter only when --impl is also left out.",
+    )
+    parser.add_argument("--jobs", type=int, default=1, help="Cases to run at once. Results keep the case order.")
     parser.add_argument("--cases", default=str(CASES_DIR), help="Directory of *.case.json files.")
     parser.add_argument("--tier", default="", help="reader, or verifier (includes Reader).")
     parser.add_argument("--profile", default="", help="Comma-separated optional verification profiles.")
@@ -592,7 +825,11 @@ def main() -> int:
     if bool(args.receipt_engine) != bool(args.receipt_engine_version):
         parser.error("--receipt-engine and --receipt-engine-version must be supplied together")
     receipt_engine = (args.receipt_engine, args.receipt_engine_version) if args.receipt_engine else None
-    impl = shlex.split(args.impl)
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
+    impl = shlex.split(args.impl or REFERENCE_IMPL)
+    # Another implementation is never answered for by the reference adapter.
+    adapter = shlex.split(args.adapter or ("" if args.impl else REFERENCE_ADAPTER)) or None
 
     case_files = sorted(Path(args.cases).glob("*.case.json"))
     cases = [json.loads(p.read_text(encoding="utf-8")) for p in case_files]
@@ -630,12 +867,19 @@ def main() -> int:
     skipped = 0
     unverifiable = 0
     skipped_by_capability: dict[str, int] = {}
+    pool = ThreadPoolExecutor(max_workers=args.jobs)
+    # Only cases that run are submitted; everything is reported in case order.
+    running = {
+        case["id"]: pool.submit(run_case, impl, case, args.timeout, receipt_engine=receipt_engine, adapter=adapter)
+        for case in cases
+        if not missing_profiles(case, manifest) and (args.no_skip or not missing_capabilities(case, claimed))
+    }
     for number, case in enumerate(cases, start=1):
         unclaimed_profiles = missing_profiles(case, manifest)
         if unclaimed_profiles:
             unverifiable += 1
             print(f"ok {number} - {case['id']} # SKIP unverifiable: profile not claimed: {', '.join(unclaimed_profiles)}")
-            results.append({"id": case["id"], **result_owner(case), "ok": None,
+            results.append({"id": case["id"], **result_owner(case), "outcome": "unverifiable", "ok": None,
                             "skipped": False, "unverifiable": True,
                             "missing_profiles": unclaimed_profiles, "problems": []})
             continue
@@ -651,7 +895,8 @@ def main() -> int:
                 {
                     "id": case["id"],
                     **result_owner(case),
-                    "ok": True,
+                    "outcome": "skipped",
+                    "ok": None,  # it did not run, so it did not agree
                     "skipped": True,
                     "missing_capabilities": absent,
                     "problems": [],
@@ -659,8 +904,9 @@ def main() -> int:
             )
             continue
         try:
-            elapsed, problems = run_case(impl, case, args.timeout, receipt_engine=receipt_engine)
+            elapsed, problems = running[case["id"]].result()
         except Failure as exc:
+            pool.shutdown(cancel_futures=True)
             print(f"Bail out! {exc}")
             return 2
         if absent:
@@ -684,13 +930,16 @@ def main() -> int:
             {
                 "id": case["id"],
                 **result_owner(case),
+                "outcome": "passed" if ok else "failed",
                 "ok": ok,
                 "skipped": False,
                 "problems": problems,
             }
         )
 
+    pool.shutdown()
     report = {
+        "adapter": " ".join(adapter) if adapter else None,
         "implementation": (
             f"{manifest.get('id')}@{manifest.get('version')}" if manifest else "unidentified"
         ),
@@ -701,10 +950,8 @@ def main() -> int:
         "profiles": sorted({c["target"] for c in cases if c["target"] in VOCABULARY["profiles"]}),
         "format_versions": sorted({c["format_version"] for c in cases}),
         "by_target": {target: {
-            "passed": sum(r["target"] == target and r["ok"] is True and not r["skipped"] for r in results),
-            "failed": sum(r["target"] == target and r["ok"] is False for r in results),
-            "skipped": sum(r["target"] == target and r["skipped"] for r in results),
-            "unverifiable": sum(r["target"] == target and r.get("unverifiable", False) for r in results),
+            outcome: sum(r["target"] == target and r["outcome"] == outcome for r in results)
+            for outcome in ("passed", "failed", "skipped", "unverifiable")
         } for target in sorted({c["target"] for c in cases})},
         "summary": {
             "total": len(cases),

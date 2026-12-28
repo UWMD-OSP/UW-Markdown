@@ -2,8 +2,9 @@
 //
 // Layout-only; derived-metric formulas come from OFFICE_PACK in @uwmd/core via
 // the shared engine. Office sizes by rentable square feet and the operating
-// statement's EGI = gross potential rent − vacancy loss (matching the office
-// noi_model). Cash-on-cash binds total equity and stated year-1 leveraged flow.
+// statement nets gross potential rent less vacancy, plus stated expense
+// reimbursements and other income. Cash-on-cash binds total equity and stated
+// year-1 leveraged flow.
 
 import { OFFICE_PACK } from '@uwmd/core';
 import { coverageInputs, sizeNamedInputs } from './layout.js';
@@ -13,6 +14,8 @@ const incomeLines: readonly IncomeLine[] = [
   // Format §4.5 states gross_potential_rent as `{ value, source, ... }`.
   { label: 'Gross Potential Rent', path: 'gross_potential_rent.value' },
   { label: '(Less) Vacancy Loss', path: 'vacancy_loss', sign: -1 },
+  { label: 'Expense Reimbursements', path: 'expense_reimbursements', optional: true },
+  { label: 'Other Income', path: 'other_income', optional: true },
 ];
 
 const expenseLines: readonly ExpenseLine[] = [

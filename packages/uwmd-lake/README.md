@@ -1,5 +1,16 @@
 # `@uwmd/lake`
 
+Within a load plan, conflicting values at the same fact identity warn through
+`console.warn`, naming the displaced value and its replacement. Identical
+reloads remain quiet. Statement ordering and existing upsert behavior remain
+unchanged; a warning does not choose which submitted fact is authoritative.
+
+The fact CSV reader refuses duplicate column names and mismatched row widths
+with `LAKE_CSV_COLUMNS`. It does not select between competing amount cells or
+discard extra cells. Typed shadow columns remain
+projections; the original JSON value is retained even when no typed projection
+is available.
+
 Reference PostgreSQL/JSONB lake adapter for UW Markdown — the implementation of
 [RFC 0049](../../docs/rfcs/0049-postgresql-jsonb-lake-adapter.md).
 

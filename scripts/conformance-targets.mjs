@@ -15,9 +15,26 @@ export function indexCases(cases) {
   return index;
 }
 export const index = indexCases(corpus.cases);
+/**
+ * The adapter contract's operations (conformance/runner/README.md). They serve
+ * optional-profile checks no §II.6a subcommand expresses. This is test tooling,
+ * not Protocol: the driver sends these, and only these, to `--adapter`.
+ */
+export const ADAPTER_OPERATIONS = [
+  'evaluate-sensitivity', 'evaluate-stochastic',
+  'validate-portfolio', 'project-package-edges', 'resolve-composite', 'verify-rollup',
+  'validate-document-facts', 'project-document-facts', 'parse-document-facts', 'render-document-facts',
+  'read-document-facts', 'read-document-facts-package', 'list-document-facts',
+  'detect-representation', 'read-lite', 'reread-lite', 'compile-lite', 'reread-compiled-lite', 'project-lite',
+  'envelope-identity', 'resolve-composition', 'parse-fragments', 'validate-lease-abstract',
+  'validate-package', 'roundtrip-package', 'project-package-context',
+  'load-module', 'load-registry', 'resolve-asset-class',
+  'verify-block-chain', 'verify-module-signature', 'verify-document-signature',
+];
 // The closed vocabulary the Python driver reads (conformance/runner/vocabulary.json),
 // generated from protocol.ts so the two runners never keep a second mapping.
 export const portableVocabulary = {
+  adapter_operations: ADAPTER_OPERATIONS,
   targets: CONFORMANCE_TARGETS,
   profiles: CONFORMANCE_PROFILES,
   tiers: CONFORMANCE_TARGETS.filter(isConformanceTier),
@@ -88,15 +105,34 @@ export function assertCoverage(expected, observed) {
   const missing = [...wanted.keys()].filter(id => !seen.has(id));
   if (missing.length) throw new Error(`Missing corpus results: ${missing.join(', ')}`);
 }
-/** Resolve a content-based portable identity to its reference check owner. */
-export function portableOwner(suite, scenario, operation) {
+/**
+ * The `[name, ...]` groups of a suite that own a selected case. Their results
+ * are reported only when selected, so an unselected group need not run. Every
+ * group must still be indexed: an unknown one is an error, not "unselected".
+ */
+export function selectedGroups(suite, groups, selected) {
+  for (const [name] of groups) if (!index.has(key(suite, name))) throw new Error(`Unclassified corpus group: ${suite}/${name}`);
+  const wanted = new Set(selected.map(c => key(c.suite, c.scenario)));
+  return groups.filter(([name]) => wanted.has(key(suite, name)));
+}
+/** A reference scenario as a portable case id spells it: `accept/01 [x]` is `accept-01-x`. */
+export const scenarioSlug = scenario => scenario.replace(/[^A-Za-z0-9._]+/g, '-').replace(/-$/, '');
+const slugs = new Map();
+for (const c of corpus.cases) {
+  const id = key(c.suite, scenarioSlug(c.scenario));
+  slugs.set(id, slugs.has(id) ? null : c); // null: two checks share the spelling
+}
+/** The corpus check a content-based portable identity restates. */
+export function portableReference(suite, scenario, operation) {
   const referenceScenario = suite === 'documents' || suite === 'extension-envelope'
     ? scenario.startsWith('malformed-') ? `malformed/${scenario.slice('malformed-'.length)}` : `${scenario} [${operation}]`
     // RFC 0115 D4: a portable receipt case is the pack-less Verifier check.
     : suite === 'receipts' && scenario.startsWith('verify-') ? `verify/${scenario.slice('verify-'.length)} [pack-less]`
     : suite === 'signing' && scenario.startsWith('block-') ? `blocks/${scenario.slice('block-'.length)}`
     : scenario;
-  const found = index.get(key(suite, referenceScenario));
-  if (!found) throw new Error(`Portable case has no corpus owner: ${suite}/${referenceScenario}`);
-  return found.target;
+  const found = index.get(key(suite, referenceScenario)) ?? slugs.get(key(suite, scenario));
+  if (!found) throw new Error(`Portable case has no single corpus owner: ${suite}/${referenceScenario}`);
+  return found;
 }
+/** Resolve a content-based portable identity to its reference check owner. */
+export const portableOwner = (...identity) => portableReference(...identity).target;

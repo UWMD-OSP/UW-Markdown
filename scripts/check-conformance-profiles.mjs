@@ -19,12 +19,15 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { selection } from './conformance-targets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CASES = join(ROOT, 'conformance', 'runner', 'cases');
 const RUNNER = join(ROOT, 'conformance', 'runner', 'runner.py');
+const ADAPTER = 'node conformance/runner/reference-adapter.mjs';
+const JOBS = String(Math.min(4, availableParallelism()));
 
 /** Each profile's claim must match the capability list in its impl.mjs. */
 const PROFILES = [
@@ -37,9 +40,21 @@ const PROFILES = [
   { dir: '03-absent-capabilities', claims: null },
 ];
 
+// With no argument every control runs over every case. To run a part: a control's
+// directory name, and the driver's own --tier, --profile and --starter-products.
+const args = process.argv.slice(2);
+const only = args[0]?.startsWith('--') ? undefined : args.shift();
+const selected = PROFILES.filter((p) => !only || p.dir === only);
+if (selected.length === 0) {
+  console.error(`Unknown control: ${only}`);
+  process.exit(2);
+}
+
+const targets = new Set(selection(args).map((c) => c.target));
 const cases = readdirSync(CASES)
   .filter((f) => f.endsWith('.case.json'))
-  .map((f) => JSON.parse(readFileSync(join(CASES, f), 'utf8')));
+  .map((f) => JSON.parse(readFileSync(join(CASES, f), 'utf8')))
+  .filter((c) => targets.has(c.target));
 
 const failures = [];
 const tmp = mkdtempSync(join(tmpdir(), 'uwmd-profiles-'));
@@ -48,7 +63,9 @@ function runDriver(implPath, extraArgs = []) {
   const out = join(tmp, `report-${Math.abs(hash(implPath + extraArgs.join()))}.json`);
   const proc = spawnSync(
     'python3',
-    [RUNNER, '--impl', `node ${implPath}`, '--manifest-out', out, ...extraArgs],
+    // The stubs keep the reference profile claims, so their adapter cases need
+    // the reference adapter: a claimed profile without one fails, by contract.
+    [RUNNER, '--impl', `node ${implPath}`, '--adapter', ADAPTER, '--jobs', JOBS, '--manifest-out', out, ...args, ...extraArgs],
     { cwd: ROOT, encoding: 'utf8' },
   );
   if (proc.error) {
@@ -64,7 +81,7 @@ const hash = (s) => {
   return h;
 };
 
-for (const profile of PROFILES) {
+for (const profile of selected) {
   const impl = `conformance/profiles/${profile.dir}/impl.mjs`;
 
   // The independent computation. `null` claims => nothing is skippable.
@@ -87,6 +104,9 @@ for (const profile of PROFILES) {
   }
 
   const { total, passed, failed, skipped } = report.summary;
+  if (total !== cases.length) {
+    failures.push(`${profile.dir}: the driver ran ${total} case(s), ${cases.length} were selected`);
+  }
   if (failed !== 0) {
     failures.push(`${profile.dir}: ${failed} case(s) failed; the stub delegates, so none should`);
   }
@@ -122,4 +142,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`\n[PASS] ${PROFILES.length} capability-skip controls behave as RFC 0030 specifies.`);
+console.log(`\n[PASS] ${selected.length} of ${PROFILES.length} capability-skip controls behave as RFC 0030 specifies.`);

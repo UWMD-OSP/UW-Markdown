@@ -1,0 +1,39 @@
+{
+  "id": "document-facts__document-facts__view-and-no-compilation-offering-memorandum-v1__render-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "render-document-facts",
+  "args": [
+    "request.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/view-and-no-compilation-offering-memorandum-v1",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/content",
+        "op": "contains-text",
+        "text_file": "document.json.txt"
+      },
+      {
+        "path": "/compile/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/compile/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "LITE_COMPILE_DOCUMENT_PROFILE_UNSUPPORTED"
+        ]
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "request.json"
+      }
+    ]
+  }
+}

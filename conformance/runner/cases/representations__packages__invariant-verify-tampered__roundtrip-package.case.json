@@ -1,0 +1,23 @@
+{
+  "id": "representations__packages__invariant-verify-tampered__roundtrip-package",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "roundtrip-package",
+  "args": [
+    "package/manifest.json",
+    "records/rt.uwx.md",
+    "tampered.txt"
+  ],
+  "fixture_dir": "conformance/runner/derived/packages/roundtrip",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "value": "failed"
+      }
+    ]
+  }
+}

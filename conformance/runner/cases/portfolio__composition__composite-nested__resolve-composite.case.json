@@ -1,0 +1,38 @@
+{
+  "id": "portfolio__composition__composite-nested__resolve-composite",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composite",
+  "args": [
+    "case.json"
+  ],
+  "fixture_dir": "conformance/composition/composite/nested",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/status"
+      },
+      {
+        "path": "/depth",
+        "op": "equals",
+        "baseline": "/depth"
+      },
+      {
+        "path": "/member_count",
+        "op": "equals",
+        "baseline": "/member_count"
+      },
+      {
+        "path": "/order",
+        "op": "children-first",
+        "json_file": "case.json",
+        "pointer": "/links"
+      }
+    ]
+  }
+}

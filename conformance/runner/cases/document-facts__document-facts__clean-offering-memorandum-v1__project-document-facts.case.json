@@ -1,0 +1,58 @@
+{
+  "id": "document-facts__document-facts__clean-offering-memorandum-v1__project-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "projection.json",
+    "target.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/clean-offering-memorandum-v1",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/edits",
+        "pluck": "fact",
+        "op": "equals",
+        "value": [
+          "property.year_built"
+        ]
+      },
+      {
+        "path": "/edits/0/value",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/property.year_built/value"
+      },
+      {
+        "path": "/edits/0/source_ref",
+        "op": "equals",
+        "json_file": "projection.json",
+        "pointer": "/document/facts/property.year_built/source_ref"
+      },
+      {
+        "path": "/edits",
+        "pluck": "field",
+        "op": "excludes",
+        "value": [
+          "purchase_price",
+          "underwritten_value",
+          "ltv",
+          "net_operating_income"
+        ]
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "projection.json"
+      },
+      {
+        "path": "/target_after",
+        "op": "equals",
+        "response": "/target_before"
+      }
+    ]
+  }
+}

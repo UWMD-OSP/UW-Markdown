@@ -1,0 +1,30 @@
+{
+  "id": "portfolio__portfolio-relationships__02-missing-provenance__validate-portfolio",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "validate-portfolio",
+  "args": [
+    "profile.json"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/02-missing-provenance",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/02-missing-provenance/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

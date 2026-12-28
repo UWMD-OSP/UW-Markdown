@@ -162,6 +162,50 @@ def main(arguments):
             return {"error": {"message": str(error)}}, 2
         except Exception as error:
             return {"error": {"message": "Internal calculation failure: " + str(error)}}, 2
+    if arguments and arguments[0] in ("sensitivity", "stochastic"):
+        # Protocol II.6a.1 defines no subcommand for these profiles. This is a
+        # local read-only transport for the declaration, not a wire contract.
+        tail = arguments[1:]
+        if tail and tail[-1] == "--json":
+            tail = tail[:-1]
+        if len(tail) != 2:
+            return {"error": {"message": arguments[0] + " <file> <declaration.json> [--json]"}}, 1
+        try:
+            path = Path(tail[0])
+            document = parse(path.read_bytes(), filename=path.name)
+            declaration = parse_json_source(Path(tail[1]).read_bytes()).value
+            if arguments[0] == "sensitivity":
+                from uwmd_sensitivity import evaluate_sensitivity
+                return evaluate_sensitivity(declaration, document), 0
+            from uwmd_stochastic import evaluate_stochastic
+            return evaluate_stochastic(declaration, document), 0
+        except CalcError as error:
+            return {"error": error.projection()}, 1
+        except (SourceError, CalcUnavailable) as error:
+            diagnostic = {"message": str(error)}
+            if hasattr(error, "code"):
+                diagnostic.update(code=error.code, category="parse")
+            return {"error": diagnostic}, 1
+        except OSError as error:
+            return {"error": {"message": str(error)}}, 2
+    if arguments and arguments[0] == "portfolio":
+        # Part XV names `portfolio validate|edges`; II.6a.1 lists neither.
+        tail = arguments[1:]
+        if tail and tail[-1] == "--json":
+            tail = tail[:-1]
+        if len(tail) != 2 or tail[0] not in ("validate", "edges"):
+            return {"error": {"message": "portfolio validate|edges <sidecar.uwportfolio.json> [--json]"}}, 1
+        from uwmd_portfolio import validate_portfolio_profile
+        try:
+            profile = parse_json_source(Path(tail[1]).read_bytes()).value
+        except SourceError as error:
+            return {"error": {"message": str(error)}}, 1
+        except OSError as error:
+            return {"error": {"message": str(error)}}, 2
+        result = validate_portfolio_profile(profile)
+        if tail[0] == "edges" and result["valid"]:
+            return {"edges": profile["edges"]}, 0
+        return result, 0 if result["valid"] else 1
     if arguments and arguments[0]=="verify-receipt":
         tail=arguments[1:]
         if len(tail)<2:return {"error":{"message":"verify-receipt <receipt.json> <file> [--inputs <inputs.json>] --json"}},1
@@ -196,6 +240,16 @@ def main(arguments):
             return {"error":{"message":str(error),**({"code":error.code,"category":"parse"} if hasattr(error,"code") else {})}},1
         except OSError as error:
             return {"error":{"message":str(error)}},2
+    if arguments and arguments[0] == "verify-pro-forma":
+        # RFC 0092 section 6a transport; read-only, not a claimed profile.
+        if len(arguments) not in (2, 3) or arguments[1].startswith("--") or len(arguments) == 3 and arguments[2] != "--json":
+            return {"status": "refused", "error": {"category": "calc", "code": "CALC-PRO-FORMA",
+                                                   "message": "verify-pro-forma <file> --json"}}, 1
+        from uwmd_pro_forma_verify import pro_forma_report
+        try:
+            return pro_forma_report(arguments[1])
+        except Exception as error:
+            return {"error": {"message": "Internal pro-forma failure: " + str(error)}}, 2
     if arguments and arguments[0] in ("verify-cash-flows", "verify-metrics", "verify-capital-stack", "verify-lease-up", "verify-waterfall"):
         command=arguments[0]
         tail=arguments[1:]
@@ -334,7 +388,7 @@ def main(arguments):
                 result = verify_reserve_draw_bindings(document)
             return result, 1 if result["state"] in ("failed", "unverifiable") else 0
         except SourceError as error:
-            return {"error": {"message": str(error)}}, 1
+            return {"error":{"message":str(error),**({"code":error.code,"category":"parse"} if hasattr(error,"code") else {})}},1
         except OSError as error:
             return {"error": {"message": str(error)}}, 2
     if len(arguments) in (2, 3) and arguments[0] == "verify-reserve-accounts" and (len(arguments) == 2 or arguments[2] == "--json"):
@@ -343,7 +397,7 @@ def main(arguments):
             result = verify_reserve_accounts(parse(path.read_bytes(), filename=path.name))
             return result, 1 if result["state"] in ("failed", "unverifiable") else 0
         except SourceError as error:
-            return {"error": {"message": str(error)}}, 1
+            return {"error":{"message":str(error),**({"code":error.code,"category":"parse"} if hasattr(error,"code") else {})}},1
         except OSError as error:
             return {"error": {"message": str(error)}}, 2
     if len(arguments) == 2 and arguments[0] == "parse":

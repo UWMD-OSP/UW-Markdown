@@ -1,0 +1,49 @@
+{
+  "profile": "offering-memorandum-v1",
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-om"
+    ],
+    "conflicting_source_ids": []
+  },
+  "document": {
+    "document_id": "om:qa-001",
+    "artifact_kind": "offering_memorandum",
+    "as_of": "2026-10-01",
+    "currency_code": "USD",
+    "governing_documents": [
+      "source:qa-om"
+    ],
+    "facts": {
+      "valuation.appraised_value": {
+        "value": 0,
+        "source_ref": {
+          "source": "source:qa-om",
+          "locator": "p1 synthetic fact"
+        }
+      }
+    },
+    "unmapped_facts": [
+      {
+        "label": "asking_price",
+        "term": {
+          "value": 2000000,
+          "source_ref": {
+            "source": "source:qa-om",
+            "locator": "p1 offering"
+          }
+        }
+      },
+      {
+        "label": "forecast_noi",
+        "term": {
+          "value": 180000,
+          "source_ref": {
+            "source": "source:qa-om",
+            "locator": "p3 forecast"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "representations__lite__01-minimal-projection-report__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "01-minimal.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/01-minimal.projection.json",
+    "checks": [
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": ""
+      }
+    ]
+  }
+}

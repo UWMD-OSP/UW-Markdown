@@ -9,19 +9,19 @@ function field(d: ReturnType<typeof deriveDCF>, path: string): number | undefine
 }
 
 // Numbers are lifted from the Parkview multifamily worked example's dcf block so
-// the footing is verified against a real, hand-checked deal.
+// the footing is verified against a fictional worked deal; the starter helper rounds sale costs to dollars.
 const PARKVIEW_DCF = {
   hold_period_years: 5,
   assumptions: { disposition_costs_pct: 0.02, exit_cap_rate: 0.06 },
   annual_cash_flows: [
     { year: 1, net_operating_income: 396_635, annual_debt_service: 296_100, cumulative_equity_invested: 2_400_000 },
-    { year: 2, net_operating_income: 409_705, annual_debt_service: 357_612, cumulative_equity_invested: 2_400_000 },
-    { year: 5, net_operating_income: 451_499, annual_debt_service: 357_612, cumulative_equity_invested: 2_400_000 },
+    { year: 2, net_operating_income: 409_705, annual_debt_service: 357_762.04, cumulative_equity_invested: 2_400_000 },
+    { year: 5, net_operating_income: 451_499, annual_debt_service: 357_762.04, cumulative_equity_invested: 2_400_000 },
   ],
   exit_analysis: {
-    exit_noi: 451_499,
-    exit_value_gross: 7_750_733,
-    loan_balance_at_exit: 4_800_000,
+    exit_noi: 466_337.67165406,
+    exit_value_gross: 7_772_294.53,
+    loan_balance_at_exit: 4_762_722,
   },
 };
 
@@ -29,14 +29,14 @@ describe('deriveDCF — per-year cash flow', () => {
   it('foots levered cash flow as NOI − debt service', () => {
     const d = deriveDCF(PARKVIEW_DCF);
     expect(field(d, 'annual_cash_flows.0.net_cash_flow_levered')).toBe(100_535);
-    expect(field(d, 'annual_cash_flows.1.net_cash_flow_levered')).toBe(52_093);
-    expect(field(d, 'annual_cash_flows.2.net_cash_flow_levered')).toBe(93_887);
+    expect(field(d, 'annual_cash_flows.1.net_cash_flow_levered')).toBe(51_943);
+    expect(field(d, 'annual_cash_flows.2.net_cash_flow_levered')).toBe(93_737);
   });
 
   it('foots cash-on-cash as levered CF / cumulative equity (4dp)', () => {
     const d = deriveDCF(PARKVIEW_DCF);
     expect(field(d, 'annual_cash_flows.0.cash_on_cash_return')).toBe(0.0419);
-    expect(field(d, 'annual_cash_flows.1.cash_on_cash_return')).toBe(0.0217);
+    expect(field(d, 'annual_cash_flows.1.cash_on_cash_return')).toBe(0.0216);
     expect(field(d, 'annual_cash_flows.2.cash_on_cash_return')).toBe(0.0391);
   });
 
@@ -52,9 +52,9 @@ describe('deriveDCF — per-year cash flow', () => {
 describe('deriveDCF — exit waterfall', () => {
   it('foots disposition costs, net value, and proceeds to equity', () => {
     const d = deriveDCF(PARKVIEW_DCF);
-    expect(field(d, 'exit_analysis.disposition_costs')).toBe(155_015);
-    expect(field(d, 'exit_analysis.exit_value_net')).toBe(7_595_718);
-    expect(field(d, 'exit_analysis.net_proceeds_to_equity')).toBe(2_795_718);
+    expect(field(d, 'exit_analysis.disposition_costs')).toBe(155_446);
+    expect(field(d, 'exit_analysis.exit_value_net')).toBe(7_616_849);
+    expect(field(d, 'exit_analysis.net_proceeds_to_equity')).toBe(2_854_127);
   });
 
   it('does NOT foot exit_value_gross (forward-NOI convention is not stored)', () => {

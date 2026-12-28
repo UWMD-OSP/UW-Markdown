@@ -126,7 +126,8 @@ console.log('PASS packaged receipt states, XLSX serialization, HTML report and d
     assert.ok(version.includes(coreVersion));
     assert.ok(version.includes(expected['@uwmd/verify']));
     if (publishedCommit) {
-      execFileSync('python3', ['conformance/runner/runner.py', '--impl', `${process.execPath} ${join(sandbox, 'node_modules/@uwmd/cli/bin/uwmd.mjs')}`, '--no-skip', '--manifest-out', 'publication-cli-conformance.json'], { cwd: root, stdio: 'inherit' });
+      // The adapter answers the profile cases from the installed packages, not this checkout.
+      execFileSync('python3', ['conformance/runner/runner.py', '--impl', `${process.execPath} ${join(sandbox, 'node_modules/@uwmd/cli/bin/uwmd.mjs')}`, '--adapter', `${process.execPath} conformance/runner/reference-adapter.mjs`, '--jobs', '4', '--no-skip', '--manifest-out', 'publication-cli-conformance.json'], { cwd: root, stdio: 'inherit', env: { ...process.env, UWMD_ADAPTER_MODULES: join(sandbox, 'node_modules') } });
     }
     console.log(`[PASS] ${packed.length} ${publishedCommit ? 'exact published registry versions' : 'actual archives'} installed outside the workspace; strict root/browser declarations, CLI and public APIs passed.`);
   } finally {

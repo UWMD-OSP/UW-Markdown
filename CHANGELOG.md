@@ -8,6 +8,155 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+### Added
+
+- Independent example-figure arithmetic guard, including fragments and ZIP
+  members, with an explicit inventory of missing inputs for unchecked figures.
+- Draft RFCs 0139–0144: separate operating and capital-event distribution
+  ladders, zero and negative base rent, assessment values as exact decimal
+  strings, per-size and per-period units, the LTV basis of a leasehold loan
+  after a fee sale, and class-specific reserve components. Proposals only;
+  no contract changes.
+- Draft RFCs 0145–0151, from an independent implementation of four optional
+  profiles written from the text: where `round_to` applies in a stochastic
+  summary and the sampler in full, the order of sensitivity and stochastic
+  refusals with result schemas and a transport, the portfolio edge registry
+  and `PORT` triggers, pro-forma report spellings and open rules, five small
+  text corrections, an envelope identity for market-data documents, and an
+  institution-config selector for the aggregate `verify` command. Proposals
+  only; no contract changes.
+- `npm run hunt`: a seeded differential hunt that runs generated documents for
+  all twelve builtin classes through the reference and Python Verifiers as
+  long-running workers, shrinks each disagreement and checks single-host laws.
+- `conformance/vectors/host-agreement.json`: documents on which the two hosts
+  once answered differently, with the answer the accepted text decides, read by
+  a test in each host.
+- The independent Python implementation gains standard-library modules for the
+  sensitivity, stochastic, portfolio and pro-forma profiles, each written from
+  the specification, the RFCs and the fixtures' input files before its
+  expectations were read. `run_profile_cases.py` compares them with the
+  conformance expectations and lists every difference the normative text does
+  not settle. The Python manifest is unchanged and claims no optional profile.
+
+### Changed
+
+- Reconcile fictional example detail and summaries, forward sale proceeds,
+  returns, payment schedules, sensitivity formulas and review narratives;
+  regenerate the affected example copies and conformance evidence.
+- Clarify gross office leases and the buyer's tax allowance, exclude the
+  loan fee from unlevered returns, weight the retail lease term by base rent,
+  and reconcile risk components and approval conditions with their totals.
+- Draft RFCs 0147, 0148, 0150 and 0151: identify the existing independent
+  profile modules and remaining proposal scope; clarify portfolio item
+  admission, explicit endpoint amendment and projection failure; complete
+  pro-forma diagnostics and schema-field rules with an explicit prerequisite
+  amendment preserving current results; retain both market-data carrier
+  alternatives and current consumer behavior; limit the institution selector
+  requirement to the reference CLI and refuse repeated, empty or unused
+  selectors. Draft RFC 0146 additionally permits identified API adapters for
+  portable operations with unchanged claim obligations. Proposals only.
+- Examples: the Agave Court debt section now says in prose that its single
+  annual debt-service row is an illustration beside the 360-month
+  amortization term, and states what a monthly schedule would show. No stated
+  figure changes.
+- Examples: the Parkview record keeps its 5,040,000 loan and now shows it as
+  an exception to one stated set of sizing limits (70% loan to value, 1.25x
+  coverage, 9% debt yield; debt yield governs). Year-1 debt service is the
+  interest-only 296,100; the amortizing payment is 357,762.04 a year; coverage
+  is stated for both. The stress section's 1.00x and 7% are named stress
+  floors, and the sale repays the scheduled 4,762,722 balance, so the return
+  is 6.57% and the multiple 1.35x. The reviewed copy, the Lite twin, the
+  conformance copies and their recorded baselines follow.
+- `verify-indexes` reads the tracked tree once for both content policies and
+  looks at a whole file before it looks line by line. The findings are the same.
+- The conformance runner starts independent CLI processes side by side, at most
+  four at a time, and does not run a group of checks whose cases are not
+  selected. Every case and assertion still runs in the default run.
+- `npm run build` and `npm run typecheck:tests` compile all packages in one
+  incremental process. `npm run check` runs the configured gate in one command, and
+  `npm run check:quick` only what the changed files can affect, with a list of
+  what it did not run. `verify-packages` lists all tarballs with one npm call.
+- The optional conformance profiles can be checked with the language-agnostic
+  driver: 361 of their 391 checks are portable, up from 17, and the runner
+  README gives a reason for each of the other 30. Where the CLI protocol has no
+  subcommand for a question, the driver calls an adapter (`--adapter`) that an
+  implementer writes around their own library; its contract and a reference
+  adapter are in `conformance/runner/`. A claimed profile whose cases need an
+  adapter fails without one. Each result names one outcome: passed, failed,
+  skipped or unverifiable. `--jobs` runs cases in parallel. No expectation,
+  specification or package API changes.
+
+### Fixed
+
+- Preserve frontmatter metric precision with a leading byte order mark while
+  retaining original source bytes, edit offsets and signing digests. Regression
+  checks cover parsing, verification, assessment, exact edits and signing with
+  LF and CRLF line endings.
+- Select frozen JSON expectations in the direct validation API comparison;
+  module and standalone profile assertions remain covered by the case runner.
+- Enforce complete Format §4.24 sizing admission in both hosts, including null,
+  own identity fields, finite values, closed members and the selector union and
+  function association. Shared synthetic vectors cover direct and document paths.
+- Refuse nonfinite operands in portable statistic comparisons and distinguish
+  JSON booleans from numbers in exact comparisons.
+- Settle interrupted hunter requests before restart on exit and timeout; retain
+  60 unresolved ledger observations as report-only and identify assessment
+  numeric differences by check, path and actual values.
+- Refuse malformed stochastic distribution kinds with the typed diagnostic;
+  guard malformed portfolio endpoint and projection-type carriers and nontext
+  pro-forma family classification.
+- Include example arithmetic, hunter tests, portable-runner tests, independent
+  host tests and profile comparison in gate plans. Planning writes no cache.
+- Keep RFCs 0139–0151 as proposals, correct available-module and support-evidence
+  descriptions, make RFC 0147 the fixture 07 owner, and state acceptance blockers.
+  Retain reproducible rationale and worked examples in the drafts.
+
+- Workbook export emits one warning listing omitted nonzero statement lines,
+  with source paths and unrounded amounts. Reports use the same selection for
+  one note and warning. Totals and other numeric views are outside this check;
+  summary CSV and collection selection are documented without omission warnings.
+- Collection CSV retains projected metric objects as JSON. Lake CSV input
+  refuses duplicate columns and mismatched row widths. Conflicting fact
+  identities warn before an existing load plan replaces their values.
+- Dotted CSV view columns warn when one source value displaces another;
+  canonical tables retain both values and the existing view mapping is unchanged.
+- Office workbooks include stated expense reimbursements and other income in
+  live EGI formulas and editable round trips; contradictory stated totals refuse
+  export instead of silently omitting those income lines. Documents without
+  either member retain their existing statement layout.
+- RFC 0138: a multifamily `noi_model`, in-place object or shock that states
+  partial `expenses` reports its unverifiable operating composition in both
+  hosts, also when no subtotal is stated. Shared vectors pin the trigger list
+  and compare whole claims for records refused at admission.
+- RFC 0089: the UW XML 3.0 schema no longer lists `number` as a value type; the
+  mapping already forbade it and both decoders refuse it. The TypeScript CSV
+  decoder compares descriptors with the restored logical record, as Python does.
+- `uwmd validate`, `verify` and `assess` with `--json` answer a missing file or a
+  parse refusal with one `{ "error": … }` record on stdout, as Protocol §II.6a.2
+  requires.
+- RFC 0136: a claim whose `>` guard compares two inputs names a missing or null
+  input on either side, in both hosts, instead of an unsupported rule.
+- `applyEdit` frontmatter writes keep a comment after the value, write `$` as
+  text, and no longer overwrite the next line when a key has no value on its
+  own line: `frontmatter_set` refuses that key and the stamp is skipped.
+- `parseUWFile` refuses a block whose repeated member name first held an array
+  or object and then another value with `SOURCE_BLOCK_MALFORMED` (Format §2.4)
+  instead of throwing an untyped error.
+- The Python `verify-metrics` reports a statement whose formula inputs are
+  absent with the reason `missing_or_null_input` (RFC 0135), as the reference
+  and `conformance/metrics/expected.json` do.
+- The Python `verify-reserve-accounts` and `verify-reserve-draws` keep the
+  registered code of a source refusal, such as `SOURCE_BLOCK_MALFORMED`
+  (Format §2.4), as its other commands do.
+- A cumulative capital-stack sizing figure (`through`) over a tranche that
+  states no `position` is `unverifiable` in both hosts (Format §4.24). The
+  reference counted such a tranche in and could report `verified`; the Python
+  host left it out and could report `failed`.
+- `verifyCapitalStack` reports a `sizing` member that is not an array, or an
+  entry that is not a well-formed declaration (Format §4.24, `CS-03`), as
+  `unverifiable` instead of throwing an untyped error; the Python host no
+  longer reports an empty object in that place as `verified`.
+
 ## [4.5.0] - 2026-12-20
 
 ### Release

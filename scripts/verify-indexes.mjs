@@ -18,6 +18,7 @@
 
 import { trackedPublicIdentityFindings } from './public-identity.mjs';
 import { trackedPublicVoiceFindings } from './public-voice.mjs';
+import { readTrackedTree } from './tracked-tree.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -198,9 +199,12 @@ if (!failures.some(f => f.startsWith('CLAUDE.md') || f.startsWith('AGENTS.md')))
 }
 
 // Public content policy is part of this already-required Main CI gate.
+// Both policies scan one reading of the tree.
+let tracked = [];
 let identities = [];
 try {
-  identities = trackedPublicIdentityFindings(root);
+  tracked = readTrackedTree(root);
+  identities = trackedPublicIdentityFindings(root, tracked);
 } catch (error) {
   failures.push(error.message);
 }
@@ -208,7 +212,7 @@ failures.push(...identities.map(({ path, line, rule }) => `${path}:${line}: publ
 checks.push('Generic tracked-content policy checked');
 
 // Public language is enforced in this already-required Main CI gate.
-const voice = trackedPublicVoiceFindings(root);
+const voice = trackedPublicVoiceFindings(root, tracked);
 failures.push(...voice.map(({ path, line, rule }) => `${path}:${line}: public language policy (${rule})`));
 checks.push(`Tracked public language enforced: ${voice.length} findings`);
 

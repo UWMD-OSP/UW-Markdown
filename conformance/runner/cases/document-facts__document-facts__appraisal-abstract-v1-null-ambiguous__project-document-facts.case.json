@@ -1,0 +1,44 @@
+{
+  "id": "document-facts__document-facts__appraisal-abstract-v1-null-ambiguous__project-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "projection.json",
+    "target.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/appraisal-abstract-v1-null-ambiguous",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/edits",
+        "pluck": "fact",
+        "op": "equals",
+        "value": []
+      },
+      {
+        "path": "/edits",
+        "pluck": "field",
+        "op": "excludes",
+        "value": [
+          "purchase_price",
+          "underwritten_value",
+          "ltv",
+          "net_operating_income"
+        ]
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "projection.json"
+      },
+      {
+        "path": "/target_after",
+        "op": "equals",
+        "response": "/target_before"
+      }
+    ]
+  }
+}

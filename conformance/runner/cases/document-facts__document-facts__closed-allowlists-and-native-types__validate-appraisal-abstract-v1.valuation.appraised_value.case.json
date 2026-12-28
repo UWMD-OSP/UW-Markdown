@@ -1,0 +1,21 @@
+{
+  "id": "document-facts__document-facts__closed-allowlists-and-native-types__validate-appraisal-abstract-v1.valuation.appraised_value",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-document-facts",
+  "args": [
+    "appraisal-abstract-v1.valuation.appraised_value.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/closed-allowlists-and-native-types",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "value": true
+      }
+    ]
+  }
+}

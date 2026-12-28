@@ -1,0 +1,30 @@
+{
+  "id": "module__modules__reject-13-asset-class-shadows-builtin__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "13-asset-class-shadows-builtin.module.json"
+  ],
+  "fixture_dir": "conformance/modules/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/modules/reject/13-asset-class-shadows-builtin.expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

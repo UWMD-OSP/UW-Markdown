@@ -21,6 +21,42 @@ const run = (args: string[], cwd?: string) => runProcess(process.execPath, [CLI,
 function errorObject(code = 'MALFORMED', pointer?: string) {
   return { category: 'validate', code: `VAL-INSTITUTION-CONFIG-${code}`, message: code === 'MALFORMED' ? 'Selected institution config is malformed.' : 'Selected institution config could not be read.', ...(pointer === undefined ? {} : { pointer }) };
 }
+/** The whole stdout of a refusal: one object holding only `error` with a message. */
+function refusal(stdout: string) {
+  const output = JSON.parse(stdout);
+  expect(Object.keys(output)).toEqual(['error']);
+  const { message, ...rest } = output.error;
+  expect(message).toEqual(expect.any(String)); expect(message).not.toBe('');
+  return rest;
+}
+
+describe('structured refusals before a record is read (Protocol II.6a.2)', () => {
+  it.each(['validate', 'verify'])('%s --json answers a parse refusal with one error record', async command => {
+    const { file } = setup();
+    const block = SOURCE.slice(SOURCE.indexOf('```json'));
+    for (const [text, code] of [
+      [SOURCE.replace('"3.0"', '"unsupported"'), 'UNSUPPORTED_FORMAT_VERSION'],
+      ...(command === 'validate' ? [[SOURCE.replace(block, ''), 'SOURCE_CONTENT_MISMATCH'] as const] : []),
+      [SOURCE.replace('"total_units":10', '"total_units":10,"total_units":11'), 'SOURCE_BLOCK_MALFORMED'],
+    ] as const) {
+      expect(text).not.toBe(SOURCE); writeFileSync(file, text);
+      const result = await run([command, file, '--json']);
+      expect(result.status, code).toBe(1);
+      expect(refusal(result.stdout)).toEqual({ category: 'parse', code });
+      expect(result.stderr).toContain(code);
+      const human = await run([command, file]);
+      expect(human.status).toBe(1); expect(human.stdout).toBe(''); expect(human.stderr).toContain(code);
+    }
+  });
+  it.each(['validate', 'verify', 'assess'])('%s --json reports a missing file without an invented code', async command => {
+    const { documents } = setup(); const missing = resolve(documents, 'absent.uwx.md');
+    const result = await run([command, missing, '--json']);
+    expect(result.status).toBe(1); expect(refusal(result.stdout)).toEqual({});
+    expect(result.stderr.trim()).toBe(`Error: file not found: ${missing}`);
+    const human = await run([command, missing]);
+    expect(human.status).toBe(1); expect(human.stdout).toBe('');
+  });
+});
 
 describe('RFC0097 actual standalone CLI admission', () => {
   it.each([
@@ -139,7 +175,7 @@ describe('RFC0097 actual standalone CLI admission', () => {
   it('fatal document parse and CLI argument admission retain precedence over config', async () => {
     const { file, config } = setup(); writeFileSync(config, '{'); writeFileSync(file, SOURCE.replace('"3.0"', '"unsupported"'));
     const result = await run(['validate', file, '--json']);
-    expect(result.status).toBe(1); expect(result.stdout).toBe(''); expect(result.stderr).toContain('UNSUPPORTED_FORMAT_VERSION');
+    expect(result.status).toBe(1); expect(refusal(result.stdout)).toEqual({ category: 'parse', code: 'UNSUPPORTED_FORMAT_VERSION' }); expect(result.stderr).toContain('UNSUPPORTED_FORMAT_VERSION');
     expect(result.stderr).not.toContain('INSTITUTION');
     const argument = await run(['validate', file, '--institution', '--json']);
     expect(argument.status).toBe(1); expect(argument.stdout).toBe(''); expect(argument.stderr).toContain('--institution requires a path');
@@ -147,7 +183,7 @@ describe('RFC0097 actual standalone CLI admission', () => {
   it('fatal source-representation mismatch still precedes config admission', async () => {
     const { file, config } = setup(); writeFileSync(config, '{'); writeFileSync(file, SOURCE.slice(0, SOURCE.indexOf('```')));
     const result = await run(['validate', file, '--json']);
-    expect(result.status).toBe(1); expect(result.stdout).toBe(''); expect(result.stderr).toContain('SOURCE_CONTENT_MISMATCH');
+    expect(result.status).toBe(1); expect(refusal(result.stdout)).toEqual({ category: 'parse', code: 'SOURCE_CONTENT_MISMATCH' }); expect(result.stderr).toContain('SOURCE_CONTENT_MISMATCH');
     expect(result.stderr).not.toContain('INSTITUTION');
   });
   it('ordinary document findings do not bypass config preflight', async () => {

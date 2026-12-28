@@ -1,0 +1,21 @@
+{
+  "id": "representations__lite__05-prose-and-normalization-digest__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "05-prose-and-normalization.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/canonical",
+        "op": "sha256",
+        "text_file": "conformance/lite/expected/05-prose-and-normalization.digest.txt"
+      }
+    ]
+  }
+}

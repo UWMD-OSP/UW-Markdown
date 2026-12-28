@@ -1,0 +1,27 @@
+{
+  "id": "module__modules__registry-06-section-override__load-registry-b-a",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "b.module.json",
+    "a.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/06-section-override",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/1/expected_refusal"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "portfolio__composition__composite-cycle__resolve-composite",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composite",
+  "args": [
+    "case.json"
+  ],
+  "fixture_dir": "conformance/composition/composite/cycle",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/status"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-CYCLE"
+        ]
+      }
+    ]
+  }
+}

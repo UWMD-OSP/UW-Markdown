@@ -1,0 +1,32 @@
+{
+  "id": "representations__composition__reject-count-mismatch__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "record.uwx.md",
+    "parts/lease-suite-210.uwpart.md",
+    "parts/lease-suite-215.uwpart.md",
+    "parts/lease-suite-220.uwpart.md"
+  ],
+  "fixture_dir": "conformance/composition/reject/count-mismatch",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "differs",
+        "value": "resolved"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-COUNT-MISMATCH"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "module__modules__registry-07-calculation-override__load-registry-a-b",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-registry",
+  "args": [
+    "../deal.uwx.md",
+    "a.module.json",
+    "b.module.json"
+  ],
+  "fixture_dir": "conformance/modules/registry/07-calculation-override",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/refused",
+        "op": "absent"
+      },
+      {
+        "path": "/owners/calculations/shared_calc",
+        "op": "equals",
+        "value": "org.example.registry-b"
+      },
+      {
+        "path": "/owners/calculations/a_before",
+        "op": "equals",
+        "value": "org.example.registry-a"
+      },
+      {
+        "path": "/owners/calculations/b_first",
+        "op": "equals",
+        "value": "org.example.registry-b"
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "module_id",
+        "op": "equals",
+        "value": [
+          "org.example.registry-a",
+          "org.example.registry-a",
+          "org.example.registry-b",
+          "org.example.registry-b",
+          "org.example.registry-b"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "equals",
+        "value": [
+          "a_before",
+          "a_after",
+          "b_first",
+          "shared_calc",
+          "b_after"
+        ]
+      },
+      {
+        "path": "/evaluations",
+        "pluck": "calc_id",
+        "op": "distinct"
+      },
+      {
+        "path": "/values/a_before",
+        "op": "equals",
+        "value": 5
+      },
+      {
+        "path": "/values/a_after",
+        "op": "equals",
+        "value": 6
+      },
+      {
+        "path": "/values/b_first",
+        "op": "equals",
+        "value": 2
+      },
+      {
+        "path": "/values/shared_calc",
+        "op": "equals",
+        "value": 20
+      },
+      {
+        "path": "/values/b_after",
+        "op": "equals",
+        "value": 21
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "set-equals",
+        "baseline": "/cases/0/expected_codes"
+      }
+    ]
+  }
+}

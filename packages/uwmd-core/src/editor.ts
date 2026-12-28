@@ -841,6 +841,14 @@ function findInsertionPoint(lines: string[], parsed: ParsedUWFile): number {
 
 // ─── Frontmatter setters ──────────────────────────────────────────────────────
 
+/**
+ * The value written on a key's own line, then its comment, which is captured so
+ * the setter can put it back. A key with no value there does not match: the
+ * next line belongs to another key or to a nested block, never to this edit.
+ */
+const INLINE_VALUE =
+  String.raw`(?:"(?:[^"\\\r\n]|\\.)*"|'(?:[^'\r\n]|'')*'|[^\s"'#].*?)([ \t]+#.*|[ \t]*)`;
+
 function setFrontmatterTopLevel(content: string, key: string, yamlValue: string): string | null {
   const fmEnd = content.indexOf('\n---', 4);
   if (fmEnd === -1) return null;
@@ -848,9 +856,9 @@ function setFrontmatterTopLevel(content: string, key: string, yamlValue: string)
   const fm = content.slice(0, fmEnd);
   const rest = content.slice(fmEnd);
 
-  const pattern = new RegExp(`^(${escapeRegex(key)}:\\s*)(.+)$`, 'm');
+  const pattern = new RegExp(`^(${escapeRegex(key)}:[ \\t]*)${INLINE_VALUE}$`, 'm');
   if (!pattern.test(fm)) return null;
-  return fm.replace(pattern, `$1${yamlValue}`) + rest;
+  return fm.replace(pattern, (_line, head: string, comment: string) => head + yamlValue + comment) + rest;
 }
 
 function setFrontmatterNested(
@@ -869,10 +877,11 @@ function setFrontmatterNested(
   if (parentIdx === -1) return null;
 
   const pattern = new RegExp(
-    `(\\n${escapeRegex(parentKey)}:[^\\n]*(?:\\n  [^\\n]+)*\\n  ${escapeRegex(childKey)}:\\s*)([^\\n]+)`,
+    `(\\n${escapeRegex(parentKey)}:[^\\n]*(?:\\n  [^\\n]+)*\\n  ${escapeRegex(childKey)}:[ \\t]*)${INLINE_VALUE}$`,
+    'm',
   );
   if (!pattern.test(fm)) return null;
-  return fm.replace(pattern, `$1${yamlValue}`) + rest;
+  return fm.replace(pattern, (_line, head: string, comment: string) => head + yamlValue + comment) + rest;
 }
 
 function escapeRegex(str: string): string {

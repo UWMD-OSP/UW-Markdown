@@ -1,0 +1,25 @@
+{
+  "id": "module__modules__asset-classes-04-undeclared-modules__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "module.json",
+    "--host-conformance",
+    "verifier"
+  ],
+  "fixture_dir": "conformance/modules/asset-classes/04-undeclared-modules",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": true
+      }
+    ]
+  }
+}

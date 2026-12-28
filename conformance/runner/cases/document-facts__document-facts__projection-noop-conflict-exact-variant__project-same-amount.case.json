@@ -1,0 +1,32 @@
+{
+  "id": "document-facts__document-facts__projection-noop-conflict-exact-variant__project-same-amount",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "projection.json",
+    "target-same-amount.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/projection-noop-conflict-exact-variant",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/report/noops",
+        "op": "count",
+        "value": 1
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "projection.json"
+      },
+      {
+        "path": "/target_after",
+        "op": "equals",
+        "response": "/target_before"
+      }
+    ]
+  }
+}

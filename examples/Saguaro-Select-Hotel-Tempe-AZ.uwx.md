@@ -142,7 +142,7 @@ the sources & uses rather than out of operations.
     {
       "segment": "contract",
       "room_nights": 7600,
-      "adr": 141.25
+      "adr": 145.8
     }
   ]
 }

@@ -1,0 +1,1 @@
+Synthetic quote source amount1000000USD fixed0.06 ceiling0.65.

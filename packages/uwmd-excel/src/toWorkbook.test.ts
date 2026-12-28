@@ -177,7 +177,9 @@ describe('layout registry', () => {
   });
 });
 
-for (const { file, layout } of CASES) {
+// The office example states additional income excluded from its EGI. Its
+// refusal and synthetic footing/round-trip coverage live in office.test.ts.
+for (const { file, layout } of CASES.filter(({ layout }) => layout.assetClass !== 'office')) {
   describe(`toWorkbook — ${layout.assetClass} (${file})`, () => {
     it('writes every named input as a named range holding the stored value', async () => {
       const wb = await roundTrip(file);
@@ -340,7 +342,13 @@ describe('toWorkbook — gross_potential_rent read as the §4.5 object', () => {
     ] as Record<string, unknown>;
     expect(income['gross_potential_rent']).toMatchObject({ value: 935000, source: 'market' });
 
-    const wb = await roundTrip(file);
+    // Exercise the same rent/vacancy statement without the two additional
+    // members; the authored example's contradictory totals must refuse export.
+    delete income['expense_reimbursements'];
+    delete income['other_income'];
+    const generated = await toWorkbook(parsed);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await generated.xlsx.writeBuffer());
     const ws = wb.getWorksheet('Operating Statement')!;
     const rows = rowByLabel(ws);
     const gprCell = ws.getCell(`B${rows.get('Gross Potential Rent')}`).value;
@@ -722,8 +730,8 @@ async function splitDebt(
     .replace(open, `\`\`\`json uw:section=debt_structure variant=${key} source=manual`)
     .replace('{\n', `{\n  "_role": "${role}",\n`)
     .replace('"loan_amount": 5040000', `"loan_amount": ${loan}`)
-    .replace('"amortizing_sizing_annual_debt_service": 357612', `"amortizing_sizing_annual_debt_service": ${ads}`)
-    .replace('"annual_debt_service": 357612', `"annual_debt_service": ${ads}`);
+    .replace('"amortizing_sizing_annual_debt_service": 357762.04', `"amortizing_sizing_annual_debt_service": ${ads}`)
+    .replace('"annual_debt_service": 296100', `"annual_debt_service": ${ads}`);
   const tranches = [
     tranche(keys.senior, seniorRole, 5_040_000, 357_612),
     tranche(keys.junior, juniorRole, 720_000, 86_400),

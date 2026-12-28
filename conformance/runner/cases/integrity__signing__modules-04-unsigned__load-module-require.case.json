@@ -1,0 +1,37 @@
+{
+  "id": "integrity__signing__modules-04-unsigned__load-module-require",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load",
+    "module-signature-verification"
+  ],
+  "command": "load-module",
+  "args": [
+    "module.json",
+    "--host-conformance",
+    "verifier",
+    "--signature-policy",
+    "require",
+    "--keystore",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/modules/04-unsigned",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/policies/require/ok"
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/policies/require/expected_codes"
+      }
+    ]
+  }
+}

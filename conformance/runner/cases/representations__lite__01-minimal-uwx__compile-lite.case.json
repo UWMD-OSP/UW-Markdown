@@ -1,0 +1,21 @@
+{
+  "id": "representations__lite__01-minimal-uwx__compile-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "compile-lite",
+  "args": [
+    "01-minimal.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/uwx",
+        "op": "text-equals",
+        "text_file": "conformance/lite/expected/01-minimal.uwx.md"
+      }
+    ]
+  }
+}

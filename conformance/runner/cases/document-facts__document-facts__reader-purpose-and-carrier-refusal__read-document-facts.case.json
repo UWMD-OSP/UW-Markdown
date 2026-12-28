@@ -1,0 +1,22 @@
+{
+  "id": "document-facts__document-facts__reader-purpose-and-carrier-refusal__read-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts",
+  "args": [
+    "document.uwx.md",
+    "request.json"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/reader-purpose-and-carrier-refusal",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/document",
+        "op": "equals",
+        "json_file": "conformance/document-facts/loan-quote.json"
+      }
+    ]
+  }
+}

@@ -235,7 +235,7 @@ export async function decodeCSV(input: Record<string, string | Uint8Array>, opti
   check(jcs(model.decimal_paths) === doc[9], 'CSV canonical decimal index');
   const logical = decodeRecord(model);
   await validateModel(logical, false);
-  const expected = descriptors(model).map(row => [row.ref, row.collection, jcs(row.section), jcs(row.variant), String(row.ordinal ?? ''), row.state, row.mode]);
+  const expected = descriptors(logical).map(row => [row.ref, row.collection, jcs(row.section), jcs(row.variant), String(row.ordinal ?? ''), row.state, row.mode]);
   const byRef = (a: string[], b: string[]) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
   check(jcs(received.sort(byRef)) === jcs(expected.sort(byRef)), 'CSV descriptor agreement');
   check(manifest.semantic_digest === model.semantic_digest && manifest.format_version === model.format_version, 'CSV manifest/model identity');

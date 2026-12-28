@@ -1,0 +1,27 @@
+{
+  "id": "document-facts__document-facts__clean-appraisal-abstract-v1__project-other-currency",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "projection-other-currency.json",
+    "target.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/clean-appraisal-abstract-v1",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/edits",
+        "op": "empty",
+        "value": true
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "projection-other-currency.json"
+      }
+    ]
+  }
+}

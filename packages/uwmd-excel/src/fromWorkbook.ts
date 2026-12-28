@@ -329,7 +329,7 @@ export function fromWorkbook(wb: ExcelJS.Workbook): WorkbookImport {
       'Workbook has no supported asset class in its UW MCP sheet or Underwriting!B3.',
     );
   }
-  const layout = getLayoutForAssetClass(assetClass)!;
+  let layout = getLayoutForAssetClass(assetClass)!;
 
   // Row geometry below is derived from the CURRENT layout, and a different pack
   // may declare a different metric set. Reading an old workbook at new offsets
@@ -355,6 +355,16 @@ export function fromWorkbook(wb: ExcelJS.Workbook): WorkbookImport {
   }
   const selectors = Object.keys(conventions).length ? { conventions } : {};
   if (layout.mixedUse) return { ...selectors, asset_class: assetClass, contract: contract ?? null, sections: fromMixedUseWorkbook(wb, layout) };
+
+  if (layout.incomeLines.some(line => line.optional)) {
+    const statement = wb.getWorksheet('Operating Statement');
+    let row = 2;
+    layout = { ...layout, incomeLines: layout.incomeLines.filter(line => {
+      const included = !line.optional || statement?.getCell(row, 1).value === line.label;
+      if (included) row++;
+      return included;
+    }) };
+  }
 
   const rows = statementExpenses(layout, conventions.reserves_placement);
   const retainedSubtotals = readSubtotalRows(wb, layout, rows);

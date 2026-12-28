@@ -1,0 +1,22 @@
+{
+  "id": "representations__lite__malformed-17-rule-set-null__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "17-rule-set-null.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/malformed/17-rule-set-null.expected.json",
+    "checks": [
+      {
+        "path": "/error/code",
+        "op": "one-of",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

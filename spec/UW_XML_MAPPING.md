@@ -14,7 +14,7 @@ Every element is in the mapping namespace. Namespace prefixes are arbitrary admi
 
 ## 2. Values and strings
 
-`value` has exactly one unqualified attribute `type`, one of `object`, `array`, `string`, `number`, `boolean`, `null`.
+`value` has exactly one unqualified attribute `type`, one of `object`, `array`, `string`, `boolean`, `null`.
 
 | Type | Content |
 |---|---|

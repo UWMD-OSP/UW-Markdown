@@ -1,0 +1,25 @@
+{
+  "id": "module__modules__accept-01-minimal__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "01-minimal.module.json",
+    "--host-conformance",
+    "verifier"
+  ],
+  "fixture_dir": "conformance/modules/accept",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": true
+      }
+    ]
+  }
+}

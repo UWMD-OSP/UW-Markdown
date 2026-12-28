@@ -1,0 +1,22 @@
+{
+  "id": "portfolio__composition__rollup-verified__verify-rollup",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "verify-rollup",
+  "args": [
+    "case.json"
+  ],
+  "fixture_dir": "conformance/composition/rollup/verified",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/verdict",
+        "op": "equals",
+        "baseline": "/verdict"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "stochastic__stochastic__04-normal-is-not-bit-exact__evaluate-stochastic",
+  "target": "stochastic",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-stochastic"
+  ],
+  "command": "evaluate-stochastic",
+  "args": [
+    "deal.uwx.md",
+    "stochastic.json"
+  ],
+  "fixture_dir": "conformance/stochastic/04-normal-is-not-bit-exact",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/repeat/summary",
+        "op": "equals",
+        "response": "/summary"
+      },
+      {
+        "path": "/summary/mean",
+        "op": "within",
+        "baseline": "/assert_within/mean"
+      },
+      {
+        "path": "/summary",
+        "op": "close",
+        "baseline": "/summary",
+        "tolerance": 1e-9
+      }
+    ]
+  }
+}

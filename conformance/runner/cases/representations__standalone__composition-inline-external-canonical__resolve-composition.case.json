@@ -1,0 +1,37 @@
+{
+  "id": "representations__standalone__composition-inline-external-canonical__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "externalized-deal.uwx.md",
+    "parts/cash-flow-series-dated.uwpart.md",
+    "parts/operating-statement-t12.uwpart.md",
+    "parts/rent-roll-210.uwpart.md",
+    "parts/rent-roll-215.uwpart.md",
+    "parts/rent-roll-220.uwpart.md"
+  ],
+  "fixture_dir": "examples/standalone",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "envelope-identity",
+      "args": [
+        "inline-deal.uwx.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "value": "resolved"
+      },
+      {
+        "path": "/canonical",
+        "op": "equals",
+        "companion": "/canonical"
+      }
+    ]
+  }
+}

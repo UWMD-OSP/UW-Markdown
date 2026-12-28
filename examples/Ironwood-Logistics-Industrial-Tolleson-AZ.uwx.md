@@ -313,7 +313,7 @@ Industrial tenant variant — the spec's `rent_roll` section accepts a `tenants`
       "superseded": false
     }
   },
-  "_notes": "Fixed-rate permanent debt sized to a 1.46x DSCR / 10.8% debt yield at a conservative 58% LTV — typical for stabilized single-asset logistics.",
+  "_notes": "Fixed-rate permanent debt sized to a 1.46x DSCR / 10.8% debt yield at a conservative 58% LTV — typical for stabilized single-asset logistics. Monthly level payments at annual rate / 12 over the stated amortization term; no intermediate payment rounding. Annual debt service is displayed to the nearest dollar. Actual DSCR uses the unrounded annual payment.",
   "loan_type": "permanent",
   "lender_type": "life_co",
   "loan_amount": 16240000,
@@ -325,11 +325,21 @@ Industrial tenant variant — the spec's `rent_roll` section accepts a `tenants`
   "amortization_months": 360,
   "amortization": "30yr_amortizing",
   "io_months": 0,
-  "annual_debt_service": 1199906,
+  "annual_debt_service": 1199910,
   "underwritten_noi": 1750000,
   "sizing_metrics": {
-    "dscr_noi": [{"value": 1.458, "dscr_debt_service": "actual"}],
-    "debt_yield_noi": [{"value": 0.1078, "balance": "loan-at-close"}]
+    "dscr_noi": [
+      {
+        "value": 1.458,
+        "dscr_debt_service": "actual"
+      }
+    ],
+    "debt_yield_noi": [
+      {
+        "value": 0.1078,
+        "balance": "loan-at-close"
+      }
+    ]
   },
   "recourse": "non_recourse_with_carve_outs",
   "prepayment": "yield_maintenance"
@@ -509,7 +519,7 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
     {
       "test": "min_dscr",
       "limit": 1.25,
-      "max_loan": 18948151
+      "max_loan": 18948093
     },
     {
       "test": "min_debt_yield",
@@ -517,11 +527,11 @@ Loan sizing against the three standard constraints. The governing test is dscr; 
       "max_loan": 19444444
     }
   ],
-  "max_supportable_loan": 18948151,
+  "max_supportable_loan": 18948093,
   "governing_constraint": "dscr",
   "proposed_loan": 16240000,
   "proposed_within_constraints": true,
-  "cushion": 2708151
+  "cushion": 2708093
 }
 ```
 

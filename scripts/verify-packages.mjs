@@ -11,14 +11,17 @@ import { npmInvocation } from './npm-invocation.mjs';
 const ts = createRequire(new URL('../packages/uwmd-core/package.json', import.meta.url))('typescript');
 const { command: npmCommand, prefix: npmPrefix } = npmInvocation();
 
+// One npm process lists every workspace's tarball.
+const packed = new Map(JSON.parse(execFileSync(
+  npmCommand,
+  [...npmPrefix, 'pack', '--dry-run', '--json', '--workspaces'],
+  { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] },
+)).map(({ name, files }) => [name, new Set(files.map(({ path }) => path.replaceAll('\\', '/')))]));
+
 function packedFiles(workspace) {
-  const output = execFileSync(
-    npmCommand,
-    [...npmPrefix, 'pack', '--dry-run', '--json', '--workspace', workspace],
-    { cwd: process.cwd(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  );
-  const result = JSON.parse(output);
-  return new Set(result[0].files.map(({ path }) => path.replaceAll('\\', '/')));
+  const files = packed.get(workspace);
+  if (!files) throw new Error(`${workspace}: npm packed no such workspace`);
+  return files;
 }
 
 function requireFiles(workspace, files, required) {

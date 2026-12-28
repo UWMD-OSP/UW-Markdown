@@ -1,5 +1,12 @@
 # @uwmd/batch
 
+Collection CSV serializes projected metric objects as JSON inside the CSV
+cell. The summary selects finite numeric quick metrics and declared coverage
+selector strings, excluding `dscr`, `debt_yield`, `dscr_underwritten`,
+`dscr_inplace` and `debt_yield_inplace`. Fields
+outside this documented summary selection do not produce omission warnings;
+the complete fact table retains the source fields.
+
 A local, deterministic collection indexer for `.uwx.md` records. It validates every deal, records a semantic digest, and emits `uwmd-collection.json` plus a spreadsheet-safe CSV index.
 
 ```bash

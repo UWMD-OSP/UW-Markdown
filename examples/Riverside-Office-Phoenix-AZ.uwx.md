@@ -87,8 +87,8 @@ Riverside is a 42,500 SF Class B suburban office property in north Phoenix at 73
   },
   "_notes": "Bridge DSCR is thin at close (1.03x) — interest reserve sized for 18 months. Refi feasibility hinges on backfilling Suite 300 by month 12.",
   "deal_summary": "42,500 SF suburban office in north Phoenix, 73% occupied. Bridge-financed value-add — lease vacancy, manage rollover, refi into permanent debt at year 2.",
-  "investment_thesis": "Class B office at $117/SF (~50% of replacement cost). Local broker network gives us conviction on filling 11,500 SF of vacancy within 12 months at $22/SF NNN. Rolling rents already at-market — credit on those is a wash.",
-  "value_creation_strategy": "Fill 11,500 SF vacancy at $22/SF NNN over 12 months. Hold occupancy through Year 2 rollover with 50% renewal probability at flat rents. Take out the bridge with permanent debt at year 2.",
+  "investment_thesis": "Class B office at $117/SF (~50% of replacement cost). Local broker network gives us conviction on filling 11,500 SF of vacancy within 12 months at $22/SF full-service gross. Rolling rents already at-market — credit on those is a wash.",
+  "value_creation_strategy": "Fill 11,500 SF vacancy at $22/SF full-service gross over 12 months. Hold occupancy through Year 2 rollover with 50% renewal probability at flat rents. Take out the bridge with permanent debt at year 2.",
   "hold_strategy": "value_add_then_refi",
   "exit_strategy_description": "Refinance into 5-year permanent CMBS or life co debt at year 2 once stabilized NOI exceeds $400,000.",
   "deal_goal": "14% levered IRR with downside protected by below-replacement-cost basis."
@@ -131,7 +131,7 @@ Riverside is a 42,500 SF Class B suburban office property in north Phoenix at 73
   "parking_spaces": 170,
   "parking_ratio_per_1000_sf": 4,
   "occupancy_pct": 0.73,
-  "submarket": "North Phoenix / Deer Valley"
+  "submarket": "Deer Valley"
 }
 ```
 
@@ -166,7 +166,7 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "superseded": false
     }
   },
-  "_notes": "Suite 300 vacant since Q3 2025. Two top-floor tenants (Granite Engineering, Synthesis Health) on 36-month leases expiring late Y2.",
+  "_notes": "Suite 300 vacant since Q3 2025. Two top-floor tenants (Granite Engineering, Synthesis Health) on 48-month leases expiring late Y2.",
   "as_of_date": "2026-04-01",
   "total_rentable_sf": 42500,
   "occupied_sf": 31000,
@@ -183,7 +183,7 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "rent_psf": 22,
       "lease_start": "2023-08-01",
       "lease_expiration": "2027-07-31",
-      "lease_type": "NNN",
+      "lease_type": "gross",
       "tenant_credit": "private",
       "anchor_tenant": false
     },
@@ -196,7 +196,7 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "rent_psf": 21.5,
       "lease_start": "2023-09-15",
       "lease_expiration": "2027-09-14",
-      "lease_type": "NNN",
+      "lease_type": "gross",
       "tenant_credit": "private",
       "anchor_tenant": true
     },
@@ -209,7 +209,7 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "rent_psf": 20.8,
       "lease_start": "2024-02-01",
       "lease_expiration": "2029-01-31",
-      "lease_type": "NNN",
+      "lease_type": "gross",
       "tenant_credit": "non_investment_grade",
       "anchor_tenant": false
     },
@@ -222,7 +222,7 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "rent_psf": 21.5,
       "lease_start": "2025-03-01",
       "lease_expiration": "2030-02-28",
-      "lease_type": "NNN",
+      "lease_type": "gross",
       "tenant_credit": "private",
       "anchor_tenant": false
     },
@@ -277,12 +277,12 @@ Office tenant variant — the spec's `rent_roll` section accepts a `tenants` arr
       "source": "market",
       "per_unit_monthly": null,
       "per_sqft_annually": null,
-      "rationale": "All 42,500 RSF at the $22/SF NNN market rent the investment thesis underwrites; in-place rolling rents are already at market."
+      "rationale": "All 42,500 RSF at the $22/SF full-service gross market rent the investment thesis underwrites; in-place rolling rents are already at market."
     },
     "vacancy_loss": 252450,
     "effective_gross_income": 682550,
-    "expense_reimbursements": 187500,
-    "other_income": 12000
+    "expense_reimbursements": 0,
+    "other_income": 0
   },
   "expenses": {
     "property_taxes": 142000,
@@ -611,7 +611,7 @@ Riverside Office Investors LLC — single-principal sponsorship; figures PFS-sta
 
 ## Market Analysis
 
-Midtown Phoenix suburban office fundamentals as of 2026-08.
+Deer Valley suburban office fundamentals as of 2026-08.
 
 ```json uw:section=market_analysis source=manual ts=2026-08-26T09:00:00Z v=1 confidence=medium
 {
@@ -638,7 +638,7 @@ Midtown Phoenix suburban office fundamentals as of 2026-08.
     }
   },
   "market": "Phoenix Metro",
-  "submarket": "Midtown Phoenix",
+  "submarket": "Deer Valley",
   "data_as_of": "2026-08-01",
   "vacancy": {
     "current_rate": 0.185,

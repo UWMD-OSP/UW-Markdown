@@ -1,0 +1,59 @@
+{
+  "id": "document-facts__document-facts__closed-allowlists-and-native-types__list-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "list-document-facts",
+  "args": [],
+  "fixture_dir": "conformance/document-facts",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/loan-quote-v1",
+        "op": "members-equal",
+        "value": [
+          "debt_structure.loan_amount",
+          "debt_structure.loan_purpose",
+          "debt_structure.loan_type",
+          "debt_structure.rate_type",
+          "debt_structure.interest_rate",
+          "debt_structure.rate_index",
+          "debt_structure.rate_spread_bps",
+          "debt_structure.rate_floor_pct",
+          "debt_structure.amortization_years",
+          "debt_structure.loan_term_years",
+          "debt_structure.io_period_months",
+          "debt_structure.recourse",
+          "debt_structure.prepayment_type",
+          "debt_structure.origination_fee_pct",
+          "debt_structure.exit_fee_pct",
+          "debt_structure.lender_type"
+        ]
+      },
+      {
+        "path": "/offering-memorandum-v1",
+        "op": "members-equal",
+        "value": [
+          "property.year_built",
+          "property.total_units",
+          "property.total_nra_sqft",
+          "valuation.appraised_value",
+          "valuation.appraised_as_of",
+          "valuation.appraisal_report_date"
+        ]
+      },
+      {
+        "path": "/appraisal-abstract-v1",
+        "op": "members-equal",
+        "value": [
+          "valuation.appraised_value",
+          "valuation.appraised_as_of",
+          "valuation.appraisal_report_date",
+          "valuation.appraisal_approach",
+          "valuation.appraisal_cap_rate"
+        ]
+      }
+    ]
+  }
+}

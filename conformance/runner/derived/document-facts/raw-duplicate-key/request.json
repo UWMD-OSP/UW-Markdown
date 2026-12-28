@@ -1,0 +1,9 @@
+{
+  "profile": "loan-quote-v1",
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-quote"
+    ],
+    "conflicting_source_ids": []
+  }
+}

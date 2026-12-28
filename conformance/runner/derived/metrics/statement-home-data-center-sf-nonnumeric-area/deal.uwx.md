@@ -64,7 +64,7 @@ in-place rent runs 20% under the comp set, a 25% mark-to-market (`CC-DC-07`). Bo
 
 ## Deal Context {#deal_context}
 
-Mesa Gateway is a 10 MW (critical IT) wholesale data center in the Elliot Road corridor, 100% contracted to two tenants on power-metered leases, with a permitted 2.5 MW phase 2 already pre-leased to the anchor. Thesis: acquire a modern N+1 facility with a secured 15 MW utility feed at $16,000/kW — well below the cost of new powered capacity in a market where the utility queue, not land, is the constraint.
+Mesa Gateway is a 10 MW (critical IT) wholesale data center in the Elliot Road corridor, 100% contracted to two tenants on power-metered leases, with a permitted 2.5 MW phase 2 with 1 MW pre-leased to the anchor. Thesis: acquire a modern N+1 facility with a secured 15 MW utility feed at $16,000/kW — well below the cost of new powered capacity in a market where the utility queue, not land, is the constraint.
 
 ```json uw:section=deal_context source=manual ts=2026-09-09T08:20:00Z v=1 confidence=high
 {
@@ -90,9 +90,9 @@ Mesa Gateway is a 10 MW (critical IT) wholesale data center in the Elliot Road c
       "superseded": false
     }
   },
-  "_notes": "Utility feed is 15 MW under an executed Arroyo Power capacity agreement, which covers the 12.5 MW build-out at design PUE. Phase 2 (2.5 MW) is permitted; 1 MW of it is pre-leased to the anchor with rent commencing on delivery.",
+  "_notes": "Utility feed is 15 MW under an executed Arroyo Power capacity agreement, which is 625 kW short of the 12.5 MW build-out at design PUE; expansion requires 15,625 kW. Phase 2 (2.5 MW) is permitted; 1 MW of it is pre-leased to the anchor with rent commencing on delivery.",
   "deal_summary": "10 MW commissioned wholesale data center in Mesa, 100% contracted to two tenants under metered pass-through power, with a permitted 2.5 MW phase 2 of which 1 MW is pre-leased.",
-  "investment_thesis": "Secured utility capacity is the scarce asset in the East Valley. Buying commissioned, contracted megawatts at $16,000/kW, with an expansion phase already permitted and partly pre-leased, captures the utility-queue premium without development risk.",
+  "investment_thesis": "The 15 MW feed supports commissioned capacity; full build-out requires 625 kW more. Secured utility capacity is the scarce asset in the East Valley. Buying commissioned, contracted megawatts at $16,000/kW, with an expansion phase already permitted and partly pre-leased, captures the utility-queue premium without development risk.",
   "value_creation_strategy": "Deliver phase 2 into the pre-lease, mark the anchor's 2029 renewal to a market that is 25% above the in-place rate, and hold the interconnection and services lines as they scale with density.",
   "hold_strategy": "core_plus_hold",
   "exit_strategy_description": "Sell into the institutional bid for stabilized wholesale capacity at year 5-7, or refinance once phase 2 is delivered and the anchor renews at market.",
@@ -514,7 +514,7 @@ Loan sizing against the three standard constraints. The governing test is LTV; t
     {
       "test": "min_dscr",
       "limit": 1.25,
-      "max_loan": 121244925
+      "max_loan": 121267797
     },
     {
       "test": "min_debt_yield",
@@ -660,7 +660,7 @@ Every figure is in **kW** — capacity is quoted in MW and rent in $/kW-month, a
       "superseded": false
     }
   },
-  "_notes": "Commissioned 10 MW in three halls; permitted phase 2 adds 2.5 MW. Utility feed 15 MW per the Arroyo Power capacity agreement — covers full build-out at design PUE (12,500 kW x 1.25 = 15,625 kW is the future check, not today's). Measured PUE 1.32 on the T-12, within 15% of the 1.25 design.",
+  "_notes": "Commissioned 10 MW in three halls; permitted phase 2 adds 2.5 MW. Utility feed 15 MW per the Arroyo Power capacity agreement — is 625 kW short of full build-out at design PUE (12,500 kW x 1.25 = 15,625 kW); expansion requires additional utility capacity. Measured PUE 1.32 on the T-12, within 15% of the 1.25 design.",
   "critical_it_load_kw": 10000,
   "planned_it_load_kw": 12500,
   "contracted_it_load_kw": 11000,

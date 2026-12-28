@@ -1,0 +1,22 @@
+{
+  "id": "representations__lite__06-decimal-exact-percents-projection-report__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "06-decimal-exact-percents.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/06-decimal-exact-percents.projection.json",
+    "checks": [
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": ""
+      }
+    ]
+  }
+}

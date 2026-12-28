@@ -1,0 +1,37 @@
+{
+  "id": "integrity__signing__modules-06-malformed__load-module-ignore",
+  "target": "integrity",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load",
+    "module-signature-verification"
+  ],
+  "command": "load-module",
+  "args": [
+    "module.json",
+    "--host-conformance",
+    "verifier",
+    "--signature-policy",
+    "ignore",
+    "--keystore",
+    "../../keys/keystore.json"
+  ],
+  "fixture_dir": "conformance/signing/modules/06-malformed",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/policies/ignore/ok"
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/policies/ignore/expected_codes"
+      }
+    ]
+  }
+}

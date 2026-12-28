@@ -413,17 +413,20 @@ function proforma(ctx: Ctx): string | null {
   const c = block.content;
   const prose = ctx.parsed.prose['noi_model'];
 
+  const represented = new Set<string>();
   const rows: string[][] = [];
-  const push = (label: string, value: unknown, indent = false, negative = false) => {
-    if (!has(value)) return;
+  const push = (label: string, path: string, indent = false, negative = false, omitZero = false) => {
+    const value = num(c, path);
+    if (!has(value) || (omitZero && value === 0)) return;
+    represented.add(path);
     rows.push([`${indent ? ' ' : ''}${label}`, negative ? `(${money(value)})` : money(value)]);
   };
 
-  push('Gross Potential Rent', num(c, 'income.gross_potential_rent'));
-  push('Vacancy / Credit Loss', num(c, 'income.vacancy_credit_loss'), true, true);
-  push('Concessions', nonZero(num(c, 'income.concessions')), true, true);
-  push('Loss to Lease', nonZero(num(c, 'income.loss_to_lease')), true, true);
-  push('Other Income', num(c, 'income.other_income'), true);
+  push('Gross Potential Rent', 'income.gross_potential_rent');
+  push('Vacancy / Credit Loss', 'income.vacancy_credit_loss', true, true);
+  push('Concessions', 'income.concessions', true, true, true);
+  push('Loss to Lease', 'income.loss_to_lease', true, true, true);
+  push('Other Income', 'income.other_income', true);
 
   const expenseLabels: Array<[string, string]> = [
     ['real_estate_taxes', 'Real Estate Taxes'],
@@ -441,7 +444,7 @@ function proforma(ctx: Ctx): string | null {
     ['other_expenses', 'Other Expenses'],
   ];
   for (const [key, label] of expenseLabels) {
-    push(label, nonZero(num(c, `expenses.${key}`)), true, true);
+    push(label, `expenses.${key}`, true, true, true);
   }
 
   const table = dataTable(
@@ -463,19 +466,30 @@ function proforma(ctx: Ctx): string | null {
     ['vs. T-12 NOI', has(deepGet(c, 'vs_t12_noi')) ? `${money(deepGet(c, 'vs_t12_noi'))} (${pct(deepGet(c, 'vs_t12_variance_pct'))})` : 'n/a'],
   ], 'rpt-kv--compact');
 
+  const omitted: string[] = [];
+  for (const group of ['income', 'expenses']) {
+    const lines = c[group];
+    if (!lines || typeof lines !== 'object' || Array.isArray(lines)) continue;
+    for (const [key, line] of Object.entries(lines)) {
+      if (/^(?:_|(?:sub)?total(?:_|$)|effective_gross_income$|net_operating_income$|operating_expenses$|operating_ex_reserves$)|_(?:sub)?total$|(?:^|_)(?:ratio|margin|pct|percent)(?:_|$)|(?:^|_)per_/.test(key)) continue;
+      const amount = line && typeof line === 'object' ? (line as Record<string, unknown>).value : line;
+      if (typeof amount !== 'number' || !Number.isFinite(amount) || amount === 0 || represented.has(`${group}.${key}`)) continue;
+      const name = /^[a-zA-Z_][\w]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+      omitted.push(`noi_model.${group}${name} = ${amount}`);
+    }
+  }
+  const note = omitted.length ? `Report omits stated statement lines: ${omitted.join('; ')}. Stated totals are retained; omitted lines remain included wherever those totals include them.` : '';
+  if (note) console.warn(`Warning: ${note}`);
+
   return section(
     'noi_model',
     'Proforma / Underwritten Cash Flow',
     `${proseHtml(prose)}
 <div class="rpt-cols rpt-cols--proforma">
-<div>${table}${totals}</div>
+<div>${table}${totals}${note ? `<p class="rpt-note">${esc(note)}</p>` : ''}</div>
 <div>${stats}</div>
 </div>`,
   );
-}
-
-function nonZero(v: unknown): unknown {
-  return typeof v === 'number' && v === 0 ? null : v;
 }
 
 // ─── §7.1 / 5 — Rent Roll Summary ────────────────────────────────────────────

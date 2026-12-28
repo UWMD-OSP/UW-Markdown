@@ -24,6 +24,7 @@ conventions:
   dscr_debt_service: amortizing-constant
   debt_yield_income: noi
   debt_yield_balance: loan-at-close
+  exit_noi_basis: forward-12
 quick_metrics:
   purchase_price:    7200000
   loan_amount:       5040000
@@ -34,7 +35,7 @@ quick_metrics:
   debt_yield_noi: 0.0787
   debt_yield_noi_balance: loan-at-close
   cap_rate:          0.0551
-  irr_projected:     0.063
+  irr_projected:     0.0657
   equity_required:   2400000
 
 flags:
@@ -91,7 +92,7 @@ The owner is motivated — estate sale situation, wants a clean close. LOI accep
   },
   "_notes": "DSCR tightens once IO burns off — model at amortizing rate before committing. Check if lender will go 24mo IO.",
   "deal_summary": "48-unit garden-style multifamily in Glendale AZ (westside Phoenix). Stabilized acquisition, owner-operated with below-market rents. Buy at in-place yield, professionalize management, push rents through natural turnover. 5-year hold.",
-  "investment_thesis": "Owner-operated asset with 6.8% loss-to-lease. Management replacement + lease-up to market rents over 18 months without capital outlay. Infill submarket with positive population growth and limited new supply at this price point.",
+  "investment_thesis": "Owner-operated asset with 4.21% loss-to-lease. Management replacement + lease-up to market rents over 18 months without capital outlay. Infill submarket with positive population growth and limited new supply at this price point.",
   "acquisition_rationale": "Estate sale — motivated seller, clean title, no major deferred maintenance flagged in preliminary walk. LOI accepted at $7.2M after 3 weeks of marketing.",
   "value_creation_strategy": "Replace property management (current PM charges 10% — benchmark is 5.5%). Execute lease renewals at market rents through natural turnover. No renovation capex required on units themselves — common areas recently updated by seller.",
   "hold_strategy": "long_term_hold",
@@ -105,7 +106,7 @@ The owner is motivated — estate sale situation, wants a clean close. LOI accep
     "Seller's T-12 prepared by management company, not CPA — expenses may be understated"
   ],
   "known_opportunities_user_identified": [
-    "Management fee reduction from 10% to 5.5% adds ~$19k NOI immediately",
+    "Management fee reduction from 10% to 5.5% adds ~$29k NOI immediately",
     "Natural turnover at 25-30%/yr means rents can reach market within 18-24 months without buyouts",
     "Submarket has <5% vacancy — strong renter demand provides cushion on lease-up timing"
   ],
@@ -346,13 +347,13 @@ As of April 1, 2026. 45 of 48 units occupied (93.75% physical occupancy). Three 
   "economic_occupancy_pct": 0.9167,
   "gross_potential_rent_monthly": 54600,
   "gross_potential_rent_annual": 655200,
-  "in_place_rent_monthly": 51210,
-  "in_place_rent_annual": 614520,
+  "in_place_rent_monthly": 51275,
+  "in_place_rent_annual": 615300,
   "loss_to_lease_monthly": 2400,
-  "loss_to_lease_pct": 0.044,
+  "loss_to_lease_pct": 0.0421,
   "concessions_monthly": 0,
   "concessions_annual": 0,
-  "net_effective_rent_monthly": 51210,
+  "net_effective_rent_monthly": 51275,
   "month_to_month_units": 7,
   "month_to_month_pct": 0.1458,
   "units": "[ 48 unit records — see source file parkview_rent_roll_apr2026.xlsx ]",
@@ -443,7 +444,7 @@ T-12 through December 2025. Prepared by property management company, not CPA-cer
 | Vacancy / Credit Loss | ($32,760) | ($45,864) | ($13,104) | UW 7% vs. T-12 5% |
 | Other Income | $18,000 | $21,600 | $3,600 | Add parking income |
 | **EGI** | **$640,440** | **$630,936** | | |
-| Real Estate Taxes | ($52,000) | ($58,000) | ($6,000) | Sale will trigger reassessment |
+| Real Estate Taxes | ($36,600) | ($58,000) | ($21,400) | Buyer's conservative allowance, about 0.8% of price. |
 | Insurance | ($24,500) | ($28,800) | ($4,300) | Benchmarked to 0.4% |
 | Management Fees | ($64,044) | ($34,701) | $29,343 | 10% → 5.5% on EGI |
 | Payroll & Benefits | ($26,400) | ($28,800) | ($2,400) | Benchmarked |
@@ -518,7 +519,7 @@ T-12 through December 2025. Prepared by property management company, not CPA-cer
     "effective_gross_income": 640440
   },
   "expenses": {
-    "real_estate_taxes": 52000,
+    "real_estate_taxes": 36600,
     "insurance": 24500,
     "management_fees": 64044,
     "management_fee_pct_egi": 0.1,
@@ -556,7 +557,7 @@ T-12 through December 2025. Prepared by property management company, not CPA-cer
 
 ## Underwritten NOI {#noi_model}
 
-Underwriting applies three key adjustments to the T-12: (1) vacancy normalized to 7% reflecting submarket average versus the owner's reported 5%; (2) management fee reduced from 10% to 5.5% EGI, reflecting market rate and the new management agreement in negotiation; (3) real estate taxes reassessed to reflect post-sale value using Maricopa County's transfer reassessment methodology. All other expenses benchmarked to asset class norms — utilities and payroll slightly above T-12 actuals to reflect conservative underwriting.
+Underwriting applies three key adjustments to the T-12: (1) vacancy normalized to 7% reflecting submarket average versus the owner's reported 5%; (2) management fee reduced from 10% to 5.5% EGI, reflecting market rate and the new management agreement in negotiation; (3) real estate taxes include the buyer's conservative allowance, about 0.8% of price. All other expenses benchmarked to asset class norms — utilities and payroll slightly above T-12 actuals to reflect conservative underwriting.
 
 ```json uw:section=noi_model source=system/calculations.ts ts=2026-04-24T11:05:00Z v=1 confidence=high
 {
@@ -630,13 +631,10 @@ Underwriting applies three key adjustments to the T-12: (1) vacancy normalized t
     "real_estate_taxes": {
       "value": 58000,
       "per_unit": 1208,
-      "source": "reassessment_estimate",
-      "reassessment_basis": "70% of purchase price per Maricopa County methodology = $5,040,000 AV × 1.15% = $57,960, rounded to $58,000",
+      "source": "buyer_allowance",
+      "rationale": "Buyer's conservative allowance, about 0.8% of price.",
       "benchmark_low": 48000,
-      "benchmark_high": 64000,
-      "reassessment": {
-        "trigger": "sale"
-      }
+      "benchmark_high": 64000
     },
     "insurance": {
       "value": 28800,
@@ -670,12 +668,12 @@ Underwriting applies three key adjustments to the T-12: (1) vacancy normalized t
       "source": "benchmark"
     },
     "marketing_advertising": {
-      "value": 7200,
-      "per_unit": 150,
+      "value": 0,
       "source": "benchmark"
     },
     "administrative": {
-      "value": 0,
+      "value": 7200,
+      "per_unit": 150,
       "source": "benchmark"
     },
     "professional_fees": {
@@ -698,8 +696,8 @@ Underwriting applies three key adjustments to the T-12: (1) vacancy normalized t
   "noi_per_sqft": 9.58,
   "noi_margin": 0.6287,
   "vs_t12_noi": 412096,
-  "vs_t12_variance_pct": -0.0374,
-  "variance_explanation": "UW NOI is 3.7% below T-12 due to higher vacancy assumption (+200bps) and higher tax estimate post-reassessment, partially offset by management fee reduction.",
+  "vs_t12_variance_pct": -0.0375,
+  "variance_explanation": "UW NOI is 3.8% below T-12 due to higher vacancy assumption (+200bps) and higher buyer's tax allowance, partially offset by management fee reduction.",
   "projections": {
     "year_1": {
       "revenue_growth_rate": 0.03,
@@ -755,7 +753,7 @@ Income approach produces a value of $7,198,000 at the underwritten NOI and a 5.5
   "purchase_price": 7200000,
   "purchase_price_per_unit": 150000,
   "purchase_price_per_sqft": 174,
-  "gross_rent_multiplier": 11.75,
+  "gross_rent_multiplier": 10.99,
   "income_approach": {
     "cap_rate_applied": 0.0551,
     "cap_rate_source": "market_comparable",
@@ -794,7 +792,11 @@ Income approach produces a value of $7,198,000 at the underwritten NOI and a 5.5
 
 ## Debt Structure {#debt_structure}
 
-Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year term with 30-year amortization and 12 months interest-only. **Key flag:** DSCR at amortizing debt service is 1.109x — below the 1.20x warning threshold. Deal passes the 1.0x error threshold with cushion, but lender conversations should explore 24-month IO as a primary ask.
+Conventional permanent loan of $5,040,000 at 70% LTV. Rate locked at 5.875% fixed for 5-year term with 30-year amortization and 12 months interest-only. Year-1 debt service is $296,100, interest only. From month 13 the amortizing payment is $29,813.50 a month, $357,762.04 a year. Coverage is 1.340x in the interest-only year and 1.109x on the amortizing payment.
+
+**The loan is an exception to this example's limits.** This example's limits are 70% loan to value, 1.25x coverage on the amortizing payment and a 9% debt yield. They allow $5,040,000, $4,470,101 and $4,407,056. Debt yield governs, and the loan is $632,944 over it. Headroom is 0 basis points on loan to value, -0.141x on coverage and -113 basis points on debt yield. The example keeps the loan to show a record whose loan exceeds its sizing limits and says so.
+
+**Key flag:** the 1.109x amortizing coverage is also below the 1.20x validation warning band; it is above the 1.0x error band. Lender conversations should explore 24-month IO as a primary ask.
 
 ```json uw:section=debt_structure source=manual ts=2026-04-24T09:45:00Z v=1 confidence=high
 {
@@ -825,6 +827,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
   },
   "_notes": "Ask Javelina Commercial Bank about 24mo IO — their current sheet shows 24mo IO available on multifamily <$7.5M. Would push amortizing DSCR risk past year 2 rent growth.",
   "loan_amount": 5040000,
+  "ltv_basis": "purchase-price",
   "loan_purpose": "acquisition",
   "loan_type": "conventional",
   "rate_type": "fixed",
@@ -837,7 +840,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
   "loan_term_years": 5,
   "io_period_months": 12,
   "balloon_year": 5,
-  "balloon_payment_est": 4762000,
+  "balloon_payment_est": 4762722,
   "recourse": "partial",
   "prepayment_type": "stepdown",
   "prepayment_schedule": "5-4-3-2-1",
@@ -846,25 +849,25 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
   "lender_name": "Javelina Commercial Bank",
   "lender_type": "bank",
   "coverage_period": {"start": "2026-07-01", "end_exclusive": "2027-07-01", "point_in_time": "closing"},
-  "amortizing_sizing_annual_debt_service": 357612,
-  "annual_debt_service": 357612,
-  "monthly_debt_service": 29801,
+  "amortizing_sizing_annual_debt_service": 357762.04,
+  "annual_debt_service": 296100,
+  "monthly_debt_service": 29813.50,
   "sizing_metrics": {
     "ltv": 0.7,
-    "dscr_noi": [{"value": 1.109, "dscr_debt_service": "amortizing-constant"}],
+    "dscr_noi": [{"value": 1.109, "dscr_debt_service": "amortizing-constant"}, {"value": 1.340, "dscr_debt_service": "actual"}],
     "debt_yield_noi": [{"value": 0.0787, "balance": "loan-at-close"}],
     "inplace": {
       "coverage_period": {"start": "2025-01-01", "end_exclusive": "2026-01-01", "point_in_time": "closing"},
-      "dscr_noi": [{"value": 1.153, "dscr_debt_service": "amortizing-constant"}],
+      "dscr_noi": [{"value": 1.152, "dscr_debt_service": "amortizing-constant"}],
       "debt_yield_noi": [{"value": 0.0818, "balance": "loan-at-close"}]
     },
-    "binding_constraint": "ltv",
+    "binding_constraint": "debt_yield_noi",
     "max_loan_at_ltv": 5040000,
-    "max_loan_at_dscr": 4620000,
-    "max_loan_at_debt_yield": 4420000,
+    "max_loan_at_dscr": 4470101,
+    "max_loan_at_debt_yield": 4407056,
     "headroom_ltv_bps": 0,
-    "headroom_dscr": 0.109,
-    "headroom_debt_yield_bps": 187
+    "headroom_dscr": -0.141,
+    "headroom_debt_yield_bps": -113
   },
   "covenants": [
     {
@@ -971,18 +974,18 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
 
 ## DCF & Hold Period {#dcf}
 
-5-year hold. Revenue growth 3%/yr, expenses 2.5%/yr. Exit at 6.0% cap rate (50bps above going-in) applied to year-6 NOI. Levered IRR of ~6.3% reflects the stabilized, income-oriented nature of this investment — this is not a value-add play.
+5-year hold. Revenue growth 3%/yr, expenses 2.5%/yr. Exit at 6.0% cap rate (50bps above going-in) applied to year-6 NOI. Levered IRR of 6.57% reflects the stabilized, income-oriented nature of this investment — this is not a value-add play.
 
 | Year | EGI | OpEx | NOI | Debt Service | Levered CF | CoC |
 |---|---|---|---|---|---|---|
 | 1 (IO) | $630,936 | $234,301 | $396,635 | $296,100 | $100,535 | 4.19% |
-| 2 | $649,864 | $240,159 | $409,705 | $357,612 | $52,093 | 2.17% |
-| 3 | $669,360 | $246,163 | $423,197 | $357,612 | $65,585 | 2.73% |
-| 4 | $689,441 | $252,317 | $437,124 | $357,612 | $79,512 | 3.31% |
-| 5 | $710,124 | $258,625 | $451,499 | $357,612 | $93,887 | 3.91% |
+| 2 | $649,864 | $240,159 | $409,705 | $357,762 | $51,943 | 2.16% |
+| 3 | $669,360 | $246,163 | $423,197 | $357,762 | $65,435 | 2.73% |
+| 4 | $689,441 | $252,317 | $437,124 | $357,762 | $79,362 | 3.31% |
+| 5 | $710,124 | $258,625 | $451,499 | $357,762 | $93,737 | 3.91% |
 
-**Exit:** Year-6 NOI $465,044 ÷ 6.0% = $7,750,733 gross. Net proceeds to equity ~$2,845,000.  
-**Levered IRR:** ~6.3% | **Equity Multiple:** ~1.35x
+**Exit:** Year-6 NOI $466,337.67 ÷ 6.0% = $7,772,294.53 gross, $7,616,848.64 after sale costs. The sale repays the $4,762,722 loan balance; net proceeds to equity $2,854,126.64.
+**Levered IRR:** 6.57% | **Equity Multiple:** 1.35x
 
 ```json uw:section=dcf source=system/dcfEngine.ts ts=2026-04-24T11:10:00Z v=1 confidence=high
 {
@@ -1012,7 +1015,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "parent_hash": null
     }
   },
-  "_notes": null,
+  "_notes": "Annual cash flows are displayed to dollars; returns use those stated flows and the cent-rounded sale. Unlevered initial outlay is $7,389,600, excluding the $50,400 loan origination fee from total project cost; financing costs belong only to the levered flow (RFC 0092). Total equity distributions include all five operating distributions plus net sale proceeds; payback is operating-only and is not reached during the hold. Sensitivity: the legacy rent_growth_axis varies all EGI, including other income; EGI_t = 630936 * (1 + growth)^(t - 1); OpEx_t = 234301 * 1.025^(t - 1). Debt service, balances, initial equity and sale-cost rate stay fixed. Terminal NOI is year 6; sale = NOI_6 / exit cap; selling costs are 2%. Annual sensitivity flows use unrounded growth; the base agrees with the dollar-displayed base within its last stated digit.",
   "hold_period_years": 5,
   "analysis_start_date": "2026-07-01",
   "assumptions": {
@@ -1045,12 +1048,12 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "effective_gross_income": 649864,
       "total_expenses": 240159,
       "net_operating_income": 409705,
-      "annual_debt_service": 357612,
-      "net_cash_flow_levered": 52093,
+      "annual_debt_service": 357762.04,
+      "net_cash_flow_levered": 51942.96,
       "net_cash_flow_unlevered": 409705,
-      "cash_on_cash_return": 0.0217,
+      "cash_on_cash_return": 0.0216,
       "cumulative_equity_invested": 2400000,
-      "loan_balance_eoy": 4985000
+      "loan_balance_eoy": 4976650
     },
     {
       "year": 3,
@@ -1058,12 +1061,12 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "effective_gross_income": 669360,
       "total_expenses": 246163,
       "net_operating_income": 423197,
-      "annual_debt_service": 357612,
-      "net_cash_flow_levered": 65585,
+      "annual_debt_service": 357762.04,
+      "net_cash_flow_levered": 65434.96,
       "net_cash_flow_unlevered": 423197,
       "cash_on_cash_return": 0.0273,
       "cumulative_equity_invested": 2400000,
-      "loan_balance_eoy": 4927000
+      "loan_balance_eoy": 4909477
     },
     {
       "year": 4,
@@ -1071,12 +1074,12 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "effective_gross_income": 689441,
       "total_expenses": 252317,
       "net_operating_income": 437124,
-      "annual_debt_service": 357612,
-      "net_cash_flow_levered": 79512,
+      "annual_debt_service": 357762.04,
+      "net_cash_flow_levered": 79361.96,
       "net_cash_flow_unlevered": 437124,
       "cash_on_cash_return": 0.0331,
       "cumulative_equity_invested": 2400000,
-      "loan_balance_eoy": 4865000
+      "loan_balance_eoy": 4838249
     },
     {
       "year": 5,
@@ -1084,33 +1087,34 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "effective_gross_income": 710124,
       "total_expenses": 258625,
       "net_operating_income": 451499,
-      "annual_debt_service": 357612,
-      "net_cash_flow_levered": 93887,
+      "annual_debt_service": 357762.04,
+      "net_cash_flow_levered": 93736.96,
       "net_cash_flow_unlevered": 451499,
       "cash_on_cash_return": 0.0391,
       "cumulative_equity_invested": 2400000,
-      "loan_balance_eoy": 4800000
+      "loan_balance_eoy": 4762722
     }
   ],
   "exit_analysis": {
     "exit_year": 5,
-    "exit_noi": 451499,
-    "cap_rate": 0.06,
-    "exit_value_gross": 7750733,
-    "disposition_costs": 155015,
-    "exit_value_net": 7595718,
-    "loan_balance_at_exit": 4800000,
-    "net_proceeds_to_equity": 2795718,
-    "exit_value_per_unit": 161474,
-    "exit_value_per_sqft": 183
+    "exit_noi": 466337.67165406,
+    "exit_cap_rate": 0.06,
+    "exit_value_gross": 7772294.53,
+    "disposition_costs": 155445.89,
+    "exit_value_net": 7616848.64,
+    "loan_balance_at_exit": 4762722,
+    "net_proceeds_to_equity": 2854126.64,
+    "exit_value_per_unit": 161923,
+    "exit_value_per_sqft": 187.74
   },
   "returns": {
-    "levered_irr": 0.063,
-    "unlevered_irr": 0.057,
+    "levered_irr": 0.0657,
+    "unlevered_irr": 0.0625,
+    "unlevered_initial_outlay": 7389600,
     "equity_multiple": 1.35,
     "avg_cash_on_cash": 0.0326,
-    "total_equity_distributions": 391612,
-    "npv": 76400,
+    "total_equity_distributions": 3245138.48,
+    "npv": -44927.78,
     "discount_rate_used": 0.07,
     "payback_period_years": null
   },
@@ -1131,39 +1135,39 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
     ],
     "irr_grid": [
       [
-        0.094,
-        0.101,
-        0.108,
-        0.115,
-        0.122
+        0.0687,
+        0.1136,
+        0.1538,
+        0.1905,
+        0.2244
       ],
       [
-        0.079,
-        0.086,
-        0.093,
-        0.1,
-        0.107
+        0.0161,
+        0.0658,
+        0.1093,
+        0.1484,
+        0.1842
       ],
       [
-        0.063,
-        0.07,
-        0.077,
-        0.084,
-        0.091
+        -0.0383,
+        0.0179,
+        0.0657,
+        0.1078,
+        0.1458
       ],
       [
-        0.047,
-        0.054,
-        0.061,
-        0.068,
-        0.075
+        -0.0968,
+        -0.0314,
+        0.0221,
+        0.0679,
+        0.1085
       ],
       [
-        0.031,
-        0.038,
-        0.045,
-        0.052,
-        0.059
+        -0.1634,
+        -0.0838,
+        -0.0227,
+        0.028,
+        0.0719
       ]
     ]
   }
@@ -1173,6 +1177,8 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
 ---
 
 ## Stress Tests {#stress_tests}
+
+The 1.00x coverage and 7% debt-yield levels in this section are stress floors: the levels below which a scenario is marked as failing. They are not this example's sizing limits (70%, 1.25x, 9%), which the debt section states. Coverage here is on the amortizing payment of $357,762.04.
 
 ```json uw:section=stress_tests source=system/calculations.ts ts=2026-04-24T11:12:00Z v=1 confidence=high
 {
@@ -1204,7 +1210,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "parent_hash": null
     }
   },
-  "_notes": "Moderate and severe stress scenarios fail minimum DSCR. This is consistent with the tight base case DSCR. Discuss with lender.",
+  "_notes": "The 1.00x and 7% thresholds are stress floors, not sizing limits. Mild, moderate and severe stress scenarios fall below the 1.00x floor. This is consistent with the tight base case DSCR. Discuss with lender.",
   "base_dscr": 1.109,
   "base_debt_yield": 0.0787,
   "base_noi": 396635,
@@ -1219,7 +1225,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "resulting_egi": 630936,
       "resulting_opex": 234301,
       "resulting_noi": 396635,
-      "resulting_debt_service": 357612,
+      "resulting_debt_service": 357762.04,
       "resulting_dscr": 1.109,
       "resulting_debt_yield": 0.0787,
       "resulting_ltv": 0.7,
@@ -1239,7 +1245,7 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "resulting_egi": 567842,
       "resulting_opex": 246016,
       "resulting_noi": 321826,
-      "resulting_debt_service": 357612,
+      "resulting_debt_service": 357762.04,
       "resulting_dscr": 0.9,
       "resulting_debt_yield": 0.0639,
       "resulting_ltv": null,
@@ -1259,8 +1265,8 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "resulting_egi": 504749,
       "resulting_opex": 257731,
       "resulting_noi": 247018,
-      "resulting_debt_service": 357612,
-      "resulting_dscr": 0.691,
+      "resulting_debt_service": 357762.04,
+      "resulting_dscr": 0.69,
       "resulting_debt_yield": 0.049,
       "resulting_ltv": null,
       "resulting_exit_value": null,
@@ -1279,8 +1285,8 @@ Conventional permanent loan at 70% LTV. Rate locked at 5.875% fixed for 5-year t
       "resulting_egi": 441655,
       "resulting_opex": 269446,
       "resulting_noi": 172209,
-      "resulting_debt_service": 357612,
-      "resulting_dscr": 0.482,
+      "resulting_debt_service": 357762.04,
+      "resulting_dscr": 0.481,
       "resulting_debt_yield": 0.0342,
       "resulting_ltv": null,
       "resulting_exit_value": null,
@@ -1853,7 +1859,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
   "recommendation": "pending_human_review",
   "conditions": [],
   "decline_reasons": [],
-  "policy_exceptions_required": [],
+  "policy_exceptions_required": ["Proposed $5,040,000 loan: 1.109x amortizing coverage and 7.87% debt yield are below the 1.25x and 9% limits; reduce the loan to $4,400,000 or less, or obtain a signed exception."],
   "approval_authority_required": null,
   "status": "draft",
   "human_review_required": true
@@ -1936,7 +1942,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
     "within_all_concentration_limits": null,
     "nearest_limit_headroom_pct": null
   },
-  "policy_exceptions": []
+  "policy_exceptions": ["Proposed $5,040,000 loan: 1.109x amortizing coverage and 7.87% debt yield are below the 1.25x and 9% limits; reduce the loan to $4,400,000 or less, or obtain a signed exception."]
 }
 ```
 
@@ -2018,7 +2024,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
       "value": 58000,
       "unit": "dollar",
       "source": "agent_computed",
-      "source_detail": "Maricopa County transfer reassessment: 70% of $7,200,000 purchase price × 1.15% = $57,960",
+      "source_detail": "Buyer's conservative allowance, about 0.8% of price.",
       "agent": "noi-adjuster",
       "timestamp": "2026-04-24T11:05:00Z",
       "confidence": "medium",
@@ -2201,15 +2207,7 @@ The deal presents a moderate risk profile. The asset is stabilized with no signi
       "suppress_reason": null
     }
   ],
-  "completeness": [
-    {
-      "section": "preliminary_sizing",
-      "field": null,
-      "required_for_stage": "\"full_underwrite\"",
-      "severity": "info",
-      "message": "DQ-06: full_underwrite requires preliminary_sizing; section is missing."
-    }
-  ],
+  "completeness": [],
   "cross_section_consistency": [],
   "policy_flags": [],
   "human_review_items": [
@@ -2332,7 +2330,7 @@ Two supplemental metrics: true all-in yield (accounts for closing costs and rese
           "variable": "annual_ds",
           "label": "Annual Debt Service (amortizing)",
           "value": null,
-          "source_ref": "debt_structure.annual_debt_service",
+          "source_ref": "debt_structure.amortizing_sizing_annual_debt_service",
           "is_live_ref": true
         },
         {
@@ -2348,7 +2346,7 @@ Two supplemental metrics: true all-in yield (accounts for closing costs and rese
       "result": 0.071,
       "result_unit": "pct",
       "result_label": "Loan Constant",
-      "result_interpretation": "Loan constant of 7.10% exceeds going-in cap rate of 5.51% — deal is negatively leveraged at amortizing debt service. This is why DSCR is only 1.11x. IO period (7.10% × IO rate only) drops effective constant to 5.87%, still above cap rate.",
+      "result_interpretation": "Loan constant of 7.10% exceeds going-in cap rate of 5.51% — deal is negatively leveraged at amortizing debt service. This is why DSCR is only 1.11x. IO period uses the note rate and drops effective constant to 5.875%, still above cap rate.",
       "thresholds": {
         "target": null,
         "minimum": null,
@@ -2401,7 +2399,7 @@ Scenario: what if the lender grants 24-month IO (instead of 12-month)? Also a se
       "scenario_id": "scen_001",
       "label": "24-Month IO",
       "description": "Lender grants 24-month interest-only period instead of 12-month. Year 2 cash flow improves significantly while NOI grows into debt service.",
-      "rationale": "Current 12mo IO leaves DSCR at 1.11x in year 2 — tight. 24mo IO gives the management transition and rent-growth cycle time to run before full amortization kicks in.",
+      "rationale": "Current 12mo IO leaves DSCR at 1.145x in year 2 — tight. 24mo IO gives the management transition and rent-growth cycle time to run before full amortization kicks in.",
       "type": "upside",
       "based_on": "base_case",
       "overrides": [
@@ -2416,27 +2414,27 @@ Scenario: what if the lender grants 24-month IO (instead of 12-month)? Also a se
           "rationale": "Request 24mo IO from lender; available on their current multifamily sheet per loan officer"
         }
       ],
-      "narrative_setup": "Assume lender approves 24-month IO at same rate (5.875%). IO monthly payment = $24,675 vs amortizing $29,801.",
+      "narrative_setup": "Assume lender approves 24-month IO at same rate (5.875%). IO monthly payment = $24,675 vs amortizing $29,813.50.",
       "results": {
         "noi": 396635,
         "egi": 630936,
         "dscr": null,
         "ltv": 0.7,
         "debt_yield": 0.0787,
-        "irr": 0.071,
-        "equity_multiple": 1.4,
+        "irr": 0.0657,
+        "equity_multiple": 1.35,
         "exit_value": null,
         "cash_on_cash_yr1": 0.0419,
         "passes_min_dscr": null,
         "min_dscr_threshold": 1,
         "additional_metrics": {
-          "yr2_cash_flow_with_24mo_io": 113105,
-          "yr2_coc_with_24mo_io": 0.0471,
-          "yr2_dscr_io": 1.34,
-          "yr3_dscr_amortizing": 1.184
+          "yr2_cash_flow_with_24mo_io": 113605,
+          "yr2_coc_with_24mo_io": 0.0473,
+          "yr2_dscr_io": 1.3837,
+          "yr3_dscr_amortizing": 1.183
         }
       },
-      "narrative_result": "With 24-month IO, year 2 cash flow rises from $52K to $113K and CoC improves from 2.2% to 4.7%. Amortizing DSCR doesn't kick in until year 3, by which point projected NOI of $423K supports a 1.18x DSCR — still below 1.20x warning threshold but with more runway. Levered IRR improves to 7.1% and equity multiple to 1.40x. This is the preferred structure.",
+      "narrative_result": "With 24-month IO, year 2 cash flow rises from $51,942.96 to $113,605 and CoC improves from 2.16% to 4.73%. Year 2 IO DSCR is 1.3837x; year 3 amortizing DSCR is 1.18x. Only 36 amortizing payments occur before sale, leaving a $4,838,248.75 balance. The same year-6 NOI and 2% selling costs give levered IRR 6.57% and equity multiple 1.35x. Extra operating distributions are offset by slower principal repayment; returns do not improve over the base.",
       "status": "computed",
       "written_by": "user",
       "timestamp": "2026-04-24T14:20:00Z"
@@ -2446,7 +2444,7 @@ Scenario: what if the lender grants 24-month IO (instead of 12-month)? Also a se
     {
       "sweep_id": "sweep_001",
       "label": "Levered IRR vs. Exit Cap Rate",
-      "description": "How sensitive is levered IRR to exit cap rate assumption? Shows the range of outcomes from cap rate compression to expansion.",
+      "description": "Vary only exit cap. All EGI grows 3% annually and OpEx 2.5%; year-6 NOI sets the sale. Initial equity, base debt service and exit balance, and 2% selling costs stay fixed, as in the DCF sensitivity formula.",
       "variable_key": "exit_cap_rate",
       "variable_label": "Exit Cap Rate",
       "variable_values": [
@@ -2459,11 +2457,11 @@ Scenario: what if the lender grants 24-month IO (instead of 12-month)? Also a se
       "output_metric": "irr",
       "output_label": "Levered IRR",
       "results": [
-        0.094,
-        0.077,
-        0.063,
-        0.047,
-        0.031
+        0.1538,
+        0.1093,
+        0.0657,
+        0.0221,
+        -0.0227
       ],
       "chart_type": "line",
       "status": "computed"
@@ -2857,3 +2855,63 @@ Tracking lenders contacted, terms quoted, and next steps. Three lenders in conve
 
 *uw_2026_a3f9b1 | Parkview Apartments — Glendale, AZ | v1.1 format | Generated 2026-04-24*  
 *Pipeline status: ingestion through structuring complete, compliance in progress, risk rating and assembly pending. Not ready for credit submission.*
+
+## Preliminary Sizing
+
+Sizing against this example's limits: 70% loan to value, 1.25x coverage on the amortizing payment and a 9% debt yield. The proposed $5,040,000 loan meets the loan-to-value limit exactly and exceeds the coverage and debt-yield sizings. Debt yield governs at $4,407,056, so the loan is $632,944 over and is carried as an exception. The lender accepted the structure on the strength of the loss-to-lease story and the 12-month IO period.
+
+```json uw:section=preliminary_sizing source=manual ts=2026-08-26T09:00:00Z v=1 confidence=medium
+{
+  "_meta": {
+    "section": "preliminary_sizing",
+    "provenance": {
+      "source": "manual",
+      "actor": "analyst",
+      "agent_id": null,
+      "agent_version": null,
+      "timestamp": "2026-08-26T09:00:00Z",
+      "notes": "Proposed loan meets the 70% LTV limit exactly but exceeds the 1.25x DSCR and 9% debt-yield sizings. It is an exception to this example's limits."
+    },
+    "quality": {
+      "confidence": "medium",
+      "human_review_required": false,
+      "flags": [
+        "proposed_loan_exceeds_conservative_sizing"
+      ],
+      "partial": false,
+      "provisional": false
+    },
+    "lifecycle": {
+      "revision": 1,
+      "superseded": false
+    }
+  },
+  "sizing_basis": {
+    "noi_underwritten": 396635,
+    "value_basis": 7200000,
+    "annual_debt_constant": 0.071
+  },
+  "constraints": [
+    {
+      "test": "max_ltv",
+      "limit": 0.70,
+      "max_loan": 5040000
+    },
+    {
+      "test": "min_dscr",
+      "limit": 1.25,
+      "max_loan": 4470101
+    },
+    {
+      "test": "min_debt_yield",
+      "limit": 0.09,
+      "max_loan": 4407056
+    }
+  ],
+  "max_supportable_loan": 4407056,
+  "governing_constraint": "debt_yield",
+  "proposed_loan": 5040000,
+  "proposed_within_constraints": false,
+  "shortfall": 632944
+}
+```

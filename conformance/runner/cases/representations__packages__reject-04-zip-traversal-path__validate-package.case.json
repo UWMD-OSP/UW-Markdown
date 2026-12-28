@@ -1,0 +1,23 @@
+{
+  "id": "representations__packages__reject-04-zip-traversal-path__validate-package",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "validate-package",
+  "args": [
+    "04-zip-traversal-path.manifest.json"
+  ],
+  "fixture_dir": "conformance/packages/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/packages/reject/04-zip-traversal-path.expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

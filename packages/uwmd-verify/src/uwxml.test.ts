@@ -64,6 +64,16 @@ describe('UW XML 3.0', () => {
     expect(fromXml.semantic_digest).toBe(fromJson.semantic_digest);
     expect(areEnvelopesEquivalent(fromXml, fromJson)).toBe(true);
   });
+  it('has no numeric value type in the schema or the decoder', async () => {
+    const xsd = readFileSync(resolve(process.cwd(), '..', '..', 'spec', 'schemas', 'uw-document-envelope.xsd'), 'utf8');
+    const types = [...xsd.matchAll(/<xs:enumeration value="([^"]+)"\/>/g)].map(match => match[1]);
+    expect(types).toEqual(['object', 'array', 'string', 'boolean', 'null']);
+    const xml = await stringifyUWXml(envelope);
+    expect(new Set([...xml.matchAll(/ type="([^"]+)"/g)].map(match => match[1]))).toEqual(new Set(types));
+    const numeric = xml.replace(/<uw:value type="string">(?:&quot;|")2(?:&quot;|")<\/uw:value>/, '<uw:value type="number">2</uw:value>');
+    expect(numeric).not.toBe(xml);
+    await expect(parseUWXml(numeric)).rejects.toThrow(/numeric wire value/);
+  });
   it('is deterministic apart from semantic-equivalent volatile fields', async () => {
     expect(await stringifyUWXml(envelope)).toBe(await stringifyUWXml(envelope));
   });

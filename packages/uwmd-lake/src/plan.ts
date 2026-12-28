@@ -132,7 +132,16 @@ export async function planLakeLoad(input: LakeLoadInput): Promise<LakeLoadPlan> 
   const statements: LakeStatement[] = [];
 
   for (const document of input.documents ?? []) statements.push(planDocument(schema, document));
-  for (const fact of input.facts ?? []) statements.push(planFact(schema, fact));
+  const factsByIdentity = new Map<string, LakeFactInput>();
+  for (const fact of input.facts ?? []) {
+    statements.push(planFact(schema, fact));
+    const key = JSON.stringify([fact.semantic_digest, fact.block_ref, fact.scope, fact.pointer]);
+    const prior = factsByIdentity.get(key);
+    if (prior && (prior.json_type !== fact.json_type || prior.value_json !== fact.value_json)) {
+      console.warn(`Warning: Lake load replaces stated value ${fact.semantic_digest} ${fact.block_ref} ${fact.scope}${fact.pointer} = ${prior.value_json} with ${fact.value_json}.`);
+    }
+    factsByIdentity.set(key, fact);
+  }
   for (const receipt of input.receipts ?? []) statements.push(await planReceipt(schema, receipt));
 
   let members = 0;

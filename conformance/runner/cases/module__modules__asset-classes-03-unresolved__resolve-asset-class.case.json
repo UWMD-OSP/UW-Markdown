@@ -1,0 +1,30 @@
+{
+  "id": "module__modules__asset-classes-03-unresolved__resolve-asset-class",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "resolve-asset-class",
+  "args": [
+    "deal.uwx.md",
+    "module.json"
+  ],
+  "fixture_dir": "conformance/modules/asset-classes/03-unresolved",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/expected_status"
+      },
+      {
+        "path": "/issue/code",
+        "op": "equals",
+        "baseline": "/expected_issue_code"
+      }
+    ]
+  }
+}

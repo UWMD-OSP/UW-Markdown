@@ -1,6 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readTrackedTree } from './tracked-tree.mjs';
 
 // Match process narration in tracked content, including source comments and data.
 // Assemble policy probes so this module and its controls can scan themselves.
@@ -38,7 +36,12 @@ export const voiceAllowlist = [
   },
 ];
 
+// No rule can match across a line break, so a file no rule matches as a whole
+// has no matching line. Almost every file is settled by this one look.
+const anyRule = new RegExp(voiceRules.map(({ pattern }) => `(?:${pattern.source})`).join('|'), 'i');
+
 export function publicVoiceFindings(path, text) {
+  if (!anyRule.test(text)) return [];
   return text.split('\n').flatMap((raw, index) => {
     const line = raw.replace(/\r$/, '');
     if (voiceAllowlist.some(entry => entry.path === path && entry.text === line)) return [];
@@ -47,9 +50,6 @@ export function publicVoiceFindings(path, text) {
   });
 }
 
-export function trackedPublicVoiceFindings(root) {
-  const paths = execFileSync('git', ['-c', 'core.fsmonitor=false', 'ls-files', '-z'], {
-    cwd: root, encoding: 'utf8',
-  }).split('\0').filter(Boolean);
-  return paths.flatMap(path => publicVoiceFindings(path, readFileSync(resolve(root, path), 'utf8')));
+export function trackedPublicVoiceFindings(root, files = readTrackedTree(root)) {
+  return files.flatMap(({ path, text }) => publicVoiceFindings(path, text));
 }

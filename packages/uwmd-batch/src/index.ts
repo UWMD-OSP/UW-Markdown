@@ -296,7 +296,7 @@ function hasUWEnvelope(frontmatter: Record<string, unknown>): boolean {
   return identityFields.every((field) => typeof frontmatter[field] === 'string' && frontmatter[field].length > 0)
     && locationFields.every((field) => typeof frontmatter[field] === 'string');
 }
-function csvCell(value: unknown): string { const text = value == null ? '' : String(value); return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text; }
+function csvCell(value: unknown): string { const text = value == null ? '' : typeof value === 'object' && !Array.isArray(value) ? JSON.stringify(value) : String(value); return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text; }
 function normaliseFilter(value: string | readonly string[] | undefined): ReadonlySet<string> | undefined {
   if (value === undefined) return undefined;
   return new Set(typeof value === 'string' ? [value] : value);

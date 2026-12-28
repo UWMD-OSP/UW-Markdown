@@ -1,0 +1,40 @@
+{
+  "id": "stochastic__stochastic__01-uniform-determinism__evaluate-stochastic",
+  "target": "stochastic",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "calc-stochastic"
+  ],
+  "command": "evaluate-stochastic",
+  "args": [
+    "deal.uwx.md",
+    "stochastic.json"
+  ],
+  "fixture_dir": "conformance/stochastic/01-uniform-determinism",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/repeat/summary",
+        "op": "equals",
+        "response": "/summary"
+      },
+      {
+        "path": "/sampled",
+        "op": "equals",
+        "baseline": "/expected_sampled"
+      },
+      {
+        "path": "/summary",
+        "op": "equals",
+        "baseline": "/summary"
+      }
+    ]
+  }
+}

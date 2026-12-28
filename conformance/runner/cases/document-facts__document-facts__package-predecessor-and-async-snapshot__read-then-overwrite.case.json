@@ -1,0 +1,23 @@
+{
+  "id": "document-facts__document-facts__package-predecessor-and-async-snapshot__read-then-overwrite",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts-package",
+  "args": [
+    "current-only/manifest.json",
+    "current",
+    "--overwrite-after-call"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/package-predecessor-and-async-snapshot",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/document",
+        "op": "equals",
+        "json_file": "conformance/document-facts/loan-quote.json"
+      }
+    ]
+  }
+}

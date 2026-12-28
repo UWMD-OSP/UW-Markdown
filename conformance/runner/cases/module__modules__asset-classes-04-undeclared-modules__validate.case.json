@@ -1,0 +1,30 @@
+{
+  "id": "module__modules__asset-classes-04-undeclared-modules__validate",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "validate"
+  ],
+  "command": "validate",
+  "args": [
+    "deal.uwx.md",
+    "--json"
+  ],
+  "fixture_dir": "conformance/modules/asset-classes/04-undeclared-modules",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "members-equal",
+        "baseline": "/expected_validation_codes",
+        "only": [
+          "INVALID-ASSET-CLASS",
+          "MOD-DEPENDENCY-UNDECLARED"
+        ]
+      }
+    ]
+  }
+}

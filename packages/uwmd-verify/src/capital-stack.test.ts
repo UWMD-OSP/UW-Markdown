@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseUWFile, verifyCapitalStackDocument } from './index.js';
 // Capital-stack verifier tests — per-tranche debt service, the closed sizing
 // vocabulary, and the three-state verdict. RFC 0026 §4.24.
 
@@ -12,6 +14,8 @@ import {
   type CapitalStack,
   type CapitalStackContext,
 } from './capital-stack.js';
+
+const admissionVectors = JSON.parse(readFileSync(new URL('../../../conformance/vectors/capital-stack-admission.json', import.meta.url), 'utf8')) as { name: string; sizing?: unknown; absent?: boolean; verdict: string }[];
 
 const senior = (): Tranche => ({ id: 'senior', class: 'senior_debt', position: 1, amount: 20_000_000, rate: 0.05, io_months: 24, amortization_months: 0, accrual: 'cash' });
 const mezz = (): Tranche => ({ id: 'mezz', class: 'mezzanine_debt', position: 2, amount: 5_000_000, rate: 0.1, amortization_months: 0, accrual: 'cash' });
@@ -239,5 +243,31 @@ describe('RFC 0088 stabilized debt-service activation', () => {
     const tiny = { ...tranche, rate: 2 ** -53 };
     expect(trancheAnnualDebtService(tiny)).toBe(Number.POSITIVE_INFINITY);
     expect(recomputeSizing({ id: 'coverage', fn: 'coverage', over: tiny.id, value: 1 }, [tiny], { noi: 1 })).toBe(0);
+  });
+});
+
+// Synthetic admission vectors shared with the independent host.
+describe('complete sizing admission', () => {
+  const tranches: Tranche[] = [{ id: 'senior', class: 'senior_debt', position: 1, amount: 100, rate: 1 }];
+  const context = { noi: 100, total_cost: 100, total_value: 100 };
+  for (const vector of admissionVectors) it(vector.name, () => {
+    const report = verifyCapitalStack({ tranches, ...(vector.absent ? {} : { sizing: vector.sizing }) } as unknown as CapitalStack, context);
+    expect(report.verdict).toBe(vector.verdict);
+    const section = (id: string, content: unknown) => `\`\`\`json uw:section=${id}\n${JSON.stringify(content)}\n\`\`\`\n`;
+    const document = [
+      '---\nuw_version: "3.0"\nasset_class: multifamily\n---\n',
+      section('capital_stack', { tranches, ...(vector.absent ? {} : { sizing: vector.sizing }) }),
+      section('noi_model', { net_operating_income: 100 }),
+      section('sources_uses', { uses: { total: 100 } }),
+      section('valuation', { underwritten_value: 100 }),
+    ].join('');
+    expect(verifyCapitalStackDocument(parseUWFile(document), {}).status).toBe(vector.verdict);
+  });
+  for (const value of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) it(`refuses nonfinite ${value}`, () => {
+    expect(verifyCapitalStack({ tranches, sizing: [{ id: 's', fn: 'ltc_through', through: 1, value }] }, context).verdict).toBe('unverifiable');
+  });
+  it('requires own identity and selectors', () => {
+    const figure = Object.create({ id: 's', fn: 'ltc_through', through: 1, value: 1 });
+    expect(verifyCapitalStack({ tranches, sizing: [figure] }, context).verdict).toBe('unverifiable');
   });
 });

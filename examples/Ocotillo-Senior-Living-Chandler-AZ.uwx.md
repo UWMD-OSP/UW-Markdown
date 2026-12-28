@@ -187,7 +187,7 @@ cost line and the operator has limited pricing power mid-year.
       "superseded": false
     }
   },
-  "_notes": "Care revenue is level-of-care fees billed above room and board. total_labor_expense is a subtotal of the three labor lines inside expenses; it sits at the model level so the expense lines still foot to total_operating_expenses without double counting.",
+  "_notes": "Care revenue is level-of-care fees billed above room and board. total_labor_expense is a subtotal of the three labor lines inside expenses; it sits at the model level so the expense lines still foot to total_operating_expenses without double counting. Vacancy uses the stated blended $5,800 monthly average rate for room and board for every vacant unit; this planning convention does not use the vacant AL/MC mix. Care revenue remains separate.",
   "income": {
     "gross_potential_revenue": 8352000,
     "vacancy_loss": 974400,
@@ -204,11 +204,17 @@ cost line and the operator has limited pricing power mid-year.
     "housekeeping_laundry": 218000,
     "activities_transportation": 165000,
     "marketing": 195000,
-    "repairs_maintenance": {"value": 240000},
-    "utilities": {"value": 385000},
+    "repairs_maintenance": {
+      "value": 240000
+    },
+    "utilities": {
+      "value": 385000
+    },
     "management_fee": 482280,
     "property_taxes": 410000,
-    "insurance": {"value": 268000},
+    "insurance": {
+      "value": 268000
+    },
     "general_admin": 205000,
     "replacement_reserve": 60000,
     "total_operating_expenses": 7338280

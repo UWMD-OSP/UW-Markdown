@@ -1,0 +1,28 @@
+{
+  "id": "document-facts__document-facts__raw-duplicate-key__parse-document-facts",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "parse-document-facts",
+  "args": [
+    "request.json",
+    "../../../../document-facts/duplicate-fact.json.txt"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/raw-duplicate-key",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/document-facts/cases.json",
+    "checks": [
+      {
+        "path": "/error/code",
+        "op": "equals",
+        "baseline": "/29/expected_code"
+      },
+      {
+        "path": "/request",
+        "op": "equals",
+        "json_file": "request.json"
+      }
+    ]
+  }
+}

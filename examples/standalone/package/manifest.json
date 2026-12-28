@@ -55,7 +55,7 @@
       "path": "parts/operating-statement-t12.uwpart.md",
       "role": "model_encoding",
       "media_type": "text/vnd.uwmd.part+markdown",
-      "sha256": "sha256:84a76aaa27c5c0d998b883eb80db80c474f501f797857d2ddd81b9b495bf6632"
+      "sha256": "sha256:cc35f6970cab4e7cd9c787dacfd1621a412960cf339877b38d4cf761ca5bbd92"
     },
     {
       "id": "part:cash-flow-series-dated",

@@ -1,0 +1,20 @@
+{
+  "id": "representations__lite__03-display-variants-parse__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "03-display-variants.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/issues",
+        "op": "no-errors"
+      }
+    ]
+  }
+}

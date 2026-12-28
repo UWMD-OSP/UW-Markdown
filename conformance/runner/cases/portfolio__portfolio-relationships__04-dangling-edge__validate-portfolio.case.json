@@ -1,0 +1,30 @@
+{
+  "id": "portfolio__portfolio-relationships__04-dangling-edge__validate-portfolio",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "validate-portfolio",
+  "args": [
+    "profile.json"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/04-dangling-edge",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/04-dangling-edge/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

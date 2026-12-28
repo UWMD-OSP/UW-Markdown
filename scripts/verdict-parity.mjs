@@ -12,6 +12,13 @@ function normalized(result) {
 function checks(items) {
   return items.map(c => [c.path, c.check, c.state, c.diagnostics.map(d => d.code).sort()]).sort();
 }
+// A direct claim list has no assessment order. Compare whole claims: figures and
+// every diagnostic with its path and parameters, not only states and codes.
+function directClaims(items) {
+  return items.map(c => [c.path, c.check, c.state, c.stated ?? null, c.computed ?? null, c.period ?? null, c.origins ?? null,
+    c.diagnostics.map(d => JSON.stringify([d.code, d.path, Object.entries(d.params).sort()])).sort()])
+    .sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
+}
 function reasons(items) {
   return items.map(c => [c.path, c.state, c.reason ?? null]).sort();
 }
@@ -35,7 +42,9 @@ print(json.dumps(dict(result=result, claims=claims, metrics=verify_stated_metric
   assert.equal(host.status, 0, host.stderr || String(host.error));
   const peer = JSON.parse(host.stdout);
   const parsed = parseUWFile(source);
-  assert.deepEqual(checks(peer.claims), checks(direct ? claimChecks(parsed, []) : result.checks));
+  const claims = direct ? claimChecks(parsed, []) : result.checks;
+  assert.deepEqual(checks(peer.claims), checks(claims));
+  if (direct) assert.deepEqual(directClaims(peer.claims), directClaims(claims), id);
   assert.deepEqual(reasons(peer.metrics), reasons(verifyStatedMetrics(parsed).evidence));
   assert.deepEqual(normalized(peer.result), normalized(result), id);
 });

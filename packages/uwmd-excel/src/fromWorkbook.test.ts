@@ -134,7 +134,9 @@ describe('fromWorkbook', () => {
     expect(result.sections).not.toHaveProperty('conventions');
   });
 
-  for (const file of CASES) {
+  // The office example now refuses its conflicting EGI; office.test.ts checks
+  // that refusal and round-trips consistent synthetic office statements.
+  for (const file of CASES.filter(file => file !== 'Riverside-Office-Phoenix-AZ.uwx.md')) {
     it(`round-trips editable section fragments for ${file}`, async () => {
       const { wb, parsed, layout } = await workbookFor(file);
       const imported = fromWorkbook(wb);

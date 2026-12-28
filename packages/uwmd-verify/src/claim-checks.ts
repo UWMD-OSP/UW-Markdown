@@ -179,8 +179,10 @@ function assess(
       }
       const arm = test ? node.consequent : node.else;
       if (test === null || (arm.kind === 'literal' && arm.value === null)) {
-        if (node.test.kind === 'binary' && node.test.op === '>') visit(node.test.left, true);
-        else visit(node.test);
+        if (node.test.kind === 'binary' && node.test.op === '>') {
+          visit(node.test.left, true);
+          visit(node.test.right);
+        } else visit(node.test);
         if (node.consequent.kind === 'literal' && node.consequent.value === null) visit(node.else);
       } else visit(arm, divisor);
     } else if (node.kind === 'binary') {

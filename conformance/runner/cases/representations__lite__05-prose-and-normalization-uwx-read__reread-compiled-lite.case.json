@@ -1,0 +1,26 @@
+{
+  "id": "representations__lite__05-prose-and-normalization-uwx-read__reread-compiled-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "reread-compiled-lite",
+  "args": [
+    "05-prose-and-normalization.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/representation",
+        "op": "equals",
+        "value": "uwx-markdown"
+      },
+      {
+        "path": "/reread/canonical",
+        "op": "equals",
+        "response": "/canonical"
+      }
+    ]
+  }
+}

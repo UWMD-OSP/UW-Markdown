@@ -1,0 +1,30 @@
+{
+  "id": "portfolio__portfolio-relationships__03-duplicate-id__validate-portfolio",
+  "target": "portfolio",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "portfolio-relationships"
+  ],
+  "command": "validate-portfolio",
+  "args": [
+    "profile.json"
+  ],
+  "fixture_dir": "conformance/portfolio-relationships/03-duplicate-id",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/portfolio-relationships/03-duplicate-id/expected.json",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "baseline": "/ok"
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

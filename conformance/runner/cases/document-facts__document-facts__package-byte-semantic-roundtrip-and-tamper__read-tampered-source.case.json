@@ -1,0 +1,22 @@
+{
+  "id": "document-facts__document-facts__package-byte-semantic-roundtrip-and-tamper__read-tampered-source",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts-package",
+  "args": [
+    "tampered-source/manifest.json",
+    "current"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/package-byte-semantic-roundtrip-and-tamper",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/error/code",
+        "op": "equals",
+        "value": "PKGVER-002"
+      }
+    ]
+  }
+}

@@ -50,7 +50,12 @@ does not.
 
 - Loan amount: $5,040,000 <!-- uw:debt.loan_amount -->
 - Interest rate: 5.875% <!-- uw:debt.interest_rate -->
-- Annual debt service: $357,612 <!-- uw:debt.annual_debt_service -->
+- Annual debt service: $296,100 <!-- uw:debt.annual_debt_service -->
+
+The figure above is the **year-1** debt service, which is interest only. From
+month 13 the loan amortizes and the payment rises to $357,762.04 a year. Lite
+has one debt-service field, so the amortizing payment is stated in the complete
+record only.
 
 # What this file deliberately does not contain
 
@@ -60,8 +65,11 @@ loan amount ÷ purchase price, and UW Markdown computes them deterministically
 from the fields above rather than storing a number a reader would have to trust.
 Writing them here would create a second place for them to be wrong. Compile this
 file and the multifamily pack derives them from the eight anchored inputs:
-DSCR 1.1091, LTV 0.7000, cap rate 0.0551, debt yield 0.0787 — the same values
-the complete record reports.
+DSCR 1.3395, LTV 0.7000, cap rate 0.0551, debt yield 0.0787 — the same values
+the complete record reports. That DSCR is the interest-only year's coverage,
+which the complete record rounds to 1.340x. The record also reports 1.109x on
+the amortizing payment and shows the loan as an exception to the example's
+sizing limits; read it before relying on the coverage figure here.
 
 The same reasoning explains why the labels to the left of each colon are
 presentation only. "Total NRA", "Net rentable area", and "Rentable SF" are the

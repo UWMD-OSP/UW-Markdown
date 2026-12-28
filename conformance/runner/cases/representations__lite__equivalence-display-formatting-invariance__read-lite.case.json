@@ -1,0 +1,27 @@
+{
+  "id": "representations__lite__equivalence-display-formatting-invariance__read-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-lite",
+  "args": [
+    "02-full-deal-summary.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "companion": {
+      "command": "read-lite",
+      "args": [
+        "03-display-variants.uw.md"
+      ]
+    },
+    "checks": [
+      {
+        "path": "/canonical",
+        "op": "equals",
+        "companion": "/canonical"
+      }
+    ]
+  }
+}

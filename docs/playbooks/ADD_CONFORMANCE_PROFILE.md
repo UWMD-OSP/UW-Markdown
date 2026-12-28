@@ -26,6 +26,11 @@ Start with the [growth paths](../HOW-UWMD-GROWS.md) and the
   including every rule affecting process exit or coverage.
 - [ ] Wire portable and source runners deliberately; state any engine-relative
   fixture configuration explicitly, as RFC0127 does for receipt identities.
+- [ ] Make every check portable through `scripts/portable-profile-cases.mjs`, or
+  give it one written reason in `NOT_PORTABLE`. A new adapter operation needs a
+  row in the runner README and an answer in `reference-adapter.mjs`.
+- [ ] Add planted faults to `conformance/runner/test_faulty_implementations.py`:
+  a wrong implementation of the profile must fail.
 - [ ] Update the public implementation manifest only after the selected claim
   actually runs. Required claims run with zero skips; optional skips are visible.
 - [ ] Put the selected profile in required CI when it protects a public claim.

@@ -166,6 +166,19 @@ and how it gets accepted.
 | [0137](./0137-canonical-record-patches.md) | Canonicalize the full record and patch source spans | draft | format, protocol, core, conformance, tooling |
 | [0138](./0138-coverage-conventions.md) | Declare conventions and split coverage by income basis | draft | format, protocol, core, conformance, tooling |
 | [0136](./0136-partial-record-verdicts.md) | Separate screening readiness from claim verdicts | accepted | format, protocol, core, conformance, tooling |
+| [0139](./0139-operating-and-capital-event-ladders.md) | Separate operating and capital-event distribution ladders | draft | format, protocol, core, conformance, tooling |
+| [0140](./0140-zero-and-negative-base-rent.md) | Admit zero base rent and refuse negative base rent | draft | format, protocol, core, conformance |
+| [0141](./0141-assessment-decimal-strings.md) | Carry assessment computed and stated values as exact decimal strings | draft | protocol, core, conformance, tooling |
+| [0142](./0142-per-size-and-per-period-units.md) | State per-size and per-period units with one closed grammar | draft | format, protocol, core, conformance |
+| [0143](./0143-leasehold-ltv-basis.md) | State the LTV basis of a leasehold loan after a fee sale | draft | format, protocol, core, conformance |
+| [0144](./0144-class-reserve-components.md) | State class-specific reserves as typed components of the reserve line | draft | format, protocol, core, conformance, tooling |
+| [0145](./0145-stochastic-summary-rules.md) | State where round_to applies in a stochastic summary, and the sampler in full | draft | protocol, core, conformance |
+| [0146](./0146-profile-refusal-order-and-result-transport.md) | Order the sensitivity and stochastic refusals, and give three profiles a result schema and a transport | draft | protocol, core, conformance, tooling |
+| [0147](./0147-portfolio-edge-registry-and-codes.md) | State the portfolio edge registry and every PORT trigger in Part XV | draft | protocol, core, conformance |
+| [0148](./0148-pro-forma-registered-spellings-and-open-rules.md) | Register pro-forma report spellings and clarify assessment rules | draft | protocol, core, conformance |
+| [0149](./0149-profile-text-corrections.md) | Correct five small disagreements in the profile text and corpus | draft | protocol, conformance |
+| [0150](./0150-market-data-envelope-identity.md) | Give a market-data document an envelope identity | draft | protocol, core, conformance |
+| [0151](./0151-institution-selector-for-verify.md) | Allocate the institution-config selector for the reference aggregate verify command | draft | protocol, core, conformance, tooling |
 
 `0012` is an unused number, left as a gap so existing references keep their
 meaning. RFC 0017 is **retroactive**: it documents a change that shipped before

@@ -1,0 +1,36 @@
+{
+  "id": "representations__composition__unresolved-missing-part__resolve-composition",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "resolve-composition",
+  "args": [
+    "record.uwx.md",
+    "parts/lease-suite-210.uwpart.md",
+    "parts/lease-suite-215.uwpart.md"
+  ],
+  "fixture_dir": "conformance/composition/unresolved/missing-part",
+  "expect": {
+    "kind": "assertions",
+    "file": "expected.json",
+    "checks": [
+      {
+        "path": "/status",
+        "op": "equals",
+        "baseline": "/status"
+      },
+      {
+        "path": "/issues",
+        "pluck": "code",
+        "op": "includes",
+        "value": [
+          "COMP-UNRESOLVED"
+        ]
+      },
+      {
+        "path": "/sections/rent_roll/external",
+        "op": "truthy"
+      }
+    ]
+  }
+}

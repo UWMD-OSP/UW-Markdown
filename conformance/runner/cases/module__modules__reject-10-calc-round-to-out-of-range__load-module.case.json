@@ -1,0 +1,30 @@
+{
+  "id": "module__modules__reject-10-calc-round-to-out-of-range__load-module",
+  "target": "module",
+  "format_version": "3.0",
+  "requires_capabilities": [
+    "module-load"
+  ],
+  "command": "load-module",
+  "args": [
+    "10-calc-round-to-out-of-range.module.json"
+  ],
+  "fixture_dir": "conformance/modules/reject",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/modules/reject/10-calc-round-to-out-of-range.expected.json",
+    "checks": [
+      {
+        "path": "/ok",
+        "op": "equals",
+        "value": false
+      },
+      {
+        "path": "/errors",
+        "pluck": "code",
+        "op": "includes",
+        "baseline": "/expected_codes"
+      }
+    ]
+  }
+}

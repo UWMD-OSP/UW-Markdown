@@ -1,5 +1,12 @@
 # @uwmd/report
 
+The report prints the selected `noi_model` income/expense statement using its
+fixed line list. One note and one console warning list omitted nonzero lines
+with source paths and unrounded amounts. Totals, subtotals, ratios, per-unit
+figures, alternate views, zeros and fields outside that statement are excluded.
+Stated totals remain unchanged, including omitted lines wherever those totals
+include them. Console warnings go to stderr on the command line.
+
 PDF pipeline for the `.uw.md` **lender package** (starter renderer reference §7.1) and **credit memo**
 (§7.2). The HTML itself is rendered deterministically by `@uwmd/core`'s
 `renderReportHtml` — this package only adds the headless-Chromium print step.

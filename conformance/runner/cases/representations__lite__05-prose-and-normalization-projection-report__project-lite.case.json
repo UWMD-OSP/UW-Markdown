@@ -1,0 +1,22 @@
+{
+  "id": "representations__lite__05-prose-and-normalization-projection-report__project-lite",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-lite",
+  "args": [
+    "05-prose-and-normalization.uw.md"
+  ],
+  "fixture_dir": "conformance/lite/fixtures",
+  "expect": {
+    "kind": "assertions",
+    "file": "conformance/lite/expected/05-prose-and-normalization.projection.json",
+    "checks": [
+      {
+        "path": "/report",
+        "op": "equals",
+        "baseline": ""
+      }
+    ]
+  }
+}

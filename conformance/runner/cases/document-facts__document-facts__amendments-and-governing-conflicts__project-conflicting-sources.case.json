@@ -1,0 +1,22 @@
+{
+  "id": "document-facts__document-facts__amendments-and-governing-conflicts__project-conflicting-sources",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-document-facts",
+  "args": [
+    "conflicting-sources.json",
+    "target.uwx.md"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/amendments-and-governing-conflicts",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/edits",
+        "op": "empty",
+        "value": true
+      }
+    ]
+  }
+}

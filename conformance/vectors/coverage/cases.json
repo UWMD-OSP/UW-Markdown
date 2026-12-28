@@ -945,14 +945,70 @@
       ]
     ],
     "checks": {
+      "/sections/noi_model/content/expenses/operating_ex_reserves": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/expenses/total_operating_expenses": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/net_operating_income": [
+        "verified",
+        1400000
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "verified",
+        1230000
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
+      "/frontmatter/quick_metrics/debt_yield_noi": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
       "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "unverifiable",
+        null,
+        "REQ-03"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
         "unverifiable",
         null,
         "REQ-03"
       ]
     },
     "invalid": "COVERAGE-001",
-    "direct": true
+    "direct": true,
+    "complete": true
   },
   {
     "id": "coverage-property-multifamily",
@@ -1098,14 +1154,70 @@
       ]
     ],
     "checks": {
+      "/sections/noi_model/content/expenses/operating_ex_reserves": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/expenses/total_operating_expenses": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/net_operating_income": [
+        "verified",
+        1400000
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "verified",
+        1230000
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/frontmatter/quick_metrics/debt_yield_noi": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
       "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
         "unverifiable",
         null,
         "REQ-02"
       ]
     },
     "invalid": "COVERAGE-001",
-    "direct": true
+    "direct": true,
+    "complete": true
   },
   {
     "id": "coverage-varying-sizing",
@@ -1131,14 +1243,74 @@
       ]
     ],
     "checks": {
+      "/sections/noi_model/content/expenses/operating_ex_reserves": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/expenses/total_operating_expenses": [
+        "verified",
+        600000
+      ],
+      "/sections/noi_model/content/net_operating_income": [
+        "verified",
+        1400000
+      ],
+      "/sections/noi_model/content/net_cash_flow": [
+        "verified",
+        1230000
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_service/0/interest": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_service/1/interest": [
+        "unverifiable",
+        null,
+        "REQ-01"
+      ],
       "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
         "unverifiable",
         null,
         "REQ-05"
+      ],
+      "/frontmatter/quick_metrics/dscr_noi": [
+        "verified",
+        1.4
+      ],
+      "/frontmatter/quick_metrics/dscr_ncf": [
+        "verified",
+        1.23
+      ],
+      "/frontmatter/quick_metrics/debt_yield_noi": [
+        "verified",
+        0.14
+      ],
+      "/frontmatter/quick_metrics/debt_yield_ncf": [
+        "verified",
+        0.123
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/0/value": [
+        "verified",
+        1.23
+      ],
+      "/sections/debt_structure/base/content/sizing_metrics/dscr_ncf/1/value": [
+        "verified",
+        1.025
       ]
     },
     "invalid": "COVERAGE-001",
-    "direct": true
+    "direct": true,
+    "complete": true
   },
   {
     "id": "coverage-segment-posting",
@@ -1575,5 +1747,180 @@
         0.5
       ]
     }
+  },
+  {
+    "id": "coverage-partial-expenses-multifamily",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "  dscr_noi: 1.40\n  dscr_noi_dscr_debt_service: actual\n  dscr_ncf: 1.23\n  dscr_ncf_dscr_debt_service: actual\n  debt_yield_noi: 0.140\n  debt_yield_noi_balance: loan-at-close\n  debt_yield_ncf: 0.123\n  debt_yield_ncf_balance: loan-at-close\n",
+        ""
+      ],
+      [
+        "\"income\":{\"effective_gross_income\":2000000},\"expenses\":{\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},\"recurring_capital_expenditures\":{\"value\":0},\"operating_ex_reserves\":600000,\"total_operating_expenses\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":120000}},\"net_operating_income\":1400000,\"net_cash_flow\":1230000",
+        "\"expenses\":{\"replacement_reserves\":{\"value\":50000}}"
+      ],
+      [
+        ",\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}",
+        ""
+      ]
+    ],
+    "checks": {
+      "/sections/noi_model/content/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    },
+    "complete": true
+  },
+  {
+    "id": "coverage-partial-expenses-office",
+    "replace": [
+      [
+        "  dscr_noi: 1.40\n  dscr_noi_dscr_debt_service: actual\n  dscr_ncf: 1.23\n  dscr_ncf_dscr_debt_service: actual\n  debt_yield_noi: 0.140\n  debt_yield_noi_balance: loan-at-close\n  debt_yield_ncf: 0.123\n  debt_yield_ncf_balance: loan-at-close\n",
+        ""
+      ],
+      [
+        "\"income\":{\"effective_gross_income\":2000000},\"expenses\":{\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},\"recurring_capital_expenditures\":{\"value\":0},\"operating_ex_reserves\":600000,\"total_operating_expenses\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":120000}},\"net_operating_income\":1400000,\"net_cash_flow\":1230000",
+        "\"expenses\":{\"replacement_reserves\":{\"value\":50000}}"
+      ],
+      [
+        ",\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}",
+        ""
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    },
+    "complete": true
+  },
+  {
+    "id": "coverage-no-expenses-multifamily",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "  dscr_noi: 1.40\n  dscr_noi_dscr_debt_service: actual\n  dscr_ncf: 1.23\n  dscr_ncf_dscr_debt_service: actual\n  debt_yield_noi: 0.140\n  debt_yield_noi_balance: loan-at-close\n  debt_yield_ncf: 0.123\n  debt_yield_ncf_balance: loan-at-close\n",
+        ""
+      ],
+      [
+        "\"income\":{\"effective_gross_income\":2000000},\"expenses\":{\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},\"recurring_capital_expenditures\":{\"value\":0},\"operating_ex_reserves\":600000,\"total_operating_expenses\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":120000}},\"net_operating_income\":1400000,\"net_cash_flow\":1230000",
+        "\"income\":{\"effective_gross_income\":2000000}"
+      ],
+      [
+        ",\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}",
+        ""
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    },
+    "complete": true
+  },
+  {
+    "id": "coverage-partial-expenses-local",
+    "replace": [
+      [
+        "asset_class: office",
+        "asset_class: multifamily"
+      ],
+      [
+        "  dscr_noi: 1.40\n  dscr_noi_dscr_debt_service: actual\n  dscr_ncf: 1.23\n  dscr_ncf_dscr_debt_service: actual\n  debt_yield_noi: 0.140\n  debt_yield_noi_balance: loan-at-close\n  debt_yield_ncf: 0.123\n  debt_yield_ncf_balance: loan-at-close\n",
+        ""
+      ],
+      [
+        "\"income\":{\"effective_gross_income\":2000000},\"expenses\":{\"real_estate_taxes\":{\"value\":600000},\"insurance\":{\"value\":0},\"management_fees\":{\"value\":0},\"payroll_benefits\":{\"value\":0},\"utilities\":{\"value\":0},\"repairs_maintenance\":{\"value\":0},\"contract_services\":{\"value\":0},\"marketing_advertising\":{\"value\":0},\"administrative\":{\"value\":0},\"professional_fees\":{\"value\":0},\"recurring_capital_expenditures\":{\"value\":0},\"operating_ex_reserves\":600000,\"total_operating_expenses\":600000,\"replacement_reserves\":{\"value\":50000},\"ti_lc\":{\"value\":120000}},\"net_operating_income\":1400000,\"net_cash_flow\":1230000",
+        "\"income\":{\"effective_gross_income\":2000000}"
+      ],
+      [
+        ",\"sizing_metrics\":{\"dscr_ncf\":[{\"value\":1.23,\"dscr_debt_service\":\"actual\"},{\"value\":1.0250,\"dscr_debt_service\":\"amortizing-constant\"}]}",
+        ",\"stress_dscr\":{\"plus_100bps\":{\"expenses\":{\"replacement_reserves\":{\"value\":50000}}},\"plus_200bps\":{\"expenses\":{\"replacement_reserves\":{\"value\":50000}}},\"plus_300bps\":{\"expenses\":{\"replacement_reserves\":{\"value\":50000}}}},\"sizing_metrics\":{\"inplace\":{\"coverage_period\":{\"start\":\"2028-01-01\",\"end_exclusive\":\"2029-01-01\",\"point_in_time\":\"closing\"},\"expenses\":{\"replacement_reserves\":{\"value\":50000}}}}"
+      ]
+    ],
+    "checks": {
+      "/sections/debt_structure/base/content/sizing_metrics/inplace/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_100bps/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_200bps/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/stress_dscr/plus_300bps/expenses/operating_ex_reserves": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/debt_structure/base/content/amortizing_sizing_annual_debt_service": [
+        "unverifiable",
+        null,
+        "REQ-02"
+      ],
+      "/sections/dcf/content/exit_analysis/exit_value_gross": [
+        "verified",
+        25000000
+      ]
+    },
+    "complete": true,
+    "invalid": "COVERAGE-001",
+    "direct": true
   }
 ]

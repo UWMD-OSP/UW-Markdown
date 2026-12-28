@@ -1,0 +1,32 @@
+{
+  "id": "representations__standalone__package-context-boundary__project-package-context",
+  "target": "representations",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "project-package-context",
+  "args": [
+    "package/manifest.json",
+    "../../conformance/runner/derived/standalone/original/contents.json"
+  ],
+  "fixture_dir": "examples/standalone",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/errors",
+        "op": "empty",
+        "value": true
+      },
+      {
+        "path": "/context/source_evidence/source:anchor-lease/status",
+        "op": "equals",
+        "value": "not_transferred"
+      },
+      {
+        "path": "/context",
+        "op": "omits-text",
+        "value": "Example source-evidence stand-in"
+      }
+    ]
+  }
+}

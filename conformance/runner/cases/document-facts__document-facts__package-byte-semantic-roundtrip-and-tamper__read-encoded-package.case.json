@@ -1,0 +1,42 @@
+{
+  "id": "document-facts__document-facts__package-byte-semantic-roundtrip-and-tamper__read-encoded-package",
+  "target": "document-facts",
+  "format_version": "3.0",
+  "requires_capabilities": [],
+  "command": "read-document-facts-package",
+  "args": [
+    "clean/manifest.json",
+    "current",
+    "--encoded"
+  ],
+  "fixture_dir": "conformance/runner/derived/document-facts/package-byte-semantic-roundtrip-and-tamper",
+  "expect": {
+    "kind": "assertions",
+    "checks": [
+      {
+        "path": "/document",
+        "op": "equals",
+        "json_file": "conformance/document-facts/loan-quote.json"
+      },
+      {
+        "path": "/manifest",
+        "op": "equals",
+        "json_file": "conformance/runner/derived/document-facts/package-byte-semantic-roundtrip-and-tamper/clean/manifest.json"
+      },
+      {
+        "path": "/payloads",
+        "op": "present"
+      },
+      {
+        "path": "/payloads/source.txt",
+        "op": "equals",
+        "base64_file": "conformance/runner/derived/document-facts/package-byte-semantic-roundtrip-and-tamper/clean/source.txt"
+      },
+      {
+        "path": "/payloads/current.uwx.md",
+        "op": "equals",
+        "base64_file": "conformance/runner/derived/document-facts/package-byte-semantic-roundtrip-and-tamper/clean/current.uwx.md"
+      }
+    ]
+  }
+}

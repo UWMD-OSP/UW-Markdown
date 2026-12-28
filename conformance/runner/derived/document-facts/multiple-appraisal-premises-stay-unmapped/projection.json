@@ -1,0 +1,83 @@
+{
+  "profile": "appraisal-abstract-v1",
+  "document": {
+    "document_id": "appraisal:qa-001",
+    "artifact_kind": "appraisal_report",
+    "as_of": "2026-09-30",
+    "currency_code": "USD",
+    "governing_documents": [
+      "source:qa-appraisal-multiple"
+    ],
+    "facts": {
+      "valuation.appraised_as_of": {
+        "value": "2026-09-30",
+        "source_ref": {
+          "source": "source:qa-appraisal-multiple",
+          "locator": "p4 effective date"
+        }
+      },
+      "valuation.appraisal_report_date": {
+        "value": "2026-10-02",
+        "source_ref": {
+          "source": "source:qa-appraisal-multiple",
+          "locator": "p1 report date"
+        }
+      }
+    },
+    "findings": [
+      "Multiple source opinions; no singular value selected."
+    ],
+    "unmapped_facts": [
+      {
+        "label": "as_is_opinion",
+        "term": {
+          "value": 2100000,
+          "source_ref": {
+            "source": "source:qa-appraisal-multiple",
+            "locator": "p4 as-is premise"
+          }
+        }
+      },
+      {
+        "label": "as_complete_opinion",
+        "term": {
+          "value": 3000000,
+          "source_ref": {
+            "source": "source:qa-appraisal-multiple",
+            "locator": "p5 as-complete conditional premise"
+          }
+        }
+      }
+    ]
+  },
+  "source_inventory": {
+    "source_ids": [
+      "source:qa-appraisal-multiple"
+    ],
+    "conflicting_source_ids": []
+  },
+  "selection": {
+    "source_inventory": {
+      "source_ids": [
+        "source:qa-appraisal-multiple"
+      ],
+      "conflicting_source_ids": []
+    },
+    "destinations": [
+      {
+        "fact": "valuation.appraised_as_of",
+        "deal_id": "qa-conformance-fact-target",
+        "section": "valuation",
+        "variant": null,
+        "currency_code": "USD"
+      },
+      {
+        "fact": "valuation.appraisal_report_date",
+        "deal_id": "qa-conformance-fact-target",
+        "section": "valuation",
+        "variant": null,
+        "currency_code": "USD"
+      }
+    ]
+  }
+}
