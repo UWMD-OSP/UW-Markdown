@@ -168,6 +168,7 @@ const wrongType = (node, r) => {
     : node.t === 's' ? [num(r.pick(['0', '1', '42'])), lit(false), arr([cloneTree(node)]), obj()]
       : node.t === 'l' ? [str(String(node.v)), num('0'), obj(), arr()]
         : node.t === 'o' ? [arr(node.e.map((entry) => cloneTree(entry[1]))), str('object'), num('1'), arr([cloneTree(node)])]
+          : node.t === 'r' ? [str(node.raw), lit(true), obj(), arr()] // an earlier mutation left a token that is not JSON
           : [obj(node.e.map((entry, index) => [String(index), cloneTree(entry)])), str('list'), num(String(node.e.length)), node.e[0] ? cloneTree(node.e[0]) : lit(null)];
   return r.pick(options);
 };

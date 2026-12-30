@@ -95,7 +95,7 @@ class ValidationProvenanceTests(unittest.TestCase):
         source=ROOT/"conformance/documents/fixtures/05-land-stage-overlay.uwx.md"
         result=validate(parse(source.read_bytes()))
         self.assertEqual(result["overall_status"],"errors")
-        actor=[i for i in result["issues"] if i["field"]=="_meta.provenance.actor"]
+        actor=[i for i in result["issues"] if i.get("field")=="_meta.provenance.actor"]
         self.assertEqual(len(actor),9)
         self.assertTrue(all((i["code"],i["severity"])==("META-01","error") for i in actor))
         self.assertNotIn("_meta.provenance.actor",local_fields(result))

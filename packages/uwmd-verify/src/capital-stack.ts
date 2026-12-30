@@ -151,14 +151,26 @@ export function isDebtTranche(t: Tranche): boolean {
 export function trancheAnnualDebtService(t: Tranche): number | null {
   if (t.accrual === 'accrued') return 0;
   if (t.accrual === 'split') {
-    if (t.class !== 'preferred_equity' || t.cash_rate === null || t.cash_rate === undefined) return null;
+    if (t.class !== 'preferred_equity' || !supplied(t.cash_rate) || !supplied(t.amount)) return null;
     return t.amount * t.cash_rate;
   }
   if (t.class === 'common_equity') return 0;
-  if (t.rate === null || t.rate === undefined) return null;
+  if (!supplied(t.rate) || !supplied(t.amount)) return null;
   if (t.class === 'preferred_equity') return t.amount * t.rate;
 
-  return debtPayments(t.amount, t.rate, t.amortization_months ?? 0).annual;
+  const months: unknown = t.amortization_months ?? 0;
+  return supplied(months) ? debtPayments(t.amount, t.rate, months).annual : null;
+}
+
+/** The document states a number here; a figure reading anything else is unverifiable (Format §4.24). */
+function supplied(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** The balance a debt tranche adds to a cumulative figure; null when it states none. */
+function debtBalance(t: Tranche): number | null {
+  if (!isDebtTranche(t)) return 0;
+  return supplied(t.amount) ? t.amount : null;
 }
 
 /** Raw stabilized debt payments. Coverage consumes the unrounded annual amount;
@@ -249,7 +261,7 @@ export function recomputeSizing(
     }
     case 'debt_yield_through': {
       if (fig.through === undefined || noi === null) return null;
-      const bal = sumThrough(tranches, fig.through, (t) => (isDebtTranche(t) ? t.amount : 0));
+      const bal = sumThrough(tranches, fig.through, debtBalance);
       if (bal === null || bal === 0) return null;
       return noi / bal;
     }
@@ -258,7 +270,7 @@ export function recomputeSizing(
       if (fig.through === undefined) return null;
       const denom = fig.fn === 'ltc_through' ? ctx.total_cost : ctx.total_value;
       if (denom === null || denom === undefined || denom === 0) return null;
-      const bal = sumThrough(tranches, fig.through, (t) => (isDebtTranche(t) ? t.amount : 0));
+      const bal = sumThrough(tranches, fig.through, debtBalance);
       if (bal === null) return null;
       return bal / denom;
     }
@@ -268,6 +280,7 @@ export function recomputeSizing(
       let base = 0;
       for (const t of tranches) {
         if (t.rate === null || t.rate === undefined) continue;
+        if (!supplied(t.rate) || !supplied(t.amount)) return null;
         weighted += t.amount * t.rate;
         base += t.amount;
       }

@@ -51,7 +51,11 @@ currency_code: CAD
 {"gross_acres":9007199254740993}
 ```
 ''')
-        self.assertEqual(verify_stated_metrics(doc)['counts'], dict(verified=2, failed=0, unverifiable=0))
+        report = verify_stated_metrics(doc)
+        self.assertEqual(report['counts'], dict(verified=2, failed=0, unverifiable=0))
+        # Protocol VIII.5.1: a raw size (round_to null) is compared exactly, at no decimal place.
+        self.assertEqual({row['id']: 'comparison_decimals' in row for row in report['evidence']},
+                         {'land_carry_noi': True, 'gross_acres': False})
 
     def test_arithmetic_limits_are_claim_local(self):
         for residual in ('1.1368683772161603e-13', '1e-' + '9' * 4500):

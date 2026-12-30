@@ -2248,7 +2248,7 @@ function checkComponents(parsed: ParsedUWFile, issues: ValidationMessage[], ledg
 
     // MU-04: a present component must state net_operating_income, never zero-by-omission.
     const noi = comp['net_operating_income'];
-    if (noi === undefined || noi === null) {
+    if (typeof noi !== 'number' || !Number.isFinite(noi)) {
       issues.push({
         code: 'MU-04', severity: 'error', section: 'components', field: `${key}.net_operating_income`,
         message: `MU-04: present component "${key}" omits net_operating_income; a present use with no NOI is an incomplete document, not zero income`,
@@ -2291,7 +2291,9 @@ function checkComponents(parsed: ParsedUWFile, issues: ValidationMessage[], ledg
   }
   if (!noiModel && !ledger.coverage['CC-12']) markSkipped(ledger, 'CC-12', 'section_absent', 'noi_model');
   if (noiModel) {
-    const propNOI = deepGet(blockPayload(noiModel), 'net_operating_income') as number | undefined;
+    const stated = deepGet(blockPayload(noiModel), 'net_operating_income');
+    // A figure of another type is never compared (§5.3 coverage).
+    const propNOI = typeof stated === 'number' ? stated : undefined;
     const compNOIs = admissible
       .map(([, raw]) =>
         raw && typeof raw === 'object'

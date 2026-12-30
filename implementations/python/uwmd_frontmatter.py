@@ -36,7 +36,7 @@ class FrontmatterSource:
 
 
 _ESCAPES = {
-    "0": "\0", "a": "\a", "b": "\b", "t": "\t", "n": "\n", "v": "\v",
+    "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n", "v": "\v",
     "f": "\f", "r": "\r", "e": "\x1b", " ": " ", '"': '"', "/": "/",
     "\\": "\\", "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029",
 }
@@ -123,6 +123,8 @@ def _mapping_entry(text: str) -> tuple[str, str, int]:
         if match is None:
             raise FrontmatterError("expected YAML mapping entry")
         end = match.start()
+        if re.search(r"[ \t]#", text[:end]):
+            raise FrontmatterError("a comment ends the line before the mapping separator")
         key, token = _scalar(text[:end])
         if token is not None or not isinstance(key, str) or not key:
             raise FrontmatterError("mapping key must be a simple string")
@@ -152,10 +154,10 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
     for match in re.finditer(r"[^\r\n]*(?:\r\n|\r|\n|$)", text):
         raw_line = match.group()
         line = raw_line.rstrip("\r\n")
-        if line.strip(" \t") and not line.lstrip(" ").startswith("#"):
+        if line.strip(" \t") and not line.lstrip(" \t").startswith("#"):
             indent = len(line) - len(line.lstrip(" "))
-            if indent not in (0, 2, 4) or line[indent:].startswith("\t"):
-                raise FrontmatterError("only one mapping layer and two-space sequence indentation are admitted")
+            if line[indent:].startswith("\t"):
+                raise FrontmatterError("a tab is not YAML indentation")
             rows.append((indent, line[indent:], offset + indent))
         offset += len(raw_line.encode("utf-8"))
     values, tokens, index = {}, [], 0
@@ -171,6 +173,9 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
     def child_pointer(parent, key):
         return parent + "/" + key.replace("~", "~0").replace("/", "~1")
 
+    def is_item(text):
+        return re.match(r"-(?:[ \t]|$)", text) is not None
+
     while index < len(rows):
         indent, line, start = rows[index]
         if indent:
@@ -180,13 +185,13 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
             raise FrontmatterError("duplicate decoded YAML mapping key")
         pointer = child_pointer("", key)
         index += 1
-        if index == len(rows) or rows[index][0] == 0:
+        # YAML 1.2 lets a sequence start at the indentation of its own key.
+        sequence = index < len(rows) and is_item(rows[index][1])
+        if index == len(rows) or rows[index][0] == 0 and not sequence:
             values[key] = assign(scalar, start + len(line[:scalar_start].encode("utf-8")), pointer)
             continue
         if scalar.strip(" \t") and not scalar.lstrip(" \t").startswith("#"):
             raise FrontmatterError("scalar entry cannot also contain nested entries")
-        sequence = rows[index][1] == "-" or rows[index][1].startswith("- ")
-        nested = [] if sequence else {}
         def map_entry(target, entry, entry_start, parent):
             item_key, item, item_offset = _mapping_entry(entry)
             if item_key in target:
@@ -194,10 +199,17 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
             target[item_key] = assign(item, entry_start + len(entry[:item_offset].encode("utf-8")),
                                       child_pointer(parent, item_key))
 
-        while index < len(rows) and rows[index][0] == 2:
+        # Appendix D narrows a nested mapping to two spaces; a sequence keeps
+        # YAML's own rule, one indentation for all of its entries.
+        level = rows[index][0]
+        if not sequence and level != 2:
+            raise FrontmatterError("a nested mapping is indented by two spaces")
+        nested = [] if sequence else {}
+        while index < len(rows) and rows[index][0] == level:
             _, child, child_start = rows[index]
-            is_item = child == "-" or child.startswith("- ")
-            if sequence != is_item:
+            if sequence != is_item(child):
+                if level == 0:
+                    break
                 raise FrontmatterError("mixed YAML mapping and sequence")
             if sequence:
                 item = child[1:].lstrip(" \t")
@@ -205,29 +217,29 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
                 item_start = child_start + len(child[:item_offset].encode("utf-8"))
                 item_pointer = child_pointer(pointer, str(len(nested)))
                 # Format 2.2a's modules example combines Appendix D's sequence
-                # with one mapping layer. Continuations align after "- ".
+                # with one mapping layer. Continuations align with the first key.
                 # A scalar item still cannot acquire a nested value.
-                mapping = None
+                mapping, column = None, level + item_offset
                 if item and not item.startswith("#"):
                     try:
                         _mapping_entry(item)
                         mapping = {}
                     except FrontmatterError:
                         pass
-                    if mapping is not None and item_offset != 2:
-                        raise FrontmatterError("sequence mapping keys must align at four spaces")
-                elif index + 1 < len(rows) and rows[index + 1][0] == 4:
-                    mapping = {}
+                    if mapping is not None and "\t" in child[1:item_offset]:
+                        raise FrontmatterError("a tab is not YAML indentation")
+                elif index + 1 < len(rows) and rows[index + 1][0] > level and not is_item(rows[index + 1][1]):
+                    mapping, column = {}, rows[index + 1][0]
                 if mapping is None:
                     nested.append(assign(item, item_start, item_pointer))
                     index += 1
-                    if index < len(rows) and rows[index][0] == 4:
+                    if index < len(rows) and rows[index][0] > level:
                         raise FrontmatterError("scalar sequence item cannot contain nested entries")
                 else:
                     if item and not item.startswith("#"):
                         map_entry(mapping, item, item_start, item_pointer)
                     index += 1
-                    while index < len(rows) and rows[index][0] == 4:
+                    while index < len(rows) and rows[index][0] == column and not is_item(rows[index][1]):
                         _, continuation, continuation_start = rows[index]
                         map_entry(mapping, continuation, continuation_start, item_pointer)
                         index += 1
@@ -235,8 +247,6 @@ def parse_frontmatter(raw: bytes, *, byte_offset: int = 0) -> FrontmatterSource:
             else:
                 map_entry(nested, child, child_start, pointer)
                 index += 1
-                if index < len(rows) and rows[index][0] == 4:
-                    raise FrontmatterError("nested mapping cannot contain another mapping layer")
         if index < len(rows) and rows[index][0] != 0:
             raise FrontmatterError("unexpected YAML continuation indentation")
         values[key] = nested

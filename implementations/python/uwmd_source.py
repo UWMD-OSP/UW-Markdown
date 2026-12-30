@@ -30,6 +30,12 @@ class BlockMalformedError(SourceError):
     code = "SOURCE_BLOCK_MALFORMED"
 
 
+class UnclosedFenceError(SourceError):
+    """A structured block opens and no Format 2.4 closing line follows."""
+
+    code = "UNCLOSED_SECTION_FENCE"
+
+
 def _lone_surrogate(value: Any) -> bool:
     """True if any decoded string or member name holds an unpaired surrogate.
 
@@ -257,7 +263,7 @@ def scan_source(raw: bytes) -> ScannedSource:
         end = next((i for i in range(index + 1, len(lines))
                     if _UW_CLOSE.fullmatch(lines[i].rstrip(b"\r\n"))), None)
         if end is None:
-            raise SourceError("unclosed Markdown fence")
+            raise UnclosedFenceError("unclosed Markdown fence")
         words = opening.group(1).decode("utf-8").split()
         attributes = {}
         for word in words:

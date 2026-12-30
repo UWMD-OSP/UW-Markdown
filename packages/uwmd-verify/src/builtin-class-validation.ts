@@ -31,7 +31,8 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
       for (const field of ['adr', 'occupancy', 'occupied_room_nights', 'complimentary_room_nights']) {
         const value = facts[field];
         const integer = field === 'occupied_room_nights' || field === 'complimentary_room_nights';
-        if (value != null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (field === 'occupancy' && value > 1) || (integer && !Number.isInteger(value)))) issues.push({ code: 'CLS-04', severity: 'error', section: 'rent_roll', field, message: `rent_roll.${field} violates its standard field contract.` });
+        // Optional means omitted; the contract's type does not admit null.
+        if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (field === 'occupancy' && value > 1) || (integer && !Number.isInteger(value)))) issues.push({ code: 'CLS-04', severity: 'error', section: 'rent_roll', field, message: `rent_roll.${field} violates its standard field contract.` });
       }
     }
   }
@@ -60,7 +61,8 @@ export function checkBuiltinClassContent(parsed: ParsedUWFile, ruleSet?: UWRuleS
     }
     for (const [field, rule] of Object.entries(contract.properties ?? {})) {
       const value = payload[field];
-      if (value === undefined) continue;
+      // A null required field is already reported above, once.
+      if (value === undefined || (value === null && contract.required?.includes(field))) continue;
       const types = typeof rule.type === 'string' ? [rule.type] : rule.type;
       const matches = !types || types.some(type => type === 'null' ? value === null
         : type === 'integer' ? typeof value === 'number' && Number.isInteger(value)

@@ -36,7 +36,10 @@ node scripts/hunt/hunt.mjs --doc 7:1234   # print document 1234 of seed 7
 3. **Compares** refusals, exit status, states, check ids, codes, paths,
    computed and stated values and every finding with its location. Narrative
    text and the order of coded lists are not compared. Each difference gets a
-   name that is the same for every document showing it.
+   name that is the same for every document showing it. The status and exit of
+   `validate` are named only when they do not follow from the findings and the
+   binding state of the host that reports them; otherwise those members name
+   the difference.
 4. **Shrinks** one document per named difference to the smallest one that
    still shows it, and writes it under `--out`.
 5. **Checks laws that need one host only** (`laws.mjs`): the written form of a
@@ -57,13 +60,12 @@ for a deliberate review only. The short run is bounded by count and a deadline;
 a slower run may stop before reaching the requested count. The long run is
 bounded by time.
 
-The ledger retains 277 observations. The 58 entries without a recorded exact
-document and check identity are report-only (`suppress: false`); they cannot
-hide a new failure. Their notes retain the command, path and observed carrier
-or value difference without claiming an unknown cause. New assessment numeric
-signatures include both check identities, paths and actual values. The other
-219 entries retain their existing matching behavior, including the listed
-crash. A successful run establishes only that no unlisted or report-only
+The ledger retains 83 observations. Each note names the draft RFC that holds the
+open question, with an example document. The 20 entries that change a state, a
+verdict or the shape of an answer are report-only (`suppress: false`); they
+cannot hide a new failure, so a seed that meets one exits 1. New assessment
+numeric signatures include both check identities, paths and actual values and
+are never listed. A successful run establishes only that no unlisted or report-only
 signature was confirmed; it does not establish host agreement.
 
 ## Reading a result

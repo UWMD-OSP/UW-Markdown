@@ -14,7 +14,7 @@ import type {
 } from './types.js';
 import { SUPPORTED_FORMAT_VERSIONS } from './types.js';
 import { compareExtensionIdentity } from './extension-entry.js';
-import { maskQuotedScalar, readYamlScalar, YAML_SCALAR_FAILURE_FEATURE } from './yaml-scalar.js';
+import { readYamlScalar, YAML_SCALAR_FAILURE_FEATURE } from './yaml-scalar.js';
 
 // RFC 0090: retain pre-reduction block references for bounded metadata admission.
 // This is private model evidence, not an immutable source certificate. In-place
@@ -143,9 +143,11 @@ export function retainParsedPhysicalBlocks(parsed: ParsedUWFile, blocks: readonl
 // ─── Regex patterns ───────────────────────────────────────────────────────────
 
 // Opening fence: ```json uw:section=<id> [key=value ...]
-const FENCE_OPEN_RE = /^```json\s+uw:section=(\S+)(.*)?$/;
-// Closing fence: ``` (alone on line, optional trailing whitespace)
-const FENCE_CLOSE_RE = /^```\s*$/;
+// The rest of the line never decides whether a block opens (Format §2.4); `.` would
+// not match U+2028, U+2029 or a stray carriage return, and the section would vanish.
+const FENCE_OPEN_RE = /^```json\s+uw:section=(\S+)([^\n]*)$/;
+// Closing fence: ``` alone on its line, optionally followed by spaces or tabs (Format §2.4, RFC 0102)
+const FENCE_CLOSE_RE = /^```[ \t]*$/;
 // YAML frontmatter delimiter
 const FRONTMATTER_RE = /^---\s*$/;
 // Key=value pairs in fence annotation (value is any non-whitespace run)
@@ -171,26 +173,40 @@ const KV_RE = /(\w+)=([^\s]+)/g;
 //   - Complex keys (`?` indicator)
 //   - YAML directives (`%YAML`, `%TAG`)
 //
-// Detection runs as a pre-pass on the frontmatter lines so we can point at the
-// exact line that broke the contract.
+// The table names features; the refusal is general. A line that is neither a
+// comment nor an entry of the subset is refused, never skipped, so no authored
+// text is lost silently.
 
-const UNSUPPORTED_YAML_PATTERNS: { pattern: RegExp; feature: string }[] = [
-  // Anchor / alias indicators: `key: &name value` or `key: *name`. Must follow
-  // the colon (or appear at line start as a sequence-item alias).
-  { pattern: /:\s*&\w/, feature: 'YAML anchor (&name)' },
-  { pattern: /:\s*\*\w/, feature: 'YAML alias (*name)' },
-  { pattern: /^\s*-\s*&\w/, feature: 'YAML anchor (&name) on sequence item' },
-  { pattern: /^\s*-\s*\*\w/, feature: 'YAML alias (*name) on sequence item' },
-  // Explicit tags: `!!str`, `!!int`, `!Custom`. `!=` and `!==` are valid in
-  // strings, so require the next char to be a letter or another `!`.
-  { pattern: /:\s*!!?[A-Za-z]/, feature: 'YAML explicit tag (!! / !)' },
-  // Multi-line literal/folded block scalars at end of a `key:` line.
-  { pattern: /:\s*[|>][+-]?\s*(#.*)?$/, feature: 'YAML block scalar (| or >)' },
-  // Complex key indicator at start of a line.
-  { pattern: /^\s*\?\s/, feature: 'YAML complex key (?)' },
-  // YAML directives.
-  { pattern: /^%(YAML|TAG)\b/, feature: 'YAML directive (%YAML / %TAG)' },
-];
+/** What a plain scalar's first character opens in YAML 1.2, all outside the subset. */
+const RESERVED_INDICATORS: Readonly<Record<string, string>> = {
+  '&': 'YAML anchor (&name)',
+  '*': 'YAML alias (*name)',
+  '!': 'YAML explicit tag (!! / !)',
+  '|': 'YAML block scalar (| or >)',
+  '>': 'YAML block scalar (| or >)',
+  '%': 'YAML directive (%YAML / %TAG)',
+  '@': 'a YAML reserved indicator (@ or `)',
+  '`': 'a YAML reserved indicator (@ or `)',
+  '{': 'YAML flow syntax',
+  '}': 'YAML flow syntax',
+  '[': 'YAML flow syntax',
+  ']': 'YAML flow syntax',
+  ',': 'YAML flow syntax',
+};
+// YAML 1.2 `c-printable`, less the line breaks the reader has already split on.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
+const YAML_UNPRINTABLE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f\ufffe\uffff]/;
+
+/** The feature outside the subset that `text` would be as a plain scalar, if any. */
+function plainScalarFeature(text: string): string | null {
+  if (text === '' || text === '[]') return null;
+  const indicator = RESERVED_INDICATORS[text[0]!];
+  if (indicator) return indicator;
+  if (/^-(?:[ \t]|$)/.test(text)) return 'a YAML sequence entry in place of a scalar';
+  if (/^\?(?:[ \t]|$)/.test(text)) return 'YAML complex key (?)';
+  if (/:(?:[ \t]|$)/.test(text)) return 'a YAML mapping entry in place of a scalar';
+  return null;
+}
 
 export class UWMDParseError extends Error {
   readonly code: string;
@@ -220,165 +236,149 @@ export function unsupportedFormatVersionError(declaredVersion: unknown): UWMDPar
     : `Declared uw_version ${JSON.stringify(declaredVersion) ?? 'absent'} is unsupported; supported value is "${SUPPORTED_FORMAT_VERSIONS[0]}".`);
 }
 
-/** Locate the mapping separator without treating quoted key content as syntax. */
-function frontmatterColon(line: string, lineIndex: number): number {
-  const start = line.length - line.trimStart().length;
-  const quote = line[start];
-  // A bare key may contain colons, but its separator needs whitespace or EOL.
-  // Keep bare key spelling unchanged; typed keys are a separate policy.
-  if (quote !== '"' && quote !== "'") return line.search(/:(?=\s|$)/);
-  for (let i = start + 1; i < line.length; i++) {
-    if (quote === '"' && line[i] === '\\') { i++; continue; }
-    if (line[i] !== quote) continue;
-    if (quote === "'" && line[i + 1] === "'") { i++; continue; }
-    const rest = line.slice(i + 1);
-    const separator = i + 1 + rest.length - rest.trimStart().length;
-    // YAML 1.2 block mappings require separation after ':' even for a quoted key.
-    if (line[separator] === ':' && (separator + 1 === line.length || /[ \t]/.test(line[separator + 1]))) return separator;
-    break;
+function yamlRefusal(line: number, feature: string): UWMDParseError {
+  return new UWMDParseError('UNSUPPORTED_YAML_FEATURE',
+    `Frontmatter line ${line} uses ${feature}, which is not part of the .uw.md YAML subset (see UW_FORMAT_SPEC.md Appendix D).`,
+    { line, feature });
+}
+
+interface YamlRow { indent: number; text: string; line: number }
+
+/** Where a quoted scalar at the start of `text` closes; -1 when it does not. */
+function quotedEnd(text: string): number {
+  const quote = text[0];
+  for (let i = 1; i < text.length; i++) {
+    if (quote === '"' && text[i] === '\\') { i++; continue; }
+    if (text[i] !== quote) continue;
+    if (quote === "'" && text[i + 1] === "'") { i++; continue; }
+    return i;
   }
-  // Reuse scalar escape/one-line diagnostics when available, then refuse a
-  // missing mapping separator rather than silently dropping a quoted key.
-  readFrontmatterScalar(line.slice(start), lineIndex);
-  const feature = 'quoted mapping key without a colon separator';
-  throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE',
-    `Frontmatter line ${lineIndex + 1} uses ${feature}, which is not part of the .uw.md YAML subset (see UW_FORMAT_SPEC.md Appendix D).`,
-    { line: lineIndex + 1, feature });
+  return -1;
 }
 
-function frontmatterKey(line: string, colon: number, lineIndex: number): string {
-  const key = line.slice(0, colon).trim();
-  return key.startsWith('"') || key.startsWith("'")
-    ? readFrontmatterScalar(key, lineIndex).value as string : key;
-}
-
-function rejectUnsupportedYaml(lines: string[]): void {
-  for (let n = 0; n < lines.length; n++) {
-    const line = lines[n];
-    // Blank quoted content (inside quotes `&`, `*` and `!` are content), then
-    // strip a trailing comment so `# anchor` text doesn't false-positive.
-    const trimmed = line.trimStart();
-    // Sequence items and comments are not mapping entries. In particular, a
-    // colon inside a quoted sequence scalar must never expose its indicators.
-    const colon = /^\s*(?:-\s|#)/.test(line) ? -1 : frontmatterColon(line, n);
-    // Scan the value after the actual separator: a colon inside either a
-    // quoted or plain key is content, not the beginning of its scalar value.
-    // Keep bare key syntax visible so complex-key indicators still refuse.
-    const prefix = trimmed.startsWith('"') || trimmed.startsWith("'") ? 'key' : line.slice(0, colon);
-    const masked = colon === -1 ? maskQuotedScalar(line)
-      : `${prefix}:${maskQuotedScalar(`key:${line.slice(colon + 1)}`).slice(4)}`;
-    const codePart = stripYamlComment(masked);
-    for (const { pattern, feature } of UNSUPPORTED_YAML_PATTERNS) {
-      if (pattern.test(codePart)) {
-        throw new UWMDParseError(
-          'UNSUPPORTED_YAML_FEATURE',
-          `Frontmatter line ${n + 1} uses ${feature}, which is not part of the .uw.md YAML subset (see UW_FORMAT_SPEC.md Appendix D).`,
-          { line: n + 1, feature },
-        );
-      }
-    }
+/** The mapping separator of an entry, or -1. Quoted key content is not syntax. */
+function mappingSeparator(text: string): number {
+  // A bare key may contain colons, but its separator needs white space or the
+  // end of the line. A comment ends the line before any later colon.
+  if (text[0] !== '"' && text[0] !== "'") {
+    const colon = text.search(/:(?=[ \t]|$)/);
+    const comment = text.search(/[ \t]#/);
+    return comment !== -1 && comment < colon ? -1 : colon;
   }
+  const close = quotedEnd(text);
+  if (close === -1) return -1;
+  // YAML 1.2 block mappings require separation after ':' even for a quoted key.
+  const separator = /^[ \t]*:(?=[ \t]|$)/.exec(text.slice(close + 1));
+  return separator ? close + separator[0].length : -1;
 }
 
-function stripYamlComment(line: string): string {
-  // Conservative: only strip `#` that follows whitespace AND is not inside
-  // a quoted string. Good enough for a frontmatter-rejection pre-pass.
-  let inSingle = false;
-  let inDouble = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === "'" && !inDouble) inSingle = !inSingle;
-    else if (c === '"' && !inSingle) inDouble = !inDouble;
-    else if (c === '#' && !inSingle && !inDouble && (i === 0 || /\s/.test(line[i - 1]!))) {
-      return line.slice(0, i);
-    }
+/** One `key: value` line as its decoded key and the text after the separator. */
+function mappingEntry(text: string, line: number): { key: string; rest: string } {
+  const colon = mappingSeparator(text);
+  const quoted = text[0] === '"' || text[0] === "'";
+  if (colon === -1) {
+    // Prefer the scalar's own diagnosis: an unclosed quote, a bad escape, a tag.
+    const scalar = readFrontmatterScalar(text, line);
+    throw yamlRefusal(line, quoted || scalar.raw === null
+      ? 'quoted mapping key without a colon separator' : 'a line that is not a `key: value` entry');
   }
-  return line;
+  const bare = text.slice(0, colon).replace(/[ \t]+$/, '');
+  if (quoted) return { key: readFrontmatterScalar(bare, line).value as string, rest: text.slice(colon + 1) };
+  const feature = bare === '' ? 'a mapping entry without a key' : plainScalarFeature(bare);
+  if (feature) throw yamlRefusal(line, feature);
+  return { key: bare, rest: text.slice(colon + 1) };
 }
 
-function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatterMember']): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  const lines = text.split('\n');
+const isSequenceEntry = (row: YamlRow | undefined): boolean => row !== undefined && /^-(?:[ \t]|$)/.test(row.text);
+
+/**
+ * Appendix D: top-level entries, one nested mapping indented two spaces, and
+ * sequences whose entries are scalars or one mapping (§2.2a's `modules`).
+ * Indentation of a sequence follows YAML 1.2, since the appendix states the
+ * two-space rule for nested mappings only.
+ */
+function parseYamlFrontmatter(lines: readonly string[], onMember?: ParseOptions['onFrontmatterMember']): Record<string, unknown> {
+  const rows: YamlRow[] = [];
+  lines.forEach((source, n) => {
+    if (YAML_UNPRINTABLE.test(source)) throw yamlRefusal(n + 1, 'a raw character that is not printable');
+    if (/^[ \t]*(?:#|$)/.test(source)) return;
+    const text = source.replace(/^ +/, '');
+    if (text[0] === '\t') throw yamlRefusal(n + 1, 'a tab as indentation');
+    rows.push({ indent: source.length - text.length, text, line: n + 1 });
+  });
+
   let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-    const colonIdx = frontmatterColon(line, i);
-    if (colonIdx === -1) { i++; continue; }
-
-    const rawKey = line.slice(0, colonIdx).trim();
-    if (!rawKey || rawKey.startsWith('#')) { i++; continue; }
-    const key = frontmatterKey(line, colonIdx, i);
-    onMember?.([key]);
-
-    const scalar = readFrontmatterScalar(line.slice(colonIdx + 1), i);
+  /**
+   * Read one entry into `target`. A repeated key is refused: the keys of a YAML
+   * mapping are unique. A blocked key is parsed like any other and only dropped
+   * at assignment, so what is nested under it is not read as something else.
+   */
+  const assign = (target: Record<string, unknown>, seen: Set<string>, parent: readonly string[], text: string, line: number,
+    nested?: (key: string) => unknown): void => {
+    const { key, rest } = mappingEntry(text, line);
+    onMember?.([...parent, key]);
+    if (seen.has(key)) throw yamlRefusal(line, `a repeated mapping key (${JSON.stringify(key)})`);
+    seen.add(key);
+    const scalar = readFrontmatterScalar(rest, line);
+    i++;
     // A key with no inline value (a comment alone counts as none) opens a
     // sequence or a nested mapping on the lines below.
-    const noInlineValue = scalar.raw === '';
+    const below = nested && scalar.raw === '' ? nested(key) : undefined;
+    if (isBlockedSegment(key)) return;
+    target[key] = below === undefined ? scalar.value : below;
+    if (typeof scalar.value === 'number' && scalar.raw) rememberNumericSource(target, key, scalar.raw);
+  };
 
-    // A blocked key is still parsed like any other — including the indented
-    // lines beneath it — and only dropped at assignment. Skipping it outright
-    // would leave its nested lines to be read as top-level keys.
-    const keep = !isBlockedSegment(key);
+  const readMapping = (indent: number, parent: readonly string[], first?: { text: string; line: number }): Record<string, unknown> => {
+    const mapping: Record<string, unknown> = {};
+    const seen = new Set<string>();
+    if (first) assign(mapping, seen, parent, first.text, first.line);
+    while (rows[i]?.indent === indent && !isSequenceEntry(rows[i])) assign(mapping, seen, parent, rows[i]!.text, rows[i]!.line);
+    return mapping;
+  };
 
-    // Array: next lines are "  - value" items (check BEFORE nested object)
-    if (noInlineValue && i + 1 < lines.length && lines[i + 1].trim().startsWith('- ')) {
-      const arr: unknown[] = [];
-      i++;
-      while (i < lines.length && lines[i].trim().startsWith('- ')) {
-        const item = lines[i].trim().slice(2).trimStart();
-        // Expose bare sequence mapping keys to source-admission checks even
-        // though the logical reader retains the item as a scalar.
-        if (onMember && !item.startsWith('"') && !item.startsWith("'")) {
-          const colon = frontmatterColon(item, i);
-          if (colon >= 0) onMember([key, String(arr.length), frontmatterKey(item, colon, i)]);
-        }
-        const { value, raw } = readFrontmatterScalar(item, i);
-        if (typeof value === 'number' && raw) rememberNumericSource(arr, String(arr.length), raw);
-        arr.push(value);
+  const readSequence = (indent: number, key: string): unknown[] => {
+    const items: unknown[] = [];
+    while (rows[i]?.indent === indent && isSequenceEntry(rows[i])) {
+      const { text, line } = rows[i]!;
+      const item = text.slice(1).replace(/^[ \t]+/, '');
+      const path = [key, String(items.length)];
+      const next = rows[i + 1];
+      if (item === '' || item.startsWith('#')) {
+        i++;
+        const opens = next !== undefined && next.indent > indent && !isSequenceEntry(next);
+        items.push(opens ? readMapping(next.indent, path) : null);
+      } else if (mappingSeparator(item) !== -1) {
+        const gap = text.slice(1, text.length - item.length);
+        if (gap.includes('\t')) throw yamlRefusal(line, 'a tab as indentation');
+        items.push(readMapping(indent + 1 + gap.length, path, { text: item, line }));
+      } else {
+        const { value, raw } = readFrontmatterScalar(item, line);
+        if (typeof value === 'number' && raw) rememberNumericSource(items, String(items.length), raw);
+        items.push(value);
         i++;
       }
-      if (keep) result[key] = arr;
-    } else if (noInlineValue && i + 1 < lines.length && lines[i + 1].startsWith('  ') && !lines[i + 1].trim().startsWith('- ')) {
-      // Nested object: next lines are indented key: value pairs (not array items)
-      const nested: Record<string, unknown> = {};
-      i++;
-      while (i < lines.length && (lines[i].startsWith('  ') || lines[i].trim() === '')) {
-        const nLine = lines[i];
-        if (nLine.trim() === '' || nLine.trim().startsWith('#')) { i++; continue; }
-        if (key === 'conventions' && (/^ {2}\s/.test(nLine) || nLine.trim().startsWith('- '))) {
-          throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Frontmatter conventions require a flat scalar mapping.',
-            { line: i + 1, feature: 'nested convention' });
-        }
-        if (nLine.trim().startsWith('- ')) { i++; continue; } // skip list items in nested context
-        const nColon = frontmatterColon(nLine, i);
-        if (nColon === -1) { i++; continue; }
-        const nKey = frontmatterKey(nLine, nColon, i);
-        onMember?.([key, nKey]);
-        const { value: nValue, raw } = readFrontmatterScalar(nLine.slice(nColon + 1), i);
-        if (typeof nValue === 'number' && raw) rememberNumericSource(nested, nKey, raw);
-        if (!isBlockedSegment(nKey)) nested[nKey] = nValue;
-        i++;
-      }
-      if (keep) result[key] = nested;
-    } else {
-      // Appendix D nests only under a `key:` line with no inline value. An
-      // indented line under a scalar or `[]` would otherwise be dropped (or read
-      // as a top-level key), so it is refused rather than lost (#426).
-      let next = i + 1;
-      while (next < lines.length && (lines[next].trim() === '' || lines[next].trim().startsWith('#'))) next++;
-      if (next < lines.length && /^[ \t]/.test(lines[next])) {
-        const feature = 'a scalar entry that also contains nested entries';
-        throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE',
-          `Frontmatter line ${next + 1} uses ${feature}, which is not part of the .uw.md YAML subset (see UW_FORMAT_SPEC.md Appendix D).`,
-          { line: next + 1, feature });
-      }
-      if (keep) result[key] = scalar.value;
-      if (keep && typeof scalar.value === 'number' && scalar.raw) rememberNumericSource(result, key, scalar.raw);
-      i++;
     }
-  }
+    return items;
+  };
 
+  const result: Record<string, unknown> = {};
+  const seen = new Set<string>();
+  while (i < rows.length) {
+    const { indent, text, line } = rows[i]!;
+    // What is left over at this point belongs to no entry the subset admits: a
+    // line under a scalar or `[]` (#426), a second nested layer, a mapping and
+    // a sequence under one key, or uneven indentation.
+    if (indent !== 0) throw yamlRefusal(line, i === 0 ? 'an indented first entry' : 'an entry that also contains nested entries, or uneven indentation');
+    assign(result, seen, [], text, line, (key) => {
+      const next = rows[i];
+      if (next === undefined) return undefined;
+      if (isSequenceEntry(next)) return readSequence(next.indent, key);
+      if (next.indent === 0) return undefined;
+      if (next.indent !== 2) throw yamlRefusal(next.line, 'a nested mapping that is not indented by two spaces');
+      return readMapping(2, [key]);
+    });
+  }
   return result;
 }
 
@@ -387,26 +387,25 @@ function parseYamlFrontmatter(text: string, onMember?: ParseOptions['onFrontmatt
  * plain text with any comment removed ('' when there is no inline value), so
  * callers can tell "no value" from a quoted empty string.
  */
-function readFrontmatterScalar(rest: string, lineIndex: number): { value: unknown; raw: string | null } {
+function readFrontmatterScalar(rest: string, line: number): { value: unknown; raw: string | null } {
   const scalar = readYamlScalar(rest);
-  if (!scalar.ok) {
-    const feature = YAML_SCALAR_FAILURE_FEATURE[scalar.failure];
-    throw new UWMDParseError(
-      'UNSUPPORTED_YAML_FEATURE',
-      `Frontmatter line ${lineIndex + 1} uses ${feature}, which is not part of the .uw.md YAML subset (see UW_FORMAT_SPEC.md Appendix D).`,
-      { line: lineIndex + 1, feature },
-    );
-  }
+  if (!scalar.ok) throw yamlRefusal(line, YAML_SCALAR_FAILURE_FEATURE[scalar.failure]);
   if (scalar.quoted) return { value: scalar.text, raw: null };
   if (scalar.text === '[]') return { value: [], raw: scalar.text };
+  const feature = plainScalarFeature(scalar.text);
+  if (feature) throw yamlRefusal(line, feature);
   return { value: parsePlainScalar(scalar.text), raw: scalar.text };
 }
 
 /** Shared by full and Lite frontmatter after quote and comment handling. */
 export function parsePlainScalar(raw: string): string | number | boolean | null {
-  if (raw === '' || raw === 'null' || raw === '~') return null;
-  if (raw === 'true') return true;
-  if (raw === 'false') return false;
+  // Appendix D keeps the YAML 1.2 meaning of null and boolean scalars, so the
+  // core schema's three spellings of each word are the value, not text.
+  if (raw === '' || raw === '~' || /^(?:null|Null|NULL)$/.test(raw)) return null;
+  if (/^(?:true|True|TRUE)$/.test(raw)) return true;
+  if (/^(?:false|False|FALSE)$/.test(raw)) return false;
+  const feature = plainScalarFeature(raw);
+  if (feature) throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', `Plain scalar uses ${feature}`, { feature });
   if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)) {
     const value = Number(raw);
     if (!Number.isFinite(value)) throw new UWMDParseError('UNSUPPORTED_YAML_FEATURE', 'Non-finite YAML number');
@@ -523,11 +522,9 @@ export function parseUWFile(content: string, options: ParseOptions = {}): Parsed
     }
     i++; // move past closing ---
     try {
-      // Hard reject unsupported YAML features (anchors, tags, block scalars,
-      // etc.) regardless of strict mode — these silently produced wrong data
-      // before, which is worse than a clean error.
-      rejectUnsupportedYaml(yamlLines);
-      result.frontmatter = parseYamlFrontmatter(yamlLines.join('\n'), options.onFrontmatterMember) as UWFrontmatter;
+      // Whatever the subset does not admit is refused in strict mode or not:
+      // wrong data is worse than a clean error.
+      result.frontmatter = parseYamlFrontmatter(yamlLines, options.onFrontmatterMember) as UWFrontmatter;
     } catch (err) {
       if (err instanceof UWMDParseError) throw err;
       if (strict) throw new Error(`Frontmatter parse error: ${err}`);

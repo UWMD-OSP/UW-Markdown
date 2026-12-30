@@ -87,6 +87,11 @@ describe('deriveSourcesUses — imbalance & empty', () => {
     expect(d.balanced).toBe(false);
   });
 
+  it('accepts a gap of one currency unit in either direction and no more', () => {
+    const balanced = (loan: number) => deriveSourcesUses({ sources: { loan }, uses: { cost: 150 } }, doc).balanced;
+    expect([148, 149, 150, 151, 152].map(balanced)).toEqual([false, true, true, true, false]);
+  });
+
   it('foots nothing for an empty block', () => {
     const d = deriveSourcesUses({}, doc);
     expect(d.fields).toHaveLength(0);

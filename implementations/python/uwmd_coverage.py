@@ -127,7 +127,8 @@ class _Evidence:
             return None
         return start, end, point
 
-    def interval(self, path, cursor):
+    def interval(self, path, cursor, last=None):
+        """Read one interval; `last` is the bound the final interval must reach."""
         dates = []
         for key in ('start', 'end_exclusive'):
             value = self.require(path+'/'+key, 'string')
@@ -139,9 +140,10 @@ class _Evidence:
                 self.issue('NUM-02', path+'/'+key, constraint='calendar_date')
                 return None
         start, end = dates
-        if start != cursor or end <= start:
-            key = 'start' if start != cursor else 'end_exclusive'
-            self.issue('NUM-02', path+'/'+key, constraint='interval_order')
+        if start != cursor:
+            self.issue('NUM-02', path+'/start', constraint='interval_order')
+        if end <= start or last not in (None, end):
+            self.issue('NUM-02', path+'/end_exclusive', constraint='interval_order')
         return start, end
 
     def emit(self, path, name=None, **extra):
@@ -149,7 +151,8 @@ class _Evidence:
             'unverifiable' if self.issues else 'verified')
         item = dict(check=name or path.rsplit('/', 1)[1], path=path, state=state,
                     diagnostics=self.issues, **extra)
-        self.engine.checks[path] = item
+        # A schedule carries two checks at one path: its interest and its sum.
+        self.engine.checks[(path, name) if name == 'interest' else path] = item
         return item
 
     def compare(self, path, value, name=None, *, aggregate=None, **extra):
@@ -158,6 +161,8 @@ class _Evidence:
         target = self.engine.get(path)
         if aggregate is None and finite(target):
             item['stated'] = target
+        elif aggregate is not None:
+            item['stated'] = float(aggregate)
         if aggregate is None and target is None and not self.issues and path not in self.engine.requests:
             del self.engine.checks[path]
             return
@@ -257,13 +262,12 @@ class _Coverage:
                 evidence.issue('REQ-02', path, expected_type='array')
             return None
         if not interval:
-            evidence.issue('NUM-02', row, constraint='interval_order')
             return None
         cursor, end = interval
         amount = Fraction()
         for index in range(len(segments)):
             at = f'{path}/{index}'
-            dates = evidence.interval(at, cursor)
+            dates = evidence.interval(at, cursor, end if index == len(segments)-1 else None)
             principal = evidence.number(at+'/principal', True)
             rate = evidence.number(at+'/annual_rate')
             if dates:
@@ -271,8 +275,6 @@ class _Coverage:
                 if not evidence.issues:
                     factor = day_fraction(*dates, convention)
                     amount = bounded(amount + bounded(bounded(principal * rate) * factor))
-        if cursor != end:
-            evidence.issue('NUM-02', path, constraint='interval_order')
         return amount if not evidence.issues else None
 
     def service(self, base, selector, window):
@@ -297,7 +299,9 @@ class _Coverage:
             convention = rules.choice(CONV+'/interest_accrual', ('actual/360', 'actual/365f', '30/360us'))
             for index in range(len(payments)):
                 row = f'{rows}/{index}'
-                interval = addition.interval(row, cursor)
+                order = _Evidence(self)
+                interval = order.interval(row, cursor, end if index == len(payments)-1 else None)
+                addition.issues.extend(order.issues)
                 if interval:
                     cursor = interval[1]
                 interest = addition.number(row+'/interest')
@@ -307,18 +311,17 @@ class _Coverage:
                     payment = bounded(interest + paid)
                     total = bounded(total + payment)
                 evidence = _Evidence(self)
-                evidence.issues.extend(rules.issues)
+                evidence.issues.extend(rules.issues + order.issues)
                 value = self.accrual(evidence, row, interval, convention)
                 if basis == 'period_total':
                     evidence.number(row+'/interest')
                     aggregate.issues.extend(d for d in evidence.issues if d not in aggregate.issues)
-                    if value is not None and interest is not None:
-                        accrued = bounded(accrued + value)
+                    if interest is not None:
                         stated_interest = bounded(stated_interest + interest)
+                        if value is not None:
+                            accrued = bounded(accrued + value)
                 else:
                     evidence.compare(row+'/interest', value)
-            if cursor != end:
-                addition.issue('NUM-02', rows, constraint='interval_order')
             if basis == 'period_total':
                 aggregate.compare(rows, accrued, 'interest', aggregate=stated_interest)
             if selector == 'amortizing-constant' and principal == 0 and not addition.issues:

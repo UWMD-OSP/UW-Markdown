@@ -148,9 +148,23 @@ def cross_checks(ledger, *, defer_summaries=False):
     ratio("CC-01", first_finite(r, "gross_potential_rent", "totals.gross_potential_rent"),
           first_finite(o, "gross_potential_rent", "income.gross_potential_rent"), .03,
           "rent_roll", "gross_potential_rent")
-    debt, valuation = read("CC-02", "debt_structure", preferred_role="senior"), read("CC-02", "valuation")
-    loan, value = number(debt, "loan_amount"), number(valuation, "underwritten_value", "purchase_price")
-    expected = loan / value if finite(loan) and finite(value) and value != 0 else None
+    debt = read("CC-02", "debt_structure", preferred_role="senior")
+    loan = number(debt, "loan_amount")
+    basis = field(debt, "ltv_basis")
+    # Protocol per-loan basis (RFC 0092): declared means no fallback.
+    # The undeclared case remains the open question in draft RFC 0153.
+    if basis == "purchase-price":
+        value = number(read("CC-02", "valuation"), "purchase_price")
+    elif basis == "underwritten-value":
+        value = number(read("CC-02", "valuation"), "underwritten_value")
+    elif basis == "total-project-cost":
+        value = number(read("CC-02", "sources_uses"), "total_project_cost")
+    elif basis is None:
+        value = number(read("CC-02", "valuation"), "underwritten_value", "purchase_price")
+    else:
+        value = None
+    usable_value = finite(value) and (value > 0 if basis is not None else value != 0)
+    expected = loan / value if finite(loan) and usable_value else None
     compare("CC-02", number(debt, "ltv"), expected, .005, section="debt_structure", path="ltv")
     cc03(ledger)
     s = read("CC-04", "sources_uses")

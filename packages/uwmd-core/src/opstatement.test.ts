@@ -76,6 +76,32 @@ describe('deriveOperatingStatement', () => {
   });
 });
 
+describe('deriveOperatingStatement — computed from complete detail', () => {
+  it('takes vacancy, concessions and loss to lease off gross rent and adds other income', () => {
+    const d = deriveOperatingStatement({
+      income: {
+        gross_potential_rent: 600000,
+        less_vacancy_credit_loss: 30000,
+        less_concessions: 12000,
+        less_loss_to_lease: 8000,
+        // 1000 + 2000 + … + 11000 = 66000
+        other_income: {
+          laundry: 1000, parking: 2000, pet_fees: 3000, late_fees: 4000, storage: 5000, utility_reimbursements: 6000,
+          cable_internet: 7000, vending: 8000, lease_termination_fees: 9000, insurance_proceeds: 10000, other: 11000,
+        },
+      },
+      expenses: { total_operating_expenses: 192000 },
+    });
+    expect(field(d, 'income.other_income.total')).toBe(66000);
+    // 600000 − 30000 − 12000 − 8000 = 550000; + 66000 = 616000
+    expect(field(d, 'income.effective_gross_income')).toBe(616000);
+    // 616000 − 192000 = 424000; 192 / 616 = 0.31168…; 424 / 616 = 0.68831…
+    expect(field(d, 'net_operating_income')).toBe(424000);
+    expect(field(d, 'expense_ratio')).toBe(0.3117);
+    expect(field(d, 'noi_margin')).toBe(0.6883);
+  });
+});
+
 describe('deriveOperatingStatement — partial / empty', () => {
   it('handles a bare block without crashing', () => {
     const d = deriveOperatingStatement({});

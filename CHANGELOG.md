@@ -8,6 +8,49 @@ protocol, and each package each carry an independent semver).
 
 ## [Unreleased]
 
+### If your file worked with 4.5.0
+
+The rules for front matter (the lines between the two `---`) have not changed,
+but the 4.5.0 reader did not apply all of them (Format Appendix D). It read
+some lines differently from what the rules say and dropped others without a
+word. The reader now applies the rules. A file with one of the lines below is
+refused as a whole with `UNSUPPORTED_YAML_FEATURE`. The message names the line,
+counted from the first line after the opening `---`. Correct that line and read
+the file again; no other part of the file has to change.
+
+| Your front matter has | 4.5.0 | What to do |
+|---|---|---|
+| an unquoted value with a colon and a space: `deal_name: Oak Court: Phase 2` | kept it as text | put the value in quotes: `"Oak Court: Phase 2"` |
+| an unquoted value or key that begins with `@`, `` ` ``, `%`, `,`, `&`, `*`, `!`, `]` or `}`, or a value that begins with a dash and a space | often kept it as text | put it in quotes |
+| entries under a key indented by three, four or more spaces, or by different amounts | accepted them | indent each by exactly two spaces |
+| a list whose dashes do not start in the same column | read one list | start every dash in the same column |
+| a list inside a list: `- - a` | kept the text `- a`, or dropped the entry | write one flat list |
+| named entries and dashes mixed under one key | dropped the dashes, or moved the named entries to the top level | use one kind under each key |
+| a second level of named entries below an indented key | moved them up one level | keep one level |
+| ` #` before the colon: `name # note: value` | took `name # note` as the key | put the comment at the end of the line, or the key in quotes |
+| a line `...` | skipped it | delete the line |
+| a line without a colon, or without a space after it: `state:AZ` | dropped the line | write `key: value` |
+| the same key twice | kept the last one | keep one |
+| a no-break space straight after a colon or a closing quote, or alone on a line | ignored it | replace it with an ordinary space, or delete it |
+| a control character | kept or ignored it | delete it |
+
+Some lines are still accepted but now give another value, so no message
+points to them:
+
+- A no-break space after an unquoted value belongs to the value. `100` followed
+  by one is text, no longer a number, and `USD` followed by one is an invalid
+  `currency_code` (`CUR-01`). Text copied from a web page or a word processor
+  often holds one. Delete it. Other wide spaces behave the same way.
+- `Null`, `NULL`, `True`, `TRUE`, `False` and `FALSE` are the null and boolean
+  values. Put the word in quotes if you mean the text.
+- A list entry with a colon and a space, such as `- Note: check`, is a named
+  value and no longer text. Put the entry in quotes if you mean the text.
+- A dash with nothing after it is an empty (null) entry in the list.
+
+Outside the front matter, one line changes: a closing line of three backticks
+may be followed only by ordinary spaces and tabs. With a no-break space after
+it the block does not close; delete that character.
+
 ### Added
 
 - Independent example-figure arithmetic guard, including fragments and ZIP
@@ -25,18 +68,96 @@ protocol, and each package each carry an independent semver).
   text corrections, an envelope identity for market-data documents, and an
   institution-config selector for the aggregate `verify` command. Proposals
   only; no contract changes.
+- Draft RFCs 0152–0164, from documents on which the reference and Python hosts
+  differ and the text does not decide: skip reasons, `CC-02` without a declared
+  basis, source bytes and lines, fence annotations, reserved names, the order of
+  refusals, missing operands of a coverage ratio, report addresses, sizing
+  figures over a repeated tranche id, the refusal of `verify-cash-flows`,
+  workbook formulas where the evaluator refuses, block roles outside the
+  cross-checks, and a quoted debt service beside a payment outside the number
+  limits. Proposals only; no contract changes.
+- Draft RFC 0165: words for a loan measured on the appraised value, or on the
+  lesser of price and appraised value, which `ltv_basis` cannot name today.
+  Proposal only; no contract changes.
 - `npm run hunt`: a seeded differential hunt that runs generated documents for
   all twelve builtin classes through the reference and Python Verifiers as
   long-running workers, shrinks each disagreement and checks single-host laws.
 - `conformance/vectors/host-agreement.json`: documents on which the two hosts
   once answered differently, with the answer the accepted text decides, read by
   a test in each host.
+- Nineteen further hand-worked footing boundary tests cover fractional loan
+  terms and equity, missing income and exit operands, zero and missing rents,
+  occupancy, rent-weighted terms, concentration shares, escrow and hedge costs,
+  and capitalization domains.
+- Ten hand-worked tests of the starter footing helpers, for figures no test
+  pinned: year labels, effective gross income from its parts, concessions, loss
+  to lease, unit counts and shares, a year of rent from a unit mix, area without
+  a stated total, and the one-unit tolerance between sources and uses.
 - The independent Python implementation gains standard-library modules for the
   sensitivity, stochastic, portfolio and pro-forma profiles, each written from
   the specification, the RFCs and the fixtures' input files before its
   expectations were read. `run_profile_cases.py` compares them with the
   conformance expectations and lists every difference the normative text does
   not settle. The Python manifest is unchanged and claims no optional profile.
+
+### Fixed
+
+- The differential comparator retains every variant when one is named
+  `content`, raw pipeline-log fields, ordinary source members named `message`,
+  `detail` or `remediation`, shared numeric finding members, unpaired array
+  entries, all signatures beyond the eighth, and independent summary or
+  figure differences alongside a differing validity verdict. An authored
+  `__proto__` member also survives normalization in frontmatter, payloads and
+  variant maps. A `validate` status or exit that follows from the findings
+  beside it is named by those findings, not as a second difference; one that
+  does not follow is still reported.
+- Python `CC-02` uses the selected loan's declared `purchase-price`,
+  `underwritten-value` or `total-project-cost` basis, without substituting
+  another value when that basis value is absent. Behavior without a declared
+  basis remains the question in draft RFC 0153.
+- Frontmatter in both hosts now follows Format Appendix D line by line; the
+  first section above lists every line the reference reader now reads
+  differently. The reference also reads a sequence of mappings such as
+  `modules`. The Python reader accepts a sequence at any YAML indentation, an
+  escaped tab, and blank or comment-only lines, and refuses a comment inside an
+  unquoted key. Duplicate, malformed and unclosed Lite frontmatter is invalid
+  during assessment. A record with `asset_class: NULL` states no class, no
+  longer an invalid one, and can be valid when its other fields are.
+- An empty `currency_code` is the `CUR-01` finding Protocol §III.1b names. The
+  reference validator and `assess` once stopped with an internal error on it.
+- A structured block closes only on three backticks followed by spaces or tabs
+  (Format §2.4): the reference no longer takes a no-break space, vertical tab
+  or form feed for one. The Python reader refuses a block that never closes
+  with `UNCLOSED_SECTION_FENCE`, once a refusal without a code.
+- A capital-stack sizing figure that reads an amount, rate or amortization the
+  document does not supply is `unverifiable` in the reference (Format §4.24),
+  no longer `failed` against a value that is not a number. The Python verifier
+  no longer needs an amount for a tranche that adds no debt service.
+- A malformed `currency_code` no longer makes the reference report the
+  replacement-funding binding `unverifiable` in a document that states none; it
+  is `not_applicable` (Protocol §V.12.3), and `CUR-01` still reports the code.
+- The Python assessment leaves an interest check `unverifiable` when payment
+  intervals overlap or stop short of the window (Protocol §VIII.9.1), and
+  reports that check beside the unverifiable schedule sum at the same path.
+- A required class field stated as null is one `CLS-04` finding in the
+  reference, once two. An optional hotel `rent_roll` field stated as null is
+  `CLS-04` there too, as in the Python verifier and the schema.
+- The Python capital-stack verifier reads a tranche whose `class` is an object or
+  a list as one without a debt class; it once stopped with an internal error.
+- `MU-04` names every listed mixed-use component without a numeric NOI
+  (Format §4.23): the Python verifier once passed over a null component, the
+  reference a NOI stated as text.
+- The workbook warning about omitted statement lines also names a line stated in
+  parts (`payroll: { salaries: … }`), a per diem line and the lines of a
+  mixed-use component the workbook does not present, still in one warning.
+- The reference reads a block whose opening line holds U+2028, U+2029 or a stray
+  carriage return after `uw:section=` (Format §2.4); the whole section was once
+  missing without a message.
+- `CC-12` in the reference is `skipped` with `field_absent` when the property
+  NOI is not a number; it once read `evaluated` without a comparison (§5.3).
+- The Python verifier omits `field` and `section` from a finding that has none
+  (Protocol §III.6a rule 1), once an empty string, and states no
+  `comparison_decimals` for a raw size, which is compared exactly.
 
 ### Changed
 

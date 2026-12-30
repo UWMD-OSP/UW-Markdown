@@ -188,8 +188,11 @@ def verify_stated_metrics(document):
                     d = 0 if r is None else min(max(s, entry['minimum_stated_decimals']), r)
                     computed = value if r is None else fixed(value, d)
                     comparison = statement if r is None else fixed(statement, d)
-                    item.update(computed=float(computed), comparison=float(comparison), comparison_decimals=d,
+                    item.update(computed=float(computed), comparison=float(comparison),
                                 state='verified' if computed == comparison else 'failed')
+                    # VIII.5.1: a raw size (round_to null) compares exactly, at no decimal place.
+                    if r is not None:
+                        item['comparison_decimals'] = d
                 except CalcError as error:
                     item['reason'] = error.code
             counts[item['state']]+=1

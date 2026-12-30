@@ -12,11 +12,81 @@ const EXIT_COMPARED = new Set(COMMANDS.filter((command) => command !== 'assess')
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-function strip(value) {
-  if (Array.isArray(value)) return value.map(strip);
+// A sizing finding quotes its two figures as text. No rule fixes that spelling
+// ("285" or "285.0"), and the report states both figures again as numbers.
+const DECIMAL = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/;
+const asFigure = (text) => (typeof text === 'string' && DECIMAL.test(text) ? Number(text) : text);
+
+function strip(value, narrative = true) {
+  if (Array.isArray(value)) return value.map(item => strip(item, narrative));
   if (!isObject(value)) return Object.is(value, -0) ? 0 : value;
-  const out = {};
-  for (const key of Object.keys(value).sort()) if (!NARRATIVE.has(key) && value[key] !== undefined) out[key] = strip(value[key]);
+  if (narrative && value.code === 'CS-SIZING-DISAGREES') value = { ...value, actual: asFigure(value.actual), expected: asFigure(value.expected) };
+  return Object.fromEntries(Object.keys(value).sort()
+    .filter(key => (!narrative || !NARRATIVE.has(key)) && value[key] !== undefined)
+    .map(key => [key, strip(value[key], narrative)]));
+}
+
+const pick = (value, keys) => Object.fromEntries(keys.filter((key) => Object.hasOwn(value, key)).map((key) => [key, value[key]]));
+
+/** Keep source members even when a variant or payload is named content.
+ * Workers already return portable blocks. Only known nonportable echoes may
+ * be removed, and only with their echo type (a variant is always an object).
+ */
+function projectBlocks(value) {
+  if (Array.isArray(value)) return value.map(projectBlocks);
+  if (!isObject(value)) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key, item]) => !(key === 'role' && !isObject(item) || key === 'overrides' && Array.isArray(item)))
+    .map(([key, item]) => [key, key === 'content' || key === 'meta' ? item : projectBlocks(item)]));
+}
+
+/** Project only known block slots; source payloads are never traversed as blocks. */
+function projectParse(out) {
+  const { prose, frontmatter, sections, superseded, extensions, ...collections } = out;
+  const entries = (value, project) => isObject(value)
+    ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, project(item)])) : value;
+  const result = { frontmatter, ...collections };
+  if (sections !== undefined) result.sections = entries(sections, projectBlocks);
+  if (superseded !== undefined) result.superseded = entries(superseded, projectBlocks);
+  if (extensions !== undefined) result.extensions = entries(extensions, entry => {
+    if (entry.mode === 'single') return { mode: entry.mode, block: pick(entry.block, ['meta', 'content']) };
+    if (entry.mode === 'variants') return { mode: entry.mode, blocks: entry.blocks.map(({ variant, block }) => ({ variant, block: pick(block, ['meta', 'content']) })) };
+    return entry;
+  });
+  if (Array.isArray(result.pipeline_log)) result.pipeline_log = result.pipeline_log.map(value => {
+    if (!isObject(value) || !isObject(value.content)) return value;
+    const body = value.content;
+    return Object.fromEntries(Object.entries(value).filter(([key, item]) => {
+      if (key === 'role' && Object.hasOwn(body, '_role') && JSON.stringify(item) === JSON.stringify(body._role)) return false;
+      if (key === 'overrides' && Array.isArray(item)
+        && (JSON.stringify(item) === JSON.stringify(body._overrides) || Object.hasOwn(body, '_role') && item.length === 0)) return false;
+      return true;
+    }));
+  });
+  for (const key of ['custom_calculations', 'custom_scenarios'])
+    if (Array.isArray(result[key])) result[key] = result[key].map(block => pick(block, ['meta', 'content']));
+  return result;
+}
+
+// A validation finding is its code, severity and place (Protocol §III.6a).
+// Other members are permitted extras (§II.6a.3): a title, a context or a value
+// one host adds is no disagreement. A figure both hosts state must still agree.
+const FINDING_MEMBERS = ['code', 'severity', 'section', 'field', 'stage', 'period', 'path', 'band'];
+function sharedFigures(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return a;
+  if (!isObject(a) || !isObject(b)) return undefined;
+  const entries = Object.keys(a).flatMap(key => {
+    const value = sharedFigures(a[key], b[key]);
+    return value === undefined ? [] : [[key, value]];
+  });
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+function contractFinding(item, other) {
+  const out = pick(item, FINDING_MEMBERS);
+  for (const key of ['value', 'threshold']) {
+    const value = sharedFigures(item[key], other[key]);
+    if (value !== undefined) out[key] = value;
+  }
   return out;
 }
 
@@ -36,7 +106,7 @@ export function normalize(command, result) {
     }
     return refusal;
   }
-  return { ...(EXIT_COMPARED.has(command) ? { exit: result.exit } : {}), out: strip(out) };
+  return { ...(EXIT_COMPARED.has(command) ? { exit: result.exit } : {}), out: strip(command === 'parse' && isObject(out) ? projectParse(out) : out, command !== 'parse') };
 }
 
 const canonical = (value) => JSON.stringify(value);
@@ -49,27 +119,34 @@ function walk(a, b, path, diffs) {
       // A coded list is a multiset: a duplicate matters, the order does not.
       const left = a.map(canonical).sort();
       const remaining = b.map(canonical).sort();
-      const onlyA = left.filter((item) => { const at = remaining.indexOf(item); if (at < 0) return true; remaining.splice(at, 1); return false; }).map((item) => JSON.parse(item));
+      let onlyA = left.filter((item) => { const at = remaining.indexOf(item); if (at < 0) return true; remaining.splice(at, 1); return false; }).map((item) => JSON.parse(item));
       const onlyB = remaining.map((item) => JSON.parse(item));
+      const finding = /^\/out\/(?:issues|errors|warnings|info|deal_flags|replacement_funding_verification\/structural_issues)$/.test(path);
+      const pair = (item, other) => finding ? [contractFinding(item, other), contractFinding(other, item)] : [item, other];
+      if (finding) onlyA = onlyA.filter((item) => {
+        const at = onlyB.findIndex((other) => { const [x, y] = pair(item, other); return canonical(x) === canonical(y); });
+        if (at >= 0) onlyB.splice(at, 1);
+        return at < 0;
+      });
       // The same finding at the same place, differing in a member: report the member.
       const place = (item) => canonical([item.code, item.severity, item.section, item.field, item.path, item.period]);
       const loose = (item) => canonical([item.code, item.severity]);
       const unpaired = [];
       for (const item of onlyA) {
         const at = onlyB.findIndex((other) => place(other) === place(item));
-        if (at < 0) unpaired.push(item); else walk(item, onlyB.splice(at, 1)[0], `${path}/[${item.code}]`, diffs);
+        if (at < 0) unpaired.push(item); else walk(...pair(item, onlyB.splice(at, 1)[0]), `${path}/[${item.code}]`, diffs);
       }
       // Then the same finding at another place: report where each host put it.
       for (const item of unpaired) {
         const at = onlyB.findIndex((other) => loose(other) === loose(item));
         if (at < 0) diffs.push({ path: `${path}/*`, ts: item, py: undefined, code: item.code });
-        else walk(item, onlyB.splice(at, 1)[0], `${path}/[${item.code}]`, diffs);
+        else walk(...pair(item, onlyB.splice(at, 1)[0]), `${path}/[${item.code}]`, diffs);
       }
       for (const item of onlyB) diffs.push({ path: `${path}/*`, ts: undefined, py: item, code: item.code });
       return;
     }
     if (a.length !== b.length) diffs.push({ path: `${path}/length`, ts: a.length, py: b.length });
-    for (let index = 0; index < Math.min(a.length, b.length); index++) {
+    for (let index = 0; index < Math.max(a.length, b.length); index++) {
       const start = diffs.length;
       walk(a[index], b[index], `${path}/${index}`, diffs);
       if (path === '/out/checks') for (const diff of diffs.slice(start)) {
@@ -81,7 +158,7 @@ function walk(a, b, path, diffs) {
   }
   if (isObject(a) && isObject(b)) {
     for (const key of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort())
-      walk(a[key], b[key], `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`, diffs);
+      walk(Object.hasOwn(a, key) ? a[key] : undefined, Object.hasOwn(b, key) ? b[key] : undefined, `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`, diffs);
     return;
   }
   diffs.push({ path, ts: a, py: b });
@@ -136,6 +213,23 @@ const crashName = (why) => String(why).replace(/\d+/g, 'N').replace(/'[^']*'|"[^
 const outcome = (result) => result.crash ? 'crash' : result.refused !== undefined ? `refused ${result.refused ?? '(no code)'}` : 'accepted';
 
 /**
+ * A validation status and exit are functions of members compared beside them
+ * (Format §5.6): the severities in `issues`, and for the exit the binding state.
+ * Where each host's own value follows from its own members, a different value
+ * only repeats a difference those members already name. A value that does not
+ * follow, or a `blocking` status, whose cause is not in the result, stays named.
+ */
+function followsFromFindings(member, result) {
+  const { out, exit } = result;
+  if (!isObject(out) || !Array.isArray(out.issues)) return false;
+  const has = (severity) => out.issues.some((issue) => issue?.severity === severity);
+  if (member === '/out/overall_status') return out.overall_status === (has('error') ? 'errors' : has('warning') ? 'warnings' : 'clean');
+  const binding = out.replacement_funding_verification;
+  const refuses = isObject(binding) && binding.state !== 'verified' && !(binding.state === 'not_checked' && binding.reason === 'not_applicable');
+  return exit === (has('error') || refuses ? 1 : 0);
+}
+
+/**
  * Compare `{ts, py}` from `HostPool.verify`. Each entry of `differences` is one
  * named disagreement with the command that shows it. When the hosts disagree on
  * whether the source can be read at all, that is the one difference reported:
@@ -167,24 +261,21 @@ export function compareAnswers(answer, commands = COMMANDS) {
     let diffs = [];
     walk(ts, py, '', diffs);
     // `issues` is partitioned again into errors, warnings and info; one name for all four.
-    if (command === 'validate') diffs = diffs.map((diff) => ({ ...diff, path: diff.path.replace(/^\/out\/(errors|warnings|info)\//, '/out/issues/') }));
-    // Totals and the overall verdict follow from the entries; name the entries when they differ.
-    const consequence = (diff) => /^\/out\/(counts\/|overall_status$|ready$|readiness$|arithmetic$|inventory\/length$|checks\/length$)/.test(diff.path)
-      || command === 'validate' && diff.path === '/exit';
-    if (diffs.some((diff) => !consequence(diff))) diffs = diffs.filter((diff) => !consequence(diff));
+    if (command === 'validate') diffs = diffs.map((diff) => ({ ...diff, path: diff.path.replace(/^\/out\/(errors|warnings|info)\//, '/out/issues/') }))
+      .filter((diff) => !(['/exit', '/out/overall_status'].includes(diff.path) && [ts, py].every((result) => followsFromFindings(diff.path, result))));
     // A different validity verdict is named with the findings that explain it.
     const validity = diffs.find((diff) => command === 'assess' && diff.path === '/out/valid');
     if (validity) {
       const reasons = diffs.filter((diff) => diff.code !== undefined && /^\/out\/diagnostics\//.test(diff.path));
       const why = [...new Set(reasons.map((diff) => `${diff.code} only in ${diff.ts ? 'ts' : 'py'}`))].sort().slice(0, 3).join(', ');
       add(command, `assess valid ts=${validity.ts} py=${validity.py}${why ? ` (${why})` : ''}`, [validity, ...reasons]);
-      continue;
+      diffs = diffs.filter(diff => diff !== validity && !reasons.includes(diff));
     }
     // One document may show several disagreements in one command; name each, not just the first.
     const names = new Map();
     for (const diff of diffs) {
       const name = signatureOf(command, diff);
-      if (!names.has(name)) { if (names.size === 8) break; names.set(name, []); }
+      if (!names.has(name)) names.set(name, []);
       names.get(name).push(diff);
     }
     for (const [name, group] of names) add(command, name, group);

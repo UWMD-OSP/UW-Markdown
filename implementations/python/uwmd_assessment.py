@@ -427,7 +427,7 @@ def _validation_diagnostic(document, model, issue):
     if "stage" in issue:
         params = dict(stage=issue["stage"])
         path = _issue_path(model, issue)
-        if "|" in issue["field"]:
+        if "|" in issue.get("field", ""):
             targets = []
             for selector in issue["field"].split("|"):
                 section, *fields = selector.split(".")
