@@ -1,6 +1,6 @@
 // RFC 0136. Only assertions and requested computations, never scope or readiness.
 import { resolveRoleBlock } from './block-roles.js';
-import { blocks, coverageChecks, isCoverage, limitIssue, read, retired } from './coverage-checks.js';
+import { blocks, coverageChecks, currencyIssue, isCoverage, limitIssue, read, retired } from './coverage-checks.js';
 import { CalcError } from './calc/errors.js';
 import { evaluateExact } from './calc/exact-evaluator.js';
 import { ExactDecimal, minorUnits } from './calc/exact.js';
@@ -199,11 +199,7 @@ function assess(
     try {
       ceiling = minorUnits(currency);
     } catch {
-      issues.push(
-        currency == null
-          ? diagnostic('REQ-02', '/frontmatter/currency_code', { expected_type: 'string' })
-          : diagnostic('REQ-05', '/frontmatter/currency_code', { rule: currency }),
-      );
+      issues.push(currencyIssue(currency));
     }
   }
   if (issues.length) {

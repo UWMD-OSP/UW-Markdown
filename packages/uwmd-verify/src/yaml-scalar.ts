@@ -47,7 +47,7 @@ const HEX_ESCAPE_LENGTH: Record<string, number> = { x: 2, u: 4, U: 8 };
 
 /** Whether `rest` (what follows a closing quote) is empty or only a comment. */
 function onlyComment(rest: string): boolean {
-  return rest.trim() === '' || /^\s+#/.test(rest);
+  return /^[ \t]*$/.test(rest) || /^[ \t]+#/.test(rest);
 }
 
 function readDoubleQuoted(value: string): YamlScalarResult {
@@ -108,13 +108,14 @@ function readSingleQuoted(value: string): YamlScalarResult {
  * means the entry has no inline value.
  */
 export function readYamlScalar(raw: string): YamlScalarResult {
-  const value = raw.trimStart();
+  // YAML 1.2 white space is the space and the tab; any other character is content.
+  const value = raw.replace(/^[ \t]+/, '');
   if (value.startsWith('"')) return readDoubleQuoted(value);
   if (value.startsWith("'")) return readSingleQuoted(value);
   // A comment needs whitespace before it; the separator supplies it for a
   // value that is nothing but a comment.
-  const comment = value.startsWith('#') ? 0 : value.search(/\s#/);
-  const text = (comment === -1 ? value : value.slice(0, comment)).trim();
+  const comment = value.startsWith('#') ? 0 : value.search(/[ \t]#/);
+  const text = (comment === -1 ? value : value.slice(0, comment)).replace(/[ \t]+$/, '');
   if (text.startsWith('{') || (text.startsWith('[') && text !== '[]')) return { ok: false, failure: 'flow' };
   return { ok: true, quoted: false, text };
 }

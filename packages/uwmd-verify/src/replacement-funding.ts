@@ -49,8 +49,11 @@ export async function verifyReplacementFundingBindings(
   const snapshot = structuredClone(parsed);
   const structure = checkReplacementFundingStructure(snapshot);
   const validation = validateUWFile(snapshot);
+  // Currency is a prerequisite of the binding (§V.12.3), so it counts only
+  // where the document states a binding, never beside lawful escrow or none.
+  const binds = structure.funding === 'outright' || structure.funding === 'invalid';
   const structuralIssues = validation.errors.filter(
-    (i) => i.code.startsWith('HDG-') || i.code.startsWith('ESC-') || i.code === 'CUR-01'
+    (i) => i.code.startsWith('HDG-') || i.code.startsWith('ESC-') || (binds && i.code === 'CUR-01')
   );
   // RFC 0120: reuse validation on the exact selected physical source, not
   // all-document CF findings (whose public locations intentionally omit variants).

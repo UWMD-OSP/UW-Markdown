@@ -808,10 +808,12 @@ function warnWorkbookOmissions(reader: SectionReader, layout: WorkbookLayout): v
   ] }];
   if (layout.mixedUse) {
     const components = reader.content('components');
-    if (!('refused' in components)) for (const spec of layout.mixedUse.components) {
-      const content = components.content[spec.componentClass];
+    // Presented components in workbook order, then those the workbook leaves out.
+    const presented = layout.mixedUse.components.map(spec => spec.componentClass);
+    if (!('refused' in components)) for (const name of new Set([...presented, ...Object.keys(components.content)])) {
+      const content = components.content[name];
       if (content && typeof content === 'object' && !Array.isArray(content)) {
-        statements.push({ content: content as Record<string, unknown>, path: `components.${spec.componentClass}`, printed: [] });
+        statements.push({ content: content as Record<string, unknown>, path: `components.${name}`, printed: [] });
       }
     }
   }

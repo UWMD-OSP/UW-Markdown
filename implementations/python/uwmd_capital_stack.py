@@ -10,19 +10,22 @@ from uwmd_numeric import quantize
 from uwmd_validation_selection import field
 from uwmd_verifier_common import selected,result,finding
 
-DEBT=frozenset(('senior_debt','mezzanine_debt','bridge','seller_financing','other_debt'))
+# A tuple compares by equality: a stated class may be an object or a list.
+DEBT=('senior_debt','mezzanine_debt','bridge','seller_financing','other_debt')
 DECIMALS=dict(coverage=2,blended_coverage=2,debt_yield_through=4,ltc_through=4,ltv_through=4,weighted_cost=4)
 
 
 def annual_service(tranche):
     amount=tranche.get('amount')
-    if not finite(amount): return None
     accrual=tranche.get('accrual')
     kind=tranche.get('class')
+    # Accrued and common-equity service is zero without reading the amount, so
+    # only the branches below need the document to supply one (Format 4.24).
     if accrual=='accrued': return 0.0
+    if accrual!='split' and kind=='common_equity': return 0.0
+    if not finite(amount): return None
     if accrual=='split':
         return amount*tranche['cash_rate'] if kind=='preferred_equity' and finite(tranche.get('cash_rate')) else None
-    if kind=='common_equity': return 0.0
     rate=tranche.get('rate')
     if not finite(rate): return None
     if kind=='preferred_equity': return amount*rate

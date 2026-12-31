@@ -245,7 +245,7 @@ class MetadataAdmissionTests(unittest.TestCase):
             ["property", "property", "pipeline_log", "x_private", "property", "operating_statement", "operating_statement", "operating_statement"])
         self.assertEqual([f["context"]["block_index"] for f in
             result["metadata_assessment"]["shape_findings"]], [])
-        actor = [i for i in result["issues"] if i["field"] == "_meta.provenance.actor"]
+        actor = [i for i in result["issues"] if i.get("field") =="_meta.provenance.actor"]
         self.assertEqual([i["context"]["block_index"] for i in actor], [4])
         self.assertEqual(document, before)
 
@@ -259,7 +259,7 @@ class MetadataAdmissionTests(unittest.TestCase):
         self.assertEqual(result["issues"][:len(inventory["issues"])], inventory["issues"])
         dq = [(i["severity"], i["section"]) for i in result["issues"] if i["code"] == "DQ-06"]
         self.assertEqual(dq, [])
-        self.assertIn(("META-06", "_meta.provenance.market_data_ref"), [(i["code"], i["field"]) for i in result["issues"]])
+        self.assertIn(("META-06", "_meta.provenance.market_data_ref"), [(i["code"], i.get("field")) for i in result["issues"]])
         self.assertEqual(result["overall_status"], "errors")
         malformed = body(); malformed["_meta"]["provenance"] = None
         result = validate(parse(HEADER + fence(malformed)))
@@ -283,18 +283,19 @@ class MetadataAdmissionTests(unittest.TestCase):
                 ("_meta.provenance.timestamp", "META_FIELD_MISSING_TIMESTAMP"),
                 ("_meta.quality.confidence", "META_FIELD_MISSING_CONFIDENCE"),
                 ("_meta.quality.human_review_required", "META-02")])
-        self.assertEqual([(i["code"], i["field"]) for i in original["issues"]], [
+        # CC-14 is about a whole absent section, so it has no field (Protocol III.6a rule 1).
+        self.assertEqual([(i["code"], i.get("field")) for i in original["issues"]], [
             ("META-02", "_meta.quality.human_review_required"),
             ("META_FIELD_MISSING_TIMESTAMP", "_meta.provenance.timestamp"),
-            ("META_FIELD_MISSING_CONFIDENCE", "_meta.quality.confidence"), ("CC-14", "")])
+            ("META_FIELD_MISSING_CONFIDENCE", "_meta.quality.confidence"), ("CC-14", None)])
         self.assertFalse(any(f["field"].startswith("_meta.provenance.market_data_ref") for f in prior))
         changed = copy.deepcopy(document)
         changed.source.blocks[0].parsed.value["_meta"]["provenance"]["market_data_ref"]["rationale"] = False
         result = validate(changed)
-        self.assertEqual([(i["code"], i["field"]) for i in result["issues"]],
-            [(i["code"], i["field"]) for i in original["issues"][:1]] +
+        self.assertEqual([(i["code"], i.get("field")) for i in result["issues"]],
+            [(i["code"], i.get("field")) for i in original["issues"][:1]] +
             [("META-06", "_meta.provenance.market_data_ref.rationale")] +
-            [(i["code"], i["field"]) for i in original["issues"][1:]])
+            [(i["code"], i.get("field")) for i in original["issues"][1:]])
         self.assertEqual(result["metadata_assessment"]["shape_findings"], [])
         self.assertEqual(document, before)
         self.assertEqual(path.read_bytes(), raw)

@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { compareAnswers, knownSignatures } from './compare.mjs';
-import { CLASSES, MUTATION_NAMES, bumpAtPlace, bumpLastPlace, generateDocument, loadTemplates, shiftDecimal } from './generate.mjs';
+import { CLASSES, MUTATION_NAMES, applyMutation, bumpAtPlace, bumpLastPlace, generateDocument, loadTemplates, shiftDecimal } from './generate.mjs';
 import { ROOT, Worker } from './hosts.mjs';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { parseTree, writeTree } from './jsontree.mjs';
+import { obj, parseTree, rawToken, writeTree } from './jsontree.mjs';
 import { documentBytes, parseDocument, rng } from './model.mjs';
 import { shrink } from './shrink.mjs';
 
@@ -54,6 +54,15 @@ test('a template model writes back the same record', () => {
   }
 });
 
+test('a slot that already holds a token that is not JSON can be given another type', () => {
+  for (let index = 0; index < 40; index++) {
+    const model = parseDocument(templates[0].text);
+    for (const block of model.body.filter((item) => item.kind === 'block')) block.tree = obj([['a', rawToken('0x10')]]);
+    assert.equal(typeof applyMutation(model, 'wrong_type', rng(3, index)), 'string');
+    assert.doesNotThrow(() => documentBytes(model));
+  }
+});
+
 test('decimal spellings move exactly', () => {
   assert.equal(shiftDecimal('0.0542', 2), '5.42');
   assert.equal(shiftDecimal('5.42', -2), '0.0542');
@@ -90,6 +99,39 @@ test('the comparer ignores narrative and order, and names what differs', () => {
     { 'verify-metrics': ok({ evidence: [{ id: 'ltv', path: 'quick_metrics.ltv', state: 'verified', computed: 0.5 }] }) },
     { 'verify-metrics': ok({ evidence: [{ id: 'ltv', path: 'quick_metrics.ltv', state: 'failed', computed: 0.6 }] }) }), ['verify-metrics']);
   assert.deepEqual(state.signatures.sort(), ['verify-metrics /out/evidence/*/computed ts=number py=number', 'verify-metrics /out/evidence/*/state ts="verified" py="failed"']);
+});
+
+test('a finding is compared by its contract members, and by a figure both hosts state (Protocol §II.6a.3, §III.6a)', () => {
+  const issue = (extra) => ({ code: 'A-01', severity: 'error', section: 'property', field: 'x', ...extra });
+  const signatures = (left, right) => compareAnswers(answer({ validate: ok({ issues: [issue(left)] }) }, { validate: ok({ issues: [issue(right)] }) }), ['validate']).signatures;
+  assert.deepEqual(signatures({ title: 'T', spec_ref: '§1', value: 3 }, { context: { variant: null }, threshold: { max: 1 } }), []);
+  assert.deepEqual(signatures({ value: 3 }, { value: { stated: 3, comparison: 4 } }), []);
+  assert.deepEqual(signatures({ value: 3 }, { value: 4 }), ['validate finding A-01 member "value" ts=number py=number']);
+  assert.deepEqual(signatures({ threshold: { max: 1 } }, { threshold: { max: 2 } }), ['validate finding A-01 member "threshold/max" ts=number py=number']);
+  assert.deepEqual(signatures({}, { field: 'y' }), ['validate finding A-01 member "field" ts="x" py="y"']);
+  assert.deepEqual(signatures({ stage: 'closing' }, {}), ['validate finding member "stage" only in ts']);
+  // The binding result repeats the same findings.
+  const binding = (extra) => ok({ replacement_funding_verification: { structural_issues: [issue(extra)] } });
+  assert.deepEqual(compareAnswers(answer({ validate: binding({ value: 'v' }) }, { validate: binding({}) }), ['validate']).signatures, []);
+});
+
+test('the figures a sizing finding quotes are compared as numbers, not by their spelling', () => {
+  const issue = (actual, expected = '1') => ({ code: 'CS-SIZING-DISAGREES', severity: 'failure', actual, expected });
+  const signatures = (left, right) => compareAnswers(answer({ 'verify-capital-stack': ok({ verification: { issues: [left] } }) },
+    { 'verify-capital-stack': ok({ verification: { issues: [right] } }) }), ['verify-capital-stack']).signatures;
+  assert.deepEqual(signatures(issue('-3.5e-8'), issue('-3.5e-08', '1.0')), []);
+  assert.deepEqual(signatures(issue('285'), issue('286.0')), ['verify-capital-stack finding CS-SIZING-DISAGREES member "actual" ts=number py=number']);
+  assert.equal(signatures(issue('NaN'), issue('1')).length, 1);
+});
+
+test('parse is compared by its conformance projection (Protocol §II.6a.6)', () => {
+  const parsed = (block, prose) => ok({ frontmatter: { a: 1 }, sections: { property: block, rent_roll: { t12: block } }, superseded: { property: [block] },
+    extensions: { x_a: { mode: 'single', block } }, pipeline_log: [block], prose });
+  const signatures = (left, right) => compareAnswers(answer({ parse: left }, { parse: right }), ['parse']).signatures;
+  const block = { meta: null, content: { _role: 'senior', total_units: 1 } };
+  assert.deepEqual(signatures(parsed(block, { property: 'words' }), parsed({ ...block, role: 'senior', overrides: [] }, {})), []);
+  assert.equal(signatures(parsed(block, {}), parsed({ ...block, content: { total_units: 2 } }, {})).length > 0, true);
+  assert.equal(signatures(parsed(block, {}), parsed({ content: block.content }, {})).length > 0, true);
 });
 
 test('the comparer reports a source one host cannot read once, and a crash as a crash', () => {
@@ -158,9 +200,9 @@ for (const cause of ['exit', 'timeout']) test(`a worker ${cause} settles the int
 
 test('unresolved ledger observations cannot suppress new disagreements', () => {
   const ledger = JSON.parse(readFileSync(new URL('./known-differences.json', import.meta.url), 'utf8')).differences;
-  assert.equal(ledger.length, 277);
-  assert.equal(ledger.filter(entry => entry.suppress === false).length, 58);
-  assert.ok(ledger.every(entry => entry.note !== 'undecided'));
+  assert.equal(ledger.length, 83);
+  assert.equal(ledger.filter(entry => entry.suppress === false).length, 20);
+  assert.ok(ledger.every(entry => /^RFC 01\d\d \(draft\): /.test(entry.note)));
   assert.deepEqual([...knownSignatures([{ signature: 'broad', suppress: false }, { signature: 'precise' }])], ['precise']);
 });
 test('resolved BOM precision differences are absent from the ledger', () => {
@@ -186,4 +228,107 @@ test('short hunt documentation discloses both stopping bounds', () => {
   assert.match(text, /count and (?:a )?deadline/);
   assert.doesNotMatch(text, /verifies a fixed number/);
   assert.doesNotMatch(text + readFileSync(new URL('./hunt.mjs', import.meta.url), 'utf8'), /under a minute/);
+});
+
+for (const collection of ['sections', 'superseded', 'extensions']) test(`parse keeps content-named variants in ${collection}`, () => {
+  const block = value => ({ content: { purchase_price: value } });
+  const output = value => {
+    const variants = { content: block(100), base: block(value) };
+    return { frontmatter: {}, [collection]: collection === 'superseded' ? { valuation: [variants] }
+      : collection === 'extensions' ? { x_value: { mode: 'variants', blocks: Object.entries(variants).map(([variant, block]) => ({ variant, block })) } }
+      : { valuation: variants } };
+  };
+  const result = compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']);
+  assert.equal(result.agree, false);
+  assert.ok(result.differences.flatMap(x => x.diffs).some(x => x.ts === 200 && x.py === 300));
+});
+for (const member of ['message', 'detail', 'remediation']) test(`parse preserves ordinary ${member} members`, () => {
+  for (const source of ['frontmatter', 'sections']) {
+    const output = value => source === 'frontmatter' ? { frontmatter: { [member]: value } }
+      : { frontmatter: {}, sections: { property: { content: { content: { [member]: value }, [member]: value } } } };
+    assert.equal(compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']).agree, false);
+  }
+});
+test('shared numeric finding members survive extra numeric members', () => {
+  const output = value => ({ issues: [{ code: 'A-01', severity: 'warning', value }] });
+  assert.equal(compareAnswers(answer({ validate: ok(output({ stated: 200 })) },
+    { validate: ok(output({ stated: 300, comparison: 400 })) }), ['validate']).agree, false);
+});
+test('all differing members are retained beyond eight signatures', () => {
+  const output = value => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`field_${i}`, value]));
+  const result = compareAnswers(answer({ assess: ok(output(200)) }, { assess: ok(output(300)) }), ['assess']);
+  assert.equal(result.differences.length, 12);
+});
+test('an unpaired array member retains its figure', () => {
+  const result = compareAnswers(answer({ assess: ok({ checks: [] }) }, { assess: ok({ checks: [{ check: 'x', computed: 300 }] }) }), ['assess']);
+  assert.ok(result.differences.flatMap(x => x.diffs).some(x => x.py?.computed === 300));
+});
+
+test('ordinary content does not hide its siblings in a portable payload', () => {
+  const output = value => ({ sections: { valuation: { content: { content: {}, purchase_price: value } } } });
+  assert.equal(compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']).agree, false);
+});
+
+test('parse omits a nonportable role echo without omitting a role variant', () => {
+  const block = { content: { purchase_price: 200 } };
+  assert.equal(compareAnswers(answer({ parse: ok({ sections: { valuation: block } }) },
+    { parse: ok({ sections: { valuation: { ...block, role: ['primary'] } } }) }), ['parse']).agree, true);
+  assert.equal(compareAnswers(answer({ parse: ok({ sections: { valuation: { role: block, content: block } } }) },
+    { parse: ok({ sections: { valuation: { role: { content: { purchase_price: 300 } }, content: block } } }) }), ['parse']).agree, false);
+});
+
+test('pipeline log payload members remain comparable', () => {
+  const output = value => ({ pipeline_log: [{ amount: value, content: {}, message: value }] });
+  assert.equal(compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']).agree, false);
+});
+
+test('a validity difference retains independent assessed figure differences', () => {
+  const output = (valid, computed) => ({ valid, diagnostics: [], checks: [{ check: 'x', computed }] });
+  const result = compareAnswers(answer({ assess: ok(output(true, 200)) }, { assess: ok(output(false, 300)) }), ['assess']);
+  assert.ok(result.differences.flatMap(x => x.diffs).some(x => x.ts === 200 && x.py === 300));
+});
+test('summary members remain compared when an entry also differs', () => {
+  const output = (computed, verified) => ({ counts: { verified }, checks: [{ check: 'x', computed }] });
+  const result = compareAnswers(answer({ assess: ok(output(200, 1)) }, { assess: ok(output(300, 2)) }), ['assess']);
+  assert.ok(result.differences.flatMap(x => x.diffs).some(x => x.path === '/out/counts/verified'));
+});
+
+test('a validation status or exit that follows from the findings each host lists is named by those findings', () => {
+  const finding = (severity) => ({ code: 'A-01', severity, section: 'property', field: 'x' });
+  const output = (issues, overall_status, exit = 0) => ({ validate: ok({ issues, overall_status }, exit) });
+  const signatures = (left, right) => compareAnswers(answer(left, right), ['validate']).signatures;
+  assert.deepEqual(signatures(output([], 'clean'), output([finding('warning')], 'warnings')), ['validate /out/issues/* A-01/warning only in py']);
+  assert.deepEqual(signatures(output([finding('error')], 'errors', 1), output([], 'clean')), ['validate /out/issues/* A-01/error only in ts']);
+  const binding = (state, exit) => ({ validate: ok({ issues: [], overall_status: 'clean', replacement_funding_verification: { state } }, exit) });
+  assert.deepEqual(signatures(binding('failed', 1), binding('verified', 0)), ['validate /out/replacement_funding_verification/state ts="failed" py="verified"']);
+});
+test('a validation status or exit that does not follow from the findings beside it is still a difference', () => {
+  const warning = { code: 'A-01', severity: 'warning', section: 'property', field: 'x' };
+  const output = (issues, overall_status, exit = 0) => ({ validate: ok({ issues, overall_status }, exit) });
+  const signatures = (left, right) => compareAnswers(answer(left, right), ['validate']).signatures;
+  assert.deepEqual(signatures(output([], 'clean'), output([], 'warnings')), ['validate /out/overall_status ts="clean" py="warnings"']);
+  assert.ok(signatures(output([], 'clean'), output([warning], 'errors')).includes('validate /out/overall_status ts="clean" py="errors"'));
+  assert.ok(signatures(output([], 'clean'), output([warning], 'warnings', 1)).includes('validate /exit ts=0 py=1'));
+  assert.ok(signatures(output([], 'blocking'), output([warning], 'warnings')).includes('validate /out/overall_status ts="blocking" py="warnings"'));
+});
+
+for (const member of ['role', 'overrides']) test(`raw pipeline ${member} figures are source data`, () => {
+  const output = value => ({ pipeline_log: [{ content: {}, [member]: member === 'role' ? value : [value] }] });
+  assert.equal(compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']).agree, false);
+});
+
+for (const slot of ['frontmatter', 'payload', 'variant']) test(`an own __proto__ member survives in ${slot}`, () => {
+  const output = value => {
+    const member = Object.fromEntries([['__proto__', value]]);
+    if (slot === 'frontmatter') return { frontmatter: member };
+    if (slot === 'payload') return { sections: { valuation: { content: member } } };
+    return { sections: { valuation: Object.fromEntries([['__proto__', { content: { purchase_price: value } }]]) } };
+  };
+  assert.equal(compareAnswers(answer({ parse: ok(output(200)) }, { parse: ok(output(300)) }), ['parse']).agree, false);
+});
+
+test('an absent source member is distinct from an empty own __proto__ object', () => {
+  const left = { frontmatter: {} };
+  const right = { frontmatter: Object.fromEntries([['__proto__', {}]]) };
+  assert.equal(compareAnswers(answer({ parse: ok(left) }, { parse: ok(right) }), ['parse']).agree, false);
 });

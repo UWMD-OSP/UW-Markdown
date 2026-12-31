@@ -67,7 +67,15 @@ export function limitIssue(path: string, token?: string) {
   return diagnostic('NUM-03', path, { resource, limit });
 }
 
-export const splitIds = ['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf'];
+/** Why a currency has no posting scale. The rule quotes the code, and an empty code still names one. */
+export function currencyIssue(code: unknown) {
+  const path = '/frontmatter/currency_code';
+  return code == null
+    ? diagnostic('REQ-02', path, { expected_type: 'string' })
+    : diagnostic('REQ-05', path, { rule: String(code) || '""' });
+}
+
+export const splitIds =['dscr_noi', 'dscr_ncf', 'debt_yield_noi', 'debt_yield_ncf'];
 export const isCoverage = (key: string) => splitIds.includes(key);
 export const retired = new Set([
   'dscr',
@@ -165,11 +173,7 @@ class Evidence {
       try {
         places = minorUnits(code);
       } catch {
-        this.issues.push(
-          code == null
-            ? diagnostic('REQ-02', '/frontmatter/currency_code', { expected_type: 'string' })
-            : diagnostic('REQ-05', '/frontmatter/currency_code', { rule: String(code) }),
-        );
+        this.issues.push(currencyIssue(code));
       }
     } else if (actual) places = Math.min(places, Math.max(check.startsWith('debt_yield_') ? 3 : 2, scale));
     if (this.issues.length || !expected) return c;

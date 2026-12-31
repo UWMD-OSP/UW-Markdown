@@ -49,6 +49,18 @@ describe('deriveDCF — per-year cash flow', () => {
   });
 });
 
+describe('deriveDCF — year labels', () => {
+  it('counts rows from one when they state no year, and keeps a stated year', () => {
+    const flow = { net_operating_income: 100, annual_debt_service: 40, cumulative_equity_invested: 1_000 };
+    const d = deriveDCF({ annual_cash_flows: [flow, flow, { ...flow, year: 7 }] });
+    expect(d.fields.map((f) => f.label)).toEqual([
+      'Year 1 — Levered Cash Flow', 'Year 1 — Cash-on-Cash',
+      'Year 2 — Levered Cash Flow', 'Year 2 — Cash-on-Cash',
+      'Year 7 — Levered Cash Flow', 'Year 7 — Cash-on-Cash',
+    ]);
+  });
+});
+
 describe('deriveDCF — exit waterfall', () => {
   it('foots disposition costs, net value, and proceeds to equity', () => {
     const d = deriveDCF(PARKVIEW_DCF);

@@ -91,7 +91,10 @@ async def _validate_document(document, *, now=None, stage=None, gap_staleness_da
     payload_rules(ledger)
     lease_up=_lease_up_assessment(snapshot,ledger.issues)
     ledger.coverage_summaries()
-    issues = copy.deepcopy(ledger.issues)
+    # Protocol III.6a rule 1: an issue about a whole section, or about a relation
+    # among several members, has no field. The ledger spells that "".
+    issues = [{name: member for name, member in copy.deepcopy(issue).items()
+               if member != "" or name not in ("section", "field")} for issue in ledger.issues]
     partitions = {severity: [i for i in issues if i["severity"] == severity]
                   for severity in ("error", "warning", "info")}
     status = "errors" if partitions["error"] else "warnings" if partitions["warning"] else "clean"

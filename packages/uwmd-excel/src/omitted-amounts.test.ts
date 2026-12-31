@@ -45,6 +45,27 @@ describe('omitted workbook amounts', () => {
     for (const excluded of ['additional_income', 'additional_value', 'additional_counts', ' = 0']) expect(messages).not.toContain(excluded);
   });
 
+  it.each(SUPPORTED_ASSET_CLASSES)('names an unknown %s line however it is stated, once per file', async assetClass => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const lines = {
+      income: { plain_income: 11, wrapped_income: { value: 12 }, nested_income: { first: 13, second: { value: 14 }, total: 27 } },
+      expenses: { plain_expense: 21, wrapped_expense: { value: 22, per_unit: 2 }, payroll_detail: { salaries: 23, deeper: { bonus: 24 }, salaries_per_unit: 2 }, per_diem_labor: 25, cost_per_unit: 3 },
+    };
+    const content = assetClass === 'mixed_use'
+      ? block('components', { retail: { effective_gross_income: 100, operating_expenses: 40, ...lines } })
+      : block('noi_model', { ...lines, net_operating_income: 1 });
+    await toWorkbook(parseUWFile(source(assetClass) + content));
+    expect(warning.mock.calls).toHaveLength(1);
+    const path = assetClass === 'mixed_use' ? 'components.retail' : 'noi_model';
+    const [message] = warning.mock.calls[0] as [string];
+    const named = [...message.slice(0, message.indexOf('. Stated')).matchAll(/([\w.]+) = (-?[\d.]+)/g)].map(m => `${m[1]}=${m[2]}`);
+    expect(named).toEqual([
+      'income.plain_income=11', 'income.wrapped_income=12', 'income.nested_income.first=13', 'income.nested_income.second=14',
+      'expenses.plain_expense=21', 'expenses.wrapped_expense=22', 'expenses.payroll_detail.salaries=23', 'expenses.payroll_detail.deeper.bonus=24',
+      'expenses.per_diem_labor=25',
+    ].map(line => `${path}.${line}`));
+  });
+
   it('warns about professional fees even when the known expense lines already foot', async () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await toWorkbook(parseUWFile(source() + block('noi_model', {
@@ -77,6 +98,16 @@ describe('omitted workbook amounts', () => {
       retail: { effective_gross_income: 90, operating_expenses: 30, expenses: { additional_expense: { value: 8 }, expense_ratio: 0.3, zero_expense: 0 } },
     })));
     expect(warning.mock.calls).toEqual([['Warning: Workbook omits stated statement lines: components.multifamily.income.additional_income = 7; components.retail.expenses.additional_expense = 8. Stated totals are retained where used; omitted lines remain included wherever those totals include them.']]);
+  });
+
+  it('names the lines of a component the mixed-use workbook does not present', async () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await toWorkbook(parseUWFile(source('mixed_use') + block('components', {
+      multifamily: { effective_gross_income: 100, operating_expenses: 40, net_operating_income: 60 },
+      land: { income: { ground_rent: 9 }, expenses: { taxes: { value: 2 } } },
+    })));
+    expect(warning.mock.calls).toHaveLength(1);
+    expect(warning.mock.calls[0][0]).toContain(': components.land.income.ground_rent = 9; components.land.expenses.taxes = 2. ');
   });
 
   it.each(SUPPORTED_ASSET_CLASSES)('leaves %s without omitted amounts byte for byte unchanged', async assetClass => {

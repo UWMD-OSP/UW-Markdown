@@ -61,6 +61,951 @@
       "operation": "verify-capital-stack",
       "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=capital_stack\n{\n  \"sizing\": {}\n}\n```\n",
       "status": "unverifiable"
+    },
+    {
+      "id": "yaml-core-null-spellings",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; YAML 1.2 core schema null",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: null\nb: Null\nc: NULL\nd: ~\ne:\nf: nULL\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": null,
+        "b": null,
+        "c": null,
+        "d": null,
+        "e": null,
+        "f": "nULL"
+      }
+    },
+    {
+      "id": "yaml-core-boolean-spellings",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; YAML 1.2 core schema boolean",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: true\nb: True\nc: TRUE\nd: false\ne: False\nf: FALSE\ng: yes\nh: tRUE\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": true,
+        "b": true,
+        "c": true,
+        "d": false,
+        "e": false,
+        "f": false,
+        "g": "yes",
+        "h": "tRUE"
+      }
+    },
+    {
+      "id": "yaml-quoted-core-words-are-text",
+      "decided_by": "Format Appendix D: quoting preserves text",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: \"Null\"\nb: 'TRUE'\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": "Null",
+        "b": "TRUE"
+      }
+    },
+    {
+      "id": "yaml-white-space-is-space-and-tab",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; YAML 1.2 white space is space and tab only",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:  x \nb: x #y\nc: x\t# comment\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": " x ",
+        "b": "x #y",
+        "c": "x"
+      }
+    },
+    {
+      "id": "yaml-escaped-tab-character",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; a backslash before a tab is a YAML 1.2 escape for a tab",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: \"x\\\ty\"\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": "x\ty"
+      }
+    },
+    {
+      "id": "yaml-sequence-empty-item",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; an empty sequence entry is null",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  - x\n  -\n  - y\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": [
+          "x",
+          null,
+          "y"
+        ]
+      }
+    },
+    {
+      "id": "yaml-sequence-at-key-indentation",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; a block sequence may start at the indentation of its key",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n- x\n- y\nb: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": [
+          "x",
+          "y"
+        ],
+        "b": 1
+      }
+    },
+    {
+      "id": "yaml-sequence-at-four-spaces",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; the two-space rule is stated for nested mappings",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n    - x\n    - y\nb: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": [
+          "x",
+          "y"
+        ],
+        "b": 1
+      }
+    },
+    {
+      "id": "yaml-sequence-of-mappings",
+      "decided_by": "Format §2.2a: the modules example is a sequence whose entries are mappings",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\nmodules:\n  - id: com.example.one\n    version: \">=0.1.0 <1.0.0\"\n  - id: com.example.two\nafter: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "modules": [
+          {
+            "id": "com.example.one",
+            "version": ">=0.1.0 <1.0.0"
+          },
+          {
+            "id": "com.example.two"
+          }
+        ],
+        "after": 1
+      }
+    },
+    {
+      "id": "yaml-comment-lines",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; a comment line may be indented",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n    # note\n\t# note\n  b: 1\n # note\nc: 2\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "frontmatter": {
+        "uw_version": "3.0",
+        "a": {
+          "b": 1
+        },
+        "c": 2
+      }
+    },
+    {
+      "id": "yaml-repeated-key",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; the keys of a YAML 1.2 mapping are unique",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: 1\na: 2\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-repeated-key-after-decoding",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; the keys of a YAML 1.2 mapping are unique",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: 1\n\"\\x61\": 2\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-repeated-nested-key",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; the keys of a YAML 1.2 mapping are unique",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  b: 1\n  b: 2\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-repeated-key-in-sequence-entry",
+      "decided_by": "Format Appendix D.1: a supported construct keeps its YAML 1.2 meaning unless the appendix narrows it; the keys of a YAML 1.2 mapping are unique",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  - b: 1\n    b: 2\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-01",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"@x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: @x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-02",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"`x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: `x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-03",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"%x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: %x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-04",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \",x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: ,x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-05",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"]\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: ]\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-06",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"}\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: }\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-07",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"&\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: &\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-08",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"*\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: *\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-09",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"!\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: !\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-10",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"- x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: - x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-11",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"-\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: -\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-12",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"? x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: ? x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-13",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"?\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: ?\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-14",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \":\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: :\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-15",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"x: y\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: x: y\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-plain-scalar-16",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"x:\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: x:\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-reserved-indicator-key",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; YAML 1.2 gives no plain scalar \"@x\"",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n@x: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-comment-inside-key",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; a comment ends the line before the separator",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na #b: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-line-that-is-no-entry",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: one \"key: value\" per line",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\njunk\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-key-without-separating-space",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: one \"key: value\" per line",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:b\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-nested-line-that-is-no-entry",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: one \"key: value\" per line",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  junk\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-document-end-marker",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: one \"key: value\" per line",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n...\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-unprintable-character",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; a YAML 1.2 stream holds printable characters",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na: x\u0007\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-mapping-after-sequence",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; one key holds one kind of node",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  - x\n  b: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-sequence-after-mapping",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; one key holds one kind of node",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  b: 1\n  - x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-mapping-below-nested-mapping",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: a mapping nests one level",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  b:\n    c: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-nested-mapping-at-four-spaces",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE: a nested mapping is indented two spaces",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n    b: 1\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-sequence-in-sequence",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; D.1 admits dash-prefixed items under a key line, and the inner sequence is under a dash",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n  - - x\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "yaml-uneven-sequence",
+      "decided_by": "Format Appendix D: a Reader refuses any feature outside the subset with UNSUPPORTED_YAML_FEATURE; D.1 keeps the YAML 1.2 meaning, where the entries of one block sequence share one indentation",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\na:\n    - x\n  - y\n---\n```json uw:section=x_probe\n{\"a\": 1}\n```\n",
+      "refusal": "UNSUPPORTED_YAML_FEATURE"
+    },
+    {
+      "id": "empty-currency-code-validate",
+      "decided_by": "Protocol §III.1b: a currency_code that does not match ^[A-Z]{3}$ is CUR-01, an error",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: \"\"\nconventions:\n  reserves_placement: below-noi\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=debt_structure\n{\n  \"_meta\": {\n    \"section\": \"debt_structure\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"loan_amount\": 500\n}\n```\n",
+      "about": [
+        "CUR-01"
+      ],
+      "findings": [
+        {
+          "code": "CUR-01",
+          "severity": "error",
+          "section": "frontmatter",
+          "field": "currency_code"
+        }
+      ]
+    },
+    {
+      "id": "empty-currency-code-assess",
+      "decided_by": "Protocol §III.1b: a currency_code that does not match ^[A-Z]{3}$ is CUR-01, an error; §III.6: malformed content returns valid:false, with no arithmetic and no checks",
+      "operation": "assess",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: \"\"\nconventions:\n  reserves_placement: below-noi\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=debt_structure\n{\n  \"_meta\": {\n    \"section\": \"debt_structure\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"loan_amount\": 500\n}\n```\n",
+      "report": {
+        "valid": false,
+        "arithmetic": null,
+        "ready": null,
+        "inventory": [],
+        "checks": []
+      }
+    },
+    {
+      "id": "closing-fence-spaces-and-tabs",
+      "decided_by": "Format §2.4 (RFC 0102): the block closes on the next line that is exactly three backticks, optionally followed by spaces or tabs",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n``` \t \n",
+      "frontmatter": {
+        "uw_version": "3.0"
+      }
+    },
+    {
+      "id": "closing-fence-no-break-space",
+      "decided_by": "Format §2.4 (RFC 0102): the block closes on the next line that is exactly three backticks, optionally followed by spaces or tabs; a no-break space is neither, so the block never closes",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n``` \n",
+      "refusal": "UNCLOSED_SECTION_FENCE"
+    },
+    {
+      "id": "closing-fence-vertical-tab",
+      "decided_by": "Format §2.4 (RFC 0102): the block closes on the next line that is exactly three backticks, optionally followed by spaces or tabs; a vertical tab is neither, so the block never closes",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\u000b\n",
+      "refusal": "UNCLOSED_SECTION_FENCE"
+    },
+    {
+      "id": "closing-fence-missing",
+      "decided_by": "Format §2.4 (RFC 0102): the block closes on the next line that is exactly three backticks, optionally followed by spaces or tabs; Protocol diagnostic registry: UNCLOSED_SECTION_FENCE",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n",
+      "refusal": "UNCLOSED_SECTION_FENCE"
+    },
+    {
+      "id": "capital-stack-debt-yield-without-amount",
+      "decided_by": "Format §4.24: a figure that reads a tranche field the document does not supply is unverifiable, never 0",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=capital_stack\n{\n  \"_meta\": {\n    \"section\": \"capital_stack\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"point_in_time\": \"closing\",\n  \"tranches\": [\n    {\n      \"id\": \"senior\",\n      \"class\": \"senior_debt\",\n      \"position\": 1,\n      \"rate\": 0.05,\n      \"accrual\": \"cash\"\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"dy\",\n      \"fn\": \"debt_yield_through\",\n      \"through\": 1,\n      \"value\": 0.1\n    }\n  ]\n}\n```\n",
+      "report": {
+        "status": "unverifiable",
+        "verification": {
+          "verdict": "unverifiable",
+          "sizing": [
+            {
+              "id": "dy",
+              "fn": "debt_yield_through",
+              "stated": 0.1,
+              "recomputed": null,
+              "agrees": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "capital-stack-coverage-without-amount",
+      "decided_by": "Format §4.24: a figure that reads a tranche field the document does not supply is unverifiable, never 0",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=capital_stack\n{\n  \"_meta\": {\n    \"section\": \"capital_stack\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"point_in_time\": \"closing\",\n  \"tranches\": [\n    {\n      \"id\": \"senior\",\n      \"class\": \"senior_debt\",\n      \"position\": 1,\n      \"rate\": 0.05,\n      \"accrual\": \"cash\"\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"dscr\",\n      \"fn\": \"coverage\",\n      \"over\": \"senior\",\n      \"value\": 1.2\n    }\n  ]\n}\n```\n",
+      "report": {
+        "status": "unverifiable",
+        "verification": {
+          "verdict": "unverifiable",
+          "sizing": [
+            {
+              "id": "dscr",
+              "fn": "coverage",
+              "stated": 1.2,
+              "recomputed": null,
+              "agrees": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "capital-stack-weighted-cost-without-amount",
+      "decided_by": "Format §4.24: a figure that reads a tranche field the document does not supply is unverifiable, never 0",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=capital_stack\n{\n  \"_meta\": {\n    \"section\": \"capital_stack\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"point_in_time\": \"closing\",\n  \"tranches\": [\n    {\n      \"id\": \"senior\",\n      \"class\": \"senior_debt\",\n      \"position\": 1,\n      \"rate\": 0.05,\n      \"accrual\": \"cash\"\n    },\n    {\n      \"id\": \"mezz\",\n      \"class\": \"mezzanine_debt\",\n      \"position\": 2,\n      \"rate\": 0.1,\n      \"accrual\": \"cash\",\n      \"amount\": 100\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"wc\",\n      \"fn\": \"weighted_cost\",\n      \"over\": \"*\",\n      \"value\": 0.1\n    }\n  ]\n}\n```\n",
+      "report": {
+        "status": "unverifiable",
+        "verification": {
+          "verdict": "unverifiable",
+          "sizing": [
+            {
+              "id": "wc",
+              "fn": "weighted_cost",
+              "stated": 0.1,
+              "recomputed": null,
+              "agrees": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "capital-stack-equity-amount-not-read",
+      "decided_by": "Format §4.24: common equity carries no rate, so it adds no debt service and its amount is not a field blended coverage reads; 60 / (1000 x 0.05) = 1.2",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=capital_stack\n{\n  \"_meta\": {\n    \"section\": \"capital_stack\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"point_in_time\": \"closing\",\n  \"tranches\": [\n    {\n      \"id\": \"senior\",\n      \"class\": \"senior_debt\",\n      \"position\": 1,\n      \"rate\": 0.05,\n      \"accrual\": \"cash\",\n      \"amount\": 1000\n    },\n    {\n      \"id\": \"equity\",\n      \"class\": \"common_equity\",\n      \"position\": 2\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"bc\",\n      \"fn\": \"blended_coverage\",\n      \"through\": 2,\n      \"value\": 1.2\n    }\n  ]\n}\n```\n",
+      "report": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "malformed-currency-without-a-binding",
+      "decided_by": "Protocol §V.12.3: not_checked/not_applicable is returned when no outright requirement applies; a malformed currency_code is a prerequisite of a binding, and its own CUR-01 finding stays in the synchronous result",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: usd\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n",
+      "report": {
+        "replacement_funding_verification": {
+          "state": "not_checked",
+          "reason": "not_applicable",
+          "issues": []
+        }
+      }
+    },
+    {
+      "id": "whole-section-finding-has-no-field",
+      "decided_by": "Protocol §III.6a rule 1 (RFC 0104): an issue about a whole section has no field",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\n---\n```json uw:section=valuation\n{\n  \"_meta\": {\n    \"section\": \"valuation\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"purchase_price\": 100\n}\n```\n",
+      "about": [
+        "CC-14"
+      ],
+      "findings": [
+        {
+          "code": "CC-14",
+          "severity": "warning",
+          "section": "property"
+        }
+      ]
+    },
+    {
+      "id": "overlapping-payments-leave-interest-unverifiable",
+      "decided_by": "Protocol §VIII.9.1: accrual intervals are nonoverlapping (NUM-02/interval_order); §III.6: an attempted comparison without sufficient evidence is unverifiable",
+      "operation": "assess",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nconventions:\n  interest_accrual: 30/360us\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=debt_structure\n{\n  \"_meta\": {\n    \"section\": \"debt_structure\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"loan_amount\": 1200,\n  \"coverage_period\": {\n    \"start\": \"2026-01-01\",\n    \"end_exclusive\": \"2027-01-01\",\n    \"point_in_time\": \"closing\"\n  },\n  \"scheduled_posting_basis\": \"period_total\",\n  \"scheduled_service\": [\n    {\n      \"start\": \"2026-01-01\",\n      \"end_exclusive\": \"2026-07-01\",\n      \"interest\": 60,\n      \"scheduled_principal\": 0,\n      \"segments\": [\n        {\n          \"start\": \"2026-01-01\",\n          \"end_exclusive\": \"2026-07-01\",\n          \"principal\": 1200,\n          \"annual_rate\": 0.1\n        }\n      ]\n    },\n    {\n      \"start\": \"2026-06-01\",\n      \"end_exclusive\": \"2027-01-01\",\n      \"interest\": 70,\n      \"scheduled_principal\": 0,\n      \"segments\": [\n        {\n          \"start\": \"2026-06-01\",\n          \"end_exclusive\": \"2027-01-01\",\n          \"principal\": 1200,\n          \"annual_rate\": 0.1\n        }\n      ]\n    }\n  ]\n}\n```\n",
+      "check": {
+        "check": "interest",
+        "path": "/sections/debt_structure/content/scheduled_service",
+        "state": "unverifiable",
+        "diagnostics": [
+          {
+            "code": "NUM-02",
+            "path": "/sections/debt_structure/content/scheduled_service/1/start",
+            "params": {
+              "constraint": "interval_order"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "contiguous-payments-verify-interest",
+      "decided_by": "Protocol §VIII.9.1: accrual intervals are nonoverlapping (NUM-02/interval_order); §III.6: an attempted comparison without sufficient evidence is unverifiable",
+      "operation": "assess",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\nconventions:\n  interest_accrual: 30/360us\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=debt_structure\n{\n  \"_meta\": {\n    \"section\": \"debt_structure\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"loan_amount\": 1200,\n  \"coverage_period\": {\n    \"start\": \"2026-01-01\",\n    \"end_exclusive\": \"2027-01-01\",\n    \"point_in_time\": \"closing\"\n  },\n  \"scheduled_posting_basis\": \"period_total\",\n  \"scheduled_service\": [\n    {\n      \"start\": \"2026-01-01\",\n      \"end_exclusive\": \"2026-07-01\",\n      \"interest\": 60,\n      \"scheduled_principal\": 0,\n      \"segments\": [\n        {\n          \"start\": \"2026-01-01\",\n          \"end_exclusive\": \"2026-07-01\",\n          \"principal\": 1200,\n          \"annual_rate\": 0.1\n        }\n      ]\n    },\n    {\n      \"start\": \"2026-07-01\",\n      \"end_exclusive\": \"2027-01-01\",\n      \"interest\": 60,\n      \"scheduled_principal\": 0,\n      \"segments\": [\n        {\n          \"start\": \"2026-07-01\",\n          \"end_exclusive\": \"2027-01-01\",\n          \"principal\": 1200,\n          \"annual_rate\": 0.1\n        }\n      ]\n    }\n  ]\n}\n```\n",
+      "check": {
+        "check": "interest",
+        "path": "/sections/debt_structure/content/scheduled_service",
+        "state": "verified",
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "null-required-class-field-is-one-finding",
+      "decided_by": "Format §4, class rules (RFC 0080):CLS-04 names a stated official field that violates its fixed contract; one field with one violation is one finding",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: data_center\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"critical_it_load_kw\": 100\n}\n```\n\n```json uw:section=dc_power\n{\n  \"_meta\": {\n    \"section\": \"dc_power\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"utility_rate_per_kwh\": null,\n  \"billing\": \"metered_pass_through\"\n}\n```\n",
+      "about": [
+        "CLS-04"
+      ],
+      "findings": [
+        {
+          "code": "CLS-04",
+          "severity": "error",
+          "section": "dc_power",
+          "field": "utility_rate_per_kwh"
+        }
+      ]
+    },
+    {
+      "id": "property-noi-of-another-type-is-not-compared",
+      "decided_by": "Format §5.3 coverage (RFC 0037): evaluated only when the comparison was actually performed; a figure that is not a number is never compared",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: mixed_use\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"gross_building_area_sf\": 100\n}\n```\n\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": \"sixty\"\n}\n```\n\n```json uw:section=components\n{\n  \"_meta\": {\n    \"section\": \"components\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"office\": {\n    \"component_type\": \"office\",\n    \"net_operating_income\": 60\n  }\n}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-12": {
+            "status": "skipped",
+            "reason": "field_absent"
+          }
+        }
+      }
+    },
+    {
+      "id": "property-noi-equal-to-components-is-compared",
+      "decided_by": "Format §5.3 coverage (RFC 0037): evaluated only when the comparison was actually performed; a figure that is not a number is never compared",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: mixed_use\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"gross_building_area_sf\": 100\n}\n```\n\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=components\n{\n  \"_meta\": {\n    \"section\": \"components\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"office\": {\n    \"component_type\": \"office\",\n    \"net_operating_income\": 60\n  }\n}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-12": {
+            "status": "evaluated"
+          }
+        }
+      }
+    },
+    {
+      "id": "fence-line-with-line-separator-opens",
+      "decided_by": "Format §2.4 (RFC 0102): a block opens on a line that begins with three backticks, json, whitespace and uw:section=; a character later on that line cannot make the block disappear",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=valuation v=1 \n{\n  \"_meta\": {\n    \"section\": \"valuation\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"purchase_price\": 100\n}\n```\n",
+      "report": {
+        "sections": {
+          "valuation": {
+            "content": {
+              "purchase_price": 100
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fence-line-with-paragraph-separator-opens",
+      "decided_by": "Format §2.4 (RFC 0102): a block opens on a line that begins with three backticks, json, whitespace and uw:section=; a character later on that line cannot make the block disappear",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=valuation v=1  \n{\n  \"_meta\": {\n    \"section\": \"valuation\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"purchase_price\": 100\n}\n```\n",
+      "report": {
+        "sections": {
+          "valuation": {
+            "content": {
+              "purchase_price": 100
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fence-line-with-stray-carriage-return-opens",
+      "decided_by": "Format §2.4 (RFC 0102): a block opens on a line that begins with three backticks, json, whitespace and uw:section=; a character later on that line cannot make the block disappear",
+      "operation": "parse",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"total_units\": 10\n}\n```\n\n```json uw:section=valuation v=1\r\r\n{\n  \"_meta\": {\n    \"section\": \"valuation\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"purchase_price\": 100\n}\n```\n",
+      "report": {
+        "sections": {
+          "valuation": {
+            "content": {
+              "purchase_price": 100
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "listed-null-component-states-no-noi",
+      "decided_by": "Format §4.23: each present component MUST state net_operating_income; an absent component is a class simply not listed",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: mixed_use\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=components\n{\n  \"_meta\": {\n    \"section\": \"components\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"office\": {\n    \"component_class\": \"office\",\n    \"net_operating_income\": 60\n  },\n  \"retail\": null\n}\n```\n",
+      "about": [
+        "MU-04"
+      ],
+      "findings": [
+        {
+          "code": "MU-04",
+          "severity": "error",
+          "section": "components",
+          "field": "retail.net_operating_income"
+        }
+      ]
+    },
+    {
+      "id": "component-noi-of-another-type-is-not-stated",
+      "decided_by": "Format §4.23: each present component MUST state net_operating_income; an absent component is a class simply not listed",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: mixed_use\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=components\n{\n  \"_meta\": {\n    \"section\": \"components\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"office\": {\n    \"component_class\": \"office\",\n    \"net_operating_income\": 60\n  },\n  \"retail\": {\n    \"component_class\": \"retail\",\n    \"net_operating_income\": \"ten\"\n  }\n}\n```\n",
+      "about": [
+        "MU-04"
+      ],
+      "findings": [
+        {
+          "code": "MU-04",
+          "severity": "error",
+          "section": "components",
+          "field": "retail.net_operating_income"
+        }
+      ]
+    },
+    {
+      "id": "component-with-negative-noi-states-it",
+      "decided_by": "Format §4.23: each present component MUST state net_operating_income; an absent component is a class simply not listed",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: mixed_use\n---\n```json uw:section=noi_model\n{\n  \"_meta\": {\n    \"section\": \"noi_model\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"income\": {\n    \"effective_gross_income\": 100\n  },\n  \"expenses\": {\n    \"operating_ex_reserves\": 40,\n    \"total_operating_expenses\": 40\n  },\n  \"net_operating_income\": 60\n}\n```\n\n```json uw:section=components\n{\n  \"_meta\": {\n    \"section\": \"components\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"office\": {\n    \"component_class\": \"office\",\n    \"net_operating_income\": 60\n  },\n  \"retail\": {\n    \"component_class\": \"retail\",\n    \"net_operating_income\": -5\n  }\n}\n```\n",
+      "about": [
+        "MU-04"
+      ],
+      "findings": []
+    },
+    {
+      "id": "null-hotel-room-fields-violate-their-contract",
+      "decided_by": "Format §4.3 Hospitality Variant with rent-roll-hospitality.schema.json: a stated occupied_room_nights is an integer >= 0; null is not one",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: hospitality\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"keys\": 10\n}\n```\n\n```json uw:section=rent_roll\n{\n  \"_meta\": {\n    \"section\": \"rent_roll\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"available_room_nights\": 3650,\n  \"occupied_room_nights\": null,\n  \"adr\": null\n}\n```\n",
+      "about": [
+        "CLS-04"
+      ],
+      "findings": [
+        {
+          "code": "CLS-04",
+          "severity": "error",
+          "section": "rent_roll",
+          "field": "occupied_room_nights"
+        },
+        {
+          "code": "CLS-04",
+          "severity": "error",
+          "section": "rent_roll",
+          "field": "adr"
+        }
+      ]
+    },
+    {
+      "id": "omitted-hotel-room-fields-are-optional",
+      "decided_by": "Format §4.3 Hospitality Variant with rent-roll-hospitality.schema.json: a stated occupied_room_nights is an integer >= 0; null is not one",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: hospitality\n---\n```json uw:section=property\n{\n  \"_meta\": {\n    \"section\": \"property\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"keys\": 10\n}\n```\n\n```json uw:section=rent_roll\n{\n  \"_meta\": {\n    \"section\": \"rent_roll\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"available_room_nights\": 3650\n}\n```\n",
+      "about": [
+        "CLS-04"
+      ],
+      "findings": []
+    },
+    {
+      "id": "tranche-class-of-another-type-is-no-debt-class",
+      "decided_by": "Format §4.24: a cumulative figure sums the debt classes it lists; a class that is not one of them is CS-01 and adds no debt",
+      "operation": "verify-capital-stack",
+      "document": "---\nuw_version: \"3.0\"\nasset_class: multifamily\ncurrency_code: USD\n---\n```json uw:section=valuation\n{\n  \"_meta\": {\n    \"section\": \"valuation\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"underwritten_value\": 1000\n}\n```\n\n```json uw:section=capital_stack\n{\n  \"_meta\": {\n    \"section\": \"capital_stack\",\n    \"provenance\": {\n      \"source\": \"manual\",\n      \"actor\": \"analyst\",\n      \"timestamp\": \"2026-01-01T00:00:00Z\"\n    },\n    \"quality\": {\n      \"confidence\": \"high\",\n      \"human_review_required\": false\n    },\n    \"lifecycle\": {\n      \"revision\": 1,\n      \"superseded\": false\n    }\n  },\n  \"point_in_time\": \"closing\",\n  \"tranches\": [\n    {\n      \"id\": \"a\",\n      \"class\": \"senior_debt\",\n      \"position\": 1,\n      \"amount\": 600,\n      \"rate\": 0.05,\n      \"accrual\": \"cash\"\n    },\n    {\n      \"id\": \"b\",\n      \"class\": {\n        \"name\": \"senior_debt\"\n      },\n      \"position\": 2,\n      \"amount\": 100\n    }\n  ],\n  \"sizing\": [\n    {\n      \"id\": \"s\",\n      \"fn\": \"ltv_through\",\n      \"through\": 2,\n      \"value\": 0.6\n    }\n  ]\n}\n```\n",
+      "status": "verified"
+    },
+    {
+      "id": "cc02-purchase-price-agrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"purchase-price\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 1000, \"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-purchase-price-disagrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.7, \"ltv_basis\": \"purchase-price\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 1000, \"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": [
+        {
+          "code": "CC-02",
+          "severity": "warning",
+          "section": "debt_structure",
+          "field": "ltv"
+        }
+      ]
+    },
+    {
+      "id": "cc02-purchase-price-absent",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"purchase-price\"}\n```\n```json uw:section=valuation\n{\"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-underwritten-value-agrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"underwritten-value\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000, \"underwritten_value\": 1000}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-underwritten-value-disagrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.7, \"ltv_basis\": \"underwritten-value\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000, \"underwritten_value\": 1000}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": [
+        {
+          "code": "CC-02",
+          "severity": "warning",
+          "section": "debt_structure",
+          "field": "ltv"
+        }
+      ]
+    },
+    {
+      "id": "cc02-underwritten-value-absent",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"underwritten-value\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 3000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-total-project-cost-agrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"total-project-cost\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000, \"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 1000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-total-project-cost-disagrees",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.7, \"ltv_basis\": \"total-project-cost\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000, \"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 1000}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": [
+        {
+          "code": "CC-02",
+          "severity": "warning",
+          "section": "debt_structure",
+          "field": "ltv"
+        }
+      ]
+    },
+    {
+      "id": "cc02-total-project-cost-absent",
+      "decided_by": "Protocol per-loan basis (RFC 0092): CC-02 uses the same loan's declared basis; Format §5.3 tolerance 0.005. 600 / 1000 = 0.6; absent basis value has no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"total-project-cost\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 2000, \"underwritten_value\": 1200}\n```\n```json uw:section=sources_uses\n{}\n```\n",
+      "about": [
+        "CC-02"
+      ],
+      "findings": []
+    },
+    {
+      "id": "cc02-purchase-price-agrees-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"purchase-price\"}\n```\n```json uw:section=valuation\n{\"purchase_price\": 1000}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "evaluated"
+          }
+        }
+      }
+    },
+    {
+      "id": "cc02-purchase-price-absent-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"purchase-price\"}\n```\n```json uw:section=valuation\n{}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "skipped",
+            "reason": "field_absent"
+          }
+        }
+      }
+    },
+    {
+      "id": "cc02-underwritten-value-agrees-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"underwritten-value\"}\n```\n```json uw:section=valuation\n{\"underwritten_value\": 1000}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "evaluated"
+          }
+        }
+      }
+    },
+    {
+      "id": "cc02-underwritten-value-absent-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"underwritten-value\"}\n```\n```json uw:section=valuation\n{}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "skipped",
+            "reason": "field_absent"
+          }
+        }
+      }
+    },
+    {
+      "id": "cc02-total-project-cost-agrees-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"total-project-cost\"}\n```\n```json uw:section=sources_uses\n{\"total_project_cost\": 1000}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "evaluated"
+          }
+        }
+      }
+    },
+    {
+      "id": "cc02-total-project-cost-absent-coverage",
+      "decided_by": "Protocol per-loan basis (RFC 0092): select only the declared denominator; absent values make the check skipped, with no fallback.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\n---\n```json uw:section=debt_structure\n{\"loan_amount\": 600, \"ltv\": 0.6, \"ltv_basis\": \"total-project-cost\"}\n```\n```json uw:section=sources_uses\n{}\n```\n",
+      "report": {
+        "coverage": {
+          "CC-02": {
+            "status": "skipped",
+            "reason": "field_absent"
+          }
+        }
+      }
+    },
+    {
+      "id": "currency-code-trailing-no-break-space",
+      "decided_by": "Format Appendix D.1 retains YAML 1.2 scalar meaning; Protocol §III.1b requires currency_code to match ^[A-Z]{3}$. U+00A0 is not trailing YAML separation.",
+      "operation": "validate",
+      "document": "---\nuw_version: \"3.0\"\ncurrency_code: USD \n---\n```json uw:section=property\n{}\n```\n",
+      "about": [
+        "CUR-01"
+      ],
+      "findings": [
+        {
+          "code": "CUR-01",
+          "severity": "error",
+          "section": "frontmatter",
+          "field": "currency_code"
+        }
+      ]
     }
   ]
 }

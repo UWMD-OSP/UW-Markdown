@@ -179,6 +179,20 @@ and how it gets accepted.
 | [0149](./0149-profile-text-corrections.md) | Correct five small disagreements in the profile text and corpus | draft | protocol, conformance |
 | [0150](./0150-market-data-envelope-identity.md) | Give a market-data document an envelope identity | draft | protocol, core, conformance |
 | [0151](./0151-institution-selector-for-verify.md) | Allocate the institution-config selector for the reference aggregate verify command | draft | protocol, core, conformance, tooling |
+| [0152](./0152-cross-check-skip-reasons.md) | Fix which skip reason a cross-check records | draft | format, core, conformance |
+| [0153](./0153-cc-02-without-a-declared-basis.md) | State what CC-02 does when the loan declares no LTV basis | draft | format, protocol, core, conformance |
+| [0154](./0154-source-bytes-and-lines.md) | Define the bytes and lines of a source document | draft | format, protocol, core, conformance |
+| [0155](./0155-fence-annotation-grammar.md) | Give the fence annotation a grammar every reader applies | draft | format, protocol, core, conformance |
+| [0156](./0156-reserved-names-in-the-base-reader.md) | State where reserved object names are refused | draft | format, protocol, core, conformance |
+| [0157](./0157-refusal-with-several-defects.md) | Fix which refusal a document with several defects gets | draft | protocol, core, conformance |
+| [0158](./0158-missing-operands-of-a-coverage-ratio.md) | List the missing operands of a coverage ratio completely | draft | protocol, core, conformance |
+| [0159](./0159-stated-metric-report-addresses.md) | Fix how a stated-metrics report addresses a block and an absent class | draft | protocol, core, conformance |
+| [0160](./0160-sizing-over-repeated-tranche-ids.md) | Say what a sizing figure is over a repeated tranche id or outside the number range | draft | format, core, conformance |
+| [0161](./0161-cash-flow-command-on-an-unreadable-source.md) | Fix the refusal code of verify-cash-flows on an unreadable source | draft | protocol, core, conformance |
+| [0162](./0162-workbook-formula-where-the-evaluator-refuses.md) | Say what a workbook formula shows where the evaluator refuses | draft | protocol, core, tooling |
+| [0163](./0163-component-and-invalid-roles-outside-cross-checks.md) | Say what a component or invalid block role means outside the cross-checks | draft | format, protocol, core, conformance |
+| [0164](./0164-quoted-service-beside-an-out-of-limit-payment.md) | Say whether a quoted debt service stands in for a payment outside the number limits | draft | protocol, core, conformance |
+| [0165](./0165-ltv-basis-appraised-and-lesser-of.md) | Let a loan declare an appraised value or the lesser of price and value as its LTV basis | draft | format, protocol, core, conformance |
 
 `0012` is an unused number, left as a gap so existing references keep their
 meaning. RFC 0017 is **retroactive**: it documents a change that shipped before

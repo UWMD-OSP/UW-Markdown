@@ -104,10 +104,11 @@ def composition_rules(ledger):
                 continue
             if not isinstance(value, dict) or value.get("component_class") != key:
                 ledger.issue("MU-03", "error", "components", key + ".component_class", "Component class must equal its map key")
+            # A listed component is present, whatever its value (§4.23).
+            if not isinstance(value, dict) or not finite(value.get("net_operating_income")):
+                ledger.issue("MU-04", "error", "components", key + ".net_operating_income", "Present component must state finite NOI")
             if not isinstance(value, dict):
                 continue
-            if not finite(value.get("net_operating_income")):
-                ledger.issue("MU-04", "error", "components", key + ".net_operating_income", "Present component must state finite NOI")
             if value.get("debt_structure") is not None:
                 ledger.issue("MU-06", "error", "components", key + ".debt_structure", "Use component capital_stack for separately stated financing")
             if isinstance(value.get("capital_stack"), dict):
